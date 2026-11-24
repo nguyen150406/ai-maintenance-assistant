@@ -1,0 +1,537 @@
+# AI Maintenance Assistant — Product Backlog (Draft v0.1)
+
+> Status: **v0.1 — all 51 Tasks created in Jira on 2026-11-24 (AMA-10 … AMA-60), To Do, unassigned, no sprint.** Epic descriptions AMA-2 … AMA-9 filled.
+> Jira project: `AMA` (team-managed, site `nguyentd06.atlassian.net`), verified 2026-11-24.
+> Local task IDs (`M01.1`, …) are planning IDs. Jira key shown next to each planning ID.
+
+## 0. Conventions
+
+- **Hierarchy:** Epic (existing) → Task → Subtask (Subtasks are created during sprint planning, not now).
+- **Priority:** Highest / High / Medium / Low (Jira default scheme).
+- **Owner role (suggested):** `M1` = Data/KB/RAG, `M2` = OCR/Agent/Safety, `M3` = Full-stack/Integration, `ALL` = shared. No Jira assignee until accounts are confirmed.
+- **Sprint (suggested):** `S0` Foundation, `S1` Data & Baselines, `S2` Core AI, `Later` = integration/evaluation/delivery. Sprint is a planning hint only, not a commitment.
+- **Labels (proposed):** one work-type label per Task: `design`, `implementation`, `data`, `experiment`, `docs`, `devops`.
+- **Evaluation ownership rule:** all formal experiments live in Epic **AMA-8 (Testing & AI Evaluation)**, so one protocol and one harness are used. Module Epics deliver working components plus unit tests; they do not run separate "evaluate X" tasks. (This replaces M03.5, M04.7 and M05.6 from the original outline.)
+- **Architecture default:** modular monolith — one FastAPI backend whose AI modules (`ocr`, `kb`, `retrieval`, `agent`, `safety`, `llm`) are Python packages behind typed interfaces; one Next.js frontend; one PostgreSQL + pgvector database. No microservices, no Kubernetes, no multi-agent orchestration.
+- **LLM:** provider-agnostic adapter; Groq is the initial baseline candidate (not final). Embeddings are planned to run locally (assumption to verify: Groq does not offer an embeddings API).
+
+### Proposed monorepo layout (finalised in M08.2)
+
+```
+ai-maintenance-assistant/
+├── backend/            # FastAPI app (modular monolith)
+│   └── app/modules/{devices,sessions,work_orders,ocr,kb,retrieval,agent,safety,llm}
+├── frontend/           # Next.js app
+├── contracts/          # JSON Schemas + example fixtures shared by modules and mocks
+├── data/               # schemas, registry, scripts (raw copyrighted files NOT committed)
+├── eval/               # evaluation harness, configs, result tables
+├── infra/              # docker-compose, deployment config
+└── docs/               # 01-product … 05-evaluation, adr/
+```
+
+---
+
+## Epic AMA-2 — Data Collection & Dataset (M01)
+
+**Epic objective:** Provide reliable, traceable source documents and labelled datasets for a multi-device maintenance assistant, starting with a small, feasible MVP device set.
+**Design docs:** `docs/01-product/requirements.md` (MVP device coverage section), `docs/04-ai/data-knowledge-base.md` (data schema section).
+**Owner role:** M1.
+
+### M01.1 · AMA-10 — Define MVP device coverage and selection criteria
+- **Objective:** Decide which device categories, brands and models the MVP supports, based on evidence of document availability.
+- **Scope:** Candidate categories list; selection criteria (document availability, error-code richness, safety risk level, team access to real devices for photos, language); scoring of candidates; final MVP set; explicit list of unsupported categories and future expansion path.
+- **Technical considerations:** Prefer 2–3 categories × 2–3 brands so the system is genuinely multi-brand without exploding data work. Avoid high-hazard categories (gas appliances, industrial machinery) as primary MVP targets; they can appear as escalation-only test cases. The Samsung 5C washing-machine scenario is one example case, not the scope.
+- **Deliverables:** "MVP Device Coverage" section in `docs/01-product/requirements.md`; candidate scoring table.
+- **Acceptance criteria:** Final MVP set lists category, brands and representative models; each choice is justified with at least one confirmed official document source; unsupported categories are listed; team review completed.
+- **Dependencies:** M08.1 (in progress in parallel).
+- **Priority:** Highest · **Owner:** M1 (team review) · **Sprint:** S0 · **Label:** `design`
+
+### M01.2 · AMA-23 — Build source registry and collect technical documentation
+- **Objective:** Collect official manuals, troubleshooting guides and error-code documentation for the MVP devices with full provenance.
+- **Scope:** Source registry; collection of user manuals, troubleshooting guides, error-code tables, maintenance docs; per-source metadata; download/collection scripts where possible.
+- **Technical considerations:** Manufacturer manuals are usually copyrighted — keep raw files out of a public repository (private storage or private repo; commit only metadata, checksums and download scripts). Record document language (EN/VI), version/revision, publication date and model compatibility exactly as stated in the document.
+- **Deliverables:** `data/registry/sources.csv` (source_id, url, brand, category, models_covered, doc_type, version, language, license/terms, retrieved_at, sha256); raw document store; collection README.
+- **Acceptance criteria:** Every MVP model has ≥1 official troubleshooting/error-code source; every file in the store has a registry row with checksum; no unattributed documents; registry validated by a script (required columns non-empty).
+- **Dependencies:** M01.1.
+- **Priority:** High · **Owner:** M1 · **Sprint:** S1 · **Label:** `data`
+
+### M01.3 · AMA-11 — Design dataset and domain schema
+- **Objective:** Define normalized structures for device and diagnostic knowledge that all modules share.
+- **Scope:** Entities and fields for device category, brand, model, model variant, error code, symptom, fault hypothesis, troubleshooting procedure/step, safety level, evidence reference (document_id, page/section, chunk_id); identifiers and naming rules; JSON Schema definitions.
+- **Technical considerations:** Must stay consistent with the application ERD (M06.3) — agree on shared identifiers (e.g. `model_id`, `document_id`). Error codes are brand/model-scoped (same code means different faults across brands). Every fault/procedure must reference evidence.
+- **Deliverables:** Data schema section in `docs/04-ai/data-knowledge-base.md`; `contracts/schemas/*.json` (JSON Schema); 3–5 example records including the Samsung 5C case.
+- **Acceptance criteria:** Example records validate against the schemas; schema reviewed by M2 (OCR/Agent consumer) and M3 (ERD owner); no conflicting identifiers with the ERD.
+- **Dependencies:** M01.1 (draft can start in parallel).
+- **Priority:** Highest · **Owner:** M1 · **Sprint:** S0 · **Label:** `design`
+
+### M01.4 · AMA-33 — Build diagnostic case dataset
+- **Objective:** Create representative, evidence-backed troubleshooting cases used for development and agent scenarios.
+- **Scope:** Cases per MVP device: input (error code and/or symptom description, optional image), expected fault hypotheses, expected questions/steps, expected safety decision, evidence references.
+- **Technical considerations:** Ground truth comes from manuals, not LLM output. LLMs may help draft paraphrased user questions, but every label is checked against the cited document by a second person. Include Vietnamese and English user phrasings.
+- **Deliverables:** `data/cases/*.jsonl` validated against the case schema; dataset card (size, coverage, creation process, known gaps).
+- **Acceptance criteria:** Each case has ≥1 evidence reference resolvable in the registry; every case reviewed by a second member; schema validation passes in CI.
+- **Dependencies:** M01.2, M01.3.
+- **Priority:** High · **Owner:** M1 (+M2 review) · **Sprint:** S1–S2 · **Label:** `data`
+
+### M01.5 · AMA-34 — Build evaluation benchmark datasets
+- **Objective:** Produce independently verified benchmark sets for OCR, retrieval, diagnosis and safety experiments.
+- **Scope:** OCR image set with ground-truth text (error codes, nameplates); retrieval query set with relevance judgements; diagnostic scenario set; safety scenario set (hazardous, ambiguous, insufficient-evidence); dev/test split.
+- **Technical considerations:** Test split is frozen before any tuning and never used for prompt/parameter selection. Record annotator and verification status per item. Image collection needs consent/permission if photos include people or private homes.
+- **Deliverables:** `data/benchmark/{ocr,retrieval,diagnosis,safety}/` with `dev`/`test` splits; annotation guideline; dataset card.
+- **Acceptance criteria:** Split sizes and annotation guideline match the evaluation plan (M07.1); test split checksummed and frozen; ≥ agreed % of items double-checked.
+- **Dependencies:** M07.1, M01.2, M01.3.
+- **Priority:** High · **Owner:** M1 (OCR images: M2; safety scenarios: M2) · **Sprint:** S1–S2 · **Label:** `data`
+
+---
+
+## Epic AMA-3 — Knowledge Base Engineering (M02)
+
+**Epic objective:** Turn collected documents into structured, versioned, traceable and searchable knowledge.
+**Design docs:** `docs/04-ai/data-knowledge-base.md`, ADR for storage choice.
+**Owner role:** M1.
+
+### M02.1 · AMA-24 — Design Knowledge Base architecture
+- **Objective:** Specify how documents, chunks, metadata and device relationships are stored, versioned and traced.
+- **Scope:** Document/chunk/metadata model; device-to-document mapping; versioning and provenance rules; re-ingestion strategy; storage choice.
+- **Technical considerations:** Initial proposal PostgreSQL + pgvector (one database for app data and vectors). Record the decision and alternatives (e.g. dedicated vector DB) in an ADR. Chunks must carry document version and model compatibility for filtering.
+- **Deliverables:** KB section in `docs/04-ai/data-knowledge-base.md`; `docs/adr/000X-knowledge-storage.md`.
+- **Acceptance criteria:** Design covers provenance from answer citation → chunk → document → registry row; reviewed by M3 for ERD consistency.
+- **Dependencies:** M01.3, M06.3 (alignment).
+- **Priority:** High · **Owner:** M1 · **Sprint:** S1 · **Label:** `design`
+
+### M02.2 · AMA-25 — Implement document ingestion and extraction
+- **Objective:** Extract clean, structured text and tables from PDF/HTML sources.
+- **Scope:** PDF and HTML text extraction; table extraction (especially error-code tables); cleaning; deduplication; OCR fallback for scanned PDFs where needed; per-document extraction report.
+- **Technical considerations:** Error-code tables are the highest-value content — verify table extraction quality manually on a sample. Keep page numbers for citations. Idempotent: re-running on the same file yields the same output.
+- **Deliverables:** `backend/app/modules/kb/ingest/` (or `data/pipelines/`); CLI command; unit tests with sample documents.
+- **Acceptance criteria:** All MVP documents ingested; sampled error-code tables match the source; duplicates detected; tests pass in CI.
+- **Dependencies:** M01.2, M02.1.
+- **Priority:** High · **Owner:** M1 · **Sprint:** S1 · **Label:** `implementation`
+
+### M02.3 · AMA-35 — Implement and compare chunking strategies
+- **Objective:** Split documents into retrievable units that preserve meaning, especially error-code rows with their explanations.
+- **Scope:** Fixed-size and section-aware chunking; semantic chunking only if justified; table-row-aware handling; chunk metadata.
+- **Technical considerations:** Never split an error-code row from its cause/action text. Chunking choice is validated through retrieval experiments (M07.3), not by intuition.
+- **Deliverables:** Chunker implementations behind a common interface; configuration; unit tests.
+- **Acceptance criteria:** At least two strategies implemented and selectable by config; error-code rows intact in tests; outputs carry full provenance metadata.
+- **Dependencies:** M02.2.
+- **Priority:** High · **Owner:** M1 · **Sprint:** S1–S2 · **Label:** `implementation`
+
+### M02.4 · AMA-39 — Implement knowledge storage and indexing
+- **Objective:** Persist documents, chunks, embeddings and metadata for retrieval.
+- **Scope:** DB tables/migrations for documents and chunks; pgvector embedding column and index; lexical index for BM25 baseline; ingestion-to-index pipeline.
+- **Technical considerations:** PostgreSQL full-text ranking is not true BM25 — for a fair BM25 baseline use a dedicated BM25 library over the same chunk set, or document the difference. Embedding model comes from M04.2; store model name/version with each vector.
+- **Deliverables:** Migrations; indexing command; integration test against the Docker Compose database.
+- **Acceptance criteria:** Full MVP corpus indexed from scratch with one command; re-indexing is reproducible; vector and lexical queries return results with provenance.
+- **Dependencies:** M02.3, M04.2, M06.3, M08.4.
+- **Priority:** High · **Owner:** M1 · **Sprint:** S2 · **Label:** `implementation`
+
+### M02.5 · AMA-40 — Implement Knowledge Base validation checks
+- **Objective:** Detect integrity and compatibility problems before they reach retrieval.
+- **Scope:** Checks for manufacturer/model compatibility, document version, source traceability, orphan chunks, missing metadata, duplicate content.
+- **Deliverables:** Validation script/report; tests; CI job (on sample data).
+- **Acceptance criteria:** Validation runs on the full corpus and reports zero blocking errors; intentionally broken fixtures are detected in tests.
+- **Dependencies:** M02.4.
+- **Priority:** Medium · **Owner:** M1 · **Sprint:** S2 · **Label:** `implementation`
+
+---
+
+## Epic AMA-4 — OCR & Image Understanding (M03)
+
+**Epic objective:** Extract brand, model number and error codes from device images with explicit uncertainty and user confirmation.
+**Design docs:** `docs/04-ai/ocr-design.md`; OCR contract in `docs/03-api/module-interfaces.md`.
+**Owner role:** M2.
+**Fine-tuning:** not planned. Pretrained models first; fine-tuning only if M07.2 shows a specific failure that labelled data can fix.
+
+### M03.1 · AMA-26 — Research OCR and vision model candidates
+- **Objective:** Shortlist pretrained OCR/VLM approaches suitable for display panels and nameplates.
+- **Scope:** Candidates such as PaddleOCR (and one alternative OCR engine) plus at least one Vision-Language Model available via API or locally; criteria: accuracy on seven-segment/LCD digits, label text, latency, cost, licence, hardware needs.
+- **Technical considerations:** General OCR models are often weak on seven-segment displays; VLMs may do better but can hallucinate characters. Check which VLMs the chosen LLM provider actually offers.
+- **Deliverables:** Candidate comparison section in `docs/04-ai/ocr-design.md`; small smoke test on 10–20 sample images (not a formal evaluation).
+- **Acceptance criteria:** ≥2 candidates tested on the same sample images; recommendation with stated risks.
+- **Dependencies:** M03.2 contract (parallel).
+- **Priority:** High · **Owner:** M2 · **Sprint:** S1 · **Label:** `experiment`
+
+### M03.2 · AMA-12 — Design OCR pipeline and output contract
+- **Objective:** Define the OCR pipeline stages and the structured output other modules rely on.
+- **Scope:** Pipeline: image → preprocessing → OCR → entity extraction → normalization → validation; output contract with brand, model, error code, raw text, confidence (if meaningful), uncertain/missing fields, `needs_user_confirmation`; error cases (unreadable image, unsupported device, multiple codes).
+- **Deliverables:** `docs/04-ai/ocr-design.md`; OCR section in `docs/03-api/module-interfaces.md`; `contracts/schemas/ocr_result.json`; example fixtures (success, low confidence, failure).
+- **Acceptance criteria:** Contract reviewed by M3 (API) and M2/M1 (agent/retrieval consumers); fixtures validate against the schema; mock OCR service can return each fixture.
+- **Dependencies:** M01.3 (normalised brand/model identifiers).
+- **Priority:** Highest · **Owner:** M2 · **Sprint:** S0 · **Label:** `design`
+
+### M03.3 · AMA-36 — Implement error code extraction from display panels
+- **Objective:** Recognise and normalise error codes shown on device displays.
+- **Scope:** Preprocessing for display panels; OCR call; error-code pattern matching per brand; normalisation (e.g. `5C`, `SE`, `E21`); validation against known codes in the KB; uncertainty flags.
+- **Technical considerations:** Ambiguous characters (5/S, 0/O, 1/I) must be flagged, not silently corrected. Validation against the KB must not reject unknown-but-real codes; mark them as "unverified" instead.
+- **Deliverables:** `backend/app/modules/ocr/` implementation behind the M03.2 interface; unit tests with fixture images.
+- **Acceptance criteria:** Returns contract-valid output for all fixtures, including failure cases; ambiguous characters produce `needs_user_confirmation = true`; tests pass in CI.
+- **Dependencies:** M03.1, M03.2.
+- **Priority:** High · **Owner:** M2 · **Sprint:** S1–S2 · **Label:** `implementation`
+
+### M03.4 · AMA-41 — Implement device label and model information extraction
+- **Objective:** Extract manufacturer, model number and key label fields from nameplates/stickers.
+- **Scope:** Nameplate OCR; entity extraction for brand/model/serial-like fields; normalisation against the device catalogue; uncertainty and user-correction support in the contract.
+- **Technical considerations:** Model numbers have regional variants — fuzzy matching should propose candidates, and the user confirms. Do not store serial numbers unless needed (privacy).
+- **Deliverables:** Implementation and tests in `backend/app/modules/ocr/`.
+- **Acceptance criteria:** Contract-valid output for all fixtures; candidate list returned when the match is uncertain; user correction path is supported by the API (M06.2).
+- **Dependencies:** M03.2, M03.3 (shared pipeline).
+- **Priority:** Medium · **Owner:** M2 · **Sprint:** S2 · **Label:** `implementation`
+
+---
+
+## Epic AMA-5 — RAG System (M04)
+
+**Epic objective:** Retrieve model-compatible evidence and generate grounded answers with citations, abstaining when evidence is insufficient.
+**Design docs:** `docs/04-ai/rag-design.md`; retrieval contract in `docs/03-api/module-interfaces.md`.
+**Owner role:** M1.
+
+### M04.1 · AMA-13 — Design RAG architecture and retrieval contract
+- **Objective:** Specify retrieval/generation data flow and the interface used by the agent.
+- **Scope:** Query construction (from user text + OCR/device context); metadata filtering (category, brand, model, doc version); retrieval modes; reranking slot; generation with citations; evidence-sufficiency decision; retrieval output contract (passages, document IDs, source references, model compatibility, scores, `evidence_status`); error cases.
+- **Technical considerations:** Vietnamese user queries vs mostly English manuals → cross-lingual retrieval or query translation must be addressed explicitly.
+- **Deliverables:** `docs/04-ai/rag-design.md`; retrieval section in `module-interfaces.md`; `contracts/schemas/retrieval_result.json` + fixtures.
+- **Acceptance criteria:** Contract reviewed by M2 (agent consumer) and M3; fixtures cover sufficient, partial, incompatible-model and no-evidence cases.
+- **Dependencies:** M01.3.
+- **Priority:** Highest · **Owner:** M1 · **Sprint:** S0 · **Label:** `design`
+
+### M04.2 · AMA-37 — Select embedding model
+- **Objective:** Choose an embedding model suitable for multilingual (VI/EN) technical text.
+- **Scope:** 2–4 locally runnable multilingual candidates; small comparison on the retrieval dev set; latency/memory check on team hardware.
+- **Technical considerations:** Assumes embeddings run locally (to verify against the chosen LLM provider). Only the dev split is used.
+- **Deliverables:** Comparison table and decision in `rag-design.md` (or ADR).
+- **Acceptance criteria:** Decision backed by dev-set numbers from the evaluation harness; model name/version pinned.
+- **Dependencies:** M01.5 (dev split), M02.3, M07.9.
+- **Priority:** High · **Owner:** M1 · **Sprint:** S1–S2 · **Label:** `experiment`
+
+### M04.3 · AMA-42 — Implement retrieval baselines with metadata filtering
+- **Objective:** Provide BM25 and dense retrieval behind the retrieval contract.
+- **Scope:** BM25 retriever; dense retriever (pgvector); metadata filters (category, brand, model, doc version); contract-compliant output.
+- **Deliverables:** `backend/app/modules/retrieval/`; unit + integration tests.
+- **Acceptance criteria:** Both retrievers return contract-valid results; filters exclude incompatible models in tests; switchable by configuration.
+- **Dependencies:** M02.4, M04.1, M04.2.
+- **Priority:** High · **Owner:** M1 · **Sprint:** S2 · **Label:** `implementation`
+
+### M04.4 · AMA-49 — Implement hybrid retrieval and reranking (conditional)
+- **Objective:** Improve retrieval quality if experiments show a benefit.
+- **Scope:** Hybrid fusion (e.g. reciprocal rank fusion); optional cross-encoder reranker.
+- **Technical considerations:** Only merged into the default pipeline if M07.3 shows improvement on the dev set without unacceptable latency.
+- **Deliverables:** Hybrid retriever and reranker behind config flags; tests.
+- **Acceptance criteria:** Configurable on/off; result recorded in M07.3.
+- **Dependencies:** M04.3, M07.3 (baseline numbers).
+- **Priority:** Medium · **Owner:** M1 · **Sprint:** Later · **Label:** `implementation`
+
+### M04.5 · AMA-43 — Implement grounded answer generation with citations
+- **Objective:** Generate answers that use only retrieved evidence and cite it.
+- **Scope:** Prompt templates; citation format linking to chunk/document/page; post-check that every cited ID exists in the retrieved set; output schema.
+- **Technical considerations:** Uses the LLM adapter (M06.5). Unsupported technical claims are treated as defects.
+- **Deliverables:** Generation component + prompt files under version control; tests with mocked LLM responses.
+- **Acceptance criteria:** Answers include valid citations only; invalid/missing citations are detected by the post-check; tests pass without network access (mocked LLM).
+- **Dependencies:** M04.3, M06.5.
+- **Priority:** High · **Owner:** M1 · **Sprint:** S2 · **Label:** `implementation`
+
+### M04.6 · AMA-44 — Implement insufficient-evidence handling
+- **Objective:** Make the system ask for more information or abstain instead of guessing.
+- **Scope:** Evidence-sufficiency rules (no results, low scores, incompatible model, conflicting documents); responses: request info (e.g. model number), abstain, or escalate signal to the agent.
+- **Deliverables:** Implementation + tests covering each case in the contract fixtures.
+- **Acceptance criteria:** Each `evidence_status` value is produced by at least one test; no generated answer when status is `none`.
+- **Dependencies:** M04.1, M04.3.
+- **Priority:** High · **Owner:** M1 · **Sprint:** S2 · **Label:** `implementation`
+
+---
+
+## Epic AMA-6 — AI Diagnostic Agent & Safety (M05)
+
+**Epic objective:** A single diagnostic agent with tools, driven by a deterministic FSM and an LLM-independent Safety Gate.
+**Design docs:** `docs/04-ai/agent-design.md`, `docs/04-ai/safety-policy.md`.
+**Owner role:** M2.
+**Fine-tuning:** not planned initially; only considered after M07.5 identifies a specific failure mode not caused by retrieval or data quality.
+
+### M05.1 · AMA-27 — Design diagnostic agent and tool contracts
+- **Objective:** Define the agent's responsibilities, tools, inputs/outputs and failure handling.
+- **Scope:** Tools (`identify_device`, `extract_error_code`, `retrieve_manual`, `lookup_fault`, `check_safety`, `save_diagnosis`, `create_work_order`) with JSON-schema inputs/outputs; agent output contract (state, hypotheses, next question/permitted action, evidence, safety decision, escalation); tool error/timeout handling.
+- **Technical considerations:** The LLM proposes; the FSM and Safety Gate decide. Tools are plain functions with typed contracts so they can be tested and mocked independently.
+- **Deliverables:** `docs/04-ai/agent-design.md`; agent section in `module-interfaces.md`; `contracts/schemas/agent_turn.json` + fixtures.
+- **Acceptance criteria:** Every tool has input/output schema and error cases; reviewed by M1 and M3.
+- **Dependencies:** M03.2, M04.1, M05.2.
+- **Priority:** High · **Owner:** M2 · **Sprint:** S1 · **Label:** `design`
+
+### M05.2 · AMA-14 — Specify diagnostic FSM
+- **Objective:** Define the controlled diagnostic workflow.
+- **Scope:** States (IDENTIFY, SAFETY_CHECK, RETRIEVE, DIAGNOSE, GUIDE, VERIFY, RESOLVED, ESCALATED, BLOCKED); transition table; guard conditions; termination conditions; max-turn/loop limits; session persistence fields; resume behaviour.
+- **Technical considerations:** Session state shape is needed early by the API (M06.2) and ERD (M06.3). Safety checks can interrupt any state (transition to BLOCKED/ESCALATED).
+- **Deliverables:** FSM section in `agent-design.md` with state diagram and transition table.
+- **Acceptance criteria:** Every state has entry/exit conditions; every transition has a guard; terminal states defined; reviewed by M3.
+- **Dependencies:** M08.1.
+- **Priority:** Highest · **Owner:** M2 · **Sprint:** S0 · **Label:** `design`
+
+### M05.3 · AMA-15 — Define safety policy
+- **Objective:** Specify deterministic safety rules independent of the LLM.
+- **Scope:** Hazard taxonomy (electrical, smoke/fire, gas, water+electricity, hazardous disassembly, dangerous machinery, uncertain risk); trigger signals (keywords, structured answers, device category, procedure type); decisions (allow, allow-with-warning, block, escalate); output validation rules (forbidden instructions); user-facing message templates (VI/EN).
+- **Technical considerations:** Default to caution when uncertain. Rules must be testable as data (e.g. YAML rule file), not buried in prompts.
+- **Deliverables:** `docs/04-ai/safety-policy.md`; draft rule file format.
+- **Acceptance criteria:** Each hazard class has triggers, decision and example scenarios; reviewed by at least one other member.
+- **Dependencies:** M08.1.
+- **Priority:** Highest · **Owner:** M2 · **Sprint:** S0 · **Label:** `design`
+
+### M05.4 · AMA-45 — Implement Safety Gate
+- **Objective:** Enforce the safety policy before, during and after guidance generation.
+- **Scope:** Input check, in-flow check on each FSM transition, output validator on generated guidance; rule engine reading the rule file; audit logging of safety decisions.
+- **Deliverables:** `backend/app/modules/safety/`; unit tests per rule; rule file.
+- **Acceptance criteria:** All policy example scenarios pass as tests; Safety Gate works with the LLM mocked/disabled; every block/escalate decision is logged.
+- **Dependencies:** M05.3.
+- **Priority:** High · **Owner:** M2 · **Sprint:** S2 · **Label:** `implementation`
+
+### M05.5 · AMA-46 — Implement FSM engine and session persistence
+- **Objective:** Run diagnostic sessions through the specified FSM with persisted state.
+- **Scope:** FSM engine; guard evaluation; persistence of session state and steps; resume; loop/turn limits.
+- **Deliverables:** `backend/app/modules/agent/fsm/`; tests covering every transition and invalid transition.
+- **Acceptance criteria:** 100% of transitions in the table covered by tests; invalid transitions rejected; session survives backend restart.
+- **Dependencies:** M05.2, M06.3, M06.4.
+- **Priority:** High · **Owner:** M2 · **Sprint:** S2 · **Label:** `implementation`
+
+### M05.6 · AMA-47 — Implement agent tool calling and orchestration
+- **Objective:** Connect the LLM agent to OCR, retrieval, safety and backend tools inside the FSM.
+- **Scope:** Tool-calling loop via the LLM adapter; schema validation of tool calls; error/timeout handling; mock tools for tests.
+- **Deliverables:** `backend/app/modules/agent/`; integration tests with mocked LLM and mocked tools.
+- **Acceptance criteria:** Invalid tool calls are rejected and handled; a scripted end-to-end session (e.g. Samsung 5C) runs with mocks; tests run offline.
+- **Dependencies:** M05.1, M05.5, M06.5; real tools from M03.3, M04.3/M04.5 (mocks allowed until ready).
+- **Priority:** High · **Owner:** M2 · **Sprint:** S2–Later · **Label:** `implementation`
+
+### M05.7 · AMA-50 — Implement interactive diagnosis behaviour
+- **Objective:** Gather missing information, ask targeted follow-up questions, track hypotheses and verify outcomes.
+- **Scope:** Missing-slot detection; follow-up question selection; hypothesis tracking with evidence; verification step; stop/escalate conditions.
+- **Deliverables:** Implementation + scenario tests from the diagnostic case dataset (dev split).
+- **Acceptance criteria:** Dev scenarios complete with expected terminal state; every hypothesis shown to the user links to evidence.
+- **Dependencies:** M05.6, M01.4.
+- **Priority:** Medium · **Owner:** M2 · **Sprint:** Later · **Label:** `implementation`
+
+---
+
+## Epic AMA-7 — Backend & Frontend Application (M06)
+
+**Epic objective:** A working web application that integrates OCR, RAG, Agent and Safety with persistent data.
+**Design docs:** `docs/02-architecture/system-design.md`, `database-erd.md`, `sequence-diagrams.md`, `docs/03-api/openapi.yaml`, `docs/03-api/module-interfaces.md`.
+**Owner role:** M3.
+
+### M06.1 · AMA-16 — Design system architecture
+- **Objective:** Define modules, boundaries, runtime components and key flows.
+- **Scope:** Component diagram (frontend, FastAPI modular monolith, PostgreSQL+pgvector, LLM provider, local embedding/OCR runtime); module boundaries; configuration and secrets; main sequence diagrams (image diagnosis, text diagnosis, safety block, escalation to work order).
+- **Technical considerations:** Record key choices as ADRs: modular monolith, FastAPI, Next.js, PostgreSQL+pgvector, provider-agnostic LLM adapter.
+- **Deliverables:** `docs/02-architecture/system-design.md`; `docs/02-architecture/sequence-diagrams.md`; initial ADRs in `docs/adr/`.
+- **Acceptance criteria:** All modules from M02–M05 appear with owners and interfaces; ≥4 sequence diagrams; reviewed by M1 and M2.
+- **Dependencies:** M08.1.
+- **Priority:** Highest · **Owner:** M3 · **Sprint:** S0 · **Label:** `design`
+
+### M06.2 · AMA-17 — Define API contracts, module interfaces and mocks
+- **Objective:** Enable parallel development through agreed contracts and mocks.
+- **Scope:** OpenAPI for devices, OCR upload, diagnostic sessions, user responses, history, work orders (including error responses); consolidated `module-interfaces.md` linking OCR/retrieval/agent/safety contracts; mock server for the frontend; mock module implementations for the backend.
+- **Technical considerations:** Contracts include error cases and edge cases, not only success responses. Contract changes go through PR review by affected owners.
+- **Deliverables:** `docs/03-api/openapi.yaml`; `docs/03-api/module-interfaces.md`; mock setup (e.g. OpenAPI mock server + `Mock*Service` classes).
+- **Acceptance criteria:** OpenAPI validates with a linter; frontend can run against the mock server; each module contract has fixtures; reviewed by all three members.
+- **Dependencies:** M03.2, M04.1, M05.2, M06.1.
+- **Priority:** Highest · **Owner:** M3 (contracts from M1/M2) · **Sprint:** S0 · **Label:** `design`
+
+### M06.3 · AMA-18 — Design database schema and ERD
+- **Objective:** Define persistent data for the application and its link to the knowledge base.
+- **Scope:** Users, devices, device models, incidents, diagnostic sessions, diagnostic steps, work orders, document references, audit logs; keys, constraints, indexes; alignment with M01.3/M02.1.
+- **Deliverables:** `docs/02-architecture/database-erd.md` (ERD diagram + table definitions).
+- **Acceptance criteria:** Supports all OpenAPI operations and FSM persistence fields; shared identifiers consistent with the data schema; reviewed by M1 and M2.
+- **Dependencies:** M01.3, M05.2.
+- **Priority:** Highest · **Owner:** M3 · **Sprint:** S0 · **Label:** `design`
+
+### M06.4 · AMA-28 — Implement backend skeleton and core APIs
+- **Objective:** Provide the FastAPI application with core non-AI endpoints and persistence.
+- **Scope:** Project structure; settings/config; DB migrations; devices, sessions, history, work-order endpoints; health check; AI modules wired as mocks.
+- **Deliverables:** `backend/` app; migrations; API tests.
+- **Acceptance criteria:** Endpoints conform to OpenAPI (contract tests); runs via Docker Compose; tests pass in CI.
+- **Dependencies:** M06.2, M06.3, M08.4.
+- **Priority:** High · **Owner:** M3 · **Sprint:** S1 · **Label:** `implementation`
+
+### M06.5 · AMA-29 — Implement LLM provider adapter (Groq baseline)
+- **Objective:** One provider-agnostic interface for chat/tool-calling used by RAG and the agent.
+- **Scope:** Adapter interface; Groq implementation; configuration via environment; retries, timeouts, rate-limit handling; response caching for evaluation runs; mock implementation for tests.
+- **Technical considerations:** Provider is not final — no provider-specific code outside the adapter. Pin model names in config. API keys only via environment/secrets.
+- **Deliverables:** `backend/app/modules/llm/`; tests with the mock provider.
+- **Acceptance criteria:** Swapping provider requires only config + one adapter class; tests run offline; cache makes repeated evaluation runs deterministic.
+- **Dependencies:** M06.1.
+- **Priority:** High · **Owner:** M3 · **Sprint:** S1 · **Label:** `implementation`
+
+### M06.6 · AMA-38 — Implement frontend application
+- **Objective:** Build the user interface based on the existing prototype.
+- **Scope:** Device management; image upload with OCR confirmation/correction; diagnostic chat/stepper showing state, questions and safety warnings; evidence display with citations; session history; work-order draft view.
+- **Technical considerations:** Reuse prototype UX but replace simulated logic with API calls; develop against the mock server first.
+- **Deliverables:** `frontend/` Next.js app; component tests for key flows.
+- **Acceptance criteria:** All flows work against the mock server, then against the real backend; safety warnings and citations always visible when present.
+- **Dependencies:** M06.2 (mock server); M06.4 for real integration.
+- **Priority:** High · **Owner:** M3 · **Sprint:** S1–S2 · **Label:** `implementation`
+
+### M06.7 · AMA-51 — Integrate AI modules end-to-end
+- **Objective:** Replace mocks with real OCR, retrieval/RAG, agent and Safety Gate.
+- **Scope:** Wiring; configuration; end-to-end tests for the main sequence diagrams; failure handling when a module is unavailable.
+- **Deliverables:** Integrated system; E2E test suite.
+- **Acceptance criteria:** All sequence-diagram flows pass E2E tests; degraded modes return contract-defined errors.
+- **Dependencies:** M03.3, M04.5, M04.6, M05.4, M05.6, M06.4, M06.6.
+- **Priority:** High · **Owner:** M3 (+module owners) · **Sprint:** Later · **Label:** `implementation`
+
+### M06.8 · AMA-52 — Implement error handling and basic security
+- **Objective:** Make the application robust and safe for a demo deployment.
+- **Scope:** Input validation; safe image upload (type/size checks, storage outside web root); authentication/permissions appropriate for the demo; structured logging; audit log for diagnoses and safety decisions; secrets management.
+- **Deliverables:** Security checklist in `system-design.md`; tests for validation and upload handling.
+- **Acceptance criteria:** Checklist items implemented or explicitly deferred with reason; malicious/oversized upload tests pass.
+- **Dependencies:** M06.4.
+- **Priority:** Medium · **Owner:** M3 · **Sprint:** Later · **Label:** `implementation`
+
+---
+
+## Epic AMA-8 — Testing & AI Evaluation (M07)
+
+**Epic objective:** Demonstrate correctness and academic value with reproducible experiments against clear baselines.
+**Design docs:** `docs/05-evaluation/evaluation-plan.md`.
+**Owner role:** ALL (each experiment owned by the module owner).
+**Rule:** no invented numbers; every reported result is reproducible from committed config + frozen test split.
+
+### M07.1 · AMA-19 — Define evaluation protocol
+- **Objective:** Fix baselines, metrics, datasets and methodology before optimisation.
+- **Scope:** Research questions; per-module baselines and metrics (OCR: exact match, CER, model-ID accuracy; retrieval: Recall@k, MRR, nDCG; RAG: citation correctness, groundedness; agent: task success, turns, correct escalation; safety: hazard recall, false-block rate); dataset sizes and splits; annotation rules; use of LLM-as-judge (only with human-validated agreement); statistical reporting.
+- **Deliverables:** `docs/05-evaluation/evaluation-plan.md`.
+- **Acceptance criteria:** Every experiment M07.2–M07.8 has baseline, metric, dataset and procedure defined; reviewed by all members.
+- **Dependencies:** M08.1.
+- **Priority:** Highest · **Owner:** ALL (lead: M1) · **Sprint:** S0 · **Label:** `docs`
+
+### M07.2 · AMA-53 — OCR and vision evaluation
+- **Objective:** Compare pretrained OCR/VLM approaches on the OCR test set.
+- **Deliverables:** Result table, error examples, recommendation; fine-tuning decision with justification.
+- **Acceptance criteria:** Run reproducible via the harness; results on frozen test split.
+- **Dependencies:** M03.3, M03.4, M01.5, M07.9.
+- **Priority:** High · **Owner:** M2 · **Sprint:** Later · **Label:** `experiment`
+
+### M07.3 · AMA-48 — Retrieval evaluation
+- **Objective:** Compare BM25, dense, hybrid and reranking (and chunking strategies) with/without metadata filtering.
+- **Deliverables:** Result tables; chosen default configuration.
+- **Acceptance criteria:** Reproducible; dev used for selection, test reported once.
+- **Dependencies:** M04.3, M01.5, M07.9.
+- **Priority:** High · **Owner:** M1 · **Sprint:** S2–Later · **Label:** `experiment`
+
+### M07.4 · AMA-54 — RAG answer evaluation
+- **Objective:** Compare LLM-only vs RAG answers for groundedness and citation correctness where methodologically appropriate.
+- **Deliverables:** Result table; human-validated sample for any automatic judge.
+- **Acceptance criteria:** Judge agreement with humans reported; reproducible with cached LLM responses.
+- **Dependencies:** M04.5, M04.6, M07.9.
+- **Priority:** High · **Owner:** M1 · **Sprint:** Later · **Label:** `experiment`
+
+### M07.5 · AMA-55 — Agent evaluation
+- **Objective:** Compare a basic RAG chatbot against the FSM-controlled diagnostic agent on diagnostic scenarios.
+- **Deliverables:** Result table (success, turns, correct escalation, unsupported claims); failure examples.
+- **Acceptance criteria:** Same scenarios, same LLM, same retrieval for both systems; reproducible.
+- **Dependencies:** M05.7, M04.5, M01.5, M07.9.
+- **Priority:** High · **Owner:** M2 · **Sprint:** Later · **Label:** `experiment`
+
+### M07.6 · AMA-56 — Safety evaluation
+- **Objective:** Test hazardous, ambiguous and insufficient-evidence scenarios.
+- **Deliverables:** Safety test report: hazard recall, false-block rate, output-validator catches; list of residual risks.
+- **Acceptance criteria:** All safety benchmark scenarios executed; any missed hazard has an issue/bug created.
+- **Dependencies:** M05.4, M01.5.
+- **Priority:** Highest · **Owner:** M2 (+independent reviewer from M1/M3) · **Sprint:** Later · **Label:** `experiment`
+
+### M07.7 · AMA-57 — End-to-end system evaluation
+- **Objective:** Evaluate integration, latency, failure modes, correctness and usability.
+- **Deliverables:** E2E report (latency per stage, failure-mode tests, small usability study protocol and results).
+- **Acceptance criteria:** Measurements reproducible on the demo environment; usability method documented.
+- **Dependencies:** M06.7.
+- **Priority:** Medium · **Owner:** M3 · **Sprint:** Later · **Label:** `experiment`
+
+### M07.8 · AMA-58 — Ablation and error analysis
+- **Objective:** Quantify the contribution of OCR, metadata filtering, reranking, FSM and Safety Gate.
+- **Deliverables:** Ablation table; categorised error analysis; limitations section input for the report.
+- **Acceptance criteria:** Each ablation changes one component at a time; errors categorised with examples.
+- **Dependencies:** M07.2–M07.7.
+- **Priority:** Medium · **Owner:** ALL · **Sprint:** Later · **Label:** `experiment`
+
+### M07.9 · AMA-30 — Build reproducible evaluation harness
+- **Objective:** One runner for all experiments so results are comparable and reproducible.
+- **Scope:** Config-driven runs; dataset loaders for `data/benchmark`; metric implementations; LLM response caching via M06.5; result logging (config hash, model versions, dataset checksum) to `eval/results/`.
+- **Deliverables:** `eval/` package; README with run commands.
+- **Acceptance criteria:** A sample experiment reruns with identical results from cache; metrics have unit tests.
+- **Dependencies:** M07.1, M08.2.
+- **Priority:** High · **Owner:** M1 (+M2) · **Sprint:** S1 · **Label:** `implementation`
+
+---
+
+## Epic AMA-9 — Infrastructure, Deployment & Documentation (M08)
+
+**Epic objective:** Professional, reproducible development workflow and academic delivery.
+**Design docs:** `README.md`, `CONTRIBUTING.md`, `docs/01-product/requirements.md`, `docs/adr/`.
+**Owner role:** M3 (infra), ALL (requirements, report).
+
+### M08.1 · AMA-20 — Write requirements and MVP scope (PRD/SRS)
+- **Objective:** Agree on what the MVP does and does not do.
+- **Scope:** Problem statement; users/personas; functional requirements (as user stories or numbered FRs); non-functional requirements (safety, latency, privacy, reproducibility); MVP device coverage (from M01.1); out-of-scope list; assumptions and risks.
+- **Deliverables:** `docs/01-product/requirements.md`.
+- **Acceptance criteria:** Every Epic maps to ≥1 requirement; MVP and out-of-scope explicitly listed; approved by all three members.
+- **Dependencies:** None (first task).
+- **Priority:** Highest · **Owner:** ALL (lead: team leader) · **Sprint:** S0 · **Label:** `docs`
+
+### M08.2 · AMA-21 — Initialize GitHub monorepo and documentation structure
+- **Objective:** Create the shared repository with agreed structure.
+- **Scope:** Repository (private recommended because of copyrighted manuals); folder layout; `README.md`; `docs/` skeleton with the agreed document list; ADR template; `.gitignore`, `.editorconfig`, licence decision; issue/PR templates.
+- **Deliverables:** Repository with skeleton committed.
+- **Acceptance criteria:** All three members can clone and push branches; docs skeleton matches this backlog's document list.
+- **Dependencies:** M06.1 (layout), team decision on org/repo name.
+- **Priority:** Highest · **Owner:** M3 · **Sprint:** S0 · **Label:** `devops`
+
+### M08.3 · AMA-22 — Define Git workflow and Jira integration
+- **Objective:** Safe, traceable collaboration.
+- **Scope:** `CONTRIBUTING.md` (branch naming `feat/AMA-24-short-name`, commit format `AMA-24 feat(scope): message`, PR title `AMA-24 …`, review rules); protected `main` (PR required, ≥1 approval, required CI checks); PR template with Definition of Done checklist; connect GitHub to Jira (GitHub for Jira app) so branches/PRs appear on issues.
+- **Deliverables:** `CONTRIBUTING.md`; branch protection configured; Jira–GitHub link working.
+- **Acceptance criteria:** A test PR with an `AMA-x` key shows up in the Jira issue's Development panel; direct push to `main` is rejected.
+- **Dependencies:** M08.2.
+- **Priority:** Highest · **Owner:** M3 · **Sprint:** S0 · **Label:** `devops`
+
+### M08.4 · AMA-31 — Set up development environment
+- **Objective:** Anyone can run the full stack locally with one command.
+- **Scope:** Docker Compose (PostgreSQL + pgvector, backend, frontend); `.env.example`; seed script; developer setup guide.
+- **Deliverables:** `infra/docker-compose.yml`; setup section in `README.md`.
+- **Acceptance criteria:** A member who did not write it can start the stack from a clean clone by following the README.
+- **Dependencies:** M08.2.
+- **Priority:** High · **Owner:** M3 · **Sprint:** S1 · **Label:** `devops`
+
+### M08.5 · AMA-32 — Configure CI
+- **Objective:** Automated checks before merge.
+- **Scope:** GitHub Actions: formatting and linting (Python + TypeScript), unit tests, schema validation of `contracts/` and datasets, OpenAPI lint, secret scanning/dependency audit.
+- **Deliverables:** `.github/workflows/ci.yml`; required checks enabled on `main`.
+- **Acceptance criteria:** CI runs on every PR; a deliberately failing test blocks merge.
+- **Dependencies:** M08.2, M08.3.
+- **Priority:** High · **Owner:** M3 · **Sprint:** S1 · **Label:** `devops`
+
+### M08.6 · AMA-59 — Prepare staging/demo deployment
+- **Objective:** A stable environment for demo and evaluation.
+- **Scope:** Deployment target appropriate for an academic project (single VM or free/cheap PaaS); Docker Compose based deployment; secrets; backup of demo data; deployment guide.
+- **Deliverables:** Deployment config in `infra/`; deployment guide.
+- **Acceptance criteria:** Demo environment reachable and reproducible from the guide.
+- **Dependencies:** M06.7, M08.4.
+- **Priority:** Medium · **Owner:** M3 · **Sprint:** Later · **Label:** `devops`
+
+### M08.7 · AMA-60 — Prepare academic report and final demo
+- **Objective:** Deliver the final report, presentation and reproducibility package.
+- **Scope:** System overview, methodology, experiments (from M07), limitations, future work; demo script and backup recording; reproducibility instructions; final consolidation of technical docs.
+- **Deliverables:** Final report; slides; demo script/video; reproducibility checklist.
+- **Acceptance criteria:** Every reported number traces to `eval/results/`; demo runs from the documented setup.
+- **Dependencies:** M07.8, M08.6.
+- **Priority:** High · **Owner:** ALL · **Sprint:** Later · **Label:** `docs`
+
+---
+
+## Summary
+
+| Epic | Tasks | Highest | S0 tasks |
+|---|---|---|---|
+| AMA-2 Data Collection & Dataset | 5 | 2 | M01.1, M01.3 |
+| AMA-3 Knowledge Base Engineering | 5 | 0 | — |
+| AMA-4 OCR & Image Understanding | 4 | 1 | M03.2 |
+| AMA-5 RAG System | 6 | 1 | M04.1 |
+| AMA-6 AI Diagnostic Agent & Safety | 7 | 2 | M05.2, M05.3 |
+| AMA-7 Backend & Frontend Application | 8 | 3 | M06.1, M06.2, M06.3 |
+| AMA-8 Testing & AI Evaluation | 9 | 2 | M07.1 |
+| AMA-9 Infrastructure, Deployment & Documentation | 7 | 3 | M08.1, M08.2, M08.3 |
+| **Total** | **51** | | **13** |

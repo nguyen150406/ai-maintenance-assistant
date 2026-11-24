@@ -1,0 +1,44 @@
+# Secrets & local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+npm-debug.log*
+.pnpm-store/
+
+# Data (raw manuals may be copyrighted; large artifacts stay out of git)
+data/raw/
+data/interim/
+data/processed/
+eval/cache/
+*.parquet
+*.npy
+models/
+checkpoints/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
