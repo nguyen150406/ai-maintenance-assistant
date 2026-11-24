@@ -6,7 +6,8 @@ Each document has one owner task in Jira. Create the file when the task starts; 
 |---|---|---|
 | `00-planning/backlog.md` | Backlog with Jira keys | — |
 | `00-planning/sprint-0-and-dependencies.md` | Sprint 0 plan, dependency map | — |
-| `01-product/requirements.md` | PRD/SRS, MVP scope, device coverage | AMA-20, AMA-10 |
+| `01-product/requirements.md` | PRD/SRS, MVP scope | AMA-20 |
+| `01-product/device-coverage.md` | MVP device categories, brands, models | AMA-10 |
 | `02-architecture/system-design.md` | Components, boundaries, security checklist | AMA-16 |
 | `02-architecture/sequence-diagrams.md` | Main runtime flows | AMA-16 |
 | `02-architecture/database-erd.md` | ERD and table definitions | AMA-18 |
