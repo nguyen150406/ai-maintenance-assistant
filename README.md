@@ -27,7 +27,7 @@ The layout is a proposal that will be confirmed by the architecture task (AMA-16
 
 ## Project management
 
-- Jira project **AMA**: Epics AMA-2 … AMA-9, Tasks AMA-10 … AMA-60.
+- Jira project **AMA**: Epics AMA-2 … AMA-9, Tasks AMA-10 … AMA-67. The backlog is focused on Information Retrieval (retrieval pipeline, interactive retrieval, IR evaluation).
 - Backlog and Sprint 0 plan: [`docs/00-planning/`](docs/00-planning/).
 - Every branch, commit and PR references a Jira key — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
