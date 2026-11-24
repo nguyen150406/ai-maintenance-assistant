@@ -30,6 +30,18 @@ Scopes: `ocr`, `kb`, `retrieval`, `rag`, `agent`, `safety`, `llm`, `api`, `web`,
 
 The Jira key must appear in the branch name **and** the PR title so GitHub activity shows up in the Jira issue's Development panel.
 
+## Jira ↔ GitHub automation
+
+The repository is connected to Jira through the *GitHub for Atlassian* app. Planned Jira automation rules:
+
+| GitHub event | Jira condition | Jira action |
+|---|---|---|
+| Branch created with `AMA-<n>` | Issue is **To Do** | Move to **In Progress** |
+| Pull request opened | Issue is **In Progress** | Move to **In Review** |
+| Pull request merged | Issue is **In Review** | Add a comment; issue stays **In Review** |
+
+Merging does **not** move an issue to Done. The Task owner moves it to **Done** after checking the Definition of Done (integration tests, evaluation results, docs).
+
 ## Rules
 
 - Never push directly to `main`.
