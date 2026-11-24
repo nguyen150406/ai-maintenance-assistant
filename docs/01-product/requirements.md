@@ -13,6 +13,20 @@
 |---|---|
 | > TODO | > TODO (e.g. no LLM fine-tuning, no multi-agent system, no mobile app) |
 
+## 2a. Research focus and research questions
+This is an **Information Retrieval** course project. The academic contribution is the retrieval pipeline, the interactive (agentic) retrieval loop and their IR-style evaluation. OCR, UI and deployment support the demo but are kept lean.
+
+| RQ | Question | Compared systems | Main metrics |
+|---|---|---|---|
+| RQ1 | Is lexical, dense or hybrid retrieval best for Vietnamese queries over technical manuals? | BM25 / TF-IDF vs dense vs hybrid (RRF) | nDCG@10, Recall@k, MRR, MAP |
+| RQ2 | How much does query understanding help? | with / without metadata filtering, query rewriting, cross-lingual handling | nDCG@10, Recall@k |
+| RQ3 | Does cross-encoder reranking improve early precision? | with / without reranker | nDCG@10, MRR, P@5, latency |
+| RQ4 | How does chunking affect error-code queries? | fixed-size vs section-based vs error-table-preserving | Recall@k, nDCG@10 |
+| RQ5 | Does interactive (clarifying, corrective) retrieval beat single-shot RAG? | single-shot RAG vs FSM-controlled interactive agent | task success, turns, nDCG@10 of final retrieval |
+| RQ6 | Are answers grounded, correctly cited, and do they abstain when evidence is missing? | RAG variants | groundedness, citation precision/recall, abstention accuracy |
+
+> TODO: confirm or trim the RQs with the team. Comparisons use paired significance tests (see the evaluation plan, AMA-19, and the test collection, AMA-62).
+
 ## 3. Users and personas
 > TODO: 2–3 personas (e.g. home user, technician) with their main need.
 
