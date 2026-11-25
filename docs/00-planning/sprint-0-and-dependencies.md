@@ -81,7 +81,7 @@ Sprint 0 produces documents, contracts and repo setup only — **no OCR/RAG/Agen
 | # | Task | Owner | Why in Sprint 0 | Output |
 |---|---|---|---|---|
 | 1 | M08.1 Requirements & MVP scope | ALL (leader) | Everything else depends on scope | `docs/01-product/requirements.md` |
-| 2 | M01.1 MVP device coverage | M1 | Drives data collection — the critical path | Coverage section in requirements |
+| 2 | M01.1 MVP device coverage | M1 | Drives data collection and the retrieval corpus — the critical path | `docs/01-product/device-coverage.md` |
 | 3 | M01.3 Data & domain schema | M1 | Shared identifiers for OCR, RAG, ERD | Schema section + `contracts/schemas/` |
 | 4 | M04.1 RAG design & retrieval contract | M1 | Agent and backend need the retrieval contract to mock | `rag-design.md` + fixtures |
 | 5 | M03.2 OCR pipeline & contract | M2 | API upload flow and agent need OCR output shape | `ocr-design.md` + fixtures |
@@ -94,7 +94,8 @@ Sprint 0 produces documents, contracts and repo setup only — **no OCR/RAG/Agen
 | 12 | M08.3 Git workflow & Jira integration | M3 | Must exist before any code PR | `CONTRIBUTING.md`, branch protection |
 | 13 | M07.1 Evaluation protocol | ALL (lead M1) | Baselines/metrics must be fixed before optimisation; drives benchmark collection | `evaluation-plan.md` |
 
-**Load balance:** M1 = 3 + co-lead M07.1 · M2 = 3 · M3 = 5 (M08.2/M08.3 are small) · ALL = M08.1.
+**Load balance (original proposal):** M1 = 3 + co-lead M07.1 · M2 = 3 · M3 = 5 (M08.2/M08.3 are small) · ALL = M08.1.
+**Load balance (Jira Sprint 0):** M1 = AMA-10, AMA-11 + lead AMA-19 · M2 = AMA-14, AMA-15 · M3 = AMA-20 (lead), AMA-16 (+ AMA-21, AMA-22, mostly done) · ALL = AMA-19, review AMA-20.
 
 **Internal order within Sprint 0:**
 1. M08.1 draft + M08.2 repo (first days, so all docs go through PRs).
