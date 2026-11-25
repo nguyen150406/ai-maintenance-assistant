@@ -14,7 +14,8 @@
 - **Labels (proposed):** one work-type label per Task: `design`, `implementation`, `data`, `experiment`, `docs`, `devops`.
 - **Evaluation ownership rule:** all formal experiments live in Epic **AMA-8 (Testing & AI Evaluation)**, so one protocol and one harness are used. Module Epics deliver working components plus unit tests; they do not run separate "evaluate X" tasks. (This replaced M03.5, M04.7 and M05.6 of the *original outline*; planning IDs were renumbered, so the current M04.7 and M05.6 are different Tasks.)
 - **IR focus (v0.2):** this is an Information Retrieval course project. The core is the retrieval pipeline (text processing → lexical / dense → hybrid fusion → reranking → grounded generation), the interactive (agentic) retrieval loop, and IR-style evaluation (test collection with qrels, P@k / Recall@k / MRR / nDCG@k / MAP, significance tests). Each member owns one layer of the pipeline; everyone annotates qrels and joins the team retrieval spike (M04.11). OCR, security, usability and deployment are kept lean.
-- **Research questions:** RQ1 lexical vs dense vs hybrid · RQ2 query understanding · RQ3 cross-encoder reranking · RQ4 chunking for error-code queries · RQ5 interactive vs single-shot retrieval · RQ6 groundedness, citations, abstention. Defined in M07.1.
+- **Research questions:** RQ1 lexical vs dense vs hybrid · RQ2 query understanding · RQ3 cross-encoder reranking · RQ4 chunking for error-code and symptom queries · RQ5 interactive vs single-shot retrieval · RQ6 groundedness, citations, abstention · RQ7 multi-source corpus vs manuals only. Defined in M07.1.
+- **Knowledge sources (v0.2):** diagnosis must work from free-text symptom descriptions, not only error codes. The corpus is multi-source: official manuals, official support articles (VI/EN), iFixit guides (CC BY-NC-SA), selected reputable web articles and team-curated repair cards (M01.4), each tagged with source_type and trust_level. Forums are used only as inspiration for test queries. **YouTube repair videos: pending team decision** (schema keeps room for a video_segment source type).
 - **Learning rules:** PRs in the retrieval pipeline are reviewed by a member who does not own that layer; each weekly meeting has a 15-minute tech share on one layer.
 - **Architecture default:** modular monolith — one FastAPI backend whose AI modules (`ocr`, `kb`, `retrieval`, `agent`, `safety`, `llm`) are Python packages behind typed interfaces; one Next.js frontend; one PostgreSQL + pgvector database. No microservices, no Kubernetes, no multi-agent orchestration.
 - **LLM:** provider-agnostic adapter; Groq is the initial baseline candidate (not final). Embeddings are planned to run locally (assumption to verify: Groq does not offer an embeddings API).
@@ -42,40 +43,40 @@ ai-maintenance-assistant/
 **Owner role:** M1.
 
 ### M01.1 · AMA-10 — Define MVP device coverage and selection criteria
-- **Objective:** Decide which device categories, brands and models the MVP supports, based on evidence of document availability.
-- **Scope:** Candidate categories list; selection criteria (document availability, error-code richness, safety risk level, team access to real devices for photos, language); scoring of candidates; final MVP set; explicit list of unsupported categories and future expansion path.
-- **Technical considerations:** Prefer 2–3 categories × 2–3 brands so the system is genuinely multi-brand without exploding data work. Avoid high-hazard categories (gas appliances, industrial machinery) as primary MVP targets; they can appear as escalation-only test cases. The Samsung 5C washing-machine scenario is one example case, not the scope.
-- **Deliverables:** "MVP Device Coverage" section in `docs/01-product/requirements.md`; candidate scoring table.
-- **Acceptance criteria:** Final MVP set lists category, brands and representative models; each choice is justified with at least one confirmed official document source; unsupported categories are listed; team review completed.
+- **Objective:** Decide which device categories, brands and models the MVP supports, based on the availability of symptom-based troubleshooting knowledge — not only error codes, because many devices show no error code.
+- **Scope:** Long list of household electrical appliances; three-tier coverage: **Tier 1** core (3–4 categories, 2–3 brands × 3–5 models, deep sources), **Tier 2** broad (1–2 brands × 1–3 models, adds corpus breadth and symptom queries), **Tier 3** safety/out-of-scope test cases only (e.g. mains wiring, circuit breakers, gas appliances, opening microwave/TV casings). Selection criteria: availability of symptom → cause → fix content (manual troubleshooting tables, official support articles incl. Vietnamese, iFixit guides, reputable web articles); error codes as a bonus, not a requirement; safety risk; team access to real devices; market relevance in Vietnam. Scoring of candidates; final tiered set; explicit unsupported list.
+- **Technical considerations:** Diagnosis must work from free-text symptom descriptions, so symptom-based content is the main criterion. Gas appliances and industrial machinery are out of scope (escalation-only test cases). YouTube repair videos are **pending a team decision**: note whether good videos exist per category, but do not count them in the score yet. The Samsung 5C washing-machine scenario is one example case, not the scope.
+- **Deliverables:** `docs/01-product/device-coverage.md` (candidate list, scoring table, tiered final selection, unsupported list); 2–3 line summary in `requirements.md`.
+- **Acceptance criteria:** Final set lists tier, category, brands and representative models; every Tier 1/Tier 2 choice has at least one confirmed official source link and at least one symptom-based source link; unsupported categories are listed; team review completed.
 - **Dependencies:** M08.1 (in progress in parallel).
 - **Priority:** Highest · **Owner:** M1 (team review) · **Sprint:** S0 · **Label:** `design`
 
 ### M01.2 · AMA-23 — Build source registry and collect technical documentation
-- **Objective:** Collect official manuals, troubleshooting guides and error-code documentation for the MVP devices with full provenance.
-- **Scope:** Source registry; collection of user manuals, troubleshooting guides, error-code tables, maintenance docs; per-source metadata; download/collection scripts where possible.
-- **Technical considerations:** Manufacturer manuals are usually copyrighted — keep raw files out of a public repository (private storage or private repo; commit only metadata, checksums and download scripts). Record document language (EN/VI), version/revision, publication date and model compatibility exactly as stated in the document.
-- **Deliverables:** `data/registry/sources.csv` (source_id, url, brand, category, models_covered, doc_type, version, language, license/terms, retrieved_at, sha256); raw document store; collection README.
-- **Acceptance criteria:** Every MVP model has ≥1 official troubleshooting/error-code source; every file in the store has a registry row with checksum; no unattributed documents; registry validated by a script (required columns non-empty).
+- **Objective:** Collect multi-source troubleshooting knowledge for the MVP devices with full provenance.
+- **Scope:** Source registry; official manuals (troubleshooting tables, error codes, maintenance); official support/FAQ articles (Vietnamese and English); iFixit guides; selected reputable Vietnamese troubleshooting articles; per-source metadata; collection scripts where possible. Forums are not part of the corpus (only used as inspiration for test queries). YouTube videos are not collected until the team decides.
+- **Technical considerations:** Manufacturer manuals and web articles are copyrighted — keep raw files out of the repository (`data/raw/` is git-ignored); commit only metadata, checksums and scripts; never redistribute. iFixit content is CC BY-NC-SA — keep attribution. Record source_type, trust_level, language (EN/VI), version/revision, publication date and model compatibility exactly as stated in the source.
+- **Deliverables:** `data/registry/sources.csv` (source_id, url, source_type, trust_level, brand, category, models_covered, doc_type, version, language, license/terms, retrieved_at, sha256); raw document store; collection README.
+- **Acceptance criteria:** Every MVP model has at least one official source; every Tier 1 category has symptom-based sources covering the common symptoms listed in M01.4; every file in the store has a registry row with checksum; no unattributed documents; registry validated by a script (required columns non-empty).
 - **Dependencies:** M01.1.
 - **Priority:** High · **Owner:** M1 · **Sprint:** S1 · **Label:** `data`
 
 ### M01.3 · AMA-11 — Design dataset and domain schema
 - **Objective:** Define normalized structures for device and diagnostic knowledge that all modules share.
-- **Scope:** Entities and fields for device category, brand, model, model variant, error code, symptom, fault hypothesis, troubleshooting procedure/step, safety level, evidence reference (document_id, page/section, chunk_id); identifiers and naming rules; JSON Schema definitions.
-- **Technical considerations:** Must stay consistent with the application ERD (M06.3) — agree on shared identifiers (e.g. `model_id`, `document_id`). Error codes are brand/model-scoped (same code means different faults across brands). Every fault/procedure must reference evidence.
-- **Deliverables:** Data schema section in `docs/04-ai/data-knowledge-base.md`; `contracts/schemas/*.json` (JSON Schema); 3–5 example records including the Samsung 5C case.
+- **Scope:** Entities and fields for device category, brand, model, model variant, error code (optional), **symptom** (normalised vocabulary with Vietnamese/English synonyms), **cause / fault hypothesis**, **fix / troubleshooting procedure and steps** (user-level vs technician-only), safety level and hazard tags, **source** (source_type: manual, official_support_article, ifixit_guide, web_article, curated_repair_card; trust_level; language; licence/terms), evidence reference (document_id, page/section, chunk_id); identifiers and naming rules; JSON Schema definitions.
+- **Technical considerations:** Must stay consistent with the application ERD (M06.3) — agree on shared identifiers (e.g. `model_id`, `document_id`). Error codes are brand/model-scoped and optional: many devices are diagnosed from symptoms only. Every cause/fix must reference evidence from at least one source. Keep the source model extensible for a future video_segment type (video_id, start/end seconds) — reserved until the team decides on YouTube sources. Chunk and document IDs must be stable because qrels (M07.10) reference them.
+- **Deliverables:** Data schema section in `docs/04-ai/data-knowledge-base.md`; `contracts/schemas/*.json` (JSON Schema); 3–5 example records including one error-code case (Samsung 5C) and at least two symptom-only cases.
 - **Acceptance criteria:** Example records validate against the schemas; schema reviewed by M2 (OCR/Agent consumer) and M3 (ERD owner); no conflicting identifiers with the ERD.
 - **Dependencies:** M01.1 (draft can start in parallel).
 - **Priority:** Highest · **Owner:** M1 · **Sprint:** S0 · **Label:** `design`
 
-### M01.4 · AMA-33 — Build diagnostic case dataset
-- **Objective:** Create representative, evidence-backed troubleshooting cases used for development and agent scenarios.
-- **Scope:** Cases per MVP device: input (error code and/or symptom description, optional image), expected fault hypotheses, expected questions/steps, expected safety decision, evidence references.
-- **Technical considerations:** Ground truth comes from manuals, not LLM output. LLMs may help draft paraphrased user questions, but every label is checked against the cited document by a second person. Include Vietnamese and English user phrasings.
-- **Deliverables:** `data/cases/*.jsonl` validated against the case schema; dataset card (size, coverage, creation process, known gaps).
-- **Acceptance criteria:** Each case has ≥1 evidence reference resolvable in the registry; every case reviewed by a second member; schema validation passes in CI.
+### M01.4 · AMA-33 — Build symptom-based repair cards and diagnostic case dataset
+- **Objective:** Build curated, evidence-backed repair knowledge cards (symptom → causes → user-level fix steps → when to call a technician) and diagnostic cases for development and agent scenarios.
+- **Scope:** Per Tier 1 category: list of common symptoms, including faults with no error code. Repair cards compiled by the team from multiple sources, each with evidence references, hazard level, and user-level vs technician-only steps; cards are indexed as source_type curated_repair_card. Diagnostic cases: input (symptom description and/or error code, optional image), expected fault hypotheses, expected clarifying questions and steps, expected safety decision, evidence references.
+- **Technical considerations:** Ground truth comes from cited sources, not LLM output. LLMs may help draft paraphrased user questions, but every label is checked against the cited source by a second person. Include Vietnamese and English phrasings. Avoid test leakage: retrieval test queries (M07.10) must not be copied from card text.
+- **Deliverables:** `data/cards/*.jsonl` and `data/cases/*.jsonl` validated against the schemas; dataset card (size, coverage, creation process, known gaps).
+- **Acceptance criteria:** Each card and case has at least one evidence reference resolvable in the registry (cards: two or more sources where available); every item reviewed by a second member; schema validation passes in CI.
 - **Dependencies:** M01.2, M01.3.
-- **Priority:** High · **Owner:** M1 (+M2 review) · **Sprint:** S1–S2 · **Label:** `data`
+- **Priority:** High · **Owner:** ALL (lead: M1; every member writes cards for part of the symptoms) · **Sprint:** S1–S2 · **Label:** `data`
 
 ### M01.5 · AMA-34 — Build evaluation benchmark datasets
 - **Objective:** Produce independently verified benchmark sets for OCR, diagnosis and safety experiments. The retrieval test collection is built separately in M07.10.
@@ -444,7 +445,7 @@ ai-maintenance-assistant/
 
 ### M07.1 · AMA-19 — Define evaluation protocol
 - **Objective:** Fix baselines, metrics, datasets and methodology before optimisation.
-- **Scope:** Research questions RQ1–RQ6 (see Conventions); per-module baselines and metrics (retrieval: P@k, Recall@k, MRR, nDCG@k, MAP; RAG: citation precision/recall, groundedness, abstention; agent: task success, turns, correct escalation; safety: hazard recall, false-block rate; OCR: exact match, CER); IR test collection design (M07.10: query types, pooling, graded relevance, agreement); dataset sizes and splits; annotation rules; use of LLM-as-judge (only with human-validated agreement); statistical significance testing and reporting.
+- **Scope:** Research questions RQ1–RQ7 (see Conventions); per-module baselines and metrics (retrieval: P@k, Recall@k, MRR, nDCG@k, MAP; RAG: citation precision/recall, groundedness, abstention; agent: task success, turns, correct escalation; safety: hazard recall, false-block rate; OCR: exact match, CER); IR test collection design (M07.10: query types, pooling, graded relevance, agreement); dataset sizes and splits; annotation rules; use of LLM-as-judge (only with human-validated agreement); statistical significance testing and reporting.
 - **Deliverables:** `docs/05-evaluation/evaluation-plan.md`.
 - **Acceptance criteria:** Every research question maps to an experiment with baseline, metric, dataset, procedure and significance test; every experiment M07.2–M07.8 is defined; reviewed by all members.
 - **Dependencies:** M08.1.
@@ -458,7 +459,7 @@ ai-maintenance-assistant/
 - **Priority:** High · **Owner:** M2 · **Sprint:** Later · **Label:** `experiment`
 
 ### M07.3 · AMA-48 — Retrieval evaluation
-- **Objective:** Answer RQ1–RQ4: compare BM25/TF-IDF, dense, hybrid and reranking, chunking strategies and query-understanding components, with significance tests.
+- **Objective:** Answer RQ1–RQ4 and RQ7: compare BM25/TF-IDF, dense, hybrid and reranking, chunking strategies, query-understanding components and source types (multi-source vs manuals only), with significance tests.
 - **Deliverables:** Result tables; chosen default configuration.
 - **Acceptance criteria:** Reproducible; dev used for selection, test reported once.
 - **Dependencies:** M04.3, M04.8, M07.10, M07.9.
@@ -508,8 +509,8 @@ ai-maintenance-assistant/
 - **Priority:** High · **Owner:** M1 (+M2) · **Sprint:** S1 · **Label:** `implementation`
 
 ### M07.10 · AMA-62 — Build IR test collection (queries, pooling, qrels, inter-annotator agreement)
-- **Objective:** Build a standard IR test collection (Cranfield style) for the retrieval research questions RQ1–RQ4.
-- **Scope:** Query set (size fixed in M07.1) written in realistic user phrasing: Vietnamese and English, error-code, symptom, how-to, model-specific and ambiguous queries, each tagged with type, language and device. Judgment pools built from the top-k of several systems (BM25, dense, hybrid; pool extended when new systems are added). Graded relevance (0/1/2) annotation guideline. Double annotation on a subset, inter-annotator agreement (Cohen's kappa) and adjudication. Qrels in TREC format. Dev/test split.
+- **Objective:** Build a standard IR test collection (Cranfield style) for the retrieval research questions RQ1–RQ4 and RQ7.
+- **Scope:** Query set (size fixed in M07.1) written in realistic user phrasing; **symptom-description queries without error codes are the majority** (share fixed in M07.1); also error-code, how-to, model-specific and ambiguous queries, Vietnamese and English; each tagged with type, has_error_code, language and device. Query ideas may come from real user wording (e.g. forums) but queries are written fresh. Judgment pools built from the top-k of several systems over the multi-source corpus (BM25, dense, hybrid; pool extended when new systems or sources are added). Graded relevance (0/1/2) annotation guideline. Double annotation on a subset, inter-annotator agreement (Cohen's kappa) and adjudication. Qrels in TREC format. Dev/test split.
 - **Technical considerations:** The test split is frozen and checksummed before any tuning and is never used for parameter or prompt selection. Chunk IDs must be stable (M02.3/M02.4) or qrels must be mapped to document + section.
 - **Deliverables:** `data/benchmark/retrieval/` (queries.jsonl, qrels in TREC format, dev/test split); annotation guideline; agreement report; dataset card.
 - **Acceptance criteria:** Every member annotated part of the pool; kappa reported on the agreed subset; test split frozen; qrels load in the evaluation harness (M07.9).
