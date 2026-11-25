@@ -31,6 +31,10 @@ The layout is a proposal that will be confirmed by the architecture task (AMA-16
 - Backlog and Sprint 0 plan: [`docs/00-planning/`](docs/00-planning/).
 - Every branch, commit and PR references a Jira key — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Licence
+
+No open-source licence: private repository, all rights reserved by the project team. Revisit before making the repository public. Third-party manuals are not redistributed (`data/raw/` is git-ignored).
+
 ## Getting started
 
 Developer setup (Docker Compose) will be added by AMA-31.
