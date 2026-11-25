@@ -21,9 +21,12 @@ This is an **Information Retrieval** course project. The academic contribution i
 | RQ1 | Is lexical, dense or hybrid retrieval best for Vietnamese queries over technical manuals? | BM25 / TF-IDF vs dense vs hybrid (RRF) | nDCG@10, Recall@k, MRR, MAP |
 | RQ2 | How much does query understanding help? | with / without metadata filtering, query rewriting, cross-lingual handling | nDCG@10, Recall@k |
 | RQ3 | Does cross-encoder reranking improve early precision? | with / without reranker | nDCG@10, MRR, P@5, latency |
-| RQ4 | How does chunking affect error-code queries? | fixed-size vs section-based vs error-table-preserving | Recall@k, nDCG@10 |
+| RQ4 | How does chunking affect error-code and symptom queries? | fixed-size vs section-based vs error-table-preserving | Recall@k, nDCG@10 |
 | RQ5 | Does interactive (clarifying, corrective) retrieval beat single-shot RAG? | single-shot RAG vs FSM-controlled interactive agent | task success, turns, nDCG@10 of final retrieval |
 | RQ6 | Are answers grounded, correctly cited, and do they abstain when evidence is missing? | RAG variants | groundedness, citation precision/recall, abstention accuracy |
+| RQ7 | Does a multi-source corpus (manuals + official support articles + iFixit + curated repair cards) retrieve better than manuals only, especially for symptom queries without error codes? | manuals only vs multi-source (YouTube videos only if approved) | nDCG@10, Recall@k on symptom queries |
+
+**Diagnosis is symptom-first:** many devices show no error code, so the system must work from the user's free-text description. Knowledge comes from multiple sources (see AMA-10, AMA-23, AMA-33); YouTube videos are pending a team decision.
 
 > TODO: confirm or trim the RQs with the team. Comparisons use paired significance tests (see the evaluation plan, AMA-19, and the test collection, AMA-62).
 
