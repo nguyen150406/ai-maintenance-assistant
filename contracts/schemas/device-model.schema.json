@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/device-model.schema.json",
+  "title": "Device model",
+  "type": "object",
+  "properties": {
+    "model_id": {
+      "$ref": "common.schema.json#/$defs/modelId",
+      "description": "brand_id + ':' + model_code lower-cased, spaces removed, regional suffix after '/' removed."
+    },
+    "brand_id": {
+      "$ref": "common.schema.json#/$defs/brandId"
+    },
+    "category_id": {
+      "$ref": "common.schema.json#/$defs/categoryId"
+    },
+    "model_code": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Base code as printed by the manufacturer, without regional suffix."
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "description": "Full regional codes, e.g. WW90T554DAW/SV."
+    },
+    "markets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "uniqueItems": true
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "model_id",
+    "brand_id",
+    "category_id",
+    "model_code"
+  ],
+  "additionalProperties": false
+}

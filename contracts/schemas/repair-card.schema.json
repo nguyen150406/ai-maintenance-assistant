@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/repair-card.schema.json",
+  "title": "Curated repair card (Symptom/Error code -> Causes -> Fix steps)",
+  "type": "object",
+  "properties": {
+    "card_id": {
+      "$ref": "common.schema.json#/$defs/cardId"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "reviewed",
+        "deprecated"
+      ]
+    },
+    "category_id": {
+      "$ref": "common.schema.json#/$defs/categoryId"
+    },
+    "applies_to": {
+      "type": "object",
+      "properties": {
+        "brand_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/brandId"
+          },
+          "uniqueItems": true,
+          "description": "Empty = all brands in the category."
+        },
+        "model_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/modelId"
+          },
+          "uniqueItems": true,
+          "description": "Empty = all models of the listed brands."
+        }
+      },
+      "required": [
+        "brand_ids",
+        "model_ids"
+      ],
+      "additionalProperties": false
+    },
+    "trigger": {
+      "type": "object",
+      "properties": {
+        "symptom_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/symptomId"
+          },
+          "uniqueItems": true
+        },
+        "error_code_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/errorCodeId"
+          },
+          "uniqueItems": true
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "symptom_ids": {
+              "minItems": 1
+            }
+          },
+          "required": [
+            "symptom_ids"
+          ]
+        },
+        {
+          "properties": {
+            "error_code_ids": {
+              "minItems": 1
+            }
+          },
+          "required": [
+            "error_code_ids"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "summary": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "causes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "cause_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "section_id": {
+            "$ref": "common.schema.json#/$defs/sectionId",
+            "description": "card_id#sNNNN; assigned once, never reused or reordered."
+          },
+          "title": {
+            "$ref": "common.schema.json#/$defs/localizedText"
+          },
+          "likelihood": {
+            "enum": [
+              "common",
+              "occasional",
+              "rare"
+            ]
+          },
+          "confirm_by": {
+            "$ref": "common.schema.json#/$defs/localizedText",
+            "description": "What the user can observe to confirm this cause; input for clarifying questions."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "order": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "actor": {
+                  "enum": [
+                    "user",
+                    "technician"
+                  ]
+                },
+                "instruction": {
+                  "$ref": "common.schema.json#/$defs/localizedText"
+                },
+                "safety_level": {
+                  "$ref": "common.schema.json#/$defs/safetyLevel"
+                },
+                "hazards": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/hazard"
+                  },
+                  "uniqueItems": true
+                },
+                "requires_power_off": {
+                  "type": "boolean"
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/evidenceRef"
+                  },
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "order",
+                "actor",
+                "instruction",
+                "safety_level"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "actor": {
+                        "const": "technician"
+                      }
+                    },
+                    "required": [
+                      "actor"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "safety_level": {
+                        "const": "technician_only"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "safety_level": {
+                        "const": "technician_only"
+                      }
+                    },
+                    "required": [
+                      "safety_level"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "actor": {
+                        "const": "technician"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "safety_level": {
+                        "const": "caution"
+                      }
+                    },
+                    "required": [
+                      "safety_level"
+                    ]
+                  },
+                  "then": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "requires_power_off"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "hazards"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/evidenceRef"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          }
+        },
+        "required": [
+          "cause_id",
+          "section_id",
+          "title",
+          "likelihood",
+          "steps",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "escalate_if": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "condition": {
+            "$ref": "common.schema.json#/$defs/localizedText"
+          },
+          "hazard": {
+            "$ref": "common.schema.json#/$defs/hazard"
+          }
+        },
+        "required": [
+          "condition",
+          "hazard"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/memberId"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "reviewed_by": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/memberId"
+      },
+      "uniqueItems": true
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "card_id",
+    "version",
+    "status",
+    "category_id",
+    "applies_to",
+    "trigger",
+    "title",
+    "causes",
+    "authors",
+    "updated"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "reviewed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewed_by"
+        ],
+        "properties": {
+          "reviewed_by": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

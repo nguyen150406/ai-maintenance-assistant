@@ -1,0 +1,165 @@
+{
+  "card_id": "card:washer:samsung-5c",
+  "version": 1,
+  "status": "reviewed",
+  "category_id": "washer",
+  "applies_to": {
+    "brand_ids": [
+      "samsung"
+    ],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "washer.not_draining"
+    ],
+    "error_code_ids": [
+      "samsung:washer:5C"
+    ]
+  },
+  "title": {
+    "vi": "Máy giặt Samsung báo lỗi 5C (không xả được nước)",
+    "en": "Samsung washer shows 5C (drain error)"
+  },
+  "causes": [
+    {
+      "cause_id": "drain_filter_clogged",
+      "section_id": "card:washer:samsung-5c#s0001",
+      "title": {
+        "vi": "Lưới lọc xả bị tắc"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Mở nắp nhỏ ở góc dưới mặt trước thấy nhiều xơ vải, đồng xu hoặc rác"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tắt máy và rút phích điện. Chờ nước trong máy nguội nếu vừa giặt nước nóng."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "hazards": [
+            "hot_surface"
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đặt khăn và chậu dưới nắp lọc, xả nước qua ống xả phụ trước khi tháo lưới lọc."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Vặn lưới lọc ngược chiều kim đồng hồ, làm sạch rác và xơ vải, lắp lại thật chặt."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-ww90t554daw-manual-en",
+              "section_id": "src:samsung-ww90t554daw-manual-en#s0001"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-ww90t554daw-manual-en",
+          "section_id": "src:samsung-ww90t554daw-manual-en#s0001"
+        },
+        {
+          "document_id": "src:samsung-vn-laundry-support",
+          "section_id": "src:samsung-vn-laundry-support#s0001"
+        }
+      ]
+    },
+    {
+      "cause_id": "drain_hose_kinked",
+      "section_id": "card:washer:samsung-5c#s0002",
+      "title": {
+        "vi": "Ống xả bị gập, tắc hoặc đặt quá cao"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Ống xả phía sau máy bị đè, gập hoặc đầu ống cắm sâu vào cống"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kiểm tra ống xả phía sau máy, nắn thẳng chỗ gập và bỏ vật đè lên ống."
+          },
+          "safety_level": "safe"
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đảm bảo đầu ống xả không cao hơn mức nhà sản xuất khuyến nghị và không cắm ngập trong nước."
+          },
+          "safety_level": "safe"
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-ww90t554daw-manual-en",
+          "section_id": "src:samsung-ww90t554daw-manual-en#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "drain_pump_failure",
+      "section_id": "card:washer:samsung-5c#s0003",
+      "title": {
+        "vi": "Bơm xả hỏng"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Đã vệ sinh lưới lọc và kiểm tra ống xả nhưng vẫn báo 5C, không nghe tiếng bơm chạy khi xả"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra và thay bơm xả."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-laundry-support",
+          "section_id": "src:samsung-vn-laundry-support#s0001"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Nước rò ra sàn gần ổ cắm điện"
+      },
+      "hazard": "water_electricity"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [
+    "M2"
+  ],
+  "updated": "2026-11-26"
+}

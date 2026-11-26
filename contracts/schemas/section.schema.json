@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/section.schema.json",
+  "title": "Document section (retrieval and judgement unit)",
+  "description": "Stable unit that qrels and citations point to. Section text of copyrighted sources stays in git-ignored data/processed/; only this metadata is committed.",
+  "type": "object",
+  "properties": {
+    "section_id": {
+      "$ref": "common.schema.json#/$defs/sectionId"
+    },
+    "document_id": {
+      "$ref": "common.schema.json#/$defs/documentId"
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "heading_path": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "page_start": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "page_end": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "section_type": {
+      "enum": [
+        "error_code_table",
+        "troubleshooting",
+        "procedure",
+        "safety",
+        "specification",
+        "usage",
+        "other"
+      ]
+    },
+    "language": {
+      "$ref": "common.schema.json#/$defs/language"
+    },
+    "char_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "text_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "section_id",
+    "document_id",
+    "order",
+    "section_type",
+    "language"
+  ],
+  "additionalProperties": false
+}

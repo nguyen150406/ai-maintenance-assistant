@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/error-code.schema.json",
+  "title": "Error code (brand- and category-scoped, optional)",
+  "type": "object",
+  "properties": {
+    "error_code_id": {
+      "$ref": "common.schema.json#/$defs/errorCodeId",
+      "description": "brand_id:category_id:CODE"
+    },
+    "brand_id": {
+      "$ref": "common.schema.json#/$defs/brandId"
+    },
+    "category_id": {
+      "$ref": "common.schema.json#/$defs/categoryId"
+    },
+    "code": {
+      "$ref": "common.schema.json#/$defs/errorCode"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/errorCode"
+      },
+      "uniqueItems": true,
+      "description": "Other codes for the same fault on other model generations."
+    },
+    "applies_to_models": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/modelId"
+      },
+      "uniqueItems": true,
+      "description": "Empty = all models of this brand and category, as far as the evidence says."
+    },
+    "meaning": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "symptom_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/symptomId"
+      },
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/evidenceRef"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "error_code_id",
+    "brand_id",
+    "category_id",
+    "code",
+    "meaning",
+    "evidence"
+  ],
+  "additionalProperties": false
+}
