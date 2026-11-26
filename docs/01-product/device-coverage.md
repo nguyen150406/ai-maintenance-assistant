@@ -79,6 +79,20 @@ Total = Σ(score × weight) / 5, out of 100. YouTube repair videos are **pending
 
 Representative models (3–5 per Tier 1 brand, 1–3 per Tier 2 brand) are chosen in AMA-23 from the official Vietnamese support pages, using **Vietnamese-market model codes**.
 
+### 5.1 Rollout order
+Tiers describe **depth of investment**, not strictly sequential phases.
+
+| Step | Scope | Work | Purpose |
+|---|---|---|---|
+| 0 (Sprint 0) | Design only | AMA-10, 11, 14, 15, 16, 20 | Agree on scope, schema, FSM, safety policy, architecture. No collection yet |
+| 1 | Tier 1 | Sources (AMA-23), symptom repair cards (AMA-33), test queries and qrels (AMA-62) | Build the end-to-end pipeline and run the core experiments RQ1–RQ4 on enough data |
+| 2 | Tier 2 | A few official docs and articles per category, fewer cards and queries | Check breadth across device types and add evidence for RQ7 (multi-source vs manuals only) |
+| — | Tier 3 | No document collection: safety rules and escalation test cases only, together with AMA-15 | Verify the system refuses or escalates instead of guiding hazardous repairs |
+
+Two constraints from the start:
+- **No Tier 1 hard-coding.** The data schema (AMA-11) and the pipeline are device-agnostic, so adding Tier 2 means adding data, not changing code.
+- **The test collection (AMA-62) is not Tier 1 only.** Most queries target Tier 1, but it also includes some Tier 2 queries and out-of-scope queries to test abstention and escalation.
+
 ## 6. Not supported in MVP (future expansion)
 | Category | Reason | Possible later? |
 |---|---|---|
