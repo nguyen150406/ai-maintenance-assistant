@@ -1,0 +1,138 @@
+{
+  "card_id": "card:television:sound-no-picture",
+  "version": 1,
+  "status": "draft",
+  "category_id": "television",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "television.sound_no_picture"
+    ]
+  },
+  "title": {
+    "vi": "Tivi có tiếng nhưng không có hình",
+    "en": "TV has sound but no picture"
+  },
+  "causes": [
+    {
+      "cause_id": "source_or_cable",
+      "section_id": "card:television:sound-no-picture#s0001",
+      "title": {
+        "vi": "Sai nguồn vào hoặc cáp HDMI lỏng"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Chỉ mất hình khi xem từ đầu thu hoặc thiết bị gắn ngoài, menu tivi vẫn hiện"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Bấm nút Source trên remote để chọn đúng cổng; rút và cắm lại chắc cáp HDMI, thử cổng HDMI khác."
+          },
+          "safety_level": "safe"
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-tv-sound-no-picture",
+          "section_id": "src:fptshop-tv-sound-no-picture#s0001"
+        }
+      ]
+    },
+    {
+      "cause_id": "software_glitch",
+      "section_id": "card:television:sound-no-picture#s0002",
+      "title": {
+        "vi": "Lỗi phần mềm tạm thời"
+      },
+      "likelihood": "common",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích điện tivi khoảng 1 phút rồi cắm lại."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu menu hiện được, chạy chức năng tự chẩn đoán (Device Care) và cập nhật phần mềm."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-device-care",
+              "section_id": "src:samsung-vn-tv-device-care#s0001"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-device-care",
+          "section_id": "src:samsung-vn-tv-device-care#s0001"
+        }
+      ]
+    },
+    {
+      "cause_id": "backlight_failure",
+      "section_id": "card:television:sound-no-picture#s0003",
+      "title": {
+        "vi": "Hỏng đèn nền màn hình"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Rọi đèn pin sát màn hình thấy hình ảnh mờ phía sau"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rọi đèn pin sát màn hình khi tivi đang bật để kiểm tra hình mờ (chỉ quan sát, không mở vỏ)."
+          },
+          "safety_level": "safe"
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Thay đèn nền hoặc kiểm tra bo nguồn."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-tv-sound-no-picture",
+          "section_id": "src:fptshop-tv-sound-no-picture#s0001"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói hoặc tiếng nổ lách tách từ tivi"
+      },
+      "hazard": "smoke_fire"
+    }
+  ],
+  "authors": [
+    "M3"
+  ],
+  "updated": "2026-11-26"
+}
