@@ -1,6 +1,6 @@
 # MVP Device Coverage
 
-- **Jira:** AMA-10 · **Owner:** Member 1 · **Reviewers:** whole team · **Status:** Proposed — pending team review
+- **Jira:** AMA-10 · **Owner:** Member 1 · **Reviewers:** whole team · **Status:** Accepted by project lead (2026-11-26) — final team review in the PR
 - Kept in its own file (instead of a section of `requirements.md`) so AMA-10 and AMA-20 can be edited in parallel without merge conflicts. `requirements.md` links here.
 - Source check: desk research on 2026-11-25 (web search). Links below were found in search results; representative models still have to be picked from the official Vietnamese support pages (section 6).
 
@@ -61,7 +61,7 @@ Total = Σ(score × weight) / 5, out of 100. YouTube repair videos are **pending
 | Air purifier | 3 | 3 | 2 | 5 | 2 | 3 | **64** |
 | Microwave oven | 3 | 3 | 1 | 1 | 4 | 4 | **53** |
 
-## 5. Final MVP selection (proposed)
+## 5. Final MVP selection
 | Tier | Category | Brands | Allowed guidance |
 |---|---|---|---|
 | **1** | Washing machine | Samsung, LG, Panasonic | User-level: load balance, levelling, shipping bolts, drain filter, inlet hose, error-code reset. Shock absorbers / bearings / board → technician |
@@ -88,7 +88,13 @@ Representative models (3–5 per Tier 1 brand, 1–3 per Tier 2 brand) are chose
 | Air purifier, dehumidifier, dryer, dishwasher | Lower relevance / effort; candidates for Tier 2 later | Yes |
 | Industrial machinery, vehicles | Outside household scope | No |
 
-## 7. Open points for team review
+Tier 1 is limited to four categories to keep collection, repair cards (AMA-33) and per-category test queries (AMA-62, about 25–35 each) deep enough for meaningful analysis. Television takes the 4th slot over robot vacuum because it is more common in Vietnamese households and its user-level boundary is clear (never open the casing). Robot vacuum stays in Tier 2 and can be promoted later if capacity allows.
+
+## 7. Decisions
+| Date | Decision |
+|---|---|
+| 2026-11-26 | Tier 1 = washing machine, air conditioner, refrigerator, television. Robot vacuum in Tier 2. Tier 2 and Tier 3 lists as in section 5. |
+
+## 8. Follow-ups (not blocking AMA-10)
 - Confirm "Access" scores: which member owns which device (for photos and real testing).
-- Television vs robot vacuum for the 4th Tier 1 slot (TV: higher relevance in Vietnam; robot vacuum: safest, good for demo).
-- Check LG VN and Daikin VN official support pages directly.
+- Check LG VN and Daikin VN official support pages directly when building the source registry (AMA-23).
