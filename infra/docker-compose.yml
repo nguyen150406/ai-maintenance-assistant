@@ -1,0 +1,56 @@
+# Local development stack (AMA-31). Run from this folder:  docker compose up --build
+# Profiles: (default) db + backend · mock: OpenAPI mock server for frontend work.
+name: ama
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ama}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ama}
+      POSTGRES_DB: ${POSTGRES_DB:-ama}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ../backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ama}:${POSTGRES_PASSWORD:-ama}@db:5432/${POSTGRES_DB:-ama}
+      WATCHFILES_FORCE_POLLING: "true" # file events do not cross Windows/macOS bind mounts
+    # --reload + bind mount: code edits apply without rebuilding the image.
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    volumes:
+      - ../backend/app:/app/app
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/ready')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  mock-api:
+    profiles: [mock]
+    image: stoplight/prism:5
+    command: ["mock", "-h", "0.0.0.0", "-p", "4010", "--multiprocess=false", "/api/openapi.yaml"]
+    volumes:
+      - ../docs/03-api:/api:ro
+    ports:
+      - "127.0.0.1:${MOCK_API_PORT:-4010}:4010"
+
+volumes:
+  pgdata:
