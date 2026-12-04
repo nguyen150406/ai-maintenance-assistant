@@ -1,0 +1,6 @@
+# Redocly lint rules for docs/03-api/openapi.yaml (used by CI, AMA-32).
+extends:
+  - recommended
+rules:
+  info-license: off # private repository, all rights reserved (AMA-21)
+  info-license-url: off
