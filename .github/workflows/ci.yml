@@ -6,7 +6,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, "ci/**"] # ci/** runs CI on a scratch branch without opening a PR
+    branches: [main, "scratch/**"] # scratch/** runs CI on a throwaway branch without opening a PR
   workflow_dispatch:
 
 permissions:

@@ -40,7 +40,7 @@ The Jira key must appear in the branch name **and** the PR title so GitHub activ
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request, on pushes to `main`, and on pushes to `ci/**` scratch branches (CI without opening a PR).
+`.github/workflows/ci.yml` runs on every pull request, on pushes to `main`, and on pushes to `scratch/**` throwaway branches (CI without opening a PR).
 
 | Job | Checks | Runs when |
 |---|---|---|
