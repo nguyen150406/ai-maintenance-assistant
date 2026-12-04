@@ -25,7 +25,9 @@ servers:
     description: Mock server (Prism, `docs/03-api/README.md`)
 tags:
   - name: health
+    description: Liveness and readiness probes.
   - name: auth
+    description: Email + password accounts (FR-12).
   - name: catalog
     description: Read-only device vocabulary from the knowledge base (module `devices`).
   - name: sessions
@@ -637,7 +639,7 @@ components:
             - rate_limited
             - service_unavailable
             - internal_error
-        message: { type: string, description: Vietnamese, safe to show. }
+        message: { type: string, description: "Vietnamese, safe to show." }
         request_id: { type: string }
         details:
           description: Field errors for `validation_error`; otherwise optional context. Never contains stack traces.
@@ -938,12 +940,12 @@ components:
             brand_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
             model_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
             error_code_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
-        raw_text: { type: string, description: Text read from the image, for the correction field. }
+        raw_text: { type: string, description: "Text read from the image, for the correction field." }
     OcrCandidate:
       type: object
       required: [value, display, confidence]
       properties:
-        value: { type: string, description: Normalised KB id (brand_id, model_id or error_code_id). }
+        value: { type: string, description: "Normalised KB id (brand_id, model_id or error_code_id)." }
         display: { type: string, examples: ["5C"] }
         confidence: { type: number, minimum: 0, maximum: 1 }
 
