@@ -1,0 +1,92 @@
+# CI for every pull request (AMA-32).
+# Jobs for code that is not on the branch yet are skipped; a skipped job counts as passed,
+# so every job can be a required check on main from day one.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, "scratch/**"] # scratch/** runs CI on a throwaway branch without opening a PR
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read # gitleaks lists the PR's commits
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.f.outputs.backend }}
+      contracts: ${{ steps.f.outputs.contracts }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: f
+        run: |
+          echo "backend=$([ -f backend/pyproject.toml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "contracts=$([ -f contracts/validate.py ] || [ -f docs/03-api/openapi.yaml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  backend:
+    name: backend (ruff, pytest, pip-audit)
+    needs: detect
+    if: needs.detect.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      LLM_PROVIDER: mock
+      LLM_CACHE: read_only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked --python 3.11
+      - run: uv run ruff check --output-format=github .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+      - name: Dependency audit
+        run: |
+          uv export --locked --no-hashes --no-emit-project --format requirements-txt -o "$RUNNER_TEMP/req.txt"
+          uvx pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/req.txt"
+
+  contracts:
+    name: contracts (JSON Schemas, fixtures, OpenAPI)
+    needs: detect
+    if: needs.detect.outputs.contracts == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "jsonschema>=4.18" pyyaml
+      - name: Validate data fixtures (AMA-11)
+        if: hashFiles('contracts/validate.py') != ''
+        run: python contracts/validate.py
+      - name: Validate the real dataset
+        if: hashFiles('contracts/validate.py') != '' && hashFiles('data/vocab/*.jsonl') != ''
+        run: python contracts/validate.py --root data
+      - name: Check OpenAPI refs and examples (AMA-17)
+        if: hashFiles('contracts/check_openapi.py') != '' && hashFiles('docs/03-api/openapi.yaml') != ''
+        run: python contracts/check_openapi.py docs/03-api/openapi.yaml
+      - name: Lint OpenAPI
+        if: hashFiles('docs/03-api/openapi.yaml') != ''
+        run: npx --yes @redocly/cli@1 lint --config .github/redocly.yaml docs/03-api/openapi.yaml
+
+  secrets:
+    name: secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
