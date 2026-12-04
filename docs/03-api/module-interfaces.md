@@ -243,6 +243,8 @@ class Message(BaseModel):
     role: Literal["system", "user", "assistant", "tool"]
     content: str
     name: str | None = None
+    tool_call_id: str | None = None     # role "tool": which call this answers
+    tool_calls: list[ToolCall] = []     # role "assistant": calls it made earlier in the loop
 
 class ToolSpec(BaseModel):
     name: str
@@ -274,6 +276,7 @@ Rules (ADR-0005):
 - Cache key = sha256 of `(provider, model, messages, tools, response_format, temperature, max_tokens)`. `LLM_CACHE=read_only` raises `LlmCacheMiss` on a miss, so CI and reported experiments never call the network.
 - Timeouts, retries with backoff and 429 handling are inside the adapter. After the last retry it raises `ModuleUnavailable("llm")`; callers switch to evidence-only mode.
 - `MockLlmClient` answers from a dict keyed by `purpose`, so tests need no cache files.
+- `LLM_PROVIDER=openai_compat` + `LLM_BASE_URL` serves any OpenAI-compatible endpoint (e.g. a local llama-server) without a new class.
 
 ## 9. Fixtures
 
