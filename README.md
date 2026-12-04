@@ -33,4 +33,20 @@ The layout is a proposal that will be confirmed by the architecture task (AMA-16
 
 ## Getting started
 
-Developer setup (Docker Compose) will be added by AMA-31.
+Requirements: Git, Docker Desktop (or Docker Engine with Compose v2). For running tests without Docker: [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone https://github.com/nguyen150406/ai-maintenance-assistant.git
+cd ai-maintenance-assistant/infra
+cp .env.example .env          # optional: defaults work; LLM_PROVIDER=mock needs no key
+docker compose up --build -d
+curl http://localhost:8000/api/v1/health/ready
+# {"status":"ready","index_version":null,"modules":{"db":"ok","llm":"mock"}}
+```
+
+- API docs (Swagger UI): http://localhost:8000/docs
+- Backend tests: `docker compose run --rm backend pytest`, or `cd backend && uv run pytest` without Docker.
+- Mock API for frontend work: `docker compose --profile mock up mock-api` → http://localhost:4010.
+- Port conflicts and other problems: [infra/README.md](infra/README.md#troubleshooting).
+
+To use a real LLM, set `LLM_PROVIDER=groq`, `LLM_MODEL` (pinned id) and `GROQ_API_KEY` in `infra/.env`, then `docker compose up -d` again.

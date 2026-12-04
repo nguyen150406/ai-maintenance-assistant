@@ -1,3 +1,30 @@
 # infra
 
 Docker Compose for local development (AMA-31) and demo deployment config (AMA-59).
+
+| File | Content |
+|---|---|
+| `docker-compose.yml` | `db` (PostgreSQL 16 + pgvector), `backend` (FastAPI, hot reload), `mock-api` (Prism, profile `mock`) |
+| `.env.example` | every variable with a safe default; copy to `.env` (git-ignored) |
+| `db/init/` | SQL run once when the database volume is created (enables `vector`). Tables come from migrations |
+| `../backend/Dockerfile` | backend image, also used for tests |
+
+## Commands (run inside `infra/`)
+
+| Goal | Command |
+|---|---|
+| Start db + backend | `docker compose up --build` (add `-d` to run in the background) |
+| Run the backend tests in the image | `docker compose run --rm backend pytest` |
+| Mock API for frontend work | `docker compose --profile mock up mock-api` → http://localhost:4010 |
+| Open a SQL shell | `docker compose exec db psql -U ama -d ama` |
+| Stop | `docker compose down` |
+| Stop and delete the database | `docker compose down -v` |
+
+Code under `backend/app/` is mounted into the container and reloads on save. Rebuild (`--build`) only after changing `pyproject.toml` / `uv.lock`.
+
+## Troubleshooting
+
+- **`port is already allocated` / `address already in use`:** another program uses the port (often a local PostgreSQL on 5432). Set `DB_PORT=5433` (or `BACKEND_PORT`, `MOCK_API_PORT`) in `infra/.env`. Only the host port changes; containers still talk on 5432.
+- **`/api/v1/health/ready` returns 503:** the database is not up yet or the credentials changed. Credentials apply only when the volume is first created: after changing `POSTGRES_*`, run `docker compose down -v`.
+- **Code changes are not picked up:** the backend uses polling (`WATCHFILES_FORCE_POLLING`); check `docker compose logs -f backend` for a reload line or an import error.
+- **Mock server exits at start:** it needs `docs/03-api/openapi.yaml` from the API-contract task.
