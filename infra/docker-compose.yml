@@ -1,5 +1,5 @@
 # Local development stack (AMA-31). Run from this folder:  docker compose up --build
-# Profiles: (default) db + backend · mock: OpenAPI mock server for frontend work.
+# Profiles: (default) db + backend + frontend · mock: OpenAPI mock server for frontend work.
 name: ama
 
 services:
@@ -48,6 +48,18 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
+
+  frontend:
+    build: ../frontend
+    environment:
+      # The Next.js server proxies /api/v1 to this URL (frontend/next.config.ts).
+      API_URL: ${FRONTEND_API_URL:-http://backend:8000/api/v1}
+      NEXT_PUBLIC_API_MOCK: ${FRONTEND_API_MOCK:-0} # 1 = against the Prism mock (fake session cookie)
+      WATCHPACK_POLLING: "true" # file events do not cross Windows/macOS bind mounts
+    volumes:
+      - ../frontend/src:/repo/frontend/src
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
 
   mock-api:
     profiles: [mock]
