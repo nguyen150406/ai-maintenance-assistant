@@ -77,6 +77,7 @@ def test_diagnosis_until_escalation(api, other):
     summary = api("GET", S + "/escalation-summary", params=sid, expect=200).json()
     assert summary["reason"] == "causes_exhausted"
     assert summary["steps_tried"][0]["outcome"] == "not_resolved"
+    assert "(chưa được)" in summary["text"] and "causes_exhausted" not in summary["text"]
     assert summary["support"]["url"].startswith("https://www.samsung.com")
 
     detail = api("GET", S, params=sid, expect=200).json()

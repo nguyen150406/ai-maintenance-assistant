@@ -28,6 +28,22 @@ from app.modules.sessions.tables import (
 )
 
 NEW_TITLE = "Phiên chẩn đoán mới"
+# The summary text is shown and copied as is, so it is Vietnamese (NFR-03); the JSON keeps the enums.
+REASON_VI = {
+    "causes_exhausted": "đã thử hết các nguyên nhân người dùng tự kiểm tra được",
+    "escalate_if_matched": "có dấu hiệu cần kỹ thuật viên",
+    "technician_only_step": "bước tiếp theo chỉ kỹ thuật viên được làm",
+    "insufficient_evidence": "chưa đủ tài liệu đáng tin cậy",
+    "turn_limit": "quá số lượt trao đổi",
+    "safety_block": "tình huống nguy hiểm",
+    "safety_error": "không kiểm tra được an toàn",
+}
+OUTCOME_VI = {
+    "resolved": "đã khắc phục",
+    "not_resolved": "chưa được",
+    "skipped": "bỏ qua",
+    "unknown": "chưa rõ",
+}
 _IMAGE_TYPES = {b"\xff\xd8\xff": ("image/jpeg", ".jpg"), b"\x89PNG\r\n\x1a\n": ("image/png", ".png")}
 
 
@@ -276,8 +292,8 @@ class SessionsService:
                 f"Thiết bị: {device_text}",
                 f"Triệu chứng: {', '.join(label.symptoms) or '?'}",
                 f"Mã lỗi: {', '.join(label.error_codes) or 'không có'}",
-                f"Lý do chuyển kỹ thuật viên: {reason}",
-                *[f"- {st.text} ({st.outcome})" for st in steps],
+                f"Lý do chuyển kỹ thuật viên: {REASON_VI[reason]}",
+                *[f"- {st.text} ({OUTCOME_VI[st.outcome]})" for st in steps],
             ]
         )
         return api.EscalationSummary(
