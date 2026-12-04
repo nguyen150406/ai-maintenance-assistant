@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "step_id": "card:washer:no-spin/unbalanced_load/1",
+      "text": "Dừng máy, gỡ và trải đều đồ trong lồng, thêm vài món nhỏ nếu chỉ có một món lớn, rồi chạy lại chế độ vắt.",
+      "citation_section_ids": [
+        "src:samsung-vn-laundry-support#s0002"
+      ],
+      "safety_level": "safe",
+      "hazards": [
+        "moving_parts"
+      ],
+      "card_id": "card:washer:no-spin"
+    }
+  ],
+  "dropped": 0,
+  "llm_used": true,
+  "degraded": []
+}

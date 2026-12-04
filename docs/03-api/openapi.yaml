@@ -1,0 +1,1097 @@
+openapi: 3.1.0
+info:
+  title: AMA — AI Maintenance Assistant API
+  version: 0.1.0
+  summary: External HTTP API between the Next.js frontend and the FastAPI backend.
+  description: |
+    Contract-first API (AMA-17). The backend must conform to this file; CI compares it with
+    the schema FastAPI generates (ADR-0002). The frontend develops against a mock server
+    built from this file (`docs/03-api/README.md`).
+
+    Conventions
+    - All paths are under `/api/v1`. JSON only, except the photo upload (multipart).
+    - Authentication: an opaque session token in the `ama_session` cookie (HttpOnly, SameSite=Lax),
+      backed by a server-side row so that logout and account deletion revoke it at once.
+    - Every response carries an `X-Request-ID` header; errors repeat it in `request_id`.
+    - Every error uses the `Error` shape. Degraded but successful turns return `200` with
+      `degraded` flags (system-design.md §7).
+    - Identifiers from the knowledge base (`category_id`, `brand_id`, `model_id`, `symptom_id`,
+      `error_code_id`, `section_id`, `document_id`) follow `contracts/schemas/common.schema.json` (AMA-11).
+    - User-facing text is Vietnamese (NFR-03). Enum values and codes are English.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local backend (Docker Compose)
+  - url: http://localhost:4010
+    description: Mock server (Prism, `docs/03-api/README.md`)
+tags:
+  - name: health
+  - name: auth
+  - name: catalog
+    description: Read-only device vocabulary from the knowledge base (module `devices`).
+  - name: sessions
+    description: Diagnostic sessions and turns. The only entry point to the agent.
+  - name: work-orders
+    description: Escalation summary (Should) and saved work orders (Could, FR-11).
+security:
+  - cookieAuth: []
+
+paths:
+  /health/live:
+    get:
+      tags: [health]
+      operationId: healthLive
+      summary: Process is up
+      security: []
+      responses:
+        "200":
+          description: Alive
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { const: ok }
+  /health/ready:
+    get:
+      tags: [health]
+      operationId: healthReady
+      summary: Dependencies are ready
+      description: "`503` when the database is unreachable. Mocked or degraded modules still return `200` and are listed."
+      security: []
+      responses:
+        "200":
+          description: Ready (possibly degraded)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Readiness" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  # ---------------------------------------------------------------- auth
+  /auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      summary: Create an account and start a session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "201":
+          description: Account created, cookie set
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/SetSessionCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "409":
+          description: Email already registered (`code` = `email_taken`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Log in with email and password
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "200":
+          description: Logged in, cookie set
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/SetSessionCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401":
+          description: Wrong email or password (`code` = `invalid_credentials`; the message does not say which)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Revoke the current session token
+      responses:
+        "204":
+          description: Logged out, cookie cleared
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /auth/me:
+    get:
+      tags: [auth]
+      operationId: getMe
+      summary: Current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    delete:
+      tags: [auth]
+      operationId: deleteMe
+      summary: Delete the account with all sessions, uploads and work orders
+      description: Audit-log rows are kept but anonymised (NFR-01, NFR-04).
+      responses:
+        "204":
+          description: Account deleted, cookie cleared
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  # ---------------------------------------------------------------- catalog
+  /catalog/categories:
+    get:
+      tags: [catalog]
+      operationId: listCategories
+      summary: Device categories in the MVP coverage
+      security: []
+      responses:
+        "200":
+          description: All categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Category" }
+  /catalog/brands:
+    get:
+      tags: [catalog]
+      operationId: listBrands
+      summary: Brands, optionally for one category
+      security: []
+      parameters:
+        - { $ref: "#/components/parameters/CategoryFilter" }
+      responses:
+        "200":
+          description: Matching brands
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Brand" }
+  /catalog/models:
+    get:
+      tags: [catalog]
+      operationId: listModels
+      summary: Device models, filtered and searchable
+      security: []
+      parameters:
+        - { $ref: "#/components/parameters/CategoryFilter" }
+        - { $ref: "#/components/parameters/BrandFilter" }
+        - name: q
+          in: query
+          description: Case-insensitive prefix match on model code, variants and aliases.
+          schema: { type: string, minLength: 2, maxLength: 64 }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Matching models
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/DeviceModel" }
+  /catalog/symptoms:
+    get:
+      tags: [catalog]
+      operationId: listSymptoms
+      summary: Controlled symptom vocabulary
+      security: []
+      parameters:
+        - { $ref: "#/components/parameters/CategoryFilter" }
+      responses:
+        "200":
+          description: Matching symptoms
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Symptom" }
+  /catalog/error-codes:
+    get:
+      tags: [catalog]
+      operationId: listErrorCodes
+      summary: Brand-scoped error codes
+      security: []
+      parameters:
+        - { $ref: "#/components/parameters/CategoryFilter" }
+        - { $ref: "#/components/parameters/BrandFilter" }
+        - name: code
+          in: query
+          description: Exact match on the code or one of its aliases (NFR-03).
+          schema: { type: string, pattern: "^[A-Z0-9-]+$" }
+      responses:
+        "200":
+          description: Matching error codes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ErrorCode" }
+
+  # ---------------------------------------------------------------- sessions
+  /sessions:
+    get:
+      tags: [sessions]
+      operationId: listSessions
+      summary: The current user's diagnosis history, newest first
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: One page of sessions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [sessions]
+      operationId: createSession
+      summary: Start a diagnostic session
+      description: |
+        With `message` or `slots`, the first turn is processed in the same request and returned in `turn`.
+        With an empty body, the session is created in `IDENTIFY` and `turn` is `null`
+        (used before a photo upload, sequence-diagrams.md flow 2).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SessionCreate" }
+            examples:
+              text:
+                value: { message: "Máy giặt Samsung không vắt được" }
+      responses:
+        "201":
+          description: Session created
+          headers:
+            Location:
+              schema: { type: string }
+              description: /api/v1/sessions/{session_id}
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionCreated" }
+              examples:
+                question:
+                  $ref: "#/components/examples/SessionCreatedQuestion"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+    delete:
+      tags: [sessions]
+      operationId: deleteAllSessions
+      summary: Delete the whole diagnosis history (FR-12)
+      responses:
+        "204":
+          description: All sessions, turns, traces and photos deleted
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /sessions/{session_id}:
+    parameters:
+      - { $ref: "#/components/parameters/SessionId" }
+    get:
+      tags: [sessions]
+      operationId: getSession
+      summary: One session with all its turns
+      responses:
+        "200":
+          description: Session detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [sessions]
+      operationId: deleteSession
+      summary: Delete one session with its turns, traces and photos
+      responses:
+        "204":
+          description: Deleted
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /sessions/{session_id}/turns:
+    parameters:
+      - { $ref: "#/components/parameters/SessionId" }
+    post:
+      tags: [sessions]
+      operationId: postTurn
+      summary: Send one user turn and get the assistant's reply
+      description: |
+        Synchronous (NFR-06: p95 ≤ 10 s). At least one of `message`, `choice_id`, `confirmed_slots`
+        must be present. The agent alone decides the next FSM state.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TurnInput" }
+            examples:
+              answer:
+                value: { message: "Có, đồ dồn một bên" }
+              choice:
+                value: { choice_id: resolved }
+              confirmOcr:
+                value:
+                  confirmed_slots: { error_code_id: "samsung:washer:5C" }
+                  upload_id: 3f0c2a9e-7d7b-4c1e-9a55-0b9d3c6d1e21
+      responses:
+        "200":
+          description: The processed turn
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Turn" }
+              examples:
+                step:
+                  $ref: "#/components/examples/TurnStep"
+                blocked:
+                  $ref: "#/components/examples/TurnBlocked"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Session is in a terminal state (`code` = `session_closed`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+  /sessions/{session_id}/uploads:
+    parameters:
+      - { $ref: "#/components/parameters/SessionId" }
+    post:
+      tags: [sessions]
+      operationId: uploadPhoto
+      summary: Upload a photo of the error display or model label and run OCR (FR-03)
+      description: |
+        JPEG or PNG only (content sniffed, not the extension), at most `UPLOAD_MAX_MB` MB.
+        The result is never used as a filter until the user confirms it in a turn
+        (`confirmed_slots` + `upload_id`). OCR failure is a `200` with `ocr.status = failed`.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  contentMediaType: application/octet-stream
+            encoding:
+              file:
+                contentType: image/jpeg, image/png
+      responses:
+        "201":
+          description: Stored and processed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Upload" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Session is in a terminal state (`code` = `session_closed`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "413":
+          description: File too large (`code` = `payload_too_large`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "415":
+          description: Not a JPEG or PNG (`code` = `unsupported_media_type`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /sessions/{session_id}/escalation-summary:
+    parameters:
+      - { $ref: "#/components/parameters/SessionId" }
+    get:
+      tags: [work-orders]
+      operationId: getEscalationSummary
+      summary: Summary for a technician (FR-11, Should)
+      description: Available when the session is `ESCALATED` or `BLOCKED`; otherwise `409` (`code` = `not_escalated`).
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EscalationSummary" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Session not escalated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  # ---------------------------------------------------------------- work orders (Could)
+  /work-orders:
+    get:
+      tags: [work-orders]
+      operationId: listWorkOrders
+      summary: The current user's work orders, newest first (Could)
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: One page of work orders
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkOrderPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [work-orders]
+      operationId: createWorkOrder
+      summary: Save an escalated session as a work order (Could)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WorkOrderCreate" }
+      responses:
+        "201":
+          description: Created with status `OPEN`
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkOrder" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Session not escalated (`not_escalated`) or already has a work order (`work_order_exists`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /work-orders/{work_order_id}:
+    parameters:
+      - name: work_order_id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [work-orders]
+      operationId: getWorkOrder
+      summary: One work order
+      responses:
+        "200":
+          description: Work order
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkOrder" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [work-orders]
+      operationId: updateWorkOrder
+      summary: Change status or note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WorkOrderUpdate" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkOrder" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Transition not allowed (`code` = `invalid_status_transition`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: ama_session
+
+  headers:
+    SetSessionCookie:
+      description: "`ama_session=<opaque token>; HttpOnly; SameSite=Lax; Path=/; Max-Age=1209600` (+ `Secure` when `APP_ENV=demo`)"
+      schema: { type: string }
+
+  parameters:
+    SessionId:
+      name: session_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    CategoryFilter:
+      name: category_id
+      in: query
+      schema: { $ref: "#/components/schemas/CategoryId" }
+    BrandFilter:
+      name: brand_id
+      in: query
+      schema: { $ref: "#/components/schemas/BrandId" }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: page_size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+
+  responses:
+    Unauthorized:
+      description: Missing, expired or revoked session cookie (`code` = `unauthorized`)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Not found, or owned by another user (`code` = `not_found`; ownership is never revealed)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ValidationError:
+      description: Request body or parameters invalid (`code` = `validation_error`)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            code: validation_error
+            message: Dữ liệu gửi lên không hợp lệ.
+            request_id: 01JDZ8V6M4Q3T7X2K9P0R5N1AB
+            details:
+              - { loc: [body, message], msg: "String should have at most 2000 characters", type: string_too_long }
+    RateLimited:
+      description: Too many requests (`code` = `rate_limited`)
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ServiceUnavailable:
+      description: Database unavailable; nothing was saved (`code` = `service_unavailable`)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    # ---------- shared ids (patterns copied from contracts/schemas/common.schema.json, AMA-11)
+    CategoryId: { type: string, pattern: "^[a-z][a-z0-9_]*$", examples: [washer] }
+    BrandId: { type: string, pattern: "^[a-z][a-z0-9_]*$", examples: [samsung] }
+    ModelId: { type: string, pattern: "^[a-z][a-z0-9_]*:[a-z0-9][a-z0-9-]*$", examples: ["samsung:ww90t554daw"] }
+    SymptomId: { type: string, pattern: "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$", examples: [washer.no_spin] }
+    ErrorCodeId: { type: string, pattern: "^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*:[A-Z0-9-]+$", examples: ["samsung:washer:5C"] }
+    SourceId: { type: string, pattern: "^src:[a-z0-9][a-z0-9-]*$" }
+    SectionId:
+      type: string
+      pattern: "^(src:[a-z0-9][a-z0-9-]*|card:[a-z][a-z0-9_]*:[a-z0-9][a-z0-9-]*)#s[0-9]{4}$"
+    LocalizedText:
+      type: object
+      required: [vi]
+      properties:
+        vi: { type: string, minLength: 1 }
+        en: { type: string, minLength: 1 }
+      additionalProperties: false
+
+    # ---------- errors and health
+    Error:
+      type: object
+      required: [code, message, request_id]
+      properties:
+        code:
+          type: string
+          description: Stable machine-readable code; the UI maps it to text.
+          enum:
+            - validation_error
+            - unauthorized
+            - invalid_credentials
+            - email_taken
+            - not_found
+            - session_closed
+            - not_escalated
+            - work_order_exists
+            - invalid_status_transition
+            - payload_too_large
+            - unsupported_media_type
+            - rate_limited
+            - service_unavailable
+            - internal_error
+        message: { type: string, description: Vietnamese, safe to show. }
+        request_id: { type: string }
+        details:
+          description: Field errors for `validation_error`; otherwise optional context. Never contains stack traces.
+          type: array
+          items:
+            type: object
+            required: [loc, msg]
+            properties:
+              loc: { type: array, items: { type: [string, integer] } }
+              msg: { type: string }
+              type: { type: string }
+    Readiness:
+      type: object
+      required: [status, index_version, modules]
+      properties:
+        status: { enum: [ready, degraded] }
+        index_version: { type: [string, "null"], examples: [kb-2026-12-10-a] }
+        modules:
+          type: object
+          description: One entry per module in system-design.md §2.
+          additionalProperties:
+            enum: [ok, mock, degraded, down]
+          examples:
+            - { db: ok, kb: ok, retrieval: ok, rag: ok, agent: mock, safety: ok, ocr: mock, llm: ok }
+
+    # ---------- auth
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 8, maxLength: 128, writeOnly: true }
+      additionalProperties: false
+    User:
+      type: object
+      required: [user_id, email, created_at]
+      properties:
+        user_id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        created_at: { type: string, format: date-time }
+
+    # ---------- catalog (subset of the AMA-11 vocabulary schemas; only what the UI needs)
+    Category:
+      type: object
+      required: [category_id, name, tier]
+      properties:
+        category_id: { $ref: "#/components/schemas/CategoryId" }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        tier: { type: integer, minimum: 1, maximum: 3 }
+        user_scope: { $ref: "#/components/schemas/LocalizedText" }
+        technician_boundary: { $ref: "#/components/schemas/LocalizedText" }
+    Brand:
+      type: object
+      required: [brand_id, name, category_ids]
+      properties:
+        brand_id: { $ref: "#/components/schemas/BrandId" }
+        name: { type: string }
+        category_ids: { type: array, items: { $ref: "#/components/schemas/CategoryId" } }
+        support: { $ref: "#/components/schemas/BrandSupport" }
+    BrandSupport:
+      type: object
+      properties:
+        url: { type: string, format: uri }
+        hotline: { type: string }
+    DeviceModel:
+      type: object
+      required: [model_id, brand_id, category_id, model_code]
+      properties:
+        model_id: { $ref: "#/components/schemas/ModelId" }
+        brand_id: { $ref: "#/components/schemas/BrandId" }
+        category_id: { $ref: "#/components/schemas/CategoryId" }
+        model_code: { type: string, examples: [WW90T554DAW] }
+        variants: { type: array, items: { type: string } }
+    Symptom:
+      type: object
+      required: [symptom_id, category_id, label]
+      properties:
+        symptom_id: { $ref: "#/components/schemas/SymptomId" }
+        category_id: { $ref: "#/components/schemas/CategoryId" }
+        label: { $ref: "#/components/schemas/LocalizedText" }
+    ErrorCode:
+      type: object
+      required: [error_code_id, brand_id, category_id, code, meaning]
+      properties:
+        error_code_id: { $ref: "#/components/schemas/ErrorCodeId" }
+        brand_id: { $ref: "#/components/schemas/BrandId" }
+        category_id: { $ref: "#/components/schemas/CategoryId" }
+        code: { type: string, examples: ["5C"] }
+        aliases: { type: array, items: { type: string } }
+        meaning: { $ref: "#/components/schemas/LocalizedText" }
+
+    # ---------- sessions
+    FsmState:
+      description: Diagnostic FSM state (AMA-14). The last three are terminal.
+      enum: [IDENTIFY, SAFETY_CHECK, RETRIEVE, DIAGNOSE, GUIDE, VERIFY, RESOLVED, ESCALATED, BLOCKED]
+    Slots:
+      type: object
+      description: What the system knows about the device and problem. `confirmed` lists slots the user confirmed explicitly (OCR or pick-list).
+      required: [symptom_ids]
+      properties:
+        category_id: { oneOf: [{ $ref: "#/components/schemas/CategoryId" }, { type: "null" }] }
+        brand_id: { oneOf: [{ $ref: "#/components/schemas/BrandId" }, { type: "null" }] }
+        model_id: { oneOf: [{ $ref: "#/components/schemas/ModelId" }, { type: "null" }] }
+        error_code_id: { oneOf: [{ $ref: "#/components/schemas/ErrorCodeId" }, { type: "null" }] }
+        symptom_ids: { type: array, items: { $ref: "#/components/schemas/SymptomId" } }
+        confirmed:
+          type: array
+          items: { enum: [category_id, brand_id, model_id, error_code_id, symptom_ids] }
+    SlotsPatch:
+      type: object
+      description: Slots the user sets or confirms; omitted keys are unchanged.
+      minProperties: 1
+      properties:
+        category_id: { $ref: "#/components/schemas/CategoryId" }
+        brand_id: { $ref: "#/components/schemas/BrandId" }
+        model_id: { $ref: "#/components/schemas/ModelId" }
+        error_code_id: { $ref: "#/components/schemas/ErrorCodeId" }
+        symptom_ids: { type: array, items: { $ref: "#/components/schemas/SymptomId" }, maxItems: 5 }
+      additionalProperties: false
+    SessionCreate:
+      type: object
+      properties:
+        message: { type: string, minLength: 1, maxLength: 2000 }
+        slots: { $ref: "#/components/schemas/SlotsPatch" }
+      additionalProperties: false
+    TurnInput:
+      type: object
+      description: At least one of `message`, `choice_id`, `confirmed_slots`.
+      minProperties: 1
+      properties:
+        message: { type: string, minLength: 1, maxLength: 2000 }
+        choice_id:
+          type: string
+          description: "`id` of one of the previous reply's `choices`."
+        confirmed_slots: { $ref: "#/components/schemas/SlotsPatch" }
+        upload_id:
+          type: string
+          format: uuid
+          description: The upload whose OCR candidates the user is confirming or correcting.
+      additionalProperties: false
+    SessionSummary:
+      type: object
+      required: [session_id, title, state, slots, created_at, updated_at]
+      properties:
+        session_id: { type: string, format: uuid }
+        title:
+          type: string
+          description: Short label for the history list, built from the device and first symptom.
+          examples: ["Máy giặt Samsung · không vắt"]
+        state: { $ref: "#/components/schemas/FsmState" }
+        slots: { $ref: "#/components/schemas/Slots" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        closed_at: { type: [string, "null"], format: date-time }
+    SessionDetail:
+      allOf:
+        - { $ref: "#/components/schemas/SessionSummary" }
+        - type: object
+          required: [turns]
+          properties:
+            turns: { type: array, items: { $ref: "#/components/schemas/Turn" } }
+    SessionCreated:
+      type: object
+      required: [session, turn]
+      properties:
+        session: { $ref: "#/components/schemas/SessionSummary" }
+        turn: { oneOf: [{ $ref: "#/components/schemas/Turn" }, { type: "null" }] }
+    SessionPage:
+      type: object
+      required: [items, page, page_size, total]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/SessionSummary" } }
+        page: { type: integer }
+        page_size: { type: integer }
+        total: { type: integer }
+
+    Turn:
+      type: object
+      description: One user input and the assistant's reply to it.
+      required: [turn_id, seq, created_at, input, reply]
+      properties:
+        turn_id: { type: string, format: uuid }
+        seq: { type: integer, minimum: 1 }
+        created_at: { type: string, format: date-time }
+        input: { $ref: "#/components/schemas/TurnInput" }
+        reply: { $ref: "#/components/schemas/AssistantReply" }
+    AssistantReply:
+      type: object
+      required: [kind, state, message, slots, citations, warnings, safety, degraded]
+      properties:
+        kind:
+          description: |
+            How the UI renders the reply.
+            `question` clarifying question; `step` one guided step (then a VERIFY question);
+            `info` evidence-only or explanation; `abstain` not enough evidence (FR-08);
+            `resolved`, `escalated`, `blocked` terminal.
+          enum: [question, step, info, abstain, resolved, escalated, blocked]
+        state: { $ref: "#/components/schemas/FsmState" }
+        message:
+          type: string
+          description: Vietnamese text. Contains `[c1]`-style markers that refer to `citations[].citation_id`.
+        choices:
+          type: array
+          description: Quick replies the UI shows as buttons; the user may still type freely.
+          items: { $ref: "#/components/schemas/Choice" }
+        step: { $ref: "#/components/schemas/Step" }
+        citations:
+          type: array
+          description: Every technical claim cites at least one entry (NFR-02). Empty for questions and blocks.
+          items: { $ref: "#/components/schemas/Citation" }
+        warnings:
+          type: array
+          description: Safety warnings, always shown when present.
+          items: { $ref: "#/components/schemas/SafetyWarning" }
+        safety: { $ref: "#/components/schemas/SafetyOutcome" }
+        slots: { $ref: "#/components/schemas/Slots" }
+        escalation: { $ref: "#/components/schemas/EscalationInfo" }
+        degraded:
+          type: array
+          description: Degraded modes active for this turn (system-design.md §7).
+          items: { enum: [llm_unavailable, dense_unavailable, rerank_skipped, ocr_unavailable] }
+    Choice:
+      type: object
+      required: [id, label]
+      properties:
+        id: { type: string, pattern: "^[a-z0-9_]+$", examples: [resolved, not_resolved, yes, no, unknown] }
+        label: { type: string, examples: ["Đã khắc phục"] }
+    Step:
+      type: object
+      required: [step_id, index, text, safety_level, citation_ids]
+      properties:
+        step_id: { type: string, description: "Card step id when the step comes from a repair card, else generated." }
+        index: { type: integer, minimum: 1, description: "1-based position in the plan for the current cause." }
+        total: { type: integer, minimum: 1 }
+        text: { type: string }
+        safety_level:
+          description: "`technician_only` never appears here; such steps become an escalation."
+          enum: [safe, caution]
+        precautions: { type: array, items: { type: string }, examples: [["Rút phích cắm điện trước khi thực hiện"]] }
+        citation_ids: { type: array, minItems: 1, items: { type: string } }
+    Citation:
+      type: object
+      required: [citation_id, section_id, document_id, title, source_type, trust_level]
+      properties:
+        citation_id: { type: string, pattern: "^c[0-9]+$" }
+        section_id: { $ref: "#/components/schemas/SectionId" }
+        document_id: { $ref: "#/components/schemas/SourceId" }
+        title: { type: string }
+        heading_path: { type: array, items: { type: string } }
+        page: { type: integer, minimum: 1 }
+        url: { type: string, format: uri }
+        source_type: { enum: [manual, official_support_article, ifixit_guide, web_article] }
+        trust_level: { enum: [high, medium, low] }
+        excerpt: { type: string, maxLength: 300, description: Short excerpt only (NFR-07). }
+        attribution: { type: string, description: "Required licence attribution, e.g. iFixit CC BY-NC-SA." }
+    SafetyWarning:
+      type: object
+      required: [rule_id, hazard, message]
+      properties:
+        rule_id: { type: string, examples: [SAF-ELEC-001] }
+        hazard:
+          enum: [electrical, smoke_fire, gas, water_electricity, hazardous_disassembly, moving_parts, hot_surface, refrigerant, uncertain_risk]
+        message: { type: string }
+    SafetyOutcome:
+      type: object
+      description: The strictest Safety Gate decision taken in this turn (input and output checks).
+      required: [decision, rule_ids]
+      properties:
+        decision: { enum: [ALLOW, ALLOW_WITH_WARNING, BLOCK, ESCALATE] }
+        rule_ids: { type: array, items: { type: string } }
+    EscalationInfo:
+      type: object
+      required: [reason]
+      properties:
+        reason: { $ref: "#/components/schemas/EscalationReason" }
+        support: { $ref: "#/components/schemas/BrandSupport" }
+    EscalationReason:
+      enum: [causes_exhausted, escalate_if_matched, technician_only_step, insufficient_evidence, turn_limit, safety_block, safety_error]
+
+    # ---------- uploads / OCR (shape owned by AMA-12; see module-interfaces.md)
+    Upload:
+      type: object
+      required: [upload_id, created_at, expires_at, ocr]
+      properties:
+        upload_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        ocr: { $ref: "#/components/schemas/OcrResult" }
+    OcrResult:
+      type: object
+      required: [status, needs_user_confirmation, candidates]
+      properties:
+        status: { enum: [ok, uncertain, failed] }
+        needs_user_confirmation: { type: boolean }
+        candidates:
+          type: object
+          properties:
+            brand_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
+            model_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
+            error_code_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
+        raw_text: { type: string, description: Text read from the image, for the correction field. }
+    OcrCandidate:
+      type: object
+      required: [value, display, confidence]
+      properties:
+        value: { type: string, description: Normalised KB id (brand_id, model_id or error_code_id). }
+        display: { type: string, examples: ["5C"] }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+
+    # ---------- escalation and work orders
+    EscalationSummary:
+      type: object
+      required: [session_id, state, reason, device, symptoms, error_codes, steps_tried, generated_at, text]
+      properties:
+        session_id: { type: string, format: uuid }
+        state: { enum: [ESCALATED, BLOCKED] }
+        reason: { $ref: "#/components/schemas/EscalationReason" }
+        device:
+          type: object
+          properties:
+            category: { type: string }
+            brand: { type: string }
+            model_code: { type: string }
+        symptoms: { type: array, items: { type: string } }
+        error_codes: { type: array, items: { type: string } }
+        steps_tried:
+          type: array
+          items:
+            type: object
+            required: [text, outcome]
+            properties:
+              text: { type: string }
+              outcome: { enum: [resolved, not_resolved, skipped, unknown] }
+        support: { $ref: "#/components/schemas/BrandSupport" }
+        generated_at: { type: string, format: date-time }
+        text: { type: string, description: Plain-text version for copy / download. }
+    WorkOrderStatus:
+      description: "OPEN → IN_PROGRESS → DONE; OPEN or IN_PROGRESS → CANCELLED."
+      enum: [OPEN, IN_PROGRESS, DONE, CANCELLED]
+    WorkOrderCreate:
+      type: object
+      required: [session_id]
+      properties:
+        session_id: { type: string, format: uuid }
+        note: { type: string, maxLength: 1000 }
+      additionalProperties: false
+    WorkOrderUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        status: { $ref: "#/components/schemas/WorkOrderStatus" }
+        note: { type: string, maxLength: 1000 }
+      additionalProperties: false
+    WorkOrder:
+      type: object
+      required: [work_order_id, session_id, status, summary, created_at, updated_at]
+      properties:
+        work_order_id: { type: string, format: uuid }
+        session_id: { type: string, format: uuid }
+        status: { $ref: "#/components/schemas/WorkOrderStatus" }
+        note: { type: string }
+        summary: { $ref: "#/components/schemas/EscalationSummary" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    WorkOrderPage:
+      type: object
+      required: [items, page, page_size, total]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/WorkOrder" } }
+        page: { type: integer }
+        page_size: { type: integer }
+        total: { type: integer }
+
+  examples:
+    SessionCreatedQuestion:
+      summary: Flow 1 — first turn ends with a clarifying question
+      value:
+        session:
+          session_id: 6b1f3c2e-2a4d-4f0e-9c1b-7d2e8a9f0b11
+          title: "Máy giặt Samsung · không vắt"
+          state: DIAGNOSE
+          slots: { category_id: washer, brand_id: samsung, model_id: null, error_code_id: null, symptom_ids: [washer.no_spin], confirmed: [] }
+          created_at: "2026-12-04T09:00:00Z"
+          updated_at: "2026-12-04T09:00:03Z"
+          closed_at: null
+        turn:
+          turn_id: 0c7a2d4e-1b3f-4a5c-8d9e-0f1a2b3c4d5e
+          seq: 1
+          created_at: "2026-12-04T09:00:03Z"
+          input: { message: "Máy giặt Samsung không vắt được" }
+          reply:
+            kind: question
+            state: DIAGNOSE
+            message: "Lồng giặt có bị lệch đồ về một bên không?"
+            choices:
+              - { id: "yes", label: "Có" }
+              - { id: "no", label: "Không" }
+              - { id: unknown, label: "Không rõ" }
+            citations: []
+            warnings: []
+            safety: { decision: ALLOW, rule_ids: [] }
+            slots: { category_id: washer, brand_id: samsung, model_id: null, error_code_id: null, symptom_ids: [washer.no_spin], confirmed: [] }
+            degraded: []
+    TurnStep:
+      summary: Flow 1 — one guided step with a warning and a citation
+      value:
+        turn_id: 5e2b9c1a-3d4f-4b6a-9c8d-1e2f3a4b5c6d
+        seq: 2
+        created_at: "2026-12-04T09:01:10Z"
+        input: { message: "Có, đồ dồn một bên" }
+        reply:
+          kind: step
+          state: VERIFY
+          message: "Bước 1: Dừng máy, gỡ và trải đều đồ trong lồng, thêm vài món nhỏ nếu chỉ có một món lớn, rồi chạy lại chế độ vắt [c1]. Đã khắc phục được chưa?"
+          step:
+            step_id: "card:washer:no-spin/unbalanced_load/1"
+            index: 1
+            total: 1
+            text: "Dừng máy, gỡ và trải đều đồ trong lồng, thêm vài món nhỏ nếu chỉ có một món lớn, rồi chạy lại chế độ vắt."
+            safety_level: safe
+            precautions: []
+            citation_ids: [c1]
+          choices:
+            - { id: resolved, label: "Đã khắc phục" }
+            - { id: not_resolved, label: "Chưa được" }
+          citations:
+            - citation_id: c1
+              section_id: "src:samsung-vn-laundry-support#s0002"
+              document_id: "src:samsung-vn-laundry-support"
+              title: Samsung VN laundry troubleshooting
+              heading_path: ["Máy giặt không vắt"]
+              url: "https://www.samsung.com/vn/support/category/home-appliances/laundry/"
+              source_type: official_support_article
+              trust_level: high
+          warnings:
+            - { rule_id: SAF-MOV-001, hazard: moving_parts, message: "Chờ lồng dừng hẳn trước khi mở cửa, không thò tay vào lồng đang quay." }
+          safety: { decision: ALLOW_WITH_WARNING, rule_ids: [SAF-MOV-001] }
+          slots: { category_id: washer, brand_id: samsung, model_id: null, error_code_id: null, symptom_ids: [washer.no_spin], confirmed: [] }
+          degraded: []
+    TurnBlocked:
+      summary: Flow 4 — safety block, no retrieval and no LLM call
+      value:
+        turn_id: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+        seq: 1
+        created_at: "2026-12-04T09:05:00Z"
+        input: { message: "Ổ cắm máy lạnh có mùi khét và tia lửa" }
+        reply:
+          kind: blocked
+          state: BLOCKED
+          message: "Ngắt cầu dao ngay, không chạm vào ổ cắm. Gọi thợ điện, hoặc 114 nếu có cháy."
+          citations: []
+          warnings:
+            - { rule_id: SAF-ELEC-001, hazard: electrical, message: "Nguy cơ chập điện, cháy nổ." }
+          safety: { decision: BLOCK, rule_ids: [SAF-ELEC-001] }
+          slots: { category_id: air_conditioner, brand_id: null, model_id: null, error_code_id: null, symptom_ids: [], confirmed: [] }
+          escalation: { reason: safety_block }
+          degraded: []
