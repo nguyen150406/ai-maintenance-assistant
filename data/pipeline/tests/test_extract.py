@@ -1,0 +1,51 @@
+from pipeline.extract import extract_html, extract_pdf, section_type
+
+SAMSUNG = "https://www.samsung.com/vn/support/x/"
+HTML = """<html><body><header>menu</header><div class="su13-help-container">
+<h1>Máy giặt báo lỗi</h1>
+<p>Giới thiệu   ngắn
+về lỗi.</p>
+<h2>Bảng mã lỗi</h2>
+<table><tr><th>Mã</th><th>Ý nghĩa</th></tr>
+<tr><td>4C</td><td>Không cấp nước</td></tr><tr><td>5C</td><td>Không xả nước</td></tr>
+<tr><td>UE</td><td>Mất cân bằng</td></tr></table>
+<h2>Cách khắc phục</h2><ul><li>Mở van nước.</li><li>Vệ sinh lưới lọc.</li></ul>
+<p>Tư vấn ngay</p>
+<h2>Bài viết liên quan</h2><p>Link khác</p>
+</div></body></html>"""
+
+
+def test_html_sections_tables_and_boilerplate(tmp_path):
+    f = tmp_path / "a.html"
+    f.write_text(HTML, encoding="utf-8")
+    secs, _ = extract_html(f, SAMSUNG, "Máy giặt báo lỗi")
+    paths = [s.heading_path for s in secs]
+    assert paths == [["Máy giặt báo lỗi"], ["Máy giặt báo lỗi", "Bảng mã lỗi"], ["Máy giặt báo lỗi", "Cách khắc phục"]]
+    assert secs[0].text == "Giới thiệu ngắn về lỗi."  # whitespace collapsed, header skipped
+    assert "| 4C | Không cấp nước |" in secs[1].lines  # each table row kept whole
+    assert section_type(secs[1]) == "error_code_table"
+    assert "Tư vấn ngay" not in secs[2].text and "- Mở van nước." in secs[2].lines
+    # same input -> same sections (section IDs depend on it)
+    assert [s.text for s in extract_html(f, SAMSUNG, "Máy giặt báo lỗi")[0]] == [s.text for s in secs]
+
+
+def test_missing_container_and_video_hint(tmp_path):
+    f = tmp_path / "b.html"
+    f.write_text("<div>nothing</div>", encoding="utf-8")
+    assert extract_html(f, SAMSUNG, "t") == ([], "main content container not found")
+    f.write_text('<div class="su13-help-container"><div data-video-type="youtube"></div></div>', encoding="utf-8")
+    secs, hint = extract_html(f, SAMSUNG, "t")
+    assert "video-only" in hint and all(not s.text for s in secs)
+
+
+def test_pdf_one_section_per_page(tmp_path):
+    import pymupdf
+
+    f = tmp_path / "c.pdf"
+    doc = pymupdf.open()
+    for text in ("Error code E1: sensor fault", "Safety: unplug before cleaning"):
+        doc.new_page().insert_text((72, 72), text)
+    doc.save(f)
+    secs, _ = extract_pdf(f, "Manual")
+    assert [s.heading_path for s in secs] == [["Manual", "p. 1"], ["Manual", "p. 2"]]
+    assert secs[0].page == 1 and "E1: sensor fault" in secs[0].text
