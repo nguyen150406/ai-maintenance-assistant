@@ -1,0 +1,31 @@
+# Data and KB pipeline checks (AMA-40). Runs on the committed metadata only: raw files, section text and
+# indexes are git-ignored, so the checks that need them are skipped here and run locally before a build.
+name: data
+
+on:
+  pull_request:
+    paths: ["data/**", "contracts/**", ".github/workflows/data.yml"]
+  push:
+    branches: [main]
+    paths: ["data/**", "contracts/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  data:
+    name: data (pytest, KB validation, schemas)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: data
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: data/uv.lock
+      - run: uv sync --locked --python 3.11
+      - run: uv run pytest -q
+      - run: uv run python -m pipeline validate
+      - run: uv run python ../contracts/validate.py --root .

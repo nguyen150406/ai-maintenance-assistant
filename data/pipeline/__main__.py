@@ -28,6 +28,8 @@ def main() -> int:
     s.add_argument("--model")
     d = sub.add_parser("load-db", help="load an index version into the PostgreSQL kb schema (DATABASE_URL)")
     d.add_argument("--version", help="index version (default: latest build)")
+    v = sub.add_parser("validate", help="integrity and compatibility checks of the KB (AMA-40)")
+    v.add_argument("--version", help="index version to check (default: latest build, if any)")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -48,6 +50,9 @@ def main() -> int:
     if args.cmd == "load-db":
         from . import db
         return db.run(args.version)
+    if args.cmd == "validate":
+        from . import validate_kb
+        return validate_kb.run(args.version)
     return 2
 
 
