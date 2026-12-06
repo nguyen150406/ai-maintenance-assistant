@@ -1,0 +1,481 @@
+{
+  "card_id": "card:refrigerator:water-leak",
+  "version": 1,
+  "status": "draft",
+  "category_id": "refrigerator",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "refrigerator.water_leak"
+    ]
+  },
+  "title": {
+    "vi": "Tủ lạnh chảy nước hoặc đọng nước",
+    "en": "Refrigerator leaking water"
+  },
+  "summary": {
+    "vi": "Xác định nước đọng trong ngăn, quanh cửa hay chảy ra sàn phía sau; luôn rút điện trước khi kiểm tra khay nước và ống phía sau tủ."
+  },
+  "causes": [
+    {
+      "cause_id": "defrost_drain_clogged",
+      "section_id": "card:refrigerator:water-leak#s0001",
+      "title": {
+        "vi": "Lỗ hoặc ống thoát nước xả đá bị tắc",
+        "en": "Clogged defrost drain"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Nước đọng ở đáy ngăn mát hoặc dưới khay rau, có vụn thức ăn quanh lỗ thoát nước ở vách sau"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích cắm và chờ tuyết trong tủ tan hết."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0005"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Lau sạch vụn thức ăn quanh lỗ thoát nước trong ngăn; không đổ nước nóng trực tiếp vào ống thoát hay vào trong tủ."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0005"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Nếu ống vẫn tắc, tháo nắp phía sau ngăn để thông ống thoát nước."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "hazardous_disassembly",
+            "water_electricity"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:fptshop-ref-warm-leaking",
+              "section_id": "src:fptshop-ref-warm-leaking#s0012",
+              "note": "Bài FPT Shop gợi ý người dùng tự tháo nắp và dùng nước ấm hoặc dây thép thông ống; trang Samsung chính hãng cấm đổ nước nóng vào ống xả và khuyên liên hệ tổng đài, card theo chính hãng."
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-frost-leak",
+          "section_id": "src:samsung-vn-ref-frost-leak#s0005"
+        },
+        {
+          "document_id": "src:fptshop-ref-warm-leaking",
+          "section_id": "src:fptshop-ref-warm-leaking#s0004"
+        },
+        {
+          "document_id": "src:ifixit-ref-fridge-warm-freezer-ok",
+          "section_id": "src:ifixit-ref-fridge-warm-freezer-ok#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "door_not_sealed",
+      "section_id": "card:refrigerator:water-leak#s0002",
+      "title": {
+        "vi": "Cửa đóng không kín làm hơi ẩm lọt vào và ngưng tụ thành nước",
+        "en": "Door not sealing, moisture condenses"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Nước đọng quanh mép cửa hoặc trong ngăn, cửa không khép hẳn, gioăng hở"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đóng hẳn cửa và dọn đồ vướng cửa; khi cửa đóng, rà tay quanh mép cửa, chỗ thấy hơi lạnh thoát ra là gioăng hở."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0002"
+            },
+            {
+              "document_id": "src:fptshop-ref-warm-leaking",
+              "section_id": "src:fptshop-ref-warm-leaking#s0013"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Thay gioăng (ron) cửa nếu gioăng đã rách, cứng hoặc hở."
+          },
+          "safety_level": "technician_only",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-frost-leak",
+          "section_id": "src:samsung-vn-ref-frost-leak#s0002"
+        },
+        {
+          "document_id": "src:fptshop-ref-warm-leaking",
+          "section_id": "src:fptshop-ref-warm-leaking#s0005"
+        },
+        {
+          "document_id": "src:dmx-ref-water-leak",
+          "section_id": "src:dmx-ref-water-leak#s0001"
+        }
+      ]
+    },
+    {
+      "cause_id": "food_moisture_blocked_vents",
+      "section_id": "card:refrigerator:water-leak#s0003",
+      "title": {
+        "vi": "Thực phẩm ướt không bọc kín hoặc xếp chắn đường gió",
+        "en": "Wet unwrapped food or blocked vents"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Tủ vẫn lạnh nhưng đáy ngăn mát có nước; rau quả mới mua cho thẳng vào tủ; đồ đặt sát vách sau hoặc lỗ gió"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Bọc kín hoặc cho thực phẩm vào hộp có nắp; xếp đồ cách vách sau và không che lỗ thông gió giữa các ngăn."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmx-ref-water-leak",
+              "section_id": "src:dmx-ref-water-leak#s0004"
+            },
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0004"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmx-ref-water-leak",
+          "section_id": "src:dmx-ref-water-leak#s0003"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-not-working",
+          "section_id": "src:samsung-vn-ref-not-working#s0005"
+        },
+        {
+          "document_id": "src:fptshop-ref-warm-leaking",
+          "section_id": "src:fptshop-ref-warm-leaking#s0021"
+        }
+      ]
+    },
+    {
+      "cause_id": "drain_pan_overflow",
+      "section_id": "card:refrigerator:water-leak#s0004",
+      "title": {
+        "vi": "Khay hứng nước phía sau tủ bị tràn, nứt hoặc ống dẫn xuống khay bị tắc",
+        "en": "Drain pan overflowing or cracked"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Nước chảy ra sàn ở phía sau hoặc dưới tủ, khay nước dưới đáy sau tủ đầy hoặc có vết nứt"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích cắm trước khi kiểm tra; nếu nước đã lan tới ổ cắm thì ngắt cầu dao trước khi chạm vào phích."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "water_electricity"
+          ],
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:dmx-ref-water-leak",
+              "section_id": "src:dmx-ref-water-leak#s0006"
+            },
+            {
+              "document_id": "src:ifixit-ref-not-cooling",
+              "section_id": "src:ifixit-ref-not-cooling#s0002"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kéo tủ ra, lấy khay nước phía sau ra rửa sạch, kiểm tra ống dẫn nước xuống khay có bị gập, tắc hay thủng không."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "water_electricity"
+          ],
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:dmx-ref-water-leak",
+              "section_id": "src:dmx-ref-water-leak#s0006"
+            },
+            {
+              "document_id": "src:dmx-panasonic-ref-15-faults",
+              "section_id": "src:dmx-panasonic-ref-15-faults#s0007"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu tủ không có chân đế, kê tủ cao hơn một chút cho thoáng để nước trong khay dễ bay hơi."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmx-panasonic-ref-15-faults",
+              "section_id": "src:dmx-panasonic-ref-15-faults#s0007"
+            }
+          ]
+        },
+        {
+          "order": 4,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu khay bị nứt hoặc thủng, liên hệ trung tâm bảo hành để thay khay mới."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmx-ref-water-leak",
+              "section_id": "src:dmx-ref-water-leak#s0006"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmx-ref-water-leak",
+          "section_id": "src:dmx-ref-water-leak#s0005"
+        },
+        {
+          "document_id": "src:dmx-panasonic-ref-15-faults",
+          "section_id": "src:dmx-panasonic-ref-15-faults#s0007"
+        }
+      ]
+    },
+    {
+      "cause_id": "water_supply_line_leak",
+      "section_id": "card:refrigerator:water-leak#s0005",
+      "title": {
+        "vi": "Ống cấp nước (tủ có vòi lấy nước hoặc máy làm đá) bị nứt hoặc lỏng đầu nối",
+        "en": "Water supply line leak"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Tủ có nối đường nước; sàn phía sau ướt dù khay nước khô; đầu nối hoặc ống bị rỉ nước"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút điện, khóa van nước cấp cho tủ, kiểm tra ống và các đầu nối phía sau; siết lại đầu nối bị lỏng."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "water_electricity"
+          ],
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0015"
+            },
+            {
+              "document_id": "src:dmx-ref-water-leak",
+              "section_id": "src:dmx-ref-water-leak#s0006"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Thay ống cấp nước hoặc van bị nứt, hỏng."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "water_electricity"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:dmx-ref-water-leak",
+              "section_id": "src:dmx-ref-water-leak#s0006"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmx-ref-water-leak",
+          "section_id": "src:dmx-ref-water-leak#s0005"
+        },
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0015"
+        }
+      ]
+    },
+    {
+      "cause_id": "energy_saving_condensation",
+      "section_id": "card:refrigerator:water-leak#s0006",
+      "title": {
+        "vi": "Chế độ Tiết kiệm năng lượng tắt thanh sưởi cửa nên đọng nước trên cửa (Samsung)",
+        "en": "Energy-saving mode turns off the door heater (Samsung)"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Giọt nước hoặc sương đọng trên cửa, khung cửa; màn hình đang bật Tiết kiệm năng lượng, nhất là sau khi vừa cắm điện lại"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tắt chế độ Tiết kiệm năng lượng trên màn hình; kiểm tra lại mỗi khi tủ vừa được cấp điện vì chế độ này tự bật lại."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0003"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-frost-leak",
+          "section_id": "src:samsung-vn-ref-frost-leak#s0003"
+        }
+      ]
+    },
+    {
+      "cause_id": "frost_melting",
+      "section_id": "card:refrigerator:water-leak#s0007",
+      "title": {
+        "vi": "Tuyết bám dàn lạnh tan chảy (tủ ở chế độ nghỉ hoặc hệ thống xả đá lỗi)",
+        "en": "Melting frost from the evaporator"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Ngăn đá có lớp tuyết dày, nước chảy ra từ ngăn đá; tủ có thể kém lạnh"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút điện xả đá toàn bộ khoảng 4–6 giờ, lót khăn hứng nước, lau khô dàn và khe gió; không dùng vật nhọn cạy đá."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:fptshop-ref-warm-leaking",
+              "section_id": "src:fptshop-ref-warm-leaking#s0014"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Nếu tuyết đóng lại nhanh sau khi xả, kiểm tra hệ thống xả đá (điện trở xả đá, cầu chì nhiệt, timer, cảm biến, bo mạch)."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:dmc-ref-lower-not-cold",
+              "section_id": "src:dmc-ref-lower-not-cold#s0010"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-ref-warm-leaking",
+          "section_id": "src:fptshop-ref-warm-leaking#s0006"
+        },
+        {
+          "document_id": "src:dmx-ref-water-leak",
+          "section_id": "src:dmx-ref-water-leak#s0001"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Nước chảy tới ổ cắm, phích cắm, dây điện hoặc tủ đứng trong vũng nước"
+      },
+      "hazard": "water_electricity"
+    },
+    {
+      "condition": {
+        "vi": "Chạm vào vỏ tủ thấy tê hoặc bị giật điện"
+      },
+      "hazard": "electrical"
+    },
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói hoặc tia lửa ở phía sau hay dưới tủ"
+      },
+      "hazard": "smoke_fire"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}
