@@ -1,0 +1,455 @@
+{
+  "card_id": "card:refrigerator:not-working",
+  "version": 1,
+  "status": "draft",
+  "category_id": "refrigerator",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "refrigerator.not_working"
+    ]
+  },
+  "title": {
+    "vi": "Tủ lạnh không chạy, không lên nguồn",
+    "en": "Refrigerator not running"
+  },
+  "summary": {
+    "vi": "Kiểm tra điện nguồn trước, rồi chế độ trưng bày, khởi động lại sau mất điện và tản nhiệt; rơ-le, tụ, block và bo mạch do kỹ thuật viên xử lý."
+  },
+  "causes": [
+    {
+      "cause_id": "no_power",
+      "section_id": "card:refrigerator:not-working#s0001",
+      "title": {
+        "vi": "Mất nguồn: phích cắm lỏng, ổ cắm hoặc cầu dao không có điện",
+        "en": "No power: loose plug, dead outlet or tripped breaker"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Mở cửa đèn trong tủ không sáng, màn hình tắt, không nghe tiếng block"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Mở cửa xem đèn trong tủ có sáng không; cắm lại phích cắm cho chặt."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-cooler-not-cold",
+              "section_id": "src:samsung-vn-ref-cooler-not-cold#s0001"
+            },
+            {
+              "document_id": "src:ifixit-ref-not-cooling",
+              "section_id": "src:ifixit-ref-not-cooling#s0003"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kiểm tra cầu dao/aptomat của ổ cắm; nếu bị ngắt thì bật lại một lần. Nếu cầu dao nhảy lại ngay thì dừng lại và gọi thợ điện."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-not-cooling",
+              "section_id": "src:ifixit-ref-not-cooling#s0003"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Thử cắm tủ vào một ổ cắm khác đang có điện, không dùng chung với thiết bị công suất lớn."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-not-cooling",
+              "section_id": "src:ifixit-ref-not-cooling#s0003"
+            }
+          ]
+        },
+        {
+          "order": 4,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Nếu ổ khác vẫn không lên nguồn, hoặc dây nguồn, phích cắm bị hở, cháy sém, chuột cắn: kiểm tra dây nguồn và mạch điện của tủ."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-not-cooling",
+              "section_id": "src:ifixit-ref-not-cooling#s0003"
+            },
+            {
+              "document_id": "src:fptshop-panasonic-ref-not-cooling",
+              "section_id": "src:fptshop-panasonic-ref-not-cooling#s0003"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-not-working",
+          "section_id": "src:samsung-vn-ref-not-working#s0001"
+        },
+        {
+          "document_id": "src:ifixit-ref-not-cooling",
+          "section_id": "src:ifixit-ref-not-cooling#s0003"
+        },
+        {
+          "document_id": "src:panasonic-vn-ref-common-problems",
+          "section_id": "src:panasonic-vn-ref-common-problems#s0001"
+        }
+      ]
+    },
+    {
+      "cause_id": "demo_mode_on",
+      "section_id": "card:refrigerator:not-working#s0002",
+      "title": {
+        "vi": "Tủ ở chế độ trưng bày: đèn sáng nhưng không làm lạnh",
+        "en": "Demo mode: lights on but no cooling"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Đèn và màn hình vẫn sáng nhưng tủ không làm lạnh; màn hình Samsung hiện \"O FF\" hoặc \"OF OF\", tủ LG hiện \"Er OFF\""
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tủ Samsung thường: nhấn giữ cùng lúc Nút 1 và Nút 2 trên bảng điều khiển đến khi có tiếng chuông; nếu chưa tắt được, giữ cùng lúc Nút 1, 2 và 4. Kiểu Family Hub: mở Trình quản lý tủ lạnh > Cài đặt tủ lạnh và tắt mục \"Tắt chế độ làm mát\"."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-demo-mode",
+              "section_id": "src:samsung-vn-ref-demo-mode#s0002"
+            },
+            {
+              "document_id": "src:samsung-vn-ref-demo-mode",
+              "section_id": "src:samsung-vn-ref-demo-mode#s0003"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tủ LG: nhấn giữ cùng lúc nút Refrigerator và Ice Plus khoảng 5 giây, khi có tiếng bíp thì cài lại nhiệt độ mong muốn."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-lg-ref-repair",
+              "section_id": "src:fptshop-lg-ref-repair#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-demo-mode",
+          "section_id": "src:samsung-vn-ref-demo-mode#s0001"
+        },
+        {
+          "document_id": "src:fptshop-lg-ref-repair",
+          "section_id": "src:fptshop-lg-ref-repair#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "safe_mode_after_outage",
+      "section_id": "card:refrigerator:not-working#s0003",
+      "title": {
+        "vi": "Tủ vào chế độ bảo vệ sau khi mất điện",
+        "en": "Safe mode after a power outage"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Tủ ngưng chạy ngay sau một lần cúp điện hoặc điện chập chờn"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích cắm khoảng 5 phút rồi cắm lại, theo dõi nhiệt độ trong 24 giờ tiếp theo."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-compressor-not-running",
+              "section_id": "src:ifixit-ref-compressor-not-running#s0003"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0003"
+        }
+      ]
+    },
+    {
+      "cause_id": "compressor_overheated",
+      "section_id": "card:refrigerator:not-working#s0004",
+      "title": {
+        "vi": "Block quá nóng tự ngắt do dàn ngưng bẩn, quạt dàn ngưng hỏng hoặc tủ đặt bí",
+        "en": "Compressor overheating and cutting out"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Mặt sau tủ bám bụi dày, tủ đặt sát tường hoặc phòng rất nóng; tủ LG có thể nháy đèn 6 lần"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút điện, kéo tủ ra, hút bụi dàn ngưng và quạt ở mặt sau/dưới tủ, cẩn thận không làm cong ống."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-compressor-not-running",
+              "section_id": "src:ifixit-ref-compressor-not-running#s0004"
+            },
+            {
+              "document_id": "src:samsung-vn-ref-not-working",
+              "section_id": "src:samsung-vn-ref-not-working#s0004"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đặt tủ cách tường phía sau và hai bên ít nhất 10 cm, phía trên 5 cm, tránh nguồn nhiệt."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-not-working",
+              "section_id": "src:samsung-vn-ref-not-working#s0002"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra và thay mô tơ quạt dàn ngưng nếu quạt không quay."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "moving_parts"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-compressor-not-running",
+              "section_id": "src:ifixit-ref-compressor-not-running#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0004"
+        },
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0005"
+        },
+        {
+          "document_id": "src:ifixit-ref-light-flicker",
+          "section_id": "src:ifixit-ref-light-flicker#s0007"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-not-working",
+          "section_id": "src:samsung-vn-ref-not-working#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "start_components_failure",
+      "section_id": "card:refrigerator:not-working#s0005",
+      "title": {
+        "vi": "Rơ-le khởi động, rơ-le quá tải hoặc tụ khởi động hỏng",
+        "en": "Start relay, overload relay or capacitor failure"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Đèn và quạt vẫn chạy nhưng block không chạy; nghe tiếng \"tách\" lặp lại ở phía sau dưới tủ"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Tháo cụm rơ-le khởi động và tụ, đo kiểm và thay linh kiện hỏng (tụ có thể còn tích điện)."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0001"
+        },
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0010"
+        },
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0011"
+        },
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0012"
+        }
+      ]
+    },
+    {
+      "cause_id": "control_failure",
+      "section_id": "card:refrigerator:not-working#s0006",
+      "title": {
+        "vi": "Bo mạch điều khiển, bo inverter, thermostat hoặc cảm biến nhiệt hỏng",
+        "en": "Control board, inverter board, thermostat or thermistor failure"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Màn hình hoặc nút chỉnh nhiệt độ không phản hồi; block không chạy dù có điện"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Đo kiểm thermostat, cảm biến nhiệt, bo mạch điều khiển và bo inverter; thay linh kiện hỏng."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0007"
+        },
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0009"
+        },
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0013"
+        },
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0015"
+        }
+      ]
+    },
+    {
+      "cause_id": "compressor_failure",
+      "section_id": "card:refrigerator:not-working#s0007",
+      "title": {
+        "vi": "Block (máy nén) hỏng",
+        "en": "Compressor failure"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Tiếng ù to liên tục không ngắt, hoặc block hoàn toàn im lặng dù rơ-le và tụ đã được kiểm tra tốt"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Đo kiểm và thay block; với tủ đã cũ, cân nhắc thay tủ mới."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "refrigerant",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0001"
+        },
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0014"
+        },
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0007"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Cầu dao/aptomat nhảy lại ngay hoặc nhảy nhiều lần khi cắm tủ"
+      },
+      "hazard": "electrical"
+    },
+    {
+      "condition": {
+        "vi": "Phích cắm hoặc dây nguồn nóng chảy, cháy sém, bị chuột cắn hở dây"
+      },
+      "hazard": "electrical"
+    },
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói hoặc tia lửa ở phía sau hay dưới tủ"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Chạm vào vỏ tủ thấy tê hoặc bị giật điện"
+      },
+      "hazard": "electrical"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

@@ -1,0 +1,260 @@
+{
+  "card_id": "card:washer:buttons-not-responding",
+  "version": 1,
+  "status": "draft",
+  "category_id": "washer",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "washer.buttons_not_responding"
+    ],
+    "error_code_ids": [
+      "samsung:washer:CL",
+      "lg:washer:CL"
+    ]
+  },
+  "title": {
+    "vi": "Nút bấm máy giặt không phản hồi",
+    "en": "Washer buttons not responding"
+  },
+  "causes": [
+    {
+      "cause_id": "child_lock_on",
+      "section_id": "card:washer:buttons-not-responding#s0001",
+      "title": {
+        "vi": "Đang bật khóa trẻ em (CL)",
+        "en": "Child lock on (CL)"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Màn hình hiện CL hoặc đèn khóa trẻ em sáng; chỉ nút nguồn còn hoạt động, tắt mở nguồn vẫn không mất"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Bật nguồn, nhấn giữ đồng thời hai nút có biểu tượng khóa trẻ em khoảng 3 giây tới khi CL/đèn khóa tắt (Samsung thường là Temp + Rinse, LG là nút Child Lock; tùy mẫu máy)."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-cl-icon",
+              "section_id": "src:samsung-vn-wm-cl-icon#s0001"
+            },
+            {
+              "document_id": "src:dmx-lg-washer-codes",
+              "section_id": "src:dmx-lg-washer-codes#s0008"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Với máy Samsung cửa trước, nếu đèn khóa vẫn còn thì nhấn giữ hai nút đó thêm 3 giây nữa để tắt hẳn."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-buttons",
+              "section_id": "src:samsung-vn-wm-buttons#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-cl-icon",
+          "section_id": "src:samsung-vn-wm-cl-icon#s0001"
+        },
+        {
+          "document_id": "src:samsung-vn-wm-buttons",
+          "section_id": "src:samsung-vn-wm-buttons#s0002"
+        },
+        {
+          "document_id": "src:dmx-lg-washer-codes",
+          "section_id": "src:dmx-lg-washer-codes#s0008"
+        },
+        {
+          "document_id": "src:dmc-lg-washer-codes",
+          "section_id": "src:dmc-lg-washer-codes#s0013"
+        },
+        {
+          "document_id": "src:ifixit-wm-no-power",
+          "section_id": "src:ifixit-wm-no-power#s0008"
+        }
+      ]
+    },
+    {
+      "cause_id": "cycle_running",
+      "section_id": "card:washer:buttons-not-responding#s0002",
+      "title": {
+        "vi": "Máy đang chạy chu trình nên không đổi được tùy chọn",
+        "en": "Options locked while a cycle is running"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Chỉ các nút chọn chế độ, tùy chọn không ăn sau khi đã nhấn Bắt đầu"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nhấn Tạm dừng (hoặc tắt nguồn), chọn lại chế độ/tùy chọn rồi bắt đầu lại."
+          },
+          "safety_level": "safe"
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-buttons",
+          "section_id": "src:samsung-vn-wm-buttons#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "moisture_or_dirt",
+      "section_id": "card:washer:buttons-not-responding#s0003",
+      "title": {
+        "vi": "Mặt nút bấm bị ẩm hoặc dính bẩn",
+        "en": "Moisture or dirt on the buttons"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Mặt bảng điều khiển ướt, đọng hơi nước hoặc có vết bẩn"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tắt máy, rút điện rồi lau khô, sạch mặt bảng điều khiển bằng khăn mềm khô; không xịt nước lên bảng điều khiển."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "water_electricity"
+          ],
+          "requires_power_off": true
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-buttons",
+          "section_id": "src:samsung-vn-wm-buttons#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "control_glitch",
+      "section_id": "card:washer:buttons-not-responding#s0004",
+      "title": {
+        "vi": "Bảng điều khiển bị treo tạm thời",
+        "en": "Control panel temporarily frozen"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Màn hình sáng nhưng bấm nút nào cũng không phản ứng và không hiện CL"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích điện vài phút, cắm lại và bật nguồn."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-buttons",
+              "section_id": "src:samsung-vn-wm-buttons#s0002"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nhấn thử một nút bất kỳ; nếu máy phản hồi thì xem có mã thông tin nào hiện lên không, nếu không thì lặp lại bước rút điện."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-buttons",
+              "section_id": "src:samsung-vn-wm-buttons#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-buttons",
+          "section_id": "src:samsung-vn-wm-buttons#s0002"
+        },
+        {
+          "document_id": "src:dmx-panasonic-washer-codes",
+          "section_id": "src:dmx-panasonic-washer-codes#s0007"
+        }
+      ]
+    },
+    {
+      "cause_id": "control_board_fault",
+      "section_id": "card:washer:buttons-not-responding#s0005",
+      "title": {
+        "vi": "Bảng phím hoặc bo mạch điều khiển hỏng",
+        "en": "Keypad or control board fault"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Đã tắt khóa trẻ em, lau khô và rút điện khởi động lại mà nút vẫn không ăn"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra và thay bảng phím hoặc bo mạch điều khiển."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-wm-no-power",
+          "section_id": "src:ifixit-wm-no-power#s0011"
+        },
+        {
+          "document_id": "src:ifixit-wm-no-power",
+          "section_id": "src:ifixit-wm-no-power#s0015"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Nước tràn hoặc ngấm vào bảng điều khiển"
+      },
+      "hazard": "water_electricity"
+    },
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói hoặc tia lửa từ máy, phích cắm hay ổ điện"
+      },
+      "hazard": "smoke_fire"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

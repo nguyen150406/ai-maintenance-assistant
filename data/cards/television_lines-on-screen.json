@@ -1,0 +1,343 @@
+{
+  "card_id": "card:television:lines-on-screen",
+  "version": 1,
+  "status": "draft",
+  "category_id": "television",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "television.lines_on_screen"
+    ]
+  },
+  "title": {
+    "vi": "Màn hình tivi có sọc",
+    "en": "Lines on TV screen"
+  },
+  "summary": {
+    "vi": "Dùng Kiểm tra hình ảnh để tách lỗi nguồn vào với lỗi phần cứng: sọc dọc toàn màn hình hay gặp ở bo T-con, sọc ngang mảnh hay gặp ở tấm nền."
+  },
+  "causes": [
+    {
+      "cause_id": "source_or_cable",
+      "section_id": "card:television:lines-on-screen#s0001",
+      "title": {
+        "vi": "Tín hiệu, cáp HDMI hoặc thiết bị phát bị lỗi",
+        "en": "Signal, HDMI cable or source device problem"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Sọc chỉ có ở một số kênh hoặc nguồn vào; hình mẫu trong Kiểm tra hình ảnh không có sọc"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Chạy Kiểm tra hình ảnh (Samsung: Hỗ trợ > Tự chẩn đoán > Kiểm tra hình ảnh; LG: Cài đặt > Cài đặt nâng cao > Hình ảnh > Kiểm tra hình ảnh). Hình mẫu không có sọc thì lỗi ở nguồn vào."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-tv-lines",
+              "section_id": "src:ifixit-tv-lines#s0003"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-device-care",
+              "section_id": "src:samsung-vn-tv-device-care#s0002"
+            },
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0006"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đổi kênh, dò lại kênh; chỉnh lại ăng-ten hoặc chảo thu."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0016"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Khởi động lại đầu thu và các thiết bị phát (rút điện rồi cắm lại)."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:ifixit-tv-lines",
+              "section_id": "src:ifixit-tv-lines#s0005"
+            }
+          ]
+        },
+        {
+          "order": 4,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút ra cắm lại cáp HDMI ở hai đầu; thử cáp tốt có chứng nhận và cổng HDMI khác."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-tv-lines",
+              "section_id": "src:ifixit-tv-lines#s0006"
+            },
+            {
+              "document_id": "src:ifixit-tv-lines",
+              "section_id": "src:ifixit-tv-lines#s0010"
+            },
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0016"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-tv-lines",
+          "section_id": "src:ifixit-tv-lines#s0003"
+        },
+        {
+          "document_id": "src:ifixit-tv-lines",
+          "section_id": "src:ifixit-tv-lines#s0005"
+        },
+        {
+          "document_id": "src:ifixit-tv-lines",
+          "section_id": "src:ifixit-tv-lines#s0006"
+        },
+        {
+          "document_id": "src:dmx-lg-tv-31-faults",
+          "section_id": "src:dmx-lg-tv-31-faults#s0016"
+        },
+        {
+          "document_id": "src:fptshop-samsung-tv-sound-no-picture",
+          "section_id": "src:fptshop-samsung-tv-sound-no-picture#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "software_glitch",
+      "section_id": "card:television:lines-on-screen#s0002",
+      "title": {
+        "vi": "Lỗi phần mềm tạm thời hoặc phần mềm cũ",
+        "en": "Temporary glitch or outdated software"
+      },
+      "likelihood": "occasional",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích tivi 60 giây, giữ nút nguồn khoảng 30 giây trong lúc rút điện, rồi cắm lại."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:ifixit-tv-lines",
+              "section_id": "src:ifixit-tv-lines#s0001"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Cập nhật phần mềm; khôi phục cài đặt gốc là bước cuối trước khi mang đi sửa. Tivi còn bảo hành thì liên hệ hãng."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-tv-lines",
+              "section_id": "src:ifixit-tv-lines#s0007"
+            },
+            {
+              "document_id": "src:ifixit-tv-lines",
+              "section_id": "src:ifixit-tv-lines#s0008"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-tv-lines",
+          "section_id": "src:ifixit-tv-lines#s0001"
+        },
+        {
+          "document_id": "src:ifixit-tv-lines",
+          "section_id": "src:ifixit-tv-lines#s0007"
+        },
+        {
+          "document_id": "src:ifixit-tv-lines",
+          "section_id": "src:ifixit-tv-lines#s0008"
+        }
+      ]
+    },
+    {
+      "cause_id": "power_quality",
+      "section_id": "card:television:lines-on-screen#s0003",
+      "title": {
+        "vi": "Điện áp dao động, thường do ổ chia hoặc thiết bị chống sét",
+        "en": "Fluctuating mains voltage, often from a surge protector"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Cắm thẳng ổ tường thì hết sọc"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Cắm tivi thẳng vào ổ tường; nếu hết sọc thì thay thiết bị chống sét hoặc ổ chia."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:ifixit-tv-lines",
+              "section_id": "src:ifixit-tv-lines#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-tv-lines",
+          "section_id": "src:ifixit-tv-lines#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "tcon_board",
+      "section_id": "card:television:lines-on-screen#s0004",
+      "title": {
+        "vi": "Lỗi bo T-con hoặc cáp nối bo T-con",
+        "en": "T-Con board or its ribbon cables"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Sọc dọc hoặc dải sọc phủ cả màn hình, có ở mọi nguồn vào và cả trên hình mẫu kiểm tra"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Mở nắp lưng, vệ sinh bụi, cắm lại cáp dẹt giữa bo chính, bo T-con và tấm nền; thay bo T-con nếu cần."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-tv-lines",
+          "section_id": "src:ifixit-tv-lines#s0004"
+        },
+        {
+          "document_id": "src:ifixit-tv-lines",
+          "section_id": "src:ifixit-tv-lines#s0012",
+          "note": "Nguồn này hướng dẫn người dùng tự mở vỏ/thay linh kiện; theo ranh giới an toàn của dự án (điện áp cao) việc này chỉ dành cho kỹ thuật viên."
+        },
+        {
+          "document_id": "src:ifixit-tv-lines",
+          "section_id": "src:ifixit-tv-lines#s0013",
+          "note": "Nguồn này hướng dẫn người dùng tự mở vỏ/thay linh kiện; theo ranh giới an toàn của dự án (điện áp cao) việc này chỉ dành cho kỹ thuật viên."
+        },
+        {
+          "document_id": "src:dmc-sony-tv-codes",
+          "section_id": "src:dmc-sony-tv-codes#s0007",
+          "note": "Bài của nhà bán lẻ, không phải tài liệu chính hãng Sony; ý nghĩa số lần nháy có thể khác theo model."
+        }
+      ]
+    },
+    {
+      "cause_id": "panel_or_main_board",
+      "section_id": "card:television:lines-on-screen#s0005",
+      "title": {
+        "vi": "Lỗi tấm nền (panel) hoặc bo mạch chính",
+        "en": "LCD panel or main board failure"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Sọc ngang hoặc chỉ một vài đường mảnh cố định; hoặc tivi từng bị rơi, va đập"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra bo mạch chính và các mối nối ở mép tấm nền; thay bo chính hoặc tấm nền (thường chỉ đáng sửa khi còn bảo hành)."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-tv-lines",
+          "section_id": "src:ifixit-tv-lines#s0004"
+        },
+        {
+          "document_id": "src:ifixit-tv-lines",
+          "section_id": "src:ifixit-tv-lines#s0014",
+          "note": "Nguồn này hướng dẫn người dùng tự mở vỏ/thay linh kiện; theo ranh giới an toàn của dự án (điện áp cao) việc này chỉ dành cho kỹ thuật viên. Không làm theo mẹo ấn, vặn tấm nền."
+        },
+        {
+          "document_id": "src:ifixit-tv-sound-no-picture",
+          "section_id": "src:ifixit-tv-sound-no-picture#s0014"
+        },
+        {
+          "document_id": "src:dmx-lg-tv-31-faults",
+          "section_id": "src:dmx-lg-tv-31-faults#s0016"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Sọc vẫn còn trên hình mẫu Kiểm tra hình ảnh sau khi cập nhật và khôi phục cài đặt gốc; tivi còn bảo hành thì không tự mở vỏ"
+      },
+      "hazard": "hazardous_disassembly"
+    },
+    {
+      "condition": {
+        "vi": "Tivi bị rơi, va đập hoặc màn hình nứt"
+      },
+      "hazard": "uncertain_risk"
+    },
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói, tia lửa hoặc tiếng nổ lách tách từ tivi: rút điện ngay nếu an toàn và không dùng tiếp"
+      },
+      "hazard": "smoke_fire"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

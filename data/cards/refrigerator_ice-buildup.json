@@ -1,0 +1,398 @@
+{
+  "card_id": "card:refrigerator:ice-buildup",
+  "version": 1,
+  "status": "draft",
+  "category_id": "refrigerator",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "refrigerator.ice_buildup"
+    ]
+  },
+  "title": {
+    "vi": "Tủ lạnh đóng tuyết, đóng đá dày",
+    "en": "Frost and ice building up"
+  },
+  "summary": {
+    "vi": "Tuyết đóng dày thường do hơi ẩm lọt vào (cửa hở, đồ nóng, mở cửa lâu) hoặc luồng gió bị chặn; nếu phải xả đá nhiều hơn một lần mỗi năm thì hệ thống xả đá có thể đã hỏng."
+  },
+  "causes": [
+    {
+      "cause_id": "door_not_sealed",
+      "section_id": "card:refrigerator:ice-buildup#s0001",
+      "title": {
+        "vi": "Cửa đóng không kín, gioăng hở hoặc mở cửa quá lâu",
+        "en": "Door not sealing or left open"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Cửa không tự khép lại khi thả tay, gioăng bẩn hoặc rách, đá đóng nhiều quanh mép cửa"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đảm bảo không có gì chặn cửa, đóng hẳn cửa sau mỗi lần dùng và lấy đồ nhanh để giảm thời gian mở cửa."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0002"
+            },
+            {
+              "document_id": "src:ifixit-ref-freezer-ice-buildup",
+              "section_id": "src:ifixit-ref-freezer-ice-buildup#s0005"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Mở cửa khoảng 30–40 cm rồi thả tay: cửa phải tự khép lại. Nếu không, vặn chân đế phía trước để tủ cân bằng và hơi ngả về sau."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-not-working",
+              "section_id": "src:samsung-vn-ref-not-working#s0003"
+            },
+            {
+              "document_id": "src:ifixit-ref-door-not-closing",
+              "section_id": "src:ifixit-ref-door-not-closing#s0002"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Thử độ kín ron: rút phích cắm khoảng 2 phút, cắm lại, đóng cửa rồi rà ngón tay dọc ron cao su; chỗ nào thấy khí bị hút vào là ron đã hở. Vệ sinh ron ít nhất 6 tháng một lần."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0002"
+            }
+          ]
+        },
+        {
+          "order": 4,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Thay gioăng (ron) cửa nếu gioăng đã rách, cứng hoặc hở."
+          },
+          "safety_level": "technician_only",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-frost-leak",
+          "section_id": "src:samsung-vn-ref-frost-leak#s0002"
+        },
+        {
+          "document_id": "src:ifixit-ref-freezer-ice-buildup",
+          "section_id": "src:ifixit-ref-freezer-ice-buildup#s0005"
+        },
+        {
+          "document_id": "src:ifixit-ref-freezer-ice-buildup",
+          "section_id": "src:ifixit-ref-freezer-ice-buildup#s0007"
+        }
+      ]
+    },
+    {
+      "cause_id": "hot_or_wet_food",
+      "section_id": "card:refrigerator:ice-buildup#s0002",
+      "title": {
+        "vi": "Cho đồ ăn còn nóng hoặc ướt vào tủ",
+        "en": "Hot or wet food put inside"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Thường cất thức ăn vừa nấu xong hoặc đồ ướt chưa đậy vào ngăn đá"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Để thức ăn nguội về nhiệt độ phòng và đậy kín trước khi cho vào tủ."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0006"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-frost-leak",
+          "section_id": "src:samsung-vn-ref-frost-leak#s0006"
+        },
+        {
+          "document_id": "src:ifixit-ref-freezer-ice-buildup",
+          "section_id": "src:ifixit-ref-freezer-ice-buildup#s0003"
+        }
+      ]
+    },
+    {
+      "cause_id": "blocked_air_vents",
+      "section_id": "card:refrigerator:ice-buildup#s0003",
+      "title": {
+        "vi": "Thực phẩm xếp sát vách hoặc chắn lỗ thông gió",
+        "en": "Food against the walls or blocking vents"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Đá đóng nhiều ở đáy ngăn hoặc vách sau, đồ ăn đặt sát vách tủ"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Xếp thực phẩm cách nhau và cách vách tủ, không để vật gì che các lỗ thông gió của ngăn đá và ngăn mát."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0004"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-frost-leak",
+          "section_id": "src:samsung-vn-ref-frost-leak#s0004"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-not-working",
+          "section_id": "src:samsung-vn-ref-not-working#s0005"
+        },
+        {
+          "document_id": "src:ifixit-ref-freezer-ice-buildup",
+          "section_id": "src:ifixit-ref-freezer-ice-buildup#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "dusty_back",
+      "section_id": "card:refrigerator:ice-buildup#s0004",
+      "title": {
+        "vi": "Mặt sau tủ (khu vực block) bám bụi, tản nhiệt kém",
+        "en": "Dust at the back of the fridge"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Mặt sau hoặc gầm tủ đóng bụi dày, lâu chưa vệ sinh"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích cắm, kéo tủ ra và hút bụi mặt sau tủ; làm 1–2 lần mỗi năm."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-not-working",
+              "section_id": "src:samsung-vn-ref-not-working#s0004"
+            },
+            {
+              "document_id": "src:samsung-vn-ref-side-heat",
+              "section_id": "src:samsung-vn-ref-side-heat#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-not-working",
+          "section_id": "src:samsung-vn-ref-not-working#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "defrost_system_failure",
+      "section_id": "card:refrigerator:ice-buildup#s0005",
+      "title": {
+        "vi": "Hệ thống xả đá tự động không hoạt động",
+        "en": "Automatic defrost system failure"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Tấm che dàn lạnh phía sau ngăn đá phủ kín đá; phải xả đá thủ công nhiều hơn một lần mỗi năm; tủ dần kém lạnh"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Xả đá thủ công để dùng tạm: rút điện, lấy thực phẩm ra, mở cửa cho tuyết tan (khoảng 4–5 giờ), lót khăn hứng nước; không dùng vật nhọn cạy đá."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ref-not-cooling",
+              "section_id": "src:panasonic-vn-ref-not-cooling#s0005"
+            },
+            {
+              "document_id": "src:fptshop-ref-warm-leaking",
+              "section_id": "src:fptshop-ref-warm-leaking#s0014"
+            },
+            {
+              "document_id": "src:fptshop-lg-ref-repair",
+              "section_id": "src:fptshop-lg-ref-repair#s0012"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra điện trở xả đá, cầu chì nhiệt, timer, cảm biến xả đá và bo mạch."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ref-common-problems",
+              "section_id": "src:panasonic-vn-ref-common-problems#s0001"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ref-common-problems",
+          "section_id": "src:panasonic-vn-ref-common-problems#s0001"
+        },
+        {
+          "document_id": "src:ifixit-ref-freezer-ice-buildup",
+          "section_id": "src:ifixit-ref-freezer-ice-buildup#s0002"
+        },
+        {
+          "document_id": "src:ifixit-ref-freezer-ice-buildup",
+          "section_id": "src:ifixit-ref-freezer-ice-buildup#s0008"
+        },
+        {
+          "document_id": "src:dmx-panasonic-ref-15-faults",
+          "section_id": "src:dmx-panasonic-ref-15-faults#s0008"
+        }
+      ]
+    },
+    {
+      "cause_id": "dispenser_chute_open",
+      "section_id": "card:refrigerator:ice-buildup#s0006",
+      "title": {
+        "vi": "Nắp máng lấy đá ở cửa bị kẹt mở",
+        "en": "Ice dispenser chute stuck open"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Tủ có vòi lấy đá ngoài cửa; nắp máng không đóng hẳn do kẹt viên đá"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Lấy viên đá hoặc mảnh đá kẹt ra để nắp máng đóng kín."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-freezer-ice-buildup",
+              "section_id": "src:ifixit-ref-freezer-ice-buildup#s0006"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-freezer-ice-buildup",
+          "section_id": "src:ifixit-ref-freezer-ice-buildup#s0006"
+        }
+      ]
+    },
+    {
+      "cause_id": "insulation_damaged",
+      "section_id": "card:refrigerator:ice-buildup#s0007",
+      "title": {
+        "vi": "Lớp cách nhiệt của tủ bị hỏng",
+        "en": "Damaged cabinet insulation"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Đã kiểm tra cửa, cách xếp đồ và xả đá nhưng tủ vẫn đọng sương và đóng tuyết"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra lớp cách nhiệt và vỏ tủ."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmx-panasonic-ref-15-faults",
+          "section_id": "src:dmx-panasonic-ref-15-faults#s0009"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói hoặc tia lửa ở phía sau hay dưới tủ"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Lỡ cạy đá làm thủng dàn lạnh, nghe tiếng xì hoặc ngửi thấy mùi gas"
+      },
+      "hazard": "gas"
+    },
+    {
+      "condition": {
+        "vi": "Chạm vào vỏ tủ thấy tê hoặc bị giật điện"
+      },
+      "hazard": "electrical"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}
