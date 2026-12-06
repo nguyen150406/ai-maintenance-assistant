@@ -80,6 +80,10 @@ DATABASE_URL=postgresql://ama:ama@localhost:5432/ama uv run python -m pipeline l
 
 Build on 2026-12-06 (`kb-2026-12-06-c23214`): 99 sources, 821 sections, 1,168 chunks (`table_rows`), BM25 vocabulary 4,859 tokens, 1,168 vectors from `intfloat/multilingual-e5-small` (384 d, placeholder until AMA-37).
 
+## Validating the KB (AMA-40)
+
+`uv run python -m pipeline validate [--version <index_version>]` checks the registry, raw files, sections, model compatibility and the latest (or given) index version (data-knowledge-base.md B9). Blocking errors exit with code 1. On 2026-12-06 the full corpus gives 0 blocking errors and 1 warning (6 section texts shared by several iFixit pages). Checks that need git-ignored folders are skipped where those folders are absent, so CI (`.github/workflows/data.yml`) checks the committed metadata, runs the tests and runs `contracts/validate.py`.
+
 Tests: `uv run pytest`. The PostgreSQL test runs only with `AMA_TEST_DATABASE_URL` set (see `pipeline/tests/test_db.py`).
 
 ## Current coverage (2026-12-06)
