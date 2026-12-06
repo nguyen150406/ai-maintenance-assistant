@@ -17,5 +17,7 @@ Each document has one owner task in Jira. Create the file when the task starts; 
 | `04-ai/rag-design.md` | Retrieval and grounded generation | AMA-13 |
 | `04-ai/agent-design.md` | Agent, tools, FSM | AMA-27, AMA-14 |
 | `04-ai/safety-policy.md` | Deterministic safety rules | AMA-15 |
-| `05-evaluation/evaluation-plan.md` | Baselines, metrics, protocol | AMA-19 |
+| `05-evaluation/evaluation-plan.md` | Baselines, metrics, protocol, RQ1–RQ6 | AMA-19 |
+| `05-evaluation/related-work.md` | Related work and baseline justification | AMA-63 |
+| `references.bib` | Shared BibTeX references | AMA-63 |
 | `adr/` | Architecture Decision Records | any |
