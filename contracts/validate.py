@@ -9,6 +9,7 @@ Expected layout under --root:
     registry/sources.csv
     sections/*.jsonl
     cards/*.json | cards/*.jsonl
+    cases/*.jsonl                                  (optional)
 
 Requires: jsonschema>=4.18 (pip install jsonschema).
 """
@@ -100,6 +101,9 @@ def main() -> int:
     for path in sorted((root / "sections").glob("*.jsonl")):
         sections.update(check(read_jsonl(path), "section.schema.json"))
     cards = check(read_cards(root / "cards"), "repair-card.schema.json")
+    cases = {}
+    for path in sorted((root / "cases").glob("*.jsonl")):
+        cases.update(check(read_jsonl(path), "diagnostic-case.schema.json"))
 
     # ---- uniqueness -------------------------------------------------------
     def ids(table, key):
@@ -114,6 +118,7 @@ def main() -> int:
     cat_ids, brand_ids, model_ids = ids(cats, "category_id"), ids(brands, "brand_id"), ids(models, "model_id")
     symptom_ids, code_ids = ids(symptoms, "symptom_id"), ids(codes, "error_code_id")
     source_ids, section_ids, card_ids = ids(sources, "source_id"), ids(sections, "section_id"), ids(cards, "card_id")
+    ids(cases, "case_id")
 
     def need(where, kind, value, pool):
         if value not in pool:
@@ -193,7 +198,33 @@ def main() -> int:
             if orders != list(range(1, len(orders) + 1)):
                 errors.append(f"{where}: steps of {cause['cause_id']} must be ordered 1..n")
 
-    total = sum(map(len, (cats, brands, models, symptoms, codes, sources, sections, cards)))
+    causes = {(card["card_id"], c["cause_id"]): c for card in cards.values() for c in card["causes"]}
+    for where, case in cases.items():
+        need(where, "category", case["category_id"], cat_ids)
+        if not case["case_id"].startswith(f"case:{case['category_id']}:"):
+            errors.append(f"{where}: case_id must start with 'case:{case['category_id']}:'")
+        inp, exp = case["input"], case["expected"]
+        if "brand_id" in inp:
+            need(where, "brand", inp["brand_id"], brand_ids)
+        if "model_id" in inp:
+            need(where, "model", inp["model_id"], model_ids)
+        for s in exp.get("symptom_ids", []):
+            need(where, "symptom", s, symptom_ids)
+        if "error_code_id" in exp:
+            need(where, "error code", exp["error_code_id"], code_ids)
+        for ref in exp.get("hypotheses", []) + exp.get("steps", []):
+            cause = causes.get((ref["card_id"], ref["cause_id"]))
+            if cause is None:
+                errors.append(f"{where}: unknown card cause {ref['card_id']}/{ref['cause_id']}")
+            elif "order" in ref:
+                step = next((s for s in cause["steps"] if s["order"] == ref["order"]), None)
+                if step is None or step["actor"] == "technician":
+                    errors.append(f"{where}: step {ref['order']} of {ref['cause_id']} is missing or technician-only")
+        check_evidence(where, case["evidence"])
+        if set(case["authors"]) & set(case.get("reviewed_by", [])):
+            errors.append(f"{where}: reviewer must not be an author")
+
+    total = sum(map(len, (cats, brands, models, symptoms, codes, sources, sections, cards, cases)))
     if errors:
         print("\n".join(errors))
         print(f"\nFAILED: {len(errors)} error(s) in {total} records under {root}")

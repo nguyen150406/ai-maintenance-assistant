@@ -1,0 +1,299 @@
+{
+  "card_id": "card:television:screen-flicker",
+  "version": 1,
+  "status": "draft",
+  "category_id": "television",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "television.screen_flicker"
+    ]
+  },
+  "title": {
+    "vi": "Màn hình tivi nhấp nháy",
+    "en": "TV screen flickering"
+  },
+  "summary": {
+    "vi": "Tivi kỹ thuật số dễ nháy hoặc đứng hình khi tín hiệu yếu; thường do ăng-ten, cáp hoặc nguồn điện chứ không phải lỗi tivi."
+  },
+  "causes": [
+    {
+      "cause_id": "weak_broadcast_signal",
+      "section_id": "card:television:screen-flicker#s0001",
+      "title": {
+        "vi": "Tín hiệu truyền hình yếu (ăng-ten, cáp truyền hình)",
+        "en": "Weak broadcast signal (antenna or cable)"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Chỉ nháy hoặc đứng hình khi xem kênh truyền hình; xem ứng dụng hay USB vẫn bình thường"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kiểm tra ăng-ten và cáp truyền hình; tháo ra cắm lại chắc đầu cáp ở cổng ăng-ten."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-flicker",
+              "section_id": "src:samsung-vn-tv-flicker#s0001"
+            },
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0032"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Trên Samsung: Cài đặt > Hỗ trợ > Chăm sóc thiết bị > Tự chẩn đoán > Thông tin tín hiệu. Cường độ dưới 4 và SNR dưới 20 là tín hiệu yếu, liên hệ nhà cung cấp."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-flicker",
+              "section_id": "src:samsung-vn-tv-flicker#s0001"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-flicker",
+          "section_id": "src:samsung-vn-tv-flicker#s0001"
+        },
+        {
+          "document_id": "src:dmx-lg-tv-31-faults",
+          "section_id": "src:dmx-lg-tv-31-faults#s0032"
+        }
+      ]
+    },
+    {
+      "cause_id": "loose_hdmi_or_device",
+      "section_id": "card:television:screen-flicker#s0002",
+      "title": {
+        "vi": "Cáp HDMI hoặc đầu nối thiết bị ngoài lỏng, hỏng",
+        "en": "Loose or faulty HDMI cable or external-device connector"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Chỉ nháy khi xem qua đầu thu, đầu DVD hoặc thiết bị HDMI"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Cắm chặt lại cáp nối đầu thu/đầu DVD; dây bị gãy, rỉ thì thay dây khác."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-flicker",
+              "section_id": "src:samsung-vn-tv-flicker#s0001"
+            },
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0014"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Trên Samsung: chạy Tự chẩn đoán > HDMI Gỡ rối để kiểm tra cáp HDMI."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-flicker",
+              "section_id": "src:samsung-vn-tv-flicker#s0001"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-device-care",
+              "section_id": "src:samsung-vn-tv-device-care#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-flicker",
+          "section_id": "src:samsung-vn-tv-flicker#s0001"
+        },
+        {
+          "document_id": "src:dmx-lg-tv-31-faults",
+          "section_id": "src:dmx-lg-tv-31-faults#s0014"
+        }
+      ]
+    },
+    {
+      "cause_id": "unstable_power",
+      "section_id": "card:television:screen-flicker#s0003",
+      "title": {
+        "vi": "Nguồn điện chập chờn hoặc dùng chung ổ cắm với nhiều thiết bị",
+        "en": "Unstable mains power or overloaded shared outlet"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Màn hình lúc tối lúc sáng như tắt mở liên tục, nhất là khi thiết bị khác cùng ổ cắm đang chạy"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kiểm tra dây nguồn cắm chắc vào tivi và ổ điện."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0014"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút bớt thiết bị dùng chung ổ, cắm tivi vào ổ tường riêng."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0014"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-no-power",
+              "section_id": "src:samsung-vn-tv-no-power#s0001"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmx-lg-tv-31-faults",
+          "section_id": "src:dmx-lg-tv-31-faults#s0014",
+          "note": "Bài DMX còn gợi ý lắp ổn áp; card chỉ giữ lời khuyên cắm ổ tường riêng, vì trang chính hãng Samsung khuyên không cắm qua thiết bị trung gian như bộ chống sét."
+        }
+      ]
+    },
+    {
+      "cause_id": "outdated_software",
+      "section_id": "card:television:screen-flicker#s0004",
+      "title": {
+        "vi": "Phần mềm tivi cũ hoặc lỗi",
+        "en": "Outdated or faulty TV software"
+      },
+      "likelihood": "occasional",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Cập nhật phần mềm: Cài đặt > Hỗ trợ > Cập nhật phần mềm > Cập nhật ngay."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-flicker",
+              "section_id": "src:samsung-vn-tv-flicker#s0001"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-update",
+              "section_id": "src:samsung-vn-tv-update#s0001"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-flicker",
+          "section_id": "src:samsung-vn-tv-flicker#s0001"
+        },
+        {
+          "document_id": "src:samsung-vn-tv-update",
+          "section_id": "src:samsung-vn-tv-update#s0001"
+        }
+      ]
+    },
+    {
+      "cause_id": "tv_hardware",
+      "section_id": "card:television:screen-flicker#s0005",
+      "title": {
+        "vi": "Lỗi phần cứng bên trong tivi",
+        "en": "Internal TV hardware fault"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Hình mẫu trong Kiểm tra hình ảnh của tivi cũng bị nháy"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Chạy Tự chẩn đoán > Kiểm tra hình ảnh (hoặc Kiểm tra video) và nhìn kỹ màn hình vài giây."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-device-care",
+              "section_id": "src:samsung-vn-tv-device-care#s0002"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra và sửa phần cứng bên trong tivi."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-device-care",
+          "section_id": "src:samsung-vn-tv-device-care#s0002"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Ổ cắm hoặc phích cắm nóng, cháy sém khi tivi đang chạy"
+      },
+      "hazard": "electrical"
+    },
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói, tia lửa hoặc tiếng nổ lách tách từ tivi: rút điện ngay nếu an toàn và không dùng tiếp"
+      },
+      "hazard": "smoke_fire"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

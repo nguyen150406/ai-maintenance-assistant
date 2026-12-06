@@ -1,0 +1,181 @@
+{
+  "card_id": "card:air_conditioner:burning-smell",
+  "version": 1,
+  "status": "draft",
+  "category_id": "air_conditioner",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "air_conditioner.burning_smell"
+    ]
+  },
+  "title": {
+    "vi": "Máy lạnh có mùi khét hoặc khói",
+    "en": "Burning smell or smoke from the air conditioner"
+  },
+  "summary": {
+    "vi": "Ngừng dùng và ngắt aptomat ngay; mọi kiểm tra bên trong là việc của kỹ thuật viên.",
+    "en": "Stop using it and cut the breaker; any inspection inside is for a technician."
+  },
+  "causes": [
+    {
+      "cause_id": "electrical_short",
+      "section_id": "card:air_conditioner:burning-smell#s0001",
+      "title": {
+        "vi": "Chập cháy bo mạch hoặc tủ điện (côn trùng làm tổ, máy chạy quá tải lâu ngày)",
+        "en": "Short circuit in board or electrical box (insect nests, prolonged overload)"
+      },
+      "likelihood": "common",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tắt máy bằng remote, ngắt aptomat cấp điện cho máy lạnh và không bật lại cho đến khi được kiểm tra.",
+            "en": "Switch off with the remote, cut the AC's breaker and do not restart until it has been inspected."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "smoke_fire",
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ac-not-cold-enough",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
+            },
+            {
+              "document_id": "src:fptshop-lg-ac-water-leak",
+              "section_id": "src:fptshop-lg-ac-water-leak#s0009"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra, vệ sinh tủ điện và bo mạch, thay linh kiện bị cháy.",
+            "en": "Inspect and clean the electrical box and board, replace burnt parts."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "smoke_fire",
+            "hazardous_disassembly"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ac-not-cold-enough",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
+        },
+        {
+          "document_id": "src:fptshop-lg-ac-water-leak",
+          "section_id": "src:fptshop-lg-ac-water-leak#s0009"
+        }
+      ]
+    },
+    {
+      "cause_id": "water_in_electrics",
+      "section_id": "card:air_conditioner:burning-smell#s0002",
+      "title": {
+        "vi": "Hơi ẩm hoặc nước rò vào hệ thống điện gây chập",
+        "en": "Moisture or leaking water shorting the electrics"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Dàn lạnh từng bị chảy nước hoặc phòng rất ẩm",
+        "en": "Indoor unit has been leaking water or the room is very damp"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tắt máy bằng remote, ngắt aptomat cấp điện cho máy lạnh và không bật lại cho đến khi được kiểm tra.",
+            "en": "Switch off with the remote, cut the AC's breaker and do not restart until it has been inspected."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "smoke_fire",
+            "water_electricity"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ac-not-cold-enough",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
+            },
+            {
+              "document_id": "src:fptshop-lg-ac-water-leak",
+              "section_id": "src:fptshop-lg-ac-water-leak#s0009"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Xử lý chỗ rò nước và kiểm tra dây dẫn, bo mạch bị ẩm.",
+            "en": "Fix the water leak and check wiring and board for moisture damage."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "water_electricity",
+            "electrical",
+            "hazardous_disassembly"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:fptshop-lg-ac-water-leak",
+              "section_id": "src:fptshop-lg-ac-water-leak#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-lg-ac-water-leak",
+          "section_id": "src:fptshop-lg-ac-water-leak#s0002"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Thấy khói, lửa hoặc tia lửa",
+        "en": "Visible smoke, flame or sparks"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Mùi khét vẫn còn sau khi đã ngắt điện",
+        "en": "Burning smell persists after power is cut"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Aptomat nhảy liên tục",
+        "en": "Breaker keeps tripping"
+      },
+      "hazard": "electrical"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

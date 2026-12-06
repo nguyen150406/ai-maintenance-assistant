@@ -6,6 +6,8 @@ Source registry, vocabularies, curated knowledge and the knowledge-base pipeline
 |---|---|---|
 | `registry/sources.csv` | One row per source: type, trust level, licence, URL, checksum, status (AMA-23) | yes |
 | `vocab/*.jsonl` | Categories, brands, models, symptoms, error codes | yes |
+| `cards/*.json` | Repair cards: symptom → causes → steps, with evidence (AMA-33, [dataset card](cards/README.md)) | yes |
+| `cases/*.jsonl` | Diagnostic cases for agent development (AMA-33) | yes |
 | `raw/` | Downloaded or manually saved originals | **no** (copyrighted) |
 | `sections/*.jsonl` | Section metadata: ID, heading path, type, page, checksum (AMA-25) | yes |
 | `processed/` | Section text, extraction report | **no** (derived from raw) |
