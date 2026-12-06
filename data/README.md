@@ -45,6 +45,26 @@ Rules:
 
 Result on 2026-12-10: 99 sources ingested, 883 sections (500 troubleshooting, 135 error-code tables, 68 procedures, 2 safety, 178 other), about 522k characters. 14 Samsung pages excluded: 13 video-only, 1 without the article container. 12 sections appear verbatim in more than one iFixit page; they are kept because each page is a separate source.
 
+## Chunking (AMA-35)
+
+Three strategies share one interface (`pipeline/chunk.py`); `configs/kb.yaml` picks the one used by a build. Chunks never cross a section, and chunk IDs are `<section_id>@<strategy>-NNN` (data-knowledge-base.md B3).
+
+| Strategy | Rule |
+|---|---|
+| `section` | whole section |
+| `fixed` | 200-word windows, 40 words overlap, inside a section |
+| `table_rows` | one chunk per table row (with the header row); other lines grouped up to 1,200 characters |
+
+`uv run python -m pipeline chunk` compares them on the extracted corpus (2026-12-06):
+
+| Strategy | Chunks | Mean chars | Max chars | Table rows cut |
+|---|---|---|---|---|
+| section | 821 | 840 | 47,110 | 0 |
+| fixed | 1,129 | 691 | 1,455 | 8 of 191 |
+| table_rows | 1,168 | 651 | 1,642 | 0 |
+
+`section` keeps one 47k-character section whole, beyond what an embedding model reads (512 tokens), and `fixed` cuts 8 table rows. Which one retrieves best is measured in M07.3.
+
 Tests: `uv run pytest`.
 
 ## Current coverage (2026-12-06)

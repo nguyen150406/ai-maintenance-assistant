@@ -59,3 +59,18 @@ def raw_file(source_id: str) -> Path | None:
     """The downloaded or manually saved original of a source, whatever its extension."""
     hits = sorted(RAW.glob(slug(source_id) + ".*"))
     return hits[0] if hits else None
+
+
+def load_config(path: Path) -> dict:
+    import yaml
+
+    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+
+def load_sections(root: Path = DATA) -> list[tuple[dict, str | None]]:
+    """(metadata, text) of every extracted section, in file and section order. Text is None if not extracted here."""
+    out = []
+    for path in sorted((root / "sections").glob("*.jsonl")):
+        texts = {r["section_id"]: r["text"] for r in read_jsonl(root / "processed" / "sections" / path.name)}
+        out.extend((m, texts.get(m["section_id"])) for m in read_jsonl(path))
+    return out
