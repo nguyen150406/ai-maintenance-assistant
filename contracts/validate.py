@@ -10,6 +10,7 @@ Expected layout under --root:
     sections/*.jsonl
     cards/*.json | cards/*.jsonl
     cases/*.jsonl                                  (optional)
+    benchmark/{diagnosis,safety}/*.jsonl, benchmark/ocr/*.jsonl   (optional, AMA-34)
 
 Requires: jsonschema>=4.18 (pip install jsonschema).
 """
@@ -102,8 +103,11 @@ def main() -> int:
         sections.update(check(read_jsonl(path), "section.schema.json"))
     cards = check(read_cards(root / "cards"), "repair-card.schema.json")
     cases = {}
-    for path in sorted((root / "cases").glob("*.jsonl")):
-        cases.update(check(read_jsonl(path), "diagnostic-case.schema.json"))
+    for path in sorted((root / "cases").glob("*.jsonl")) + sorted((root / "benchmark").glob("[ds]*/*.jsonl")):
+        cases.update(check(read_jsonl(path), "diagnostic-case.schema.json"))  # dev cases, diagnosis and safety sets
+    ocr = {}
+    for path in sorted((root / "benchmark" / "ocr").glob("*.jsonl")):
+        ocr.update(check(read_jsonl(path), "ocr-item.schema.json"))
 
     # ---- uniqueness -------------------------------------------------------
     def ids(table, key):
@@ -118,7 +122,8 @@ def main() -> int:
     cat_ids, brand_ids, model_ids = ids(cats, "category_id"), ids(brands, "brand_id"), ids(models, "model_id")
     symptom_ids, code_ids = ids(symptoms, "symptom_id"), ids(codes, "error_code_id")
     source_ids, section_ids, card_ids = ids(sources, "source_id"), ids(sections, "section_id"), ids(cards, "card_id")
-    ids(cases, "case_id")
+    ids(cases, "case_id")  # unique across dev cases and benchmark sets: no item is reused in a split
+    ids(ocr, "item_id")
 
     def need(where, kind, value, pool):
         if value not in pool:
@@ -224,7 +229,14 @@ def main() -> int:
         if set(case["authors"]) & set(case.get("reviewed_by", [])):
             errors.append(f"{where}: reviewer must not be an author")
 
-    total = sum(map(len, (cats, brands, models, symptoms, codes, sources, sections, cards, cases)))
+    for where, item in ocr.items():
+        need(where, "category", item["category_id"], cat_ids)
+        if "brand_id" in item["ground_truth"]:
+            need(where, "brand", item["ground_truth"]["brand_id"], brand_ids)
+        if set(item["authors"]) & set(item.get("reviewed_by", [])):
+            errors.append(f"{where}: reviewer must not be an author")
+
+    total = sum(map(len, (cats, brands, models, symptoms, codes, sources, sections, cards, cases, ocr)))
     if errors:
         print("\n".join(errors))
         print(f"\nFAILED: {len(errors)} error(s) in {total} records under {root}")

@@ -30,6 +30,7 @@ def main() -> int:
     d.add_argument("--version", help="index version (default: latest build)")
     v = sub.add_parser("validate", help="integrity and compatibility checks of the KB (AMA-40)")
     v.add_argument("--version", help="index version to check (default: latest build, if any)")
+    v.add_argument("--freeze-benchmark", action="store_true", help="record checksums of benchmark test splits (AMA-34)")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -52,7 +53,7 @@ def main() -> int:
         return db.run(args.version)
     if args.cmd == "validate":
         from . import validate_kb
-        return validate_kb.run(args.version)
+        return validate_kb.run(args.version, freeze=args.freeze_benchmark)
     return 2
 
 

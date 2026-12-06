@@ -43,3 +43,6 @@ checkpoints/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Benchmark photos may show private homes (consent): kept out of git by default (AMA-34)
+data/benchmark/ocr/images/
