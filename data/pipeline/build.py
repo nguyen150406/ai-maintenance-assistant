@@ -11,7 +11,7 @@ import json
 import re
 import shutil
 import unicodedata
-from importlib.metadata import version as pkg_version
+from importlib.metadata import PackageNotFoundError, version as pkg_version
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +29,13 @@ CHUNK_META = ("source_type", "trust_level", "language", "category_ids", "brand_i
 def tokenize(text: str) -> list[str]:
     """Tokenizer v1: NFC, lower-case, \\w+ (Vietnamese syllables). Word segmentation is a later version (B10)."""
     return TOKEN.findall(unicodedata.normalize("NFC", text).lower())
+
+
+def _installed(package: str) -> str | None:
+    try:
+        return pkg_version(package)
+    except PackageNotFoundError:
+        return None
 
 
 def _lang_text(value: dict | None) -> str:
@@ -158,8 +165,7 @@ def build(config: dict, root: Path = DATA, out: Path = INDEXES, version: str | N
                    "vocabulary": len(vocab)},
         "chunking_strategy": ch["strategy"], "tokenizer": lex.get("tokenizer", "v1"),
         "embedding": {"model": model, "revision": revision, "dim": dim, "normalized": True} if model else None,
-        "libraries": {p: pkg_version(p) for p in ("bm25s", "numpy")}
-        | ({"sentence-transformers": pkg_version("sentence-transformers")} if model else {}),
+        "libraries": {p: _installed(p) for p in ("bm25s", "numpy", "sentence-transformers")},
     }
     (tmp / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.rename(final)  # a failed build leaves only the hidden .tmp folder, never a half version
