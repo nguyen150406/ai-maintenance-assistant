@@ -98,6 +98,15 @@ def check(root: Path = DATA, version: str | None = None) -> tuple[list[str], lis
     if dup:
         warnings.append(f"{dup} section texts appear in more than one document (kept: separate sources)")
 
+    # ---- frozen benchmark test splits (AMA-34)
+    frozen = root / "benchmark" / "FROZEN.sha256"
+    if frozen.exists():
+        for line in frozen.read_text(encoding="utf-8").splitlines():
+            digest, name = line.split(maxsplit=1)
+            f = root / "benchmark" / name
+            if not f.exists() or sha256_file(f) != digest:
+                errors.append(f"benchmark/{name}: frozen test split changed or missing (write a new version instead)")
+
     # ---- index version (the given one, else the latest build if any)
     builds = sorted((root / "indexes").glob("kb-*/manifest.json"))
     if version or builds:
@@ -144,7 +153,17 @@ def check_index(path: Path, reg: dict, root: Path) -> list[str]:
     return errors
 
 
-def run(version: str | None = None, root: Path = DATA) -> int:
+def freeze_benchmark(root: Path = DATA) -> list[str]:
+    """Record the checksum of every benchmark test split; validate fails if one changes afterwards."""
+    bench = root / "benchmark"
+    files = sorted(p.relative_to(bench).as_posix() for p in bench.glob("*/test*.jsonl"))
+    (bench / "FROZEN.sha256").write_text("".join(f"{sha256_file(bench / f)}  {f}\n" for f in files), encoding="utf-8")
+    return files
+
+
+def run(version: str | None = None, root: Path = DATA, freeze: bool = False) -> int:
+    if freeze:
+        print("frozen:", ", ".join(freeze_benchmark(root)) or "no test split yet")
     errors, warnings = check(root, version)
     for e in errors:
         print("ERROR  ", e)

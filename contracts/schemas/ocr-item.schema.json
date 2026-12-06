@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/ocr-item.schema.json",
+  "title": "OcrItem",
+  "description": "One photo of an error display, nameplate or remote with its ground-truth text (AMA-34, OCR benchmark). Draft: M2 owns the OCR set and may extend it.",
+  "type": "object",
+  "properties": {
+    "item_id": {"type": "string", "pattern": "^ocr:[0-9]{4}$"},
+    "image": {"type": "string", "description": "Path under data/benchmark/ocr/images/"},
+    "category_id": {"$ref": "common.schema.json#/$defs/categoryId"},
+    "kind": {"enum": ["error_display", "nameplate", "remote_display", "other"]},
+    "ground_truth": {
+      "type": "object",
+      "properties": {
+        "text": {"type": "string", "description": "All visible text, line by line."},
+        "error_code": {"$ref": "common.schema.json#/$defs/errorCode"},
+        "model_code": {"type": "string"},
+        "brand_id": {"$ref": "common.schema.json#/$defs/brandId"}
+      },
+      "required": ["text"],
+      "additionalProperties": false
+    },
+    "capture": {
+      "type": "object",
+      "properties": {
+        "origin": {"enum": ["own_photo", "manual_page", "web"]},
+        "consent": {"type": "boolean", "description": "true if people or private rooms are visible and consent was given"},
+        "source_url": {"type": "string"}
+      },
+      "required": ["origin"],
+      "additionalProperties": false
+    },
+    "status": {"enum": ["draft", "reviewed"]},
+    "authors": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/memberId"}, "minItems": 1, "uniqueItems": true},
+    "reviewed_by": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/memberId"}, "uniqueItems": true},
+    "notes": {"type": "string"}
+  },
+  "required": ["item_id", "image", "category_id", "kind", "ground_truth", "capture", "status", "authors"],
+  "additionalProperties": false
+}

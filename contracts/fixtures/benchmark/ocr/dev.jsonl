@@ -1,0 +1,1 @@
+{"item_id": "ocr:0001", "image": "images/ocr-0001.jpg", "category_id": "washer", "kind": "error_display", "ground_truth": {"text": "5C", "error_code": "5C", "brand_id": "samsung"}, "capture": {"origin": "own_photo", "consent": false}, "status": "draft", "authors": ["M2"]}

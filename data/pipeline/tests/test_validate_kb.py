@@ -74,3 +74,14 @@ def test_broken_index_is_detected(kb_root, name, breaker, message):
     breaker(path)
     errors, _ = check(kb_root, path.name)
     assert any(message in e for e in errors), errors
+
+
+def test_frozen_test_split_cannot_change(kb_root):
+    from pipeline.validate_kb import freeze_benchmark
+
+    test = kb_root / "benchmark" / "diagnosis" / "test.jsonl"
+    test.parent.mkdir(parents=True)
+    test.write_text('{"case_id": "case:washer:0001"}\n', encoding="utf-8")
+    assert freeze_benchmark(kb_root) == ["diagnosis/test.jsonl"] and check(kb_root)[0] == []
+    test.write_text('{"case_id": "case:washer:0002"}\n', encoding="utf-8")
+    assert any("frozen test split changed" in e for e in check(kb_root)[0])
