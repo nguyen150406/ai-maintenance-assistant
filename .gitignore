@@ -31,6 +31,7 @@ npm-debug.log*
 data/raw/
 data/interim/
 data/processed/
+data/indexes/
 eval/cache/
 *.parquet
 *.npy
