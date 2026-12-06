@@ -65,7 +65,22 @@ Three strategies share one interface (`pipeline/chunk.py`); `configs/kb.yaml` pi
 
 `section` keeps sections of up to 6.7k characters whole, beyond what an embedding model reads (512 tokens), and `fixed` cuts 10 table rows. Which one retrieves best is measured in M07.3.
 
-Tests: `uv run pytest`.
+## Building and loading the KB (AMA-39)
+
+```bash
+uv sync --extra dense --extra db                 # sentence-transformers, psycopg, pgvector
+uv run python -m pipeline build                  # -> indexes/kb-<date>-<hash6>/ (about 1 min on CPU)
+uv run python -m pipeline search "máy giặt không vắt" --category washer [--brand samsung] [--mode dense]
+DATABASE_URL=postgresql://ama:ama@localhost:5432/ama uv run python -m pipeline load-db
+```
+
+- `build` writes an immutable index version (data-knowledge-base.md B2): chunks, sections, sources, cards, vocabularies, the `bm25s` index and the embeddings, plus a manifest with the config, input checksums and the embedding model revision. The same inputs give the same version name and identical files; an existing version is never overwritten.
+- `search` reads the files, applies the model filter rule (B5) and returns sections (best chunk per section) with title, URL, source type and trust level. It is a check of the KB, not the retrieval module.
+- `load-db` creates the `kb` schema (`pipeline/kb_schema.sql`) and replaces that version's rows in one transaction.
+
+Build on 2026-12-06 (`kb-2026-12-06-c23214`): 99 sources, 821 sections, 1,168 chunks (`table_rows`), BM25 vocabulary 4,859 tokens, 1,168 vectors from `intfloat/multilingual-e5-small` (384 d, placeholder until AMA-37).
+
+Tests: `uv run pytest`. The PostgreSQL test runs only with `AMA_TEST_DATABASE_URL` set (see `pipeline/tests/test_db.py`).
 
 ## Current coverage (2026-12-06)
 

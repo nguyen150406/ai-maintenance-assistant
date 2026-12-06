@@ -4,3 +4,14 @@ chunking:
   max_words: 200              # fixed: window size
   overlap_words: 40           # fixed: overlap between windows
   max_chars: 1200             # table_rows: grouping of the lines outside tables
+lexical:
+  tokenizer: v1               # NFC, lower-case, \w+ syllables
+  k1: 1.5
+  b: 0.75
+dense:
+  enabled: true
+  model: intfloat/multilingual-e5-small   # placeholder until AMA-37 picks the model
+  revision: null              # pin a commit hash for experiments; null = latest, recorded in the manifest
+  query_prefix: "query: "
+  passage_prefix: "passage: "
+  batch_size: 32
