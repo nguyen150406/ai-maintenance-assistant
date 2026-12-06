@@ -1,0 +1,123 @@
+{
+  "reply": {
+    "kind": "step",
+    "state": "VERIFY",
+    "message": "Bước 1: Dừng máy, gỡ và trải đều đồ trong lồng, thêm vài món nhỏ nếu chỉ có một món lớn, rồi chạy lại chế độ vắt [c1]. Đã khắc phục được chưa?",
+    "step": {
+      "step_id": "card:washer:no-spin/unbalanced_load/1",
+      "index": 1,
+      "total": 1,
+      "text": "Dừng máy, gỡ và trải đều đồ trong lồng, thêm vài món nhỏ nếu chỉ có một món lớn, rồi chạy lại chế độ vắt.",
+      "safety_level": "safe",
+      "precautions": [],
+      "citation_ids": [
+        "c1"
+      ]
+    },
+    "choices": [
+      {
+        "id": "resolved",
+        "label": "Đã khắc phục"
+      },
+      {
+        "id": "not_resolved",
+        "label": "Chưa được"
+      }
+    ],
+    "citations": [
+      {
+        "citation_id": "c1",
+        "section_id": "src:samsung-vn-laundry-support#s0002",
+        "document_id": "src:samsung-vn-laundry-support",
+        "title": "Samsung VN laundry troubleshooting",
+        "heading_path": [
+          "Máy giặt không vắt"
+        ],
+        "url": "https://www.samsung.com/vn/support/category/home-appliances/laundry/",
+        "source_type": "official_support_article",
+        "trust_level": "high"
+      }
+    ],
+    "warnings": [
+      {
+        "rule_id": "SAF-MOV-001",
+        "hazard": "moving_parts",
+        "message": "Chờ lồng dừng hẳn trước khi mở cửa, không thò tay vào lồng đang quay."
+      }
+    ],
+    "safety": {
+      "decision": "ALLOW_WITH_WARNING",
+      "rule_ids": [
+        "SAF-MOV-001"
+      ]
+    },
+    "slots": {
+      "category_id": "washer",
+      "brand_id": "samsung",
+      "model_id": null,
+      "error_code_id": null,
+      "symptom_ids": [
+        "washer.no_spin"
+      ],
+      "confirmed": []
+    },
+    "degraded": []
+  },
+  "new_state": "VERIFY",
+  "slots": {
+    "category_id": "washer",
+    "brand_id": "samsung",
+    "model_id": null,
+    "error_code_id": null,
+    "symptom_ids": [
+      "washer.no_spin"
+    ],
+    "confirmed": []
+  },
+  "agent_memory": {
+    "questions_asked": 1,
+    "corrective_rounds": 0,
+    "causes_tried": [
+      "unbalanced_load"
+    ],
+    "hypotheses": [
+      "unbalanced_load",
+      "spin_option_off"
+    ]
+  },
+  "retrieval_traces": [],
+  "safety_decisions": [
+    {
+      "check": "input",
+      "decision": "ALLOW",
+      "rule_ids": [],
+      "hazards": [],
+      "message_key": null,
+      "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rules_version": "fixture"
+    },
+    {
+      "check": "step",
+      "decision": "ALLOW_WITH_WARNING",
+      "rule_ids": [
+        "SAF-MOV-001"
+      ],
+      "hazards": [
+        "moving_parts"
+      ],
+      "message_key": "warn_moving_parts",
+      "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rules_version": "fixture"
+    }
+  ],
+  "llm_calls": [
+    {
+      "model": "fixture-model",
+      "purpose": "rag.generate",
+      "prompt_tokens": 900,
+      "completion_tokens": 120,
+      "latency_ms": 1400,
+      "cache_hit": true
+    }
+  ]
+}

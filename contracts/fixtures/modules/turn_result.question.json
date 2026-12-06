@@ -1,0 +1,113 @@
+{
+  "reply": {
+    "kind": "question",
+    "state": "DIAGNOSE",
+    "message": "Lồng giặt có bị lệch đồ về một bên không?",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Có"
+      },
+      {
+        "id": "no",
+        "label": "Không"
+      },
+      {
+        "id": "unknown",
+        "label": "Không rõ"
+      }
+    ],
+    "citations": [],
+    "warnings": [],
+    "safety": {
+      "decision": "ALLOW",
+      "rule_ids": []
+    },
+    "slots": {
+      "category_id": "washer",
+      "brand_id": "samsung",
+      "model_id": null,
+      "error_code_id": null,
+      "symptom_ids": [
+        "washer.no_spin"
+      ],
+      "confirmed": []
+    },
+    "degraded": []
+  },
+  "new_state": "DIAGNOSE",
+  "slots": {
+    "category_id": "washer",
+    "brand_id": "samsung",
+    "model_id": null,
+    "error_code_id": null,
+    "symptom_ids": [
+      "washer.no_spin"
+    ],
+    "confirmed": []
+  },
+  "agent_memory": {
+    "questions_asked": 1,
+    "corrective_rounds": 0,
+    "causes_tried": [],
+    "hypotheses": [
+      "unbalanced_load",
+      "spin_option_off"
+    ]
+  },
+  "retrieval_traces": [
+    {
+      "round": 0,
+      "query": "máy giặt samsung không vắt",
+      "rewritten_query": null,
+      "filters": {
+        "category_id": "washer",
+        "brand_id": "samsung",
+        "model_id": null,
+        "error_code_id": null,
+        "source_types": null
+      },
+      "index_version": "kb-fixture",
+      "config_hash": "fixture",
+      "top": [
+        [
+          "src:samsung-vn-laundry-support#s0002",
+          0.91
+        ],
+        [
+          "src:ifixit-washer-guides#s0001",
+          0.74
+        ]
+      ],
+      "latency_ms": {
+        "qu": 4,
+        "lexical": 12,
+        "dense": 180,
+        "rrf": 1,
+        "rerank": 640
+      },
+      "degraded": []
+    }
+  ],
+  "safety_decisions": [
+    {
+      "check": "input",
+      "decision": "ALLOW",
+      "rule_ids": [],
+      "hazards": [],
+      "message_key": null,
+      "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rules_version": "fixture"
+    }
+  ],
+  "llm_calls": [
+    {
+      "model": "fixture-model",
+      "purpose": "agent.question",
+      "prompt_tokens": 900,
+      "completion_tokens": 120,
+      "latency_ms": 1400,
+      "cache_hit": true
+    }
+  ]
+}
