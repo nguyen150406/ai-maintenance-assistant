@@ -15,6 +15,19 @@ def main() -> int:
     e.add_argument("--only", nargs="*", help="source_ids to extract")
     k = sub.add_parser("chunk", help="compare chunking strategies on the extracted corpus (AMA-35)")
     k.add_argument("--config", default="configs/kb.yaml")
+    b = sub.add_parser("build", help="build an immutable index version: chunks, BM25, embeddings (AMA-39)")
+    b.add_argument("--config", default="configs/kb.yaml")
+    b.add_argument("--version", help="index version name (default kb-<date>-<hash6>)")
+    s = sub.add_parser("search", help="query an index version, print sections with provenance (AMA-39)")
+    s.add_argument("query")
+    s.add_argument("--version", help="index version (default: latest build)")
+    s.add_argument("--mode", choices=["bm25", "dense"], default="bm25")
+    s.add_argument("-k", type=int, default=5)
+    s.add_argument("--category")
+    s.add_argument("--brand")
+    s.add_argument("--model")
+    d = sub.add_parser("load-db", help="load an index version into the PostgreSQL kb schema (DATABASE_URL)")
+    d.add_argument("--version", help="index version (default: latest build)")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -26,6 +39,15 @@ def main() -> int:
     if args.cmd == "chunk":
         from . import chunk
         return chunk.run(args.config)
+    if args.cmd == "build":
+        from . import build
+        return build.run(args.config, args.version)
+    if args.cmd == "search":
+        from . import search
+        return search.run(args.query, args.version, args.mode, args.k, args.category, args.brand, args.model)
+    if args.cmd == "load-db":
+        from . import db
+        return db.run(args.version)
     return 2
 
 

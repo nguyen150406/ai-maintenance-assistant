@@ -154,6 +154,7 @@ One index version folder holds:
 | `chunks.jsonl` | one record per chunk: `chunk_id`, `section_id`, `document_id`, `strategy`, `order`, `text`, the copied metadata (K3), `heading_path`, `page_start`/`page_end`, `section_type` |
 | `sections.jsonl` | section metadata and text of every indexed section, cards included (what the API shows when it cites a section) |
 | `sources.jsonl` | the registry rows of the indexed sources, plus one row per card |
+| `cards.jsonl`, `vocab/` | copies of the cards and vocabularies, so a version is self-contained |
 | `bm25/` | the `bm25s` index (sparse matrix, vocabulary, parameters) over the chunk texts |
 | `embeddings.npy` | float32 matrix, one L2-normalised row per chunk in `chunks.jsonl` order (absent if dense is disabled) |
 
