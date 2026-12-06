@@ -1,16 +1,63 @@
 # backend
 
-FastAPI modular monolith. Set up by AMA-28 (backend skeleton) after the API contract (AMA-17) and ERD (AMA-18).
+FastAPI modular monolith (system-design.md §2). Skeleton and core APIs: AMA-28. API contract: [openapi.yaml](../docs/03-api/openapi.yaml) (AMA-17). Tables: [database-erd.md](../docs/02-architecture/database-erd.md) (AMA-18).
 
-## Run the tests
+## Run
+
+The usual way is Docker Compose ([infra/README.md](../infra/README.md)): it starts PostgreSQL, applies the migrations and serves http://localhost:8000/docs.
+
+Without Docker, against any PostgreSQL:
 
 ```bash
 cd backend
-uv run pytest        # offline: no network, no API key
+export DATABASE_URL=postgresql+psycopg://ama:ama@localhost:5433/ama
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload
+```
+
+## Tests
+
+```bash
+cd backend
+uv run pytest        # offline: SQLite, no network, no API key
 uv run ruff check . && uv run ruff format --check .
 ```
 
-## Modules so far
+The tests check these contracts:
+- **API contract.** Every API test response is validated against `openapi.yaml` (`app/tests/contract.py`): status code, body schema and `X-Request-ID`. A test also checks that the app serves exactly the documented operations.
+- **Module fixtures.** Every file in `contracts/fixtures/modules/` must load into its module DTO.
+- **Migrations.** The migrations must produce exactly the schema the models describe.
+
+## Layout
+
+```
+app/
+├── main.py              # app factory: settings, engine, module wiring, routers
+├── core/                # settings, db (Base, types), web (request id, Error shape), api_models, shared types
+├── api/deps.py          # DI: db session, current user, services
+├── api/v1/              # thin routers, one per openapi tag
+└── modules/<name>/      # interface.py (public) · service.py · mock.py · tables.py (own tables only)
+migrations/              # Alembic; versions/NNNN_<slug>.py
+```
+
+| Module | State | Notes |
+|---|---|---|
+| `auth` | real | Argon2id passwords; opaque cookie token, only its sha256 stored. No rate limit yet |
+| `devices` | real | Catalogue from `data/vocab/*.jsonl`. Falls back to `contracts/fixtures/vocab` (readiness `mock`); with neither, the lists are empty (readiness `degraded`) |
+| `sessions` | real | Lifecycle, turns, traces, audit log, uploads (JPEG/PNG sniffed, size limit, random names). EXIF is not stripped yet |
+| `work_orders` | real | Status machine OPEN → IN_PROGRESS → DONE, or → CANCELLED |
+| `agent` | **mock** | Replays the fixtures: hazard words → BLOCKED, first turn → question, then a step; choice `resolved` / `not_resolved` ends the session |
+| `ocr` | **mock** | Every photo reads as an uncertain Samsung 5C |
+| `safety`, `retrieval`, `rag` | interface + mock | Not called yet: the real agent will call them |
+| `llm` | real | See below |
+
+To replace a mock, implement the Protocol in `service.py` and change one line in `main.py`. Readiness then reports the module as `ok`.
+
+### Changing the schema
+
+1. Edit the module's `tables.py` and `docs/02-architecture/database-erd.md`.
+2. Generate the migration: `uv run alembic revision --autogenerate -m "<what>"` (needs `DATABASE_URL`; a throwaway SQLite URL is enough). Review the generated file.
+3. Run `uv run pytest`. `test_migrations` fails if the models and the migrations differ.
 
 ### `app/modules/llm` (AMA-29)
 
@@ -23,7 +70,7 @@ Provider-agnostic chat and tool-calling client (ADR-0005, module-interfaces.md �
 | `providers/openai_compat.py` | OpenAI-compatible chat completions (Groq baseline); retries, timeouts, `Retry-After` |
 | `mock.py` | `MockLlmClient`, answers by `request.purpose` |
 
-Configuration (read by `core/settings.py` in AMA-28 and passed in as `LlmConfig`):
+Configuration (read by `core/settings.py` and passed in as `LlmConfig`):
 
 | Variable | Values | Notes |
 |---|---|---|

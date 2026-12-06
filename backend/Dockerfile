@@ -8,17 +8,23 @@ ENV UV_COMPILE_BYTECODE=1 \
     PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1
 
-WORKDIR /app
+# /repo/backend keeps the repository layout, so contracts/, data/ and docs/ resolve the same
+# way as on a laptop (app/core/settings.py REPO_ROOT). Compose mounts them read-only.
+WORKDIR /repo/backend
 
 # Dependencies first, so code edits do not reinstall them. Dev tools are kept: the same
 # image runs pytest (`docker compose run --rm backend pytest`).
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-install-project
 
+COPY alembic.ini ./
+COPY migrations ./migrations
 COPY app ./app
 
-RUN useradd --create-home --uid 1000 ama
+# Photo uploads (UPLOAD_DIR). Created here so a named volume inherits the owner.
+RUN useradd --create-home --uid 1000 ama && mkdir -p /data/uploads && chown ama /data/uploads
 USER ama
+ENV UPLOAD_DIR=/data/uploads
 
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]

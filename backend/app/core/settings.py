@@ -15,6 +15,11 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from app.modules.llm.service import LlmConfig
 
+# backend/app/core/settings.py -> repository root. The Docker image keeps the same layout
+# (/repo/backend, with contracts/, data/, docs/ mounted next to it).
+REPO_ROOT = Path(__file__).resolve().parents[3]
+FIXTURES_DIR = REPO_ROOT / "contracts" / "fixtures"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore")
@@ -22,6 +27,11 @@ class Settings(BaseSettings):
     app_env: Literal["dev", "test", "demo"] = "dev"
     database_url: str = "postgresql+psycopg://ama:ama@localhost:5432/ama"
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+
+    vocab_dir: Path = REPO_ROOT / "data" / "vocab"
+    upload_dir: Path = REPO_ROOT / "backend" / "var" / "uploads"
+    upload_max_mb: int = 8
+    upload_retention_days: int = 30
 
     llm_provider: str = "mock"
     llm_model: str = ""
