@@ -1,0 +1,6 @@
+# KB build config (AMA-35, AMA-39). Any change gives a new index_version.
+chunking:
+  strategy: table_rows        # section | fixed | table_rows (data-knowledge-base.md B3)
+  max_words: 200              # fixed: window size
+  overlap_words: 40           # fixed: overlap between windows
+  max_chars: 1200             # table_rows: grouping of the lines outside tables
