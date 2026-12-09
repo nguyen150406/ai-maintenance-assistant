@@ -32,14 +32,26 @@ DROPCAP = re.compile(r'<span class="dropcap"[^>]*>\s*\d+\s*</span>')
 HEADINGS = {"h1": 1, "h2": 2, "h3": 3, "h4": 4, "h5": 5}
 BLOCKS = {"p", "div", "li", "ul", "ol", "section", "article", "dd", "dt", "blockquote", "br", "tr", "figcaption"}
 SKIP_TAGS = {"script", "style", "noscript", "svg", "button", "nav", "form", "iframe", "select", "footer", "header", "img"}
-# Site-specific main-content containers; other HTML goes through trafilatura.
-ROOTS = {"www.samsung.com": "div.su13-help-container", "www.ifixit.com": "div#main"}
+# Site-specific main-content containers and the page chrome inside them; other HTML goes through trafilatura,
+# which drops every heading of some Điện máy Xanh articles.
+ROOTS = {
+    "www.samsung.com": ("div.su13-help-container", None),
+    "www.ifixit.com": ("div#main", "div.resource-box, div.imageBox, div#related-problems"),  # cards, captions, links
+    "www.dienmayxanh.com": ("div.contentnews", "div.detail-menu-quickview, div.shortcode-info, div.imgwrap, "
+                                               "p.captionnews, div.generate-promotion-products"),
+}
+ITALIC_LINE = re.compile(r"\*[^*].*[^*]\*")  # markdown line set in italics: image captions and sign-offs
+MD_ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!])")  # trafilatura escapes "1." and "-" at line start
 DROP_HEADING = re.compile(r"xem thêm|bài viết liên quan|tham khảo thêm|sản phẩm (liên quan|nổi bật)|tạm kết|kết luận"
                           r"|sửa chữa hay lên đời|additional resources|related (pages|answers)|^causes$", re.I)
-PROMO_LINE = re.compile(r"nhanh tay|mua ngay|đặt mua|giá tốt|khuyến mãi|ưu đãi|xem thêm|tham khảo ngay|"
-                        r"liên hệ (ngay|với chúng tôi)|hotline|siêu thị|tư vấn ngay|đăng ký để nhận|you're seeing solutions|"
+PROMO_LINE = re.compile(r"nhanh tay|mua ngay|đặt mua|xem (thêm|ngay)|tham khảo ngay|tư vấn ngay|đăng ký để nhận|"
+                        r"giảm giá|đang kinh doanh|mời bạn tham khảo|tham khảo thêm về dịch vụ|tối ưu trải nghiệm|"
+                        r"^(trên đây là|hy vọng|hi vọng|mong rằng)|you're seeing solutions|"
                         r"\bcontributors?\b|^last updated on|^view guide$|^find your parts$|find compatible replacement parts|"
                         r"describe your problem in your own words|^ask fixbot$|^\d+ (minutes?|hours?)\b|^\d{1,2}$", re.I)
+# Sales words also appear in repair advice ("liên hệ ngay với trung tâm bảo hành"): drop only lines without advice.
+SALES_LINE = re.compile(r"giá tốt|khuyến mãi|ưu đãi|liên hệ (ngay|với chúng tôi)|hotline|siêu thị", re.I)
+ADVICE = re.compile(r"khắc phục|nguyên nhân|bảo hành|kỹ thuật|sửa chữa|kiểm tra|vệ sinh|xử lý", re.I)
 
 
 @dataclass
@@ -64,7 +76,7 @@ def html_events(root: Tag):
     buf: list[str] = []
 
     def flush():
-        line = norm(" ".join(buf))
+        line = re.sub(r" ([,.;:!?)])", r"\1", norm(" ".join(buf)))  # inline tags are joined with spaces
         buf.clear()
         return line
 
@@ -107,15 +119,16 @@ def html_events(root: Tag):
 def markdown_events(md: str):
     for raw in md.splitlines():
         line = norm(raw)
-        if not line:
+        if not line or ITALIC_LINE.fullmatch(line):
             continue
+        line = MD_ESCAPE.sub(r"\1", line).replace("**", "")
         if m := re.match(r"^(#{1,6})\s*(.*)$", line):
             yield ("h", len(m.group(1)), norm(m.group(2).replace("*", "")))
         elif line.startswith("|"):
             if not re.fullmatch(r"\|[\s|:-]*\|?", line):  # skip markdown separator rows
                 yield ("row", line)
         else:
-            yield ("t", line.replace("**", ""))
+            yield ("t", line)
 
 
 def build_sections(events, title: str) -> list[Section]:
@@ -134,19 +147,40 @@ def build_sections(events, title: str) -> list[Section]:
                 stack.append((level, text))
             sections.append(Section([title] + [h for _, h in stack]))
         else:
-            if not PROMO_LINE.search(ev[1]):
+            if not (PROMO_LINE.search(ev[1]) or SALES_LINE.search(ev[1]) and not ADVICE.search(ev[1])):
                 sections[-1].lines.append(ev[1])
     return [s for s in sections if not any(DROP_HEADING.search(h) for h in s.heading_path[1:])]
+
+
+def daikin_code_lookup(soup: BeautifulSoup) -> Tag | None:
+    """Daikin VN's code lookup has one tab per product line and keeps each code title in div.error-cate-title,
+    which trafilatura drops. Only the residential tab is kept (the MVP covers household air conditioners), and
+    each code title becomes a heading, so every code is its own section."""
+    tab = next((b["data-tab"] for b in soup.select("[data-tab]") if b.get_text(strip=True) == "Dân dụng"), None)
+    pane = soup.find(id=tab) if tab else None
+    if pane is None:
+        return None
+    for t in pane.select("div.error-cate-title"):
+        t.name = "h3"
+    heading = soup.new_tag("h2")
+    heading.string = "Mã lỗi điều hòa dân dụng"
+    pane.insert(0, heading)
+    return pane
 
 
 def extract_html(path: Path, url: str, title: str) -> tuple[list[Section], str | None]:
     html = DROPCAP.sub("", path.read_text(encoding="utf-8", errors="replace"))
     soup = BeautifulSoup(html, "lxml")
     host = re.sub(r"^https?://([^/]+).*$", r"\1", url)
+    if host == "www.daikin.com.vn" and (root := daikin_code_lookup(soup)) is not None:
+        return build_sections(html_events(root), title), None
     if host in ROOTS:
-        root = soup.select_one(ROOTS[host])
+        selector, chrome = ROOTS[host]
+        root = soup.select_one(selector)
         if root is None:
             return [], "main content container not found"
+        for el in root.select(chrome) if chrome else []:
+            el.decompose()
         hint = "video-only page (YouTube sources are pending a team decision)" if root.select("[data-video-type]") \
             else "image-only page (would need OCR, not in scope)"
         return build_sections(html_events(root), title), hint
@@ -222,8 +256,8 @@ def run(only: list[str] | None = None) -> int:
         doc_hashes = set()
         for sec in secs:
             text = sec.text
-            if len(text) < MIN_SECTION_CHARS:
-                continue
+            if len(text) < MIN_SECTION_CHARS or ("\n" not in text and text.endswith(":")):
+                continue  # too short, or only a lead-in ("Dưới đây là các nguyên nhân:") to the next headings
             h = sha256_text(text)
             if h in doc_hashes:
                 dup_in_doc += 1
