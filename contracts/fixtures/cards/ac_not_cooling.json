@@ -1,0 +1,133 @@
+{
+  "card_id": "card:air_conditioner:not-cooling",
+  "version": 1,
+  "status": "draft",
+  "category_id": "air_conditioner",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "air_conditioner.not_cooling"
+    ]
+  },
+  "title": {
+    "vi": "Máy lạnh chạy nhưng không lạnh",
+    "en": "Air conditioner runs but does not cool"
+  },
+  "causes": [
+    {
+      "cause_id": "wrong_mode",
+      "section_id": "card:air_conditioner:not-cooling#s0001",
+      "title": {
+        "vi": "Sai chế độ hoặc nhiệt độ cài đặt"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Remote đang ở chế độ quạt (Fan), sưởi (Heat) hoặc nhiệt độ cài cao"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Chọn chế độ làm lạnh (Cool), đặt nhiệt độ thấp hơn nhiệt độ phòng, kiểm tra pin remote."
+          },
+          "safety_level": "safe"
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cooling",
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0001"
+        }
+      ]
+    },
+    {
+      "cause_id": "dirty_filter",
+      "section_id": "card:air_conditioner:not-cooling#s0002",
+      "title": {
+        "vi": "Lưới lọc bụi bẩn"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Mở mặt nạ dàn lạnh thấy lưới lọc bám nhiều bụi, gió thổi ra yếu"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tắt máy và ngắt điện trước khi mở mặt nạ dàn lạnh."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tháo lưới lọc, rửa bằng nước sạch, phơi khô hoàn toàn trong bóng râm rồi lắp lại."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ac-not-cooling",
+              "section_id": "src:panasonic-vn-ac-not-cooling#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cooling",
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "refrigerant_low",
+      "section_id": "card:air_conditioner:not-cooling#s0003",
+      "title": {
+        "vi": "Thiếu gas lạnh hoặc rò rỉ gas"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Đã cài đúng chế độ và vệ sinh lưới lọc nhưng gió vẫn không lạnh, có thể thấy đá bám ở ống đồng"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra rò rỉ và nạp gas lạnh."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "refrigerant",
+            "electrical"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cooling",
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0001"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Có mùi khét hoặc khói từ dàn lạnh hoặc dàn nóng"
+      },
+      "hazard": "smoke_fire"
+    }
+  ],
+  "authors": [
+    "M2"
+  ],
+  "updated": "2026-11-26"
+}
