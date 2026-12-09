@@ -49,3 +49,13 @@ def test_pdf_one_section_per_page(tmp_path):
     secs, _ = extract_pdf(f, "Manual")
     assert [s.heading_path for s in secs] == [["Manual", "p. 1"], ["Manual", "p. 2"]]
     assert secs[0].page == 1 and "E1: sensor fault" in secs[0].text
+
+
+def test_lead_paragraph_in_heading_is_text_and_dropcap_removed(tmp_path):
+    intro = "Máy giặt nhà bạn đột nhiên ngừng hoạt động và hiển thị mã lỗi lạ trên màn hình? " * 2
+    f = tmp_path / "d.html"
+    f.write_text(f'<div class="su13-help-container"><h2>{intro}</h2><h3><span class="dropcap" data-crown="">2</span>'
+                 "Bảng mã lỗi</h3><p>4C: không cấp nước, kiểm tra van.</p></div>", encoding="utf-8")
+    secs, _ = extract_html(f, SAMSUNG, "Mã lỗi máy giặt")
+    assert [s.heading_path for s in secs] == [["Mã lỗi máy giặt"], ["Mã lỗi máy giặt", "Bảng mã lỗi"]]
+    assert secs[0].text == intro.strip()

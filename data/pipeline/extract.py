@@ -24,6 +24,11 @@ from .common import (
 
 MIN_SECTION_CHARS = 40
 MIN_DOCUMENT_CHARS = 200
+# Real headings in the corpus are at most ~100 chars; longer "headings" are lead paragraphs that a site
+# marks up as <h2> (Điện máy Xanh puts the article intro there) and are kept as body text instead.
+MAX_HEADING_CHARS = 120
+# Điện máy Xanh numbers headings with <span class="dropcap">2</span>, which would glue "2" onto the heading text.
+DROPCAP = re.compile(r'<span class="dropcap"[^>]*>\s*\d+\s*</span>')
 HEADINGS = {"h1": 1, "h2": 2, "h3": 3, "h4": 4, "h5": 5}
 BLOCKS = {"p", "div", "li", "ul", "ol", "section", "article", "dd", "dt", "blockquote", "br", "tr", "figcaption"}
 SKIP_TAGS = {"script", "style", "noscript", "svg", "button", "nav", "form", "iframe", "select", "footer", "header", "img"}
@@ -117,6 +122,8 @@ def build_sections(events, title: str) -> list[Section]:
     sections = [Section([title])]
     stack: list[tuple[int, str]] = []
     for ev in events:
+        if ev[0] == "h" and len(ev[2]) > MAX_HEADING_CHARS:
+            ev = ("t", ev[2])
         if ev[0] == "h":
             _, level, text = ev
             if text == title and not stack:
@@ -133,7 +140,7 @@ def build_sections(events, title: str) -> list[Section]:
 
 
 def extract_html(path: Path, url: str, title: str) -> tuple[list[Section], str | None]:
-    html = path.read_text(encoding="utf-8", errors="replace")
+    html = DROPCAP.sub("", path.read_text(encoding="utf-8", errors="replace"))
     soup = BeautifulSoup(html, "lxml")
     host = re.sub(r"^https?://([^/]+).*$", r"\1", url)
     if host in ROOTS:
