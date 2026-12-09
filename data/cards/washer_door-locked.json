@@ -1,0 +1,307 @@
+{
+  "card_id": "card:washer:door-locked",
+  "version": 1,
+  "status": "draft",
+  "category_id": "washer",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "washer.door_locked"
+    ]
+  },
+  "title": {
+    "vi": "Không mở được cửa máy giặt",
+    "en": "Washer door will not open"
+  },
+  "causes": [
+    {
+      "cause_id": "safety_lock_active",
+      "section_id": "card:washer:door-locked#s0001",
+      "title": {
+        "vi": "Khóa an toàn đang hoạt động: máy đang chạy, còn nóng hoặc vừa xong chu trình",
+        "en": "Door safety lock active"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Đèn báo khóa cửa đang sáng hoặc nhấp nháy; máy đang giữa chu trình hoặc vừa chạy xong"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nhấn Bắt đầu/Tạm dừng rồi đợi đèn khóa cửa ngừng nhấp nháy (thường mất 1–2 phút) mới mở cửa."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-open-door",
+              "section_id": "src:samsung-vn-wm-open-door#s0003"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu vừa giặt nước nóng, đợi nước nguội; không giật mạnh tay nắm cửa."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-open-door",
+              "section_id": "src:samsung-vn-wm-open-door#s0002"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu đã giặt xong, lồng trống mà cửa vẫn khóa: rút phích điện, đợi khoảng 1 giờ rồi thử lại."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-open-door",
+              "section_id": "src:samsung-vn-wm-open-door#s0003"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-open-door",
+          "section_id": "src:samsung-vn-wm-open-door#s0002"
+        },
+        {
+          "document_id": "src:samsung-vn-wm-open-door",
+          "section_id": "src:samsung-vn-wm-open-door#s0003"
+        },
+        {
+          "document_id": "src:ifixit-wm-locked",
+          "section_id": "src:ifixit-wm-locked#s0001"
+        }
+      ]
+    },
+    {
+      "cause_id": "water_not_drained",
+      "section_id": "card:washer:door-locked#s0002",
+      "title": {
+        "vi": "Trong lồng còn nước nên cửa không mở",
+        "en": "Water still in the drum"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Nhìn qua cửa kính thấy nước đọng dưới đáy lồng"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Chạy chế độ Chỉ vắt để máy xả hết nước, đợi máy dừng rồi mở cửa."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-open-door",
+              "section_id": "src:samsung-vn-wm-open-door#s0003"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu máy không xả được: rút điện, lót khăn và đặt chậu dưới nắp lọc ở góc dưới mặt trước, tháo nút ống xả khẩn cấp cho nước chảy hết (nước có thể nóng và nhiều), rồi đậy lại."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "hot_surface"
+          ],
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-emergency-drain",
+              "section_id": "src:samsung-vn-wm-emergency-drain#s0001"
+            },
+            {
+              "document_id": "src:samsung-vn-wm-open-door",
+              "section_id": "src:samsung-vn-wm-open-door#s0003"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Cắm điện, bật nguồn lại để cửa mở khóa. Nếu máy vẫn không tự xả được, xem thẻ 'Máy giặt không xả nước'."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-open-door",
+              "section_id": "src:samsung-vn-wm-open-door#s0003"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-open-door",
+          "section_id": "src:samsung-vn-wm-open-door#s0003"
+        },
+        {
+          "document_id": "src:samsung-vn-wm-emergency-drain",
+          "section_id": "src:samsung-vn-wm-emergency-drain#s0001"
+        },
+        {
+          "document_id": "src:ifixit-wm-locked",
+          "section_id": "src:ifixit-wm-locked#s0001"
+        }
+      ]
+    },
+    {
+      "cause_id": "child_lock_on",
+      "section_id": "card:washer:door-locked#s0003",
+      "title": {
+        "vi": "Đang bật khóa trẻ em",
+        "en": "Child lock on"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Màn hình hiện CL hoặc đèn khóa trẻ em sáng/nhấp nháy"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tắt khóa trẻ em: nhấn giữ đồng thời hai nút được đánh dấu khóa trẻ em khoảng 3 giây (Samsung ví dụ Temp + Rinse, LG nút Child Lock; tùy mẫu máy)."
+          },
+          "safety_level": "safe"
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-open-door",
+          "section_id": "src:samsung-vn-wm-open-door#s0002"
+        },
+        {
+          "document_id": "src:samsung-vn-wm-buttons",
+          "section_id": "src:samsung-vn-wm-buttons#s0002"
+        },
+        {
+          "document_id": "src:dmc-lg-washer-codes",
+          "section_id": "src:dmc-lg-washer-codes#s0014"
+        }
+      ]
+    },
+    {
+      "cause_id": "latch_faulty",
+      "section_id": "card:washer:door-locked#s0004",
+      "title": {
+        "vi": "Cụm khóa cửa, tay nắm hoặc móc cửa hỏng",
+        "en": "Faulty door latch, handle or catch"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Đã hết nước, đèn khóa đã tắt, đã rút điện chờ mà cửa vẫn kẹt; tay nắm lỏng lẻo hoặc khóa kêu rè"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Mở khóa cửa thủ công và thay cụm khóa, tay nắm hoặc móc cửa."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-wm-locked",
+          "section_id": "src:ifixit-wm-locked#s0009",
+          "note": "iFixit có mô tả cách mở bằng dây hoặc thẻ nhựa; Samsung khuyên không mở cửa bằng lực nên thẻ không hướng dẫn người dùng làm"
+        },
+        {
+          "document_id": "src:ifixit-wm-locked",
+          "section_id": "src:ifixit-wm-locked#s0006"
+        },
+        {
+          "document_id": "src:ifixit-wm-locked",
+          "section_id": "src:ifixit-wm-locked#s0007"
+        }
+      ]
+    },
+    {
+      "cause_id": "level_sensor_or_board",
+      "section_id": "card:washer:door-locked#s0005",
+      "title": {
+        "vi": "Cảm biến mực nước hoặc bo mạch lỗi khiến máy tưởng còn nước",
+        "en": "Water level sensor or control board fault"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Lồng đã cạn nước nhưng máy vẫn giữ khóa cửa"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra ống dẫn, cảm biến mực nước và rơ le trên bo mạch điều khiển."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-wm-locked",
+          "section_id": "src:ifixit-wm-locked#s0010"
+        },
+        {
+          "document_id": "src:ifixit-wm-locked",
+          "section_id": "src:ifixit-wm-locked#s0011"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Nước tràn ra sàn tới gần ổ cắm, phích cắm hoặc dây điện"
+      },
+      "hazard": "water_electricity"
+    },
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói hoặc tia lửa từ máy, phích cắm hay ổ điện"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Phải dùng lực hoặc tháo nắp trên của máy mới mở được cửa"
+      },
+      "hazard": "hazardous_disassembly"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

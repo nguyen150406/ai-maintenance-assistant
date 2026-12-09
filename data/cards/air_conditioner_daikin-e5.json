@@ -1,0 +1,299 @@
+{
+  "card_id": "card:air_conditioner:daikin-e5",
+  "version": 1,
+  "status": "draft",
+  "category_id": "air_conditioner",
+  "applies_to": {
+    "brand_ids": [
+      "daikin"
+    ],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "air_conditioner.error_code_blinking"
+    ],
+    "error_code_ids": [
+      "daikin:air_conditioner:E5"
+    ]
+  },
+  "title": {
+    "vi": "Máy lạnh Daikin báo lỗi E5 (máy nén inverter)",
+    "en": "Daikin AC error E5 (inverter compressor)"
+  },
+  "summary": {
+    "vi": "E5 là lỗi máy nén inverter; máy thường tự ngắt sau vài phút. Ngừng dùng, ngắt điện và gọi kỹ thuật viên.",
+    "en": "E5 is an inverter compressor fault; the unit usually stops after a few minutes. Stop, cut power and call a technician."
+  },
+  "causes": [
+    {
+      "cause_id": "pressure_imbalance",
+      "section_id": "card:air_conditioner:daikin-e5#s0001",
+      "title": {
+        "vi": "Áp suất hệ thống lạnh bất thường (thiếu gas, tắc ống, van tiết lưu lỗi)",
+        "en": "Abnormal refrigerant pressure (low gas, blocked pipe, faulty expansion valve)"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Máy chạy khoảng 3–5 phút rồi tự ngắt, đèn dàn lạnh nhấp nháy",
+        "en": "Stops after about 3–5 minutes with the indoor lamp blinking"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Ngừng sử dụng, tắt máy và ngắt aptomat cấp điện cho máy lạnh; không bật lại liên tục.",
+            "en": "Stop using it, switch off and cut the breaker; do not keep restarting it."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-daikin-ac-e5",
+              "section_id": "src:fptshop-daikin-ac-e5#s0002"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra áp suất, tìm rò rỉ, nạp gas, thông đường ống và kiểm tra van tiết lưu.",
+            "en": "Check pressure, find leaks, recharge, clear lines and check the expansion valve."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "refrigerant",
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:fptshop-daikin-ac-e5",
+              "section_id": "src:fptshop-daikin-ac-e5#s0003"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-daikin-ac-e5",
+          "section_id": "src:fptshop-daikin-ac-e5#s0002"
+        },
+        {
+          "document_id": "src:fptshop-daikin-ac-e5",
+          "section_id": "src:fptshop-daikin-ac-e5#s0003"
+        },
+        {
+          "document_id": "src:dmx-daikin-ac-codes",
+          "section_id": "src:dmx-daikin-ac-codes#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "stop_valve_closed",
+      "section_id": "card:air_conditioner:daikin-e5#s0002",
+      "title": {
+        "vi": "Van chặn trên ống lỏng/ống hơi chưa mở hết",
+        "en": "Service (stop) valves not fully open"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Lỗi xuất hiện sau khi máy mới lắp hoặc vừa di dời",
+        "en": "Error appears after a new installation or relocation"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Ngừng sử dụng, tắt máy và ngắt aptomat cấp điện cho máy lạnh; không bật lại liên tục.",
+            "en": "Stop using it, switch off and cut the breaker; do not keep restarting it."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-daikin-ac-e5",
+              "section_id": "src:fptshop-daikin-ac-e5#s0002"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Mở hoàn toàn van chặn ở cả ống lỏng và ống hơi tại dàn nóng rồi chạy lại.",
+            "en": "Fully open both service valves at the outdoor unit and restart."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "refrigerant"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:fptshop-daikin-ac-e5",
+              "section_id": "src:fptshop-daikin-ac-e5#s0010",
+              "note": "Retailer article suggests the user can do this; treated as technician-only under the safety policy (refrigerant circuit / outdoor-unit electrics)."
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-daikin-ac-e5",
+          "section_id": "src:fptshop-daikin-ac-e5#s0006"
+        },
+        {
+          "document_id": "src:fptshop-daikin-ac-e5",
+          "section_id": "src:fptshop-daikin-ac-e5#s0010"
+        },
+        {
+          "document_id": "src:dmx-daikin-ac-codes",
+          "section_id": "src:dmx-daikin-ac-codes#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "loose_wiring",
+      "section_id": "card:air_conditioner:daikin-e5#s0003",
+      "title": {
+        "vi": "Dây kết nối lỏng, oxy hóa hoặc đấu sai",
+        "en": "Loose, corroded or miswired connections"
+      },
+      "likelihood": "occasional",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Ngừng sử dụng, tắt máy và ngắt aptomat cấp điện cho máy lạnh; không bật lại liên tục.",
+            "en": "Stop using it, switch off and cut the breaker; do not keep restarting it."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-daikin-ac-e5",
+              "section_id": "src:fptshop-daikin-ac-e5#s0002"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra, siết lại hoặc thay dây nguồn và dây nối dàn nóng – dàn lạnh – bo điều khiển.",
+            "en": "Check, tighten or replace power and interconnecting wiring."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:fptshop-daikin-ac-e5",
+              "section_id": "src:fptshop-daikin-ac-e5#s0008",
+              "note": "Retailer article suggests the user can do this; treated as technician-only under the safety policy (refrigerant circuit / outdoor-unit electrics)."
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-daikin-ac-e5",
+          "section_id": "src:fptshop-daikin-ac-e5#s0004"
+        },
+        {
+          "document_id": "src:fptshop-daikin-ac-e5",
+          "section_id": "src:fptshop-daikin-ac-e5#s0008"
+        },
+        {
+          "document_id": "src:dmx-daikin-ac-codes",
+          "section_id": "src:dmx-daikin-ac-codes#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "compressor_or_inverter_board",
+      "section_id": "card:air_conditioner:daikin-e5#s0004",
+      "title": {
+        "vi": "Máy nén inverter, bo biến tần hoặc bo điều khiển hỏng",
+        "en": "Faulty inverter compressor, inverter board or control board"
+      },
+      "likelihood": "occasional",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Ngừng sử dụng, tắt máy và ngắt aptomat cấp điện cho máy lạnh; không bật lại liên tục.",
+            "en": "Stop using it, switch off and cut the breaker; do not keep restarting it."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-daikin-ac-e5",
+              "section_id": "src:fptshop-daikin-ac-e5#s0002"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra máy nén, bo biến tần, bo điều khiển; sửa hoặc thay linh kiện.",
+            "en": "Diagnose compressor, inverter and control boards; repair or replace."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:fptshop-daikin-ac-e5",
+              "section_id": "src:fptshop-daikin-ac-e5#s0009"
+            },
+            {
+              "document_id": "src:fptshop-daikin-ac-e5",
+              "section_id": "src:fptshop-daikin-ac-e5#s0011"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmx-daikin-ac-codes",
+          "section_id": "src:dmx-daikin-ac-codes#s0004"
+        },
+        {
+          "document_id": "src:fptshop-daikin-ac-e5",
+          "section_id": "src:fptshop-daikin-ac-e5#s0005"
+        },
+        {
+          "document_id": "src:fptshop-daikin-ac-e5",
+          "section_id": "src:fptshop-daikin-ac-e5#s0007"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Mùi khét, khói hoặc tiếng nổ ở dàn nóng",
+        "en": "Burning smell, smoke or bang from the outdoor unit"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Aptomat nhảy khi bật máy",
+        "en": "Breaker trips when starting"
+      },
+      "hazard": "electrical"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

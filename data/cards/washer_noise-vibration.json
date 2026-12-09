@@ -1,0 +1,458 @@
+{
+  "card_id": "card:washer:noise-vibration",
+  "version": 1,
+  "status": "draft",
+  "category_id": "washer",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "washer.noise_vibration"
+    ]
+  },
+  "title": {
+    "vi": "Máy giặt rung lắc mạnh hoặc kêu to",
+    "en": "Washer shaking or noisy"
+  },
+  "causes": [
+    {
+      "cause_id": "load_unbalanced",
+      "section_id": "card:washer:noise-vibration#s0001",
+      "title": {
+        "vi": "Đồ giặt quá nhiều, quá ít hoặc dồn lệch một phía",
+        "en": "Load overloaded, too small or unbalanced"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Rung, kêu chủ yếu khi vắt; mở ra thấy đồ cuộn thành cục hoặc chỉ có vài món nặng"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Dừng máy, dàn đều đồ trong lồng; lấy bớt nếu quá tải, thêm vài khăn nếu chỉ có một món lớn."
+          },
+          "safety_level": "safe"
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Chạy lại và theo dõi; lần sau giặt đúng khối lượng khuyến nghị của máy."
+          },
+          "safety_level": "safe"
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-fl-noise",
+          "section_id": "src:samsung-vn-wm-fl-noise#s0001"
+        },
+        {
+          "document_id": "src:samsung-vn-wm-wa10j5710-noise",
+          "section_id": "src:samsung-vn-wm-wa10j5710-noise#s0001"
+        },
+        {
+          "document_id": "src:ifixit-wm-shaking",
+          "section_id": "src:ifixit-wm-shaking#s0002"
+        },
+        {
+          "document_id": "src:fptshop-samsung-washer-noise",
+          "section_id": "src:fptshop-samsung-washer-noise#s0003"
+        },
+        {
+          "document_id": "src:fptshop-samsung-washer-noise",
+          "section_id": "src:fptshop-samsung-washer-noise#s0010"
+        }
+      ]
+    },
+    {
+      "cause_id": "not_level",
+      "section_id": "card:washer:noise-vibration#s0002",
+      "title": {
+        "vi": "Máy đặt không cân bằng, sàn không phẳng hoặc kê trên chân đế",
+        "en": "Machine not level or on an unstable stand"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Lắc nhẹ máy thấy cập kênh; thước thủy hoặc app đo độ nghiêng cho thấy máy lệch"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đảm bảo máy đặt trên sàn phẳng, chắc; không kê máy trên chân đế hoặc kệ không vững."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-fl-noise",
+              "section_id": "src:samsung-vn-wm-fl-noise#s0001"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đặt thước thủy hoặc ứng dụng đo độ nghiêng trên điện thoại lên mặt máy, kiểm tra cả chiều ngang và chiều trước–sau."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-fl-noise",
+              "section_id": "src:samsung-vn-wm-fl-noise#s0001"
+            },
+            {
+              "document_id": "src:ifixit-wm-shaking",
+              "section_id": "src:ifixit-wm-shaking#s0003"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Vặn chỉnh các chân máy cho chạm đều sàn, sau đó siết chặt ốc khóa chân để chân không tự lỏng."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-fl-noise",
+              "section_id": "src:samsung-vn-wm-fl-noise#s0001"
+            }
+          ]
+        },
+        {
+          "order": 4,
+          "actor": "user",
+          "instruction": {
+            "vi": "Với máy Samsung, sau khi lắp đặt hoặc di chuyển máy, chạy chế độ Hiệu chỉnh khi lồng trống theo hướng dẫn của mẫu máy."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-calibration",
+              "section_id": "src:samsung-vn-wm-calibration#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-fl-noise",
+          "section_id": "src:samsung-vn-wm-fl-noise#s0001"
+        },
+        {
+          "document_id": "src:samsung-vn-wm-wa10j5710-noise",
+          "section_id": "src:samsung-vn-wm-wa10j5710-noise#s0001"
+        },
+        {
+          "document_id": "src:ifixit-wm-shaking",
+          "section_id": "src:ifixit-wm-shaking#s0003"
+        },
+        {
+          "document_id": "src:fptshop-samsung-washer-noise",
+          "section_id": "src:fptshop-samsung-washer-noise#s0002"
+        },
+        {
+          "document_id": "src:fptshop-samsung-washer-noise",
+          "section_id": "src:fptshop-samsung-washer-noise#s0009"
+        },
+        {
+          "document_id": "src:samsung-vn-wm-calibration",
+          "section_id": "src:samsung-vn-wm-calibration#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "shipping_bolts",
+      "section_id": "card:washer:noise-vibration#s0003",
+      "title": {
+        "vi": "Chưa tháo ốc giữ lồng (bulông vận chuyển) ở mặt sau máy cửa trước",
+        "en": "Shipping bolts not removed"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Máy mới lắp, kêu rất to và rung dữ dội ngay từ lần chạy đầu; mặt sau còn các bulông có vòng nhựa"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút điện, dùng cờ lê đi kèm tháo các ốc giữ lồng ở mặt sau máy, rồi đậy nắp cao su vào các lỗ vừa tháo."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-fl-noise",
+              "section_id": "src:samsung-vn-wm-fl-noise#s0001"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Cất các ốc lại để lắp vào khi cần vận chuyển máy đi xa."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-wm-shaking",
+              "section_id": "src:ifixit-wm-shaking#s0004"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-fl-noise",
+          "section_id": "src:samsung-vn-wm-fl-noise#s0001"
+        },
+        {
+          "document_id": "src:ifixit-wm-shaking",
+          "section_id": "src:ifixit-wm-shaking#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "foreign_objects",
+      "section_id": "card:washer:noise-vibration#s0004",
+      "title": {
+        "vi": "Vật lạ (đồng xu, chìa khóa, kẹp tóc) trong lồng hoặc khe lồng",
+        "en": "Foreign objects in the drum"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Có tiếng lạch cạch hoặc kim loại va đập khi lồng quay"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Dừng máy, rút điện; dùng đèn pin soi trong lồng và khe giữa lồng với thành máy, nhẹ nhàng lấy vật lạ ra."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:fptshop-samsung-washer-noise",
+              "section_id": "src:fptshop-samsung-washer-noise#s0011"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Lần sau kiểm tra và làm trống túi quần áo trước khi giặt."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-samsung-washer-noise",
+              "section_id": "src:fptshop-samsung-washer-noise#s0021"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-fl-noise",
+          "section_id": "src:samsung-vn-wm-fl-noise#s0001"
+        },
+        {
+          "document_id": "src:samsung-vn-wm-wa10j5710-noise",
+          "section_id": "src:samsung-vn-wm-wa10j5710-noise#s0001"
+        },
+        {
+          "document_id": "src:fptshop-samsung-washer-noise",
+          "section_id": "src:fptshop-samsung-washer-noise#s0004"
+        },
+        {
+          "document_id": "src:fptshop-samsung-washer-noise",
+          "section_id": "src:fptshop-samsung-washer-noise#s0011"
+        }
+      ]
+    },
+    {
+      "cause_id": "touching_surroundings",
+      "section_id": "card:washer:noise-vibration#s0005",
+      "title": {
+        "vi": "Máy sát tường hoặc chạm vật xung quanh",
+        "en": "Machine touching the wall or nearby objects"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Tiếng kêu to hơn do cộng hưởng; khi chạy máy chạm tường, ống nước hoặc dây điện"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kê máy cách tường một khoảng và dọn các vật, ống nước, dây điện đang chạm vào máy."
+          },
+          "safety_level": "safe"
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-fl-noise",
+          "section_id": "src:samsung-vn-wm-fl-noise#s0001"
+        },
+        {
+          "document_id": "src:samsung-vn-wm-wa10j5710-noise",
+          "section_id": "src:samsung-vn-wm-wa10j5710-noise#s0001",
+          "note": "Tiếng ù ù nhẹ khi máy chạy là bình thường"
+        }
+      ]
+    },
+    {
+      "cause_id": "suspension_worn",
+      "section_id": "card:washer:noise-vibration#s0006",
+      "title": {
+        "vi": "Giảm xóc hoặc lò xo treo lồng bị yếu, gãy",
+        "en": "Worn shock absorbers or suspension springs"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Ấn mạnh lồng xuống rồi thả ra thấy lồng nảy lên xuống nhiều lần; lồng đập vào thành máy khi vắt"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra và thay bộ giảm xóc, thanh treo hoặc lò xo (thay theo bộ)."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-wm-shaking",
+          "section_id": "src:ifixit-wm-shaking#s0005"
+        },
+        {
+          "document_id": "src:ifixit-wm-shaking",
+          "section_id": "src:ifixit-wm-shaking#s0006"
+        },
+        {
+          "document_id": "src:fptshop-samsung-washer-noise",
+          "section_id": "src:fptshop-samsung-washer-noise#s0007"
+        },
+        {
+          "document_id": "src:fptshop-samsung-washer-noise",
+          "section_id": "src:fptshop-samsung-washer-noise#s0014",
+          "note": "Bài FPT gợi ý tự tháo vỏ kiểm tra giảm xóc; thẻ để việc này cho kỹ thuật viên"
+        }
+      ]
+    },
+    {
+      "cause_id": "bearing_belt_motor",
+      "section_id": "card:washer:noise-vibration#s0007",
+      "title": {
+        "vi": "Bạc đạn (vòng bi), trục lồng, dây curoa hoặc motor mòn hỏng",
+        "en": "Worn bearings, drum shaft, belt or motor"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Xoay lồng bằng tay (đã rút điện) nghe tiếng rít, lạo xạo hoặc kim loại cọ xát; lồng lắc lệch"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút điện, xoay nhẹ lồng bằng tay và nghe xem có tiếng rít, lạo xạo để mô tả cho kỹ thuật viên."
+          },
+          "safety_level": "safe",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:fptshop-samsung-washer-noise",
+              "section_id": "src:fptshop-samsung-washer-noise#s0012"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Tháo lồng kiểm tra và thay bạc đạn, phớt, dây curoa hoặc motor."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly",
+            "moving_parts"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-samsung-washer-noise",
+          "section_id": "src:fptshop-samsung-washer-noise#s0005"
+        },
+        {
+          "document_id": "src:fptshop-samsung-washer-noise",
+          "section_id": "src:fptshop-samsung-washer-noise#s0008"
+        },
+        {
+          "document_id": "src:fptshop-samsung-washer-noise",
+          "section_id": "src:fptshop-samsung-washer-noise#s0012"
+        },
+        {
+          "document_id": "src:fptshop-samsung-washer-noise",
+          "section_id": "src:fptshop-samsung-washer-noise#s0013",
+          "note": "Bài FPT gợi ý tự tháo nắp sau căng/thay dây curoa; thẻ để việc này cho kỹ thuật viên"
+        },
+        {
+          "document_id": "src:ifixit-wm-shaking",
+          "section_id": "src:ifixit-wm-shaking#s0017"
+        },
+        {
+          "document_id": "src:ifixit-wm-shaking",
+          "section_id": "src:ifixit-wm-shaking#s0018"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói hoặc tia lửa từ máy, phích cắm hay ổ điện"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Máy rung mạnh tới mức xê dịch, va đập liên tục hoặc có tiếng kim loại cọ xát"
+      },
+      "hazard": "moving_parts"
+    },
+    {
+      "condition": {
+        "vi": "Phải tháo vỏ máy để kiểm tra bơm, motor, dây curoa, khóa cửa hoặc bo mạch"
+      },
+      "hazard": "hazardous_disassembly"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

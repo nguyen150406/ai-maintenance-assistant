@@ -1,0 +1,424 @@
+{
+  "card_id": "card:refrigerator:noisy",
+  "version": 1,
+  "status": "draft",
+  "category_id": "refrigerator",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "refrigerator.noisy"
+    ]
+  },
+  "title": {
+    "vi": "Tủ lạnh kêu to, phát tiếng ồn lạ",
+    "en": "Refrigerator making loud or unusual noise"
+  },
+  "summary": {
+    "vi": "Phân biệt tiếng chạy bình thường (mới cắm điện, đang xả đá) với tiếng bất thường; tự kiểm tra độ cân bằng, đồ đặt trên hoặc sau tủ và khay nước; block, quạt và rơ-le do kỹ thuật viên xử lý."
+  },
+  "causes": [
+    {
+      "cause_id": "normal_operation",
+      "section_id": "card:refrigerator:noisy#s0001",
+      "title": {
+        "vi": "Tiếng chạy bình thường khi tủ đang hạ nhiệt hoặc xả đá",
+        "en": "Normal operating or defrost noise"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Tiếng to hơn khi tủ mới mua, mới cắm điện lại, sau khi mở cửa nhiều lần hoặc trong lúc xả đá, rồi tự êm dần"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đóng kín cửa và chờ tủ đạt nhiệt độ ổn định; tiếng ồn sẽ giảm khi nhiệt độ bên trong ổn định."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-ref-loud",
+              "section_id": "src:fptshop-ref-loud#s0002"
+            },
+            {
+              "document_id": "src:fptshop-ref-loud",
+              "section_id": "src:fptshop-ref-loud#s0004"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-ref-loud",
+          "section_id": "src:fptshop-ref-loud#s0002"
+        },
+        {
+          "document_id": "src:fptshop-ref-loud",
+          "section_id": "src:fptshop-ref-loud#s0004"
+        },
+        {
+          "document_id": "src:fptshop-ref-loud",
+          "section_id": "src:fptshop-ref-loud#s0008"
+        },
+        {
+          "document_id": "src:ifixit-ref-compressor-running-not-cooling",
+          "section_id": "src:ifixit-ref-compressor-running-not-cooling#s0020"
+        }
+      ]
+    },
+    {
+      "cause_id": "not_level",
+      "section_id": "card:refrigerator:noisy#s0002",
+      "title": {
+        "vi": "Tủ đặt không cân bằng hoặc nền không phẳng",
+        "en": "Fridge not level"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Tủ hơi lắc khi chạm, tiếng lọc cọc khi block chạy, cửa không tự khép"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đặt tủ trên nền phẳng, chắc; vặn chân đế phía trước cho tủ cân bằng (mở cửa 30–40 cm rồi thả, cửa phải tự đóng)."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-not-working",
+              "section_id": "src:samsung-vn-ref-not-working#s0003"
+            },
+            {
+              "document_id": "src:fptshop-ref-loud",
+              "section_id": "src:fptshop-ref-loud#s0010"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-not-working",
+          "section_id": "src:samsung-vn-ref-not-working#s0003"
+        },
+        {
+          "document_id": "src:dmx-panasonic-ref-15-faults",
+          "section_id": "src:dmx-panasonic-ref-15-faults#s0003"
+        },
+        {
+          "document_id": "src:fptshop-ref-loud",
+          "section_id": "src:fptshop-ref-loud#s0010"
+        }
+      ]
+    },
+    {
+      "cause_id": "objects_on_or_behind",
+      "section_id": "card:refrigerator:noisy#s0003",
+      "title": {
+        "vi": "Đồ nặng trên nóc, nam châm trang trí hoặc vật để sát mặt sau tủ",
+        "en": "Objects on top, magnets or items behind the fridge"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Tiếng rung phát ra từ nóc tủ hoặc đồ dán trên cửa; có đồ chèn sát mặt sau tủ"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Bỏ đồ nặng trên nóc tủ, bớt nam châm dán lớn trên vỏ, không để vật gì sát mặt sau tủ."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-ref-loud",
+              "section_id": "src:fptshop-ref-loud#s0006"
+            },
+            {
+              "document_id": "src:fptshop-ref-loud",
+              "section_id": "src:fptshop-ref-loud#s0007"
+            },
+            {
+              "document_id": "src:samsung-vn-ref-not-working",
+              "section_id": "src:samsung-vn-ref-not-working#s0004"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-ref-loud",
+          "section_id": "src:fptshop-ref-loud#s0006"
+        },
+        {
+          "document_id": "src:fptshop-ref-loud",
+          "section_id": "src:fptshop-ref-loud#s0007"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-not-working",
+          "section_id": "src:samsung-vn-ref-not-working#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "dusty_back",
+      "section_id": "card:refrigerator:noisy#s0004",
+      "title": {
+        "vi": "Bụi bám nhiều ở mặt sau tủ, khu vực block",
+        "en": "Dust around the compressor area"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Mặt sau tủ phủ bụi dày, lâu chưa vệ sinh"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích cắm, kéo tủ ra và hút bụi mặt sau tủ; làm 1–2 lần mỗi năm."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-not-working",
+              "section_id": "src:samsung-vn-ref-not-working#s0004"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-not-working",
+          "section_id": "src:samsung-vn-ref-not-working#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "drain_pan_misaligned",
+      "section_id": "card:refrigerator:noisy#s0005",
+      "title": {
+        "vi": "Khay hứng nước phía sau tủ bị lệch, chạm vào ống hoặc bị vỡ",
+        "en": "Drain pan out of place or broken"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Tiếng phát ra ở dưới đáy phía sau tủ"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích cắm, kiểm tra khay hứng nước phía sau/dưới tủ và đặt lại đúng vị trí, không để khay chạm vào ống."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:fptshop-ref-loud",
+              "section_id": "src:fptshop-ref-loud#s0003"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu khay bị mòn, nứt hoặc vỡ, liên hệ trung tâm bảo hành để thay khay mới."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-ref-loud",
+              "section_id": "src:fptshop-ref-loud#s0003"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-ref-loud",
+          "section_id": "src:fptshop-ref-loud#s0003"
+        }
+      ]
+    },
+    {
+      "cause_id": "fan_iced_or_worn",
+      "section_id": "card:refrigerator:noisy#s0006",
+      "title": {
+        "vi": "Quạt gió ngăn đá bị tuyết bám vào cánh hoặc mô tơ quạt khô dầu, mòn",
+        "en": "Freezer fan iced up or worn motor"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Tiếng rè, cọ xát phát ra trong ngăn đá, rõ hơn khi đứng gần ngăn đá"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu tuyết bám dày quanh quạt: rút điện, lấy thực phẩm ra, mở cửa để tủ tan đá ít nhất 3 giờ, lau khô rồi cắm điện lại."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:fptshop-lg-ref-repair",
+              "section_id": "src:fptshop-lg-ref-repair#s0012"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra, vệ sinh, bôi trơn hoặc thay mô tơ quạt gió."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "moving_parts"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-not-cooling",
+              "section_id": "src:ifixit-ref-not-cooling#s0010"
+            },
+            {
+              "document_id": "src:fptshop-ref-loud",
+              "section_id": "src:fptshop-ref-loud#s0012",
+              "note": "Bài FPT Shop hướng dẫn người dùng tự tháo mô tơ quạt để tra dầu; card giao việc này cho kỹ thuật viên theo chính sách an toàn."
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-ref-loud",
+          "section_id": "src:fptshop-ref-loud#s0011"
+        },
+        {
+          "document_id": "src:fptshop-ref-loud",
+          "section_id": "src:fptshop-ref-loud#s0012"
+        },
+        {
+          "document_id": "src:ifixit-ref-not-cooling",
+          "section_id": "src:ifixit-ref-not-cooling#s0010"
+        },
+        {
+          "document_id": "src:fptshop-ref-warm-leaking",
+          "section_id": "src:fptshop-ref-warm-leaking#s0013"
+        }
+      ]
+    },
+    {
+      "cause_id": "loose_internal_parts",
+      "section_id": "card:refrigerator:noisy#s0007",
+      "title": {
+        "vi": "Ghim hoặc đệm giữ block bị tuột, vít bắt dàn lạnh bị hỏng",
+        "en": "Loose compressor mount or evaporator screws"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Tiếng rè rè như va chạm từ block phía sau, hoặc tiếng \"bục bục\" bất thường bên trong"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra và cố định lại chân đế block, vít bắt dàn lạnh."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-ref-loud",
+          "section_id": "src:fptshop-ref-loud#s0005"
+        },
+        {
+          "document_id": "src:fptshop-ref-loud",
+          "section_id": "src:fptshop-ref-loud#s0009"
+        }
+      ]
+    },
+    {
+      "cause_id": "compressor_or_relay_failure",
+      "section_id": "card:refrigerator:noisy#s0008",
+      "title": {
+        "vi": "Block (máy nén) hoặc rơ-le hỏng",
+        "en": "Compressor or relay failure"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Tiếng ù to liên tục không ngắt, hoặc tiếng \"tạch tạch\" lặp lại ở phía sau mà block không khởi động; tủ kém lạnh"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Đo kiểm block, rơ-le khởi động, rơ-le quá tải và tụ; sửa hoặc thay thế."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly",
+            "refrigerant"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-compressor-running-not-cooling",
+          "section_id": "src:ifixit-ref-compressor-running-not-cooling#s0001"
+        },
+        {
+          "document_id": "src:ifixit-ref-compressor-not-running",
+          "section_id": "src:ifixit-ref-compressor-not-running#s0001"
+        },
+        {
+          "document_id": "src:dmx-panasonic-ref-15-faults",
+          "section_id": "src:dmx-panasonic-ref-15-faults#s0003"
+        },
+        {
+          "document_id": "src:fptshop-ref-warm-leaking",
+          "section_id": "src:fptshop-ref-warm-leaking#s0013"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Tiếng lách tách kèm mùi khét, khói hoặc tia lửa ở phía sau tủ"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Ngửi thấy mùi gas lạ hoặc nghe tiếng xì từ dàn ống của tủ"
+      },
+      "hazard": "gas"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}
