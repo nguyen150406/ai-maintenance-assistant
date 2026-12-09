@@ -7,6 +7,8 @@ Source registry, vocabularies, curated knowledge and the knowledge-base pipeline
 | `registry/sources.csv` | One row per source: type, trust level, licence, URL, checksum, status (AMA-23) | yes |
 | `vocab/*.jsonl` | Categories, brands, models, symptoms, error codes | yes |
 | `raw/` | Downloaded or manually saved originals | **no** (copyrighted) |
+| `sections/*.jsonl` | Section metadata: ID, heading path, type, page, checksum (AMA-25) | yes |
+| `processed/` | Section text, extraction report | **no** (derived from raw) |
 | `pipeline/` | Collector and KB pipeline (`uv run python -m pipeline --help`) | yes |
 
 ## Setup
@@ -30,9 +32,24 @@ Rules:
 - A source that changes content gets a **new** `source_id`; the old row becomes `superseded`.
 - `excluded` rows keep their reason (for example video-only page, or unsafe advice found during screening).
 
+## Extracting sections (AMA-25)
+
+`uv run python -m pipeline extract` turns every `collected` source into sections:
+
+- **HTML**: one section per heading. Samsung, iFixit and Điện máy Xanh are parsed from their main-content container, with page chrome (related links, product cards, image captions) removed; trafilatura drops every heading of some Điện máy Xanh articles. Daikin's code lookup keeps only the residential tab and makes each code a section. Other sites go through trafilatura, whose image captions (italic lines) and markdown escapes are removed. Tables become one `| cell | cell |` line per row, so an error-code row is never split. A "heading" over 120 characters is kept as text: Điện máy Xanh puts the article intro in `<h2>` (real headings are at most ~100 characters). Its decorative heading numbers (`<span class="dropcap">`) are removed.
+- **PDF**: one section per page (`page_start` = `page_end`), table rows first, then the text outside tables. Scanned PDFs without a text layer are out of scope (no OCR).
+- Navigation, promotion lines ("Mua ngay", "Tư vấn ngay"), sign-offs ("Hy vọng…", "Bài viết trên đây…"), "related articles", summary and product-suggestion blocks, and iFixit page chrome are dropped. So are lines that hold only a link ("Website: https://…", video URLs) or no word at all (lone bullets, zero-width spaces), and Samsung's screenshot disclaimer. Sales words that also occur in repair advice ("liên hệ ngay", "siêu thị", "hotline") drop a line only when it has no advice ("khắc phục", "bảo hành", "kỹ thuật"…). Sections under 40 characters, or holding only a lead-in line ending in ":", are dropped.
+- Section IDs are `<source_id>#sNNNN` in document order. The same raw file always gives the same IDs, so qrels and repair cards can point to them. A changed source gets a new `source_id` (see rules above), never new IDs under the old one.
+- A document with less than 200 characters of text becomes `excluded` with the reason (video-only page, image-only page, container not found).
+- `processed/extraction_report.csv` lists sections, characters, table rows, error-code sections and duplicates per source.
+
+Result on 2026-12-10: 99 sources ingested, 883 sections (500 troubleshooting, 135 error-code tables, 68 procedures, 2 safety, 178 other), about 522k characters. 14 Samsung pages excluded: 13 video-only, 1 without the article container. 12 sections appear verbatim in more than one iFixit page; they are kept because each page is a separate source.
+
+Tests: `uv run pytest`.
+
 ## Current coverage (2026-12-06)
 
-113 sources collected: 57 official support articles (Samsung VN, Daikin VN, Panasonic VN), 20 iFixit troubleshooting pages and 36 articles from Vietnamese retailers (FPT Shop, Điện Máy Xanh, Điện Máy Chợ Lớn).
+113 sources collected (99 ingested after extraction): 57 official support articles (Samsung VN, Daikin VN, Panasonic VN), 20 iFixit troubleshooting pages and 36 articles from Vietnamese retailers (FPT Shop, Điện Máy Xanh, Điện Máy Chợ Lớn).
 
 | Category | Official | iFixit | Retailer | Brands covered |
 |---|---|---|---|---|
