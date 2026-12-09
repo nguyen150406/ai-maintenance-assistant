@@ -56,7 +56,7 @@ def card_documents(root: Path) -> tuple[list[dict], list[tuple[dict, str]], list
                         "model_ids": card["applies_to"]["model_ids"], "licence": "project",
                         "version": str(card["version"]), "status": card["status"]})
         for n, cause in enumerate(card["causes"], 1):
-            lines = [title, "Nguyên nhân: " + _lang_text(cause["title"])]
+            lines = []  # the card title and cause title are the heading path, which every chunk already starts with
             if cause.get("confirm_by"):
                 lines.append("Dấu hiệu: " + _lang_text(cause["confirm_by"]))
             for step in cause["steps"]:
