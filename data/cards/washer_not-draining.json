@@ -120,7 +120,7 @@
         },
         {
           "document_id": "src:dmc-lg-washer-codes",
-          "section_id": "src:dmc-lg-washer-codes#s0004"
+          "section_id": "src:dmc-lg-washer-codes#s0005"
         },
         {
           "document_id": "src:dmx-panasonic-washer-codes",
@@ -151,7 +151,7 @@
           "evidence": [
             {
               "document_id": "src:dmx-panasonic-washer-u11",
-              "section_id": "src:dmx-panasonic-washer-u11#s0001"
+              "section_id": "src:dmx-panasonic-washer-u11#s0003"
             },
             {
               "document_id": "src:dmx-lg-washer-codes",
@@ -173,7 +173,7 @@
             },
             {
               "document_id": "src:dmc-lg-washer-codes",
-              "section_id": "src:dmc-lg-washer-codes#s0004"
+              "section_id": "src:dmc-lg-washer-codes#s0005"
             }
           ]
         },
@@ -200,7 +200,7 @@
         },
         {
           "document_id": "src:dmc-lg-washer-codes",
-          "section_id": "src:dmc-lg-washer-codes#s0003"
+          "section_id": "src:dmc-lg-washer-codes#s0004"
         },
         {
           "document_id": "src:ifixit-wm-not-draining",
@@ -208,7 +208,11 @@
         },
         {
           "document_id": "src:dmx-panasonic-washer-u11",
-          "section_id": "src:dmx-panasonic-washer-u11#s0001"
+          "section_id": "src:dmx-panasonic-washer-u11#s0003"
+        },
+        {
+          "document_id": "src:dmx-panasonic-washer-u11",
+          "section_id": "src:dmx-panasonic-washer-u11#s0004"
         },
         {
           "document_id": "src:fptshop-washer-no-spin",
@@ -248,7 +252,7 @@
         },
         {
           "document_id": "src:dmx-panasonic-washer-u11",
-          "section_id": "src:dmx-panasonic-washer-u11#s0001"
+          "section_id": "src:dmx-panasonic-washer-u11#s0006"
         },
         {
           "document_id": "src:ifixit-wm-not-spinning",
@@ -296,7 +300,7 @@
         },
         {
           "document_id": "src:dmx-panasonic-washer-u11",
-          "section_id": "src:dmx-panasonic-washer-u11#s0001"
+          "section_id": "src:dmx-panasonic-washer-u11#s0007"
         }
       ]
     }

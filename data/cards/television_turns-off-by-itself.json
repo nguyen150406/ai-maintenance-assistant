@@ -70,11 +70,15 @@
           "evidence": [
             {
               "document_id": "src:dmx-sony-tv-power-led",
-              "section_id": "src:dmx-sony-tv-power-led#s0001"
+              "section_id": "src:dmx-sony-tv-power-led#s0004"
+            },
+            {
+              "document_id": "src:dmx-sony-tv-power-led",
+              "section_id": "src:dmx-sony-tv-power-led#s0005"
             },
             {
               "document_id": "src:dmc-sony-tv-codes",
-              "section_id": "src:dmc-sony-tv-codes#s0001"
+              "section_id": "src:dmc-sony-tv-codes#s0002"
             }
           ]
         }
@@ -90,7 +94,7 @@
         },
         {
           "document_id": "src:dmx-sony-tv-power-led",
-          "section_id": "src:dmx-sony-tv-power-led#s0001"
+          "section_id": "src:dmx-sony-tv-power-led#s0004"
         }
       ]
     },

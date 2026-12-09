@@ -161,11 +161,11 @@
           "evidence": [
             {
               "document_id": "src:fptshop-samsung-tv-sound-no-picture",
-              "section_id": "src:fptshop-samsung-tv-sound-no-picture#s0008"
+              "section_id": "src:fptshop-samsung-tv-sound-no-picture#s0009"
             },
             {
               "document_id": "src:dmx-tv-sound-no-picture",
-              "section_id": "src:dmx-tv-sound-no-picture#s0001"
+              "section_id": "src:dmx-tv-sound-no-picture#s0006"
             }
           ]
         }
@@ -177,7 +177,7 @@
         },
         {
           "document_id": "src:fptshop-samsung-tv-sound-no-picture",
-          "section_id": "src:fptshop-samsung-tv-sound-no-picture#s0007"
+          "section_id": "src:fptshop-samsung-tv-sound-no-picture#s0008"
         },
         {
           "document_id": "src:ifixit-tv-sound-no-picture",
@@ -234,7 +234,7 @@
             },
             {
               "document_id": "src:dmx-tv-sound-no-picture",
-              "section_id": "src:dmx-tv-sound-no-picture#s0001"
+              "section_id": "src:dmx-tv-sound-no-picture#s0002"
             }
           ]
         },
@@ -290,7 +290,7 @@
         },
         {
           "document_id": "src:dmx-tv-sound-no-picture",
-          "section_id": "src:dmx-tv-sound-no-picture#s0001"
+          "section_id": "src:dmx-tv-sound-no-picture#s0002"
         }
       ]
     },
@@ -320,7 +320,7 @@
             },
             {
               "document_id": "src:dmx-tv-sound-no-picture",
-              "section_id": "src:dmx-tv-sound-no-picture#s0001"
+              "section_id": "src:dmx-tv-sound-no-picture#s0008"
             }
           ]
         },
@@ -354,7 +354,11 @@
         },
         {
           "document_id": "src:dmx-tv-sound-no-picture",
-          "section_id": "src:dmx-tv-sound-no-picture#s0001"
+          "section_id": "src:dmx-tv-sound-no-picture#s0008"
+        },
+        {
+          "document_id": "src:dmx-tv-sound-no-picture",
+          "section_id": "src:dmx-tv-sound-no-picture#s0007"
         },
         {
           "document_id": "src:fptshop-lg-tv-black-screen",
@@ -418,7 +422,7 @@
         },
         {
           "document_id": "src:dmx-tv-sound-no-picture",
-          "section_id": "src:dmx-tv-sound-no-picture#s0001"
+          "section_id": "src:dmx-tv-sound-no-picture#s0002"
         }
       ]
     }

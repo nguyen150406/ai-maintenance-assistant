@@ -108,10 +108,6 @@
           ],
           "evidence": [
             {
-              "document_id": "src:daikin-vn-error-codes",
-              "section_id": "src:daikin-vn-error-codes#s0004"
-            },
-            {
               "document_id": "src:dmc-ac-water-leak",
               "section_id": "src:dmc-ac-water-leak#s0012"
             }
@@ -129,7 +125,11 @@
         },
         {
           "document_id": "src:dmx-ac-water-leak",
-          "section_id": "src:dmx-ac-water-leak#s0001"
+          "section_id": "src:dmx-ac-water-leak#s0002"
+        },
+        {
+          "document_id": "src:dmx-ac-water-leak",
+          "section_id": "src:dmx-ac-water-leak#s0003"
         },
         {
           "document_id": "src:dmc-ac-water-leak",

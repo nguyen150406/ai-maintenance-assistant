@@ -49,11 +49,11 @@
             },
             {
               "document_id": "src:dmc-panasonic-ac-not-cooling",
-              "section_id": "src:dmc-panasonic-ac-not-cooling#s0007"
+              "section_id": "src:dmc-panasonic-ac-not-cooling#s0005"
             },
             {
               "document_id": "src:panasonic-vn-ac-not-cooling",
-              "section_id": "src:panasonic-vn-ac-not-cooling#s0008"
+              "section_id": "src:panasonic-vn-ac-not-cooling#s0007"
             }
           ]
         },
@@ -80,7 +80,7 @@
       "evidence": [
         {
           "document_id": "src:panasonic-vn-ac-not-cooling",
-          "section_id": "src:panasonic-vn-ac-not-cooling#s0003"
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0002"
         },
         {
           "document_id": "src:fptshop-lg-ac-not-cooling",
@@ -88,7 +88,7 @@
         },
         {
           "document_id": "src:dmc-panasonic-ac-not-cooling",
-          "section_id": "src:dmc-panasonic-ac-not-cooling#s0003"
+          "section_id": "src:dmc-panasonic-ac-not-cooling#s0001"
         },
         {
           "document_id": "src:daikin-vn-remote-ftkf-ftkb",
@@ -139,7 +139,7 @@
           "evidence": [
             {
               "document_id": "src:dmc-panasonic-ac-not-cooling",
-              "section_id": "src:dmc-panasonic-ac-not-cooling#s0008"
+              "section_id": "src:dmc-panasonic-ac-not-cooling#s0006"
             },
             {
               "document_id": "src:fptshop-panasonic-ac-not-cooling",
@@ -178,11 +178,11 @@
           "evidence": [
             {
               "document_id": "src:panasonic-vn-ac-not-cooling",
-              "section_id": "src:panasonic-vn-ac-not-cooling#s0008"
+              "section_id": "src:panasonic-vn-ac-not-cooling#s0007"
             },
             {
               "document_id": "src:panasonic-vn-ac-not-cold-enough",
-              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0015"
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0014"
             },
             {
               "document_id": "src:fptshop-lg-ac-not-cooling",
@@ -194,11 +194,11 @@
       "evidence": [
         {
           "document_id": "src:panasonic-vn-ac-not-cooling",
-          "section_id": "src:panasonic-vn-ac-not-cooling#s0004"
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0003"
         },
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0005"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0004"
         },
         {
           "document_id": "src:fptshop-lg-ac-not-cooling",
@@ -206,7 +206,7 @@
         },
         {
           "document_id": "src:dmc-panasonic-ac-not-cooling",
-          "section_id": "src:dmc-panasonic-ac-not-cooling#s0004"
+          "section_id": "src:dmc-panasonic-ac-not-cooling#s0002"
         }
       ]
     },
@@ -238,7 +238,7 @@
           "evidence": [
             {
               "document_id": "src:panasonic-vn-ac-not-cold-enough",
-              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0006"
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0005"
             },
             {
               "document_id": "src:fptshop-panasonic-ac-not-cooling",
@@ -246,7 +246,7 @@
             },
             {
               "document_id": "src:dmc-panasonic-ac-not-cooling",
-              "section_id": "src:dmc-panasonic-ac-not-cooling#s0009"
+              "section_id": "src:dmc-panasonic-ac-not-cooling#s0007"
             }
           ]
         }
@@ -254,15 +254,15 @@
       "evidence": [
         {
           "document_id": "src:panasonic-vn-ac-not-cooling",
-          "section_id": "src:panasonic-vn-ac-not-cooling#s0005"
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0004"
         },
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0004"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0003"
         },
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0006"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0005"
         },
         {
           "document_id": "src:fptshop-lg-ac-not-cooling",
@@ -278,7 +278,7 @@
         },
         {
           "document_id": "src:dmc-panasonic-ac-not-cooling",
-          "section_id": "src:dmc-panasonic-ac-not-cooling#s0005"
+          "section_id": "src:dmc-panasonic-ac-not-cooling#s0003"
         }
       ]
     },
@@ -306,7 +306,7 @@
           "evidence": [
             {
               "document_id": "src:panasonic-vn-ac-not-cold-enough",
-              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0014"
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0013"
             },
             {
               "document_id": "src:daikin-vn-remote-ftkf-ftkb",
@@ -325,7 +325,7 @@
           "evidence": [
             {
               "document_id": "src:panasonic-vn-ac-not-cold-enough",
-              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0015"
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0014"
             }
           ]
         },
@@ -344,7 +344,7 @@
             },
             {
               "document_id": "src:panasonic-vn-ac-not-cold-enough",
-              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0012"
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0011"
             }
           ]
         }
@@ -352,11 +352,11 @@
       "evidence": [
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0012"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0011"
         },
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0014"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0013"
         },
         {
           "document_id": "src:fptshop-lg-ac-not-cooling",
@@ -392,11 +392,11 @@
           "evidence": [
             {
               "document_id": "src:panasonic-vn-ac-not-cooling",
-              "section_id": "src:panasonic-vn-ac-not-cooling#s0006"
+              "section_id": "src:panasonic-vn-ac-not-cooling#s0005"
             },
             {
               "document_id": "src:panasonic-vn-ac-not-cold-enough",
-              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0008"
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0007"
             }
           ]
         }
@@ -404,11 +404,11 @@
       "evidence": [
         {
           "document_id": "src:panasonic-vn-ac-not-cooling",
-          "section_id": "src:panasonic-vn-ac-not-cooling#s0006"
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0005"
         },
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0008"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0007"
         }
       ]
     },
@@ -470,7 +470,7 @@
         },
         {
           "document_id": "src:panasonic-vn-ac-not-cooling",
-          "section_id": "src:panasonic-vn-ac-not-cooling#s0006"
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0005"
         }
       ]
     },
@@ -507,7 +507,7 @@
             },
             {
               "document_id": "src:dmc-panasonic-ac-not-cooling",
-              "section_id": "src:dmc-panasonic-ac-not-cooling#s0010"
+              "section_id": "src:dmc-panasonic-ac-not-cooling#s0008"
             }
           ]
         }
@@ -515,11 +515,11 @@
       "evidence": [
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0009"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0008"
         },
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0009"
         },
         {
           "document_id": "src:fptshop-panasonic-ac-not-cooling",
@@ -527,7 +527,7 @@
         },
         {
           "document_id": "src:dmc-panasonic-ac-not-cooling",
-          "section_id": "src:dmc-panasonic-ac-not-cooling#s0006"
+          "section_id": "src:dmc-panasonic-ac-not-cooling#s0004"
         }
       ]
     },
@@ -554,7 +554,7 @@
           "evidence": [
             {
               "document_id": "src:panasonic-vn-ac-not-cold-enough",
-              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0007",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0006",
               "note": "Source says the user may remove the blockage; refrigerant circuit work is technician-only under the safety policy."
             }
           ]
@@ -563,7 +563,7 @@
       "evidence": [
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0007"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0006"
         }
       ]
     },
@@ -595,7 +595,7 @@
           "evidence": [
             {
               "document_id": "src:panasonic-vn-ac-not-cold-enough",
-              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0011"
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
             }
           ]
         }
@@ -603,11 +603,11 @@
       "evidence": [
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0011"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
         },
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0008"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0007"
         }
       ]
     }

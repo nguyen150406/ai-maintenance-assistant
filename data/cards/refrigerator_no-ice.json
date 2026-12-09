@@ -42,11 +42,11 @@
           "evidence": [
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0003"
+              "section_id": "src:ifixit-ref-ice-maker#s0002"
             },
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0005"
+              "section_id": "src:ifixit-ref-ice-maker#s0004"
             }
           ]
         }
@@ -54,11 +54,11 @@
       "evidence": [
         {
           "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0003"
+          "section_id": "src:ifixit-ref-ice-maker#s0002"
         },
         {
           "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0005"
+          "section_id": "src:ifixit-ref-ice-maker#s0004"
         }
       ]
     },
@@ -84,7 +84,7 @@
           "evidence": [
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0009"
+              "section_id": "src:ifixit-ref-ice-maker#s0008"
             }
           ]
         }
@@ -92,7 +92,7 @@
       "evidence": [
         {
           "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0009"
+          "section_id": "src:ifixit-ref-ice-maker#s0008"
         }
       ]
     },
@@ -118,7 +118,7 @@
           "evidence": [
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0007"
+              "section_id": "src:ifixit-ref-ice-maker#s0006"
             },
             {
               "document_id": "src:samsung-vn-ref-ideal-temp",
@@ -137,7 +137,7 @@
           "evidence": [
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0007"
+              "section_id": "src:ifixit-ref-ice-maker#s0006"
             },
             {
               "document_id": "src:samsung-vn-ref-not-working",
@@ -149,7 +149,7 @@
       "evidence": [
         {
           "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0007"
+          "section_id": "src:ifixit-ref-ice-maker#s0006"
         },
         {
           "document_id": "src:samsung-vn-ref-ideal-temp",
@@ -180,7 +180,7 @@
           "evidence": [
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0006"
+              "section_id": "src:ifixit-ref-ice-maker#s0005"
             }
           ]
         }
@@ -188,7 +188,7 @@
       "evidence": [
         {
           "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0006"
+          "section_id": "src:ifixit-ref-ice-maker#s0005"
         }
       ]
     },
@@ -214,11 +214,11 @@
           "evidence": [
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0015"
+              "section_id": "src:ifixit-ref-ice-maker#s0014"
             },
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0004"
+              "section_id": "src:ifixit-ref-ice-maker#s0003"
             }
           ]
         },
@@ -232,7 +232,7 @@
           "evidence": [
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0010"
+              "section_id": "src:ifixit-ref-ice-maker#s0009"
             }
           ]
         },
@@ -250,11 +250,11 @@
           "evidence": [
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0012"
+              "section_id": "src:ifixit-ref-ice-maker#s0011"
             },
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0013"
+              "section_id": "src:ifixit-ref-ice-maker#s0012"
             }
           ]
         }
@@ -262,15 +262,15 @@
       "evidence": [
         {
           "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0010"
+          "section_id": "src:ifixit-ref-ice-maker#s0009"
         },
         {
           "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0012"
+          "section_id": "src:ifixit-ref-ice-maker#s0011"
         },
         {
           "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0015"
+          "section_id": "src:ifixit-ref-ice-maker#s0014"
         }
       ]
     },
@@ -296,7 +296,7 @@
           "evidence": [
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0008"
+              "section_id": "src:ifixit-ref-ice-maker#s0007"
             }
           ]
         }
@@ -304,7 +304,7 @@
       "evidence": [
         {
           "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0008"
+          "section_id": "src:ifixit-ref-ice-maker#s0007"
         }
       ]
     },
@@ -335,7 +335,7 @@
             },
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0019"
+              "section_id": "src:ifixit-ref-ice-maker#s0018"
             }
           ]
         },
@@ -353,7 +353,7 @@
           "evidence": [
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0016"
+              "section_id": "src:ifixit-ref-ice-maker#s0015"
             }
           ]
         }
@@ -365,19 +365,19 @@
         },
         {
           "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0011"
+          "section_id": "src:ifixit-ref-ice-maker#s0010"
         },
         {
           "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0013"
+          "section_id": "src:ifixit-ref-ice-maker#s0012"
+        },
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0015"
         },
         {
           "document_id": "src:ifixit-ref-ice-maker",
           "section_id": "src:ifixit-ref-ice-maker#s0016"
-        },
-        {
-          "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0017"
         }
       ]
     }

@@ -115,7 +115,7 @@
           "evidence": [
             {
               "document_id": "src:dmx-sony-tv-power-led",
-              "section_id": "src:dmx-sony-tv-power-led#s0001"
+              "section_id": "src:dmx-sony-tv-power-led#s0003"
             },
             {
               "document_id": "src:fptshop-sony-tv-red-light",
@@ -137,7 +137,11 @@
             },
             {
               "document_id": "src:dmx-sony-tv-power-led",
-              "section_id": "src:dmx-sony-tv-power-led#s0001"
+              "section_id": "src:dmx-sony-tv-power-led#s0003"
+            },
+            {
+              "document_id": "src:dmx-sony-tv-power-led",
+              "section_id": "src:dmx-sony-tv-power-led#s0005"
             }
           ]
         }
@@ -145,7 +149,7 @@
       "evidence": [
         {
           "document_id": "src:dmx-sony-tv-power-led",
-          "section_id": "src:dmx-sony-tv-power-led#s0001"
+          "section_id": "src:dmx-sony-tv-power-led#s0002"
         },
         {
           "document_id": "src:fptshop-sony-tv-red-light",
@@ -184,7 +188,7 @@
             },
             {
               "document_id": "src:dmx-sony-tv-power-led",
-              "section_id": "src:dmx-sony-tv-power-led#s0001"
+              "section_id": "src:dmx-sony-tv-power-led#s0003"
             }
           ]
         }
@@ -196,7 +200,7 @@
         },
         {
           "document_id": "src:dmx-sony-tv-power-led",
-          "section_id": "src:dmx-sony-tv-power-led#s0001"
+          "section_id": "src:dmx-sony-tv-power-led#s0003"
         }
       ]
     },

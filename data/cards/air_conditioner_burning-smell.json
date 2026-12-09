@@ -45,7 +45,7 @@
           "evidence": [
             {
               "document_id": "src:panasonic-vn-ac-not-cold-enough",
-              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0009"
             },
             {
               "document_id": "src:fptshop-lg-ac-water-leak",
@@ -69,7 +69,7 @@
           "evidence": [
             {
               "document_id": "src:panasonic-vn-ac-not-cold-enough",
-              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0009"
             }
           ]
         }
@@ -77,7 +77,7 @@
       "evidence": [
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0009"
         },
         {
           "document_id": "src:fptshop-lg-ac-water-leak",
@@ -113,7 +113,7 @@
           "evidence": [
             {
               "document_id": "src:panasonic-vn-ac-not-cold-enough",
-              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0009"
             },
             {
               "document_id": "src:fptshop-lg-ac-water-leak",

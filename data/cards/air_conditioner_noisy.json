@@ -53,7 +53,7 @@
       "evidence": [
         {
           "document_id": "src:panasonic-vn-ac-not-cooling",
-          "section_id": "src:panasonic-vn-ac-not-cooling#s0005"
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0004"
         },
         {
           "document_id": "src:fptshop-lg-ac-water-leak",
@@ -85,7 +85,7 @@
           "evidence": [
             {
               "document_id": "src:panasonic-vn-ac-not-cold-enough",
-              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0014"
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0013"
             }
           ]
         },
@@ -131,7 +131,7 @@
         },
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0014"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0013"
         }
       ]
     }

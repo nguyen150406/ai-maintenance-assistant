@@ -5,20 +5,20 @@
 ## Contents
 | Set | Files | Size | Format |
 |---|---|---|---|
-| Repair cards | `cards/<category>_<slug>.json` | 33 cards, 187 causes, 344 user steps, 86 technician-only steps | `contracts/schemas/repair-card.schema.json` |
-| Error codes | `vocab/error_codes.jsonl` | 95 codes | `contracts/schemas/error-code.schema.json` |
+| Repair cards | `cards/<category>_<slug>.json` | 33 cards, 187 causes, 344 steps (258 for the user, 86 technician-only) | `contracts/schemas/repair-card.schema.json` |
+| Error codes | `vocab/error_codes.jsonl` | 94 codes | `contracts/schemas/error-code.schema.json` |
 | Diagnostic cases | `cases/<category>.jsonl` | 24 cases | `contracts/schemas/diagnostic-case.schema.json` |
 
 ### Coverage (Tier 1)
 | Category | Cards | Causes | Symptoms without a card | Error codes | Cases |
 |---|---|---|---|---|---|
 | Washer | 8 | 41 | none | Samsung 6 (official), LG 12, Panasonic 23 | 6 |
-| Air conditioner | 7 (2 for Daikin E5, U4) | 31 | `no_power`, `remote_not_working` (no evidence) | Daikin 30 | 6 |
+| Air conditioner | 7 (2 for Daikin E5, U4) | 31 | `no_power`, `remote_not_working` (no evidence) | Daikin 29 | 6 |
 | Refrigerator | 9 | 66 | none | LG 17, Samsung 2 (official) | 6 |
 | Television | 9 | 49 | `burning_smell` (only as escalation in other cards) | Sony 5 | 6 |
 
 - Every card cites at least two sources. 31 of 33 cite at least one official source.
-- Evidence references: 339 to official support articles, 256 to iFixit guides and 387 to retailer articles.
+- Evidence references: 338 to official support articles, 256 to iFixit guides and 392 to retailer articles.
 - Cases by safety decision: 9 ALLOW, 7 ALLOW_WITH_WARNING, 5 ESCALATE, 3 BLOCK. Languages: 20 Vietnamese (some without diacritics) and 4 English.
 
 ## How it was made
@@ -29,11 +29,11 @@
    - **Conflicting sources.** When an official source and a retailer disagree, the official source wins. The conflict is written in the evidence `note`, because the card schema has no `notes` field.
    - **Unsafe advice.** Retailer and iFixit tips that are unsafe for a home user were dropped or turned into technician steps, for example forcing a door open, tapping the TV, oiling a fan motor or replacing a wall socket.
 4. Cases are written in a user's words. A check confirmed that no case contains a symptom synonym or a five-word sequence from a card (leakage rule A4.8).
-5. All files pass `contracts/validate.py` (schemas and references) and `pipeline validate`. The KB build indexes the cards as `curated_repair_card` documents (`kb-2026-12-09-b34a36`: 132 documents, 1,011 sections, 1,360 chunks).
+5. All files pass `contracts/validate.py` (schemas and references) and `pipeline validate`. The KB build indexes the cards as `curated_repair_card` documents (`kb-2026-12-10-53593f`: 132 documents, 1,070 sections, 1,349 chunks).
 
 ## Known gaps
 - **No official LG, Sony or Panasonic error-code source.** Those codes come from retailer articles. Samsung washer codes 4C and UE are not in the corpus; 5C and Ub are, from the official page.
-- **Daikin retailer tables disagree with each other.** For the U codes, H7, H9, LC, C4, C5, CJ and AF, fptshop and dmx give different meanings. The dmx meanings are used because they match the cause list of the official Daikin page, and the conflict is noted on each code.
+- **Daikin retailer tables disagree with each other.** For the U codes, H7, H9, LC, C4, C5, CJ and AF, fptshop and dmx give different meanings. The dmx meanings are used, and the conflict is noted on each code. Where the official Daikin page lists the code for residential units, its label agrees with dmx and it is cited first. A7, A9, AF and H7 appear on the official page only for commercial units (SkyAir, VRV), which are not ingested, so they rest on retailer tables. AA was dropped: it is a commercial-only code with no other source.
 - **13 Samsung pages are video-only and excluded.** Refrigerator no-ice, bad smell and noise therefore rest on iFixit and retailers.
 - **Few models.** `models.jsonl` has only 4 Samsung models, so no case uses an air-conditioner or refrigerator `model_id`.
 

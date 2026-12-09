@@ -75,7 +75,7 @@
           "evidence": [
             {
               "document_id": "src:fptshop-ref-warm-leaking",
-              "section_id": "src:fptshop-ref-warm-leaking#s0012",
+              "section_id": "src:fptshop-ref-warm-leaking#s0010",
               "note": "Bài FPT Shop gợi ý người dùng tự tháo nắp và dùng nước ấm hoặc dây thép thông ống; trang Samsung chính hãng cấm đổ nước nóng vào ống xả và khuyên liên hệ tổng đài, card theo chính hãng."
             }
           ]
@@ -88,7 +88,7 @@
         },
         {
           "document_id": "src:fptshop-ref-warm-leaking",
-          "section_id": "src:fptshop-ref-warm-leaking#s0004"
+          "section_id": "src:fptshop-ref-warm-leaking#s0003"
         },
         {
           "document_id": "src:ifixit-ref-fridge-warm-freezer-ok",
@@ -122,7 +122,7 @@
             },
             {
               "document_id": "src:fptshop-ref-warm-leaking",
-              "section_id": "src:fptshop-ref-warm-leaking#s0013"
+              "section_id": "src:fptshop-ref-warm-leaking#s0011"
             }
           ]
         },
@@ -148,7 +148,7 @@
         },
         {
           "document_id": "src:fptshop-ref-warm-leaking",
-          "section_id": "src:fptshop-ref-warm-leaking#s0005"
+          "section_id": "src:fptshop-ref-warm-leaking#s0004"
         },
         {
           "document_id": "src:dmx-ref-water-leak",
@@ -198,7 +198,7 @@
         },
         {
           "document_id": "src:fptshop-ref-warm-leaking",
-          "section_id": "src:fptshop-ref-warm-leaking#s0021"
+          "section_id": "src:fptshop-ref-warm-leaking#s0018"
         }
       ]
     },
@@ -324,7 +324,7 @@
           "evidence": [
             {
               "document_id": "src:ifixit-ref-ice-maker",
-              "section_id": "src:ifixit-ref-ice-maker#s0015"
+              "section_id": "src:ifixit-ref-ice-maker#s0014"
             },
             {
               "document_id": "src:dmx-ref-water-leak",
@@ -357,7 +357,7 @@
         },
         {
           "document_id": "src:ifixit-ref-ice-maker",
-          "section_id": "src:ifixit-ref-ice-maker#s0015"
+          "section_id": "src:ifixit-ref-ice-maker#s0014"
         }
       ]
     },
@@ -418,7 +418,7 @@
           "evidence": [
             {
               "document_id": "src:fptshop-ref-warm-leaking",
-              "section_id": "src:fptshop-ref-warm-leaking#s0014"
+              "section_id": "src:fptshop-ref-warm-leaking#s0012"
             }
           ]
         },
@@ -444,7 +444,7 @@
       "evidence": [
         {
           "document_id": "src:fptshop-ref-warm-leaking",
-          "section_id": "src:fptshop-ref-warm-leaking#s0006"
+          "section_id": "src:fptshop-ref-warm-leaking#s0005"
         },
         {
           "document_id": "src:dmx-ref-water-leak",

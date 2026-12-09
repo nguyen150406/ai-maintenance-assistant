@@ -150,7 +150,7 @@
       "evidence": [
         {
           "document_id": "src:ifixit-wm-no-power",
-          "section_id": "src:ifixit-wm-no-power#s0008"
+          "section_id": "src:ifixit-wm-no-power#s0007"
         },
         {
           "document_id": "src:samsung-vn-wm-no-power",
@@ -196,11 +196,11 @@
         },
         {
           "document_id": "src:ifixit-wm-no-power",
-          "section_id": "src:ifixit-wm-no-power#s0010"
+          "section_id": "src:ifixit-wm-no-power#s0009"
         },
         {
           "document_id": "src:ifixit-wm-no-power",
-          "section_id": "src:ifixit-wm-no-power#s0015"
+          "section_id": "src:ifixit-wm-no-power#s0014"
         }
       ]
     }

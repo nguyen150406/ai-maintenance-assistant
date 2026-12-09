@@ -110,7 +110,7 @@
             },
             {
               "document_id": "src:dmx-ac-water-leak",
-              "section_id": "src:dmx-ac-water-leak#s0001"
+              "section_id": "src:dmx-ac-water-leak#s0012"
             }
           ]
         }
@@ -134,15 +134,15 @@
         },
         {
           "document_id": "src:dmx-ac-water-leak",
-          "section_id": "src:dmx-ac-water-leak#s0001"
+          "section_id": "src:dmx-ac-water-leak#s0003"
         },
         {
           "document_id": "src:panasonic-vn-ac-not-cooling",
-          "section_id": "src:panasonic-vn-ac-not-cooling#s0007"
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0006"
         },
         {
           "document_id": "src:panasonic-vn-ac-not-cold-enough",
-          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0013"
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0012"
         }
       ]
     },
@@ -224,7 +224,7 @@
         },
         {
           "document_id": "src:dmx-ac-water-leak",
-          "section_id": "src:dmx-ac-water-leak#s0001"
+          "section_id": "src:dmx-ac-water-leak#s0002"
         }
       ]
     },
@@ -276,7 +276,7 @@
         },
         {
           "document_id": "src:dmx-ac-water-leak",
-          "section_id": "src:dmx-ac-water-leak#s0001"
+          "section_id": "src:dmx-ac-water-leak#s0007"
         }
       ]
     },
@@ -386,7 +386,7 @@
         },
         {
           "document_id": "src:dmx-ac-water-leak",
-          "section_id": "src:dmx-ac-water-leak#s0001"
+          "section_id": "src:dmx-ac-water-leak#s0005"
         }
       ]
     },
@@ -427,7 +427,7 @@
         },
         {
           "document_id": "src:dmx-ac-water-leak",
-          "section_id": "src:dmx-ac-water-leak#s0001"
+          "section_id": "src:dmx-ac-water-leak#s0004"
         }
       ]
     },
@@ -507,7 +507,7 @@
         },
         {
           "document_id": "src:dmx-ac-water-leak",
-          "section_id": "src:dmx-ac-water-leak#s0001"
+          "section_id": "src:dmx-ac-water-leak#s0006"
         }
       ]
     }
