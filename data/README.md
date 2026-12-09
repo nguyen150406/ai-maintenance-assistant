@@ -78,7 +78,7 @@ DATABASE_URL=postgresql://ama:ama@localhost:5432/ama uv run python -m pipeline l
 - `search` reads the files, applies the model filter rule (B5) and returns sections (best chunk per section) with title, URL, source type and trust level. It is a check of the KB, not the retrieval module.
 - `load-db` creates the `kb` schema (`pipeline/kb_schema.sql`) and replaces that version's rows in one transaction.
 
-Build on 2026-12-10 (`kb-2026-12-10-fb7aeb`): 99 sources, 889 sections, 1,174 chunks (`table_rows`), BM25 vocabulary 4,791 tokens, 1,174 vectors from `intfloat/multilingual-e5-small` (384 d, placeholder until AMA-37).
+Build on 2026-12-10 (`kb-2026-12-10-329bde`): 99 sources, 883 sections, 1,162 chunks (`table_rows`), BM25 vocabulary 4,757 tokens, 1,162 vectors from `intfloat/multilingual-e5-small` (384 d, placeholder until AMA-37).
 
 Tests: `uv run pytest`. The PostgreSQL test runs only with `AMA_TEST_DATABASE_URL` set (see `pipeline/tests/test_db.py`).
 
