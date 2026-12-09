@@ -55,13 +55,13 @@ Three strategies share one interface (`pipeline/chunk.py`); `configs/kb.yaml` pi
 | `fixed` | 200-word windows, 40 words overlap, inside a section |
 | `table_rows` | one chunk per table row (with the header row); other lines grouped up to 1,200 characters |
 
-`uv run python -m pipeline chunk` compares them on the extracted corpus (2026-12-06):
+`uv run python -m pipeline chunk` compares them on the extracted corpus (2026-12-09):
 
 | Strategy | Chunks | Mean chars | Max chars | Table rows cut |
 |---|---|---|---|---|
-| section | 821 | 840 | 47,110 | 0 |
-| fixed | 1,129 | 691 | 1,455 | 8 of 191 |
-| table_rows | 1,168 | 651 | 1,642 | 0 |
+| section | 824 | 815 | 47,110 | 0 |
+| fixed | 1,132 | 665 | 1,357 | 8 of 191 |
+| table_rows | 1,171 | 614 | 1,319 | 0 |
 
 `section` keeps one 47k-character section whole, beyond what an embedding model reads (512 tokens), and `fixed` cuts 8 table rows. Which one retrieves best is measured in M07.3.
 
