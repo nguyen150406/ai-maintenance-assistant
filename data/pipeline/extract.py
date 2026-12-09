@@ -38,17 +38,22 @@ ROOTS = {
     "www.samsung.com": ("div.su13-help-container", None),
     "www.ifixit.com": ("div#main", "div.resource-box, div.imageBox, div#related-problems"),  # cards, captions, links
     "www.dienmayxanh.com": ("div.contentnews", "div.detail-menu-quickview, div.shortcode-info, div.imgwrap, "
-                                               "p.captionnews, div.generate-promotion-products"),
+                                               "p.captionnews, p.titleOfImages, div.generate-promotion-products"),
 }
 ITALIC_LINE = re.compile(r"\*[^*].*[^*]\*")  # markdown line set in italics: image captions and sign-offs
 MD_ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!])")  # trafilatura escapes "1." and "-" at line start
-DROP_HEADING = re.compile(r"xem thêm|bài viết liên quan|tham khảo thêm|sản phẩm (liên quan|nổi bật)|tạm kết|kết luận"
+MD_TAG = re.compile(r"</?[a-z][a-z0-9]*>")  # inline tags trafilatura leaves in, e.g. <u>Tip</u>
+# Lines without a word (lone bullets, arrows) and lines that are only a link ("Website: https://...", video URLs).
+NOISE_LINE = re.compile(r"\W*|[-•●·*\s]*([^:]{1,40}:\s*)?(https?://|www\.)\S+")
+DROP_HEADING = re.compile(r"xem thêm|bài viết liên quan|tham khảo thêm|sản phẩm (liên quan|nổi bật)|tạm kết|kết luận|tổng kết"
+                          r"|gợi ý (các )?(mẫu|sản phẩm)|muốn mua"
                           r"|sửa chữa hay lên đời|additional resources|related (pages|answers)|^causes$", re.I)
 PROMO_LINE = re.compile(r"nhanh tay|mua ngay|đặt mua|xem (thêm|ngay)|tham khảo ngay|tư vấn ngay|đăng ký để nhận|"
                         r"giảm giá|đang kinh doanh|mời bạn tham khảo|tham khảo thêm về dịch vụ|tối ưu trải nghiệm|"
                         r"^(trên đây là|hy vọng|hi vọng|mong rằng)|you're seeing solutions|"
                         r"\bcontributors?\b|^last updated on|^view guide$|^find your parts$|find compatible replacement parts|"
-                        r"describe your problem in your own words|^ask fixbot$|^\d+ (minutes?|hours?)\b|^\d{1,2}$", re.I)
+                        r"describe your problem in your own words|^ask fixbot$|^\d+ (minutes?|hours?)\b|^\d{1,2}$|"
+                        r"vừa gửi đến bạn|^bài viết (trên đây|cung cấp)|ảnh chụp màn hình (thiết bị )?và menu", re.I)
 # Sales words also appear in repair advice ("liên hệ ngay với trung tâm bảo hành"): drop only lines without advice.
 SALES_LINE = re.compile(r"giá tốt|khuyến mãi|ưu đãi|liên hệ (ngay|với chúng tôi)|hotline|siêu thị", re.I)
 ADVICE = re.compile(r"khắc phục|nguyên nhân|bảo hành|kỹ thuật|sửa chữa|kiểm tra|vệ sinh|xử lý", re.I)
@@ -66,7 +71,7 @@ class Section:
 
 
 def norm(text: str) -> str:
-    text = unicodedata.normalize("NFC", text).replace("\xa0", " ")
+    text = unicodedata.normalize("NFC", text).replace("\xa0", " ").replace("\u200b", "").replace("\ufeff", "")
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -121,7 +126,7 @@ def markdown_events(md: str):
         line = norm(raw)
         if not line or ITALIC_LINE.fullmatch(line):
             continue
-        line = MD_ESCAPE.sub(r"\1", line).replace("**", "")
+        line = MD_TAG.sub("", MD_ESCAPE.sub(r"\1", line)).replace("**", "")
         if m := re.match(r"^(#{1,6})\s*(.*)$", line):
             yield ("h", len(m.group(1)), norm(m.group(2).replace("*", "")))
         elif line.startswith("|"):
@@ -147,8 +152,9 @@ def build_sections(events, title: str) -> list[Section]:
                 stack.append((level, text))
             sections.append(Section([title] + [h for _, h in stack]))
         else:
-            if not (PROMO_LINE.search(ev[1]) or SALES_LINE.search(ev[1]) and not ADVICE.search(ev[1])):
-                sections[-1].lines.append(ev[1])
+            line = ev[1]
+            if not (NOISE_LINE.fullmatch(line) or PROMO_LINE.search(line) or SALES_LINE.search(line) and not ADVICE.search(line)):
+                sections[-1].lines.append(line)
     return [s for s in sections if not any(DROP_HEADING.search(h) for h in s.heading_path[1:])]
 
 

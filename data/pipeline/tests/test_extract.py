@@ -64,10 +64,11 @@ def test_lead_paragraph_in_heading_is_text_and_dropcap_removed(tmp_path):
 def test_markdown_cleanup_and_promo_keeps_advice():
     md = ("## Lỗi E1\n*Ảnh minh họa lưới lọc*\n1\\. Tắt máy.\n| **Mã** | **Ý nghĩa** |\n|---|---|\n| **E1** | Lỗi cảm biến |\n"
           "Cách khắc phục: liên hệ ngay với trung tâm bảo hành.\nNhanh tay đặt mua máy giặt giá tốt!\n"
-          "Siêu thị đang có ưu đãi lớn.\nHy vọng bài viết hữu ích.")
+          "Siêu thị đang có ưu đãi lớn.\nHy vọng bài viết hữu ích.\n<u>Tip</u>: rút\u200b điện.\n·\n"
+          "- Website: https://www.example.com/vn/\nhttps://www.youtube.com/watch?v=abc")
     secs = build_sections(markdown_events(md), "Mã lỗi")
     assert secs[1].lines == ["1. Tắt máy.", "| Mã | Ý nghĩa |", "| E1 | Lỗi cảm biến |",
-                             "Cách khắc phục: liên hệ ngay với trung tâm bảo hành."]
+                             "Cách khắc phục: liên hệ ngay với trung tâm bảo hành.", "Tip: rút điện."]
 
 
 def test_daikin_lookup_keeps_residential_tab_with_code_headings(tmp_path):
