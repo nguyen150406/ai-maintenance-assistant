@@ -5,6 +5,7 @@ The indexed text starts with the heading path, so a short chunk (one table row) 
 """
 from __future__ import annotations
 
+import itertools
 import re
 
 
@@ -26,34 +27,48 @@ def table_rows_parts(text: str, max_chars: int = 1200, **_) -> list[str]:
     introduces, and is dropped before a table (each row already carries the header) or at the end of the section.
     """
     lines = [p for line in text.splitlines() for p in split_long(line, max_chars)]
-    out, buf = [], []
-
-    def flush():
-        if buf and buf[-1].endswith(":"):
-            buf.pop()
-        if buf:
-            out.append("\n".join(buf))
-        buf.clear()
-
-    i = 0
-    while i < len(lines):
-        if lines[i].startswith("|"):
-            j = i
-            while j < len(lines) and lines[j].startswith("|"):
-                j += 1
-            flush()
-            rows = lines[i:j]
-            out.extend([rows[0]] if len(rows) == 1 else [rows[0] + "\n" + r for r in rows[1:]])
-            i = j
+    out = []
+    for is_table, run in itertools.groupby(lines, key=lambda line: line.startswith("|")):
+        run = list(run)
+        if is_table:
+            out.extend([run[0]] if len(run) == 1 else [run[0] + "\n" + r for r in run[1:]])
         else:
-            if buf and sum(len(b) + 1 for b in buf) + len(lines[i]) > max_chars:
-                carry = [buf.pop()] if buf[-1].endswith(":") else []
-                flush()
-                buf.extend(carry)
-            buf.append(lines[i])
-            i += 1
-    flush()
+            if run[-1].endswith(":"):
+                run.pop()
+            out.extend(pack(run, max_chars))
     return out
+
+
+def pack(lines: list[str], max_chars: int) -> list[str]:
+    """Group lines into as few parts as fit in max_chars, of about equal size, so there is no tiny last part.
+
+    The smallest capacity that still gives the greedy part count is found by binary search (linear partition).
+    """
+    if not lines:
+        return []
+    n = len(greedy(lines, max_chars))
+    lo, hi = max(map(len, lines)), max_chars
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if len(greedy(lines, mid)) <= n:
+            hi = mid
+        else:
+            lo = mid + 1
+    return ["\n".join(part) for part in greedy(lines, hi)]
+
+
+def greedy(lines: list[str], cap: int) -> list[list[str]]:
+    """Fill each part up to cap characters; a lead-in line ending in ":" moves on with the line it introduces."""
+    parts, buf, size = [], [], 0
+    for line in lines:
+        if buf and size + len(line) > cap:
+            carry = [buf.pop()] if buf[-1].endswith(":") else []
+            if buf:
+                parts.append(buf)
+            buf, size = carry, sum(len(c) + 1 for c in carry)
+        buf.append(line)
+        size += len(line) + 1
+    return parts + [buf]
 
 
 def split_long(line: str, max_chars: int) -> list[str]:

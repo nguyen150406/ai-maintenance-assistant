@@ -45,3 +45,9 @@ def test_table_rows_keeps_lead_ins_with_their_list_and_splits_long_lines():
     assert parts[0] == "a" * 50 and parts[1] == "Làm theo các bước sau:\n- bước 1"  # lead-in moved to its list
     assert "| Mã | Ý nghĩa |\n| E1 | Lỗi |" in parts and not any(p.startswith("Dưới đây") for p in parts)
     assert all(len(p) <= 70 for p in parts[3:]) and parts[-1].endswith("Câu cuối.")
+
+
+def test_table_rows_balances_parts_instead_of_leaving_a_short_tail():
+    text = "\n".join(["x" * 40] * 7)  # 287 chars: greedy packing at 250 would leave a 41-char tail
+    parts = table_rows_parts(text, max_chars=250)
+    assert len(parts) == 2 and min(map(len, parts)) >= 100
