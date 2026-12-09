@@ -1,6 +1,6 @@
 import pytest
 
-from pipeline.chunk import STRATEGIES, chunk_section
+from pipeline.chunk import STRATEGIES, chunk_section, table_rows_parts
 
 META = {"section_id": "src:x#s0001", "heading_path": ["Máy giặt", "Bảng mã lỗi"]}
 ROWS = ["| Mã | Nguyên nhân | Cách xử lý |"] + [
@@ -36,3 +36,12 @@ def test_ids_and_section_link(strategy):
 def test_unknown_strategy():
     with pytest.raises(ValueError):
         chunk_section(META, TEXT, "semantic")
+
+
+def test_table_rows_keeps_lead_ins_with_their_list_and_splits_long_lines():
+    text = "\n".join(["a" * 50, "Làm theo các bước sau:", "- bước 1", "Dưới đây là bảng mã lỗi:", "| Mã | Ý nghĩa |",
+                      "| E1 | Lỗi |", "Câu một dài. " * 10 + "Câu cuối."])
+    parts = table_rows_parts(text, max_chars=70)
+    assert parts[0] == "a" * 50 and parts[1] == "Làm theo các bước sau:\n- bước 1"  # lead-in moved to its list
+    assert "| Mã | Ý nghĩa |\n| E1 | Lỗi |" in parts and not any(p.startswith("Dưới đây") for p in parts)
+    assert all(len(p) <= 70 for p in parts[3:]) and parts[-1].endswith("Câu cuối.")

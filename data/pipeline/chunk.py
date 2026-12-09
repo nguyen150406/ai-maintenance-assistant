@@ -5,6 +5,8 @@ The indexed text starts with the heading path, so a short chunk (one table row) 
 """
 from __future__ import annotations
 
+import re
+
 
 def section_parts(text: str, **_) -> list[str]:
     return [text]
@@ -18,13 +20,20 @@ def fixed_parts(text: str, max_words: int = 200, overlap_words: int = 40, **_) -
 
 
 def table_rows_parts(text: str, max_chars: int = 1200, **_) -> list[str]:
-    """Each table row is its own part, after the table's first (header) row; other lines grouped up to max_chars."""
-    lines, out, buf = text.splitlines(), [], []
+    """Each table row is its own part, after the table's first (header) row; other lines grouped up to max_chars.
+
+    A line longer than max_chars is split after sentence ends. A lead-in line ending in ":" moves to the part it
+    introduces, and is dropped before a table (each row already carries the header) or at the end of the section.
+    """
+    lines = [p for line in text.splitlines() for p in split_long(line, max_chars)]
+    out, buf = [], []
 
     def flush():
+        if buf and buf[-1].endswith(":"):
+            buf.pop()
         if buf:
             out.append("\n".join(buf))
-            buf.clear()
+        buf.clear()
 
     i = 0
     while i < len(lines):
@@ -38,11 +47,27 @@ def table_rows_parts(text: str, max_chars: int = 1200, **_) -> list[str]:
             i = j
         else:
             if buf and sum(len(b) + 1 for b in buf) + len(lines[i]) > max_chars:
+                carry = [buf.pop()] if buf[-1].endswith(":") else []
                 flush()
-            buf.append(lines[i])  # a single line longer than max_chars stays whole
+                buf.extend(carry)
+            buf.append(lines[i])
             i += 1
     flush()
     return out
+
+
+def split_long(line: str, max_chars: int) -> list[str]:
+    """Split a text line longer than max_chars after sentence ends; a single longer sentence stays whole."""
+    if len(line) <= max_chars or line.startswith("|"):
+        return [line]
+    out, cur = [], ""
+    for sentence in re.split(r"(?<=[.!?…])\s+", line):
+        if cur and len(cur) + 1 + len(sentence) > max_chars:
+            out.append(cur)
+            cur = sentence
+        else:
+            cur = f"{cur} {sentence}".strip()
+    return out + [cur]
 
 
 STRATEGIES = {"section": section_parts, "fixed": fixed_parts, "table_rows": table_rows_parts}

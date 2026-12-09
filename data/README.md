@@ -53,17 +53,17 @@ Three strategies share one interface (`pipeline/chunk.py`); `configs/kb.yaml` pi
 |---|---|
 | `section` | whole section |
 | `fixed` | 200-word windows, 40 words overlap, inside a section |
-| `table_rows` | one chunk per table row (with the header row); other lines grouped up to 1,200 characters |
+| `table_rows` | one chunk per table row (with the header row); other lines grouped up to 1,200 characters, never cut inside a line (a longer line is split after a sentence end), and a lead-in line ending in ":" kept with the lines it introduces |
 
-`uv run python -m pipeline chunk` compares them on the extracted corpus (2026-12-09):
+`uv run python -m pipeline chunk` compares them on the extracted corpus (2026-12-10):
 
 | Strategy | Chunks | Mean chars | Max chars | Table rows cut |
 |---|---|---|---|---|
-| section | 824 | 815 | 47,110 | 0 |
-| fixed | 1,132 | 665 | 1,357 | 8 of 191 |
-| table_rows | 1,171 | 614 | 1,319 | 0 |
+| section | 889 | 705 | 6,724 | 0 |
+| fixed | 1,104 | 622 | 1,345 | 10 of 194 |
+| table_rows | 1,174 | 569 | 1,319 | 0 |
 
-`section` keeps one 47k-character section whole, beyond what an embedding model reads (512 tokens), and `fixed` cuts 8 table rows. Which one retrieves best is measured in M07.3.
+`section` keeps sections of up to 6.7k characters whole, beyond what an embedding model reads (512 tokens), and `fixed` cuts 10 table rows. Which one retrieves best is measured in M07.3.
 
 Tests: `uv run pytest`.
 
