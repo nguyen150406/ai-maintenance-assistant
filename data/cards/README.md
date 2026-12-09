@@ -29,7 +29,7 @@
    - **Conflicting sources.** When an official source and a retailer disagree, the official source wins. The conflict is written in the evidence `note`, because the card schema has no `notes` field.
    - **Unsafe advice.** Retailer and iFixit tips that are unsafe for a home user were dropped or turned into technician steps, for example forcing a door open, tapping the TV, oiling a fan motor or replacing a wall socket.
 4. Cases are written in a user's words. A check confirmed that no case contains a symptom synonym or a five-word sequence from a card (leakage rule A4.8).
-5. All files pass `contracts/validate.py` (schemas and references) and `pipeline validate`. The KB build indexes the cards as `curated_repair_card` documents (`kb-2026-12-06-8667d0`: 132 documents, 1,008 sections, 1,357 chunks).
+5. All files pass `contracts/validate.py` (schemas and references) and `pipeline validate`. The KB build indexes the cards as `curated_repair_card` documents (`kb-2026-12-09-b34a36`: 132 documents, 1,011 sections, 1,360 chunks).
 
 ## Known gaps
 - **No official LG, Sony or Panasonic error-code source.** Those codes come from retailer articles. Samsung washer codes 4C and UE are not in the corpus; 5C and Ub are, from the official page.

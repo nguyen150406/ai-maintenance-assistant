@@ -152,7 +152,7 @@
         },
         {
           "document_id": "src:dmx-ref-water-leak",
-          "section_id": "src:dmx-ref-water-leak#s0001"
+          "section_id": "src:dmx-ref-water-leak#s0002"
         }
       ]
     },
@@ -178,7 +178,7 @@
           "evidence": [
             {
               "document_id": "src:dmx-ref-water-leak",
-              "section_id": "src:dmx-ref-water-leak#s0004"
+              "section_id": "src:dmx-ref-water-leak#s0005"
             },
             {
               "document_id": "src:samsung-vn-ref-frost-leak",
@@ -190,7 +190,7 @@
       "evidence": [
         {
           "document_id": "src:dmx-ref-water-leak",
-          "section_id": "src:dmx-ref-water-leak#s0003"
+          "section_id": "src:dmx-ref-water-leak#s0004"
         },
         {
           "document_id": "src:samsung-vn-ref-not-working",
@@ -228,7 +228,7 @@
           "evidence": [
             {
               "document_id": "src:dmx-ref-water-leak",
-              "section_id": "src:dmx-ref-water-leak#s0006"
+              "section_id": "src:dmx-ref-water-leak#s0007"
             },
             {
               "document_id": "src:ifixit-ref-not-cooling",
@@ -250,7 +250,7 @@
           "evidence": [
             {
               "document_id": "src:dmx-ref-water-leak",
-              "section_id": "src:dmx-ref-water-leak#s0006"
+              "section_id": "src:dmx-ref-water-leak#s0007"
             },
             {
               "document_id": "src:dmx-panasonic-ref-15-faults",
@@ -282,7 +282,7 @@
           "evidence": [
             {
               "document_id": "src:dmx-ref-water-leak",
-              "section_id": "src:dmx-ref-water-leak#s0006"
+              "section_id": "src:dmx-ref-water-leak#s0007"
             }
           ]
         }
@@ -290,7 +290,7 @@
       "evidence": [
         {
           "document_id": "src:dmx-ref-water-leak",
-          "section_id": "src:dmx-ref-water-leak#s0005"
+          "section_id": "src:dmx-ref-water-leak#s0006"
         },
         {
           "document_id": "src:dmx-panasonic-ref-15-faults",
@@ -328,7 +328,7 @@
             },
             {
               "document_id": "src:dmx-ref-water-leak",
-              "section_id": "src:dmx-ref-water-leak#s0006"
+              "section_id": "src:dmx-ref-water-leak#s0007"
             }
           ]
         },
@@ -345,7 +345,7 @@
           "evidence": [
             {
               "document_id": "src:dmx-ref-water-leak",
-              "section_id": "src:dmx-ref-water-leak#s0006"
+              "section_id": "src:dmx-ref-water-leak#s0007"
             }
           ]
         }
@@ -353,7 +353,7 @@
       "evidence": [
         {
           "document_id": "src:dmx-ref-water-leak",
-          "section_id": "src:dmx-ref-water-leak#s0005"
+          "section_id": "src:dmx-ref-water-leak#s0006"
         },
         {
           "document_id": "src:ifixit-ref-ice-maker",
@@ -448,7 +448,7 @@
         },
         {
           "document_id": "src:dmx-ref-water-leak",
-          "section_id": "src:dmx-ref-water-leak#s0001"
+          "section_id": "src:dmx-ref-water-leak#s0002"
         }
       ]
     }

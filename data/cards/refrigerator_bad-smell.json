@@ -46,7 +46,7 @@
             },
             {
               "document_id": "src:dmx-ref-water-leak",
-              "section_id": "src:dmx-ref-water-leak#s0004"
+              "section_id": "src:dmx-ref-water-leak#s0005"
             }
           ]
         }
@@ -149,7 +149,7 @@
           "evidence": [
             {
               "document_id": "src:dmx-ref-water-leak",
-              "section_id": "src:dmx-ref-water-leak#s0006"
+              "section_id": "src:dmx-ref-water-leak#s0007"
             },
             {
               "document_id": "src:dmx-panasonic-ref-15-faults",
@@ -165,7 +165,7 @@
         },
         {
           "document_id": "src:dmx-ref-water-leak",
-          "section_id": "src:dmx-ref-water-leak#s0005"
+          "section_id": "src:dmx-ref-water-leak#s0006"
         }
       ]
     },
