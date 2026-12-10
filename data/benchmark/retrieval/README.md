@@ -4,7 +4,7 @@ Queries, pools, relevance judgments and qrels for the retrieval experiments. Pro
 
 | File | Content | Committed |
 |---|---|---|
-| `dev.jsonl` | 50 dev queries, `status: draft` (LLM-drafted; M1 edits and approves) | yes |
+| `dev.jsonl` | 50 dev queries, LLM-drafted, approved by M1 (`status: approved`) | yes |
 | `test.jsonl` | 100 test queries, written by members before they see any system output | not yet |
 | `pools/<split>.tsv` | pooled (query, section) pairs and the runs that retrieved them (`run@rank`) | yes, IDs only |
 | `judgments/<split>.<M1\|M2\|M3\|adj>.tsv` | one file per annotator, plus adjudications | yes, IDs and grades |
@@ -53,5 +53,5 @@ uv run python -m pipeline qrels --split dev                       # qrels + Cohe
 
 ## Status
 
-- Dev: 50 queries drafted and pooled; not yet approved or judged.
+- Dev: 50 queries approved by M1 and pooled; not yet judged.
 - Test: not written. When frozen, its SHA-256 is recorded here and any change needs a new file version.
