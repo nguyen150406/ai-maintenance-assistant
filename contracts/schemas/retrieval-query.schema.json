@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/retrieval-query.schema.json",
+  "title": "RetrievalQuery",
+  "description": "A query of the retrieval test collection (AMA-62, evaluation-plan.md section 4). Slots (brand, model, error code) are set only when the query states them; they are the gold slots for query understanding (RQ2). Relevance lives in the qrels, not here.",
+  "type": "object",
+  "properties": {
+    "query_id": {"type": "string", "pattern": "^q-(dev|test)-[0-9]{3}$", "examples": ["q-dev-001"]},
+    "text": {"type": "string", "minLength": 1, "description": "The query as a user would type it; never copied from section or card text (no shared 5-word sequence)."},
+    "language": {"$ref": "common.schema.json#/$defs/language"},
+    "query_type": {"enum": ["symptom", "error_code", "how_to", "model_specific", "ambiguous"]},
+    "category_id": {"$ref": "common.schema.json#/$defs/categoryId"},
+    "brand_id": {"$ref": "common.schema.json#/$defs/brandId"},
+    "model_id": {"$ref": "common.schema.json#/$defs/modelId"},
+    "error_code_id": {"$ref": "common.schema.json#/$defs/errorCodeId"},
+    "hidden_facts": {
+      "type": "object",
+      "description": "Ambiguous queries only: what the simulated user answers to clarifying questions (RQ5).",
+      "properties": {
+        "category_id": {"$ref": "common.schema.json#/$defs/categoryId"},
+        "brand_id": {"$ref": "common.schema.json#/$defs/brandId"},
+        "model_id": {"$ref": "common.schema.json#/$defs/modelId"},
+        "detail": {"type": "string", "minLength": 1}
+      },
+      "required": ["category_id", "detail"],
+      "additionalProperties": false
+    },
+    "status": {"enum": ["draft", "approved"]},
+    "origin": {"enum": ["llm_draft", "member"], "description": "Test queries are written by members only."},
+    "reviewed_by": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/memberId"}, "uniqueItems": true},
+    "notes": {"type": "string"}
+  },
+  "required": ["query_id", "text", "language", "query_type", "status", "origin"],
+  "allOf": [
+    {"if": {"properties": {"query_type": {"const": "ambiguous"}}},
+     "then": {"required": ["hidden_facts"]},
+     "else": {"required": ["category_id"], "not": {"required": ["hidden_facts"]}}},
+    {"if": {"properties": {"query_type": {"const": "error_code"}}}, "then": {"required": ["error_code_id"]}},
+    {"if": {"properties": {"query_type": {"const": "model_specific"}}}, "then": {"required": ["model_id"]}},
+    {"if": {"properties": {"status": {"const": "approved"}}}, "then": {"required": ["reviewed_by"]}},
+    {"if": {"properties": {"query_id": {"pattern": "^q-test-"}}}, "then": {"properties": {"origin": {"const": "member"}}}}
+  ],
+  "additionalProperties": false
+}

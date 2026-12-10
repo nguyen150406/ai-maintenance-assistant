@@ -1,0 +1,63 @@
+import json
+
+import pytest
+
+from pipeline import benchmark
+from pipeline.build import build
+from pipeline.search import Index
+from pipeline.tests.conftest import CONFIG, fake_encoder
+
+QUERIES = [
+    {"query_id": "q-dev-001", "text": "máy giặt samsung báo 4C", "language": "vi", "query_type": "error_code",
+     "category_id": "washer", "brand_id": "samsung", "error_code_id": "samsung:washer:4C"},
+    {"query_id": "q-dev-002", "text": "washer won't drain water", "language": "en", "query_type": "symptom",
+     "category_id": "washer"},
+]
+
+
+@pytest.fixture
+def bench(kb_root, tmp_path):
+    root = tmp_path / "bench"
+    root.mkdir()
+    (root / "dev.jsonl").write_text("".join(json.dumps(q, ensure_ascii=False) + "\n" for q in QUERIES), encoding="utf-8")
+    return root, build(CONFIG, kb_root, tmp_path / "idx", encoder=fake_encoder())
+
+
+def answers(*keys):
+    it = iter(keys)
+    return lambda prompt: next(it)
+
+
+def encode(text):
+    return fake_encoder()[0]([text])[0]
+
+
+def test_leakage_ignores_diacritics(bench):
+    root, path = bench
+    copied = {**QUERIES[1], "text": "my washer: clogged drain pump filter stops the water"}
+    unaccented = {**QUERIES[0], "query_id": "q-dev-003", "text": "do giat don mot phia lam may khong vat"}
+    assert [x.split(":")[0] for x in benchmark.leaks([copied, unaccented, QUERIES[0]], Index(path))] == \
+        ["q-dev-002", "q-dev-003"]
+
+
+def test_pool_judge_qrels(bench, capsys):
+    root, path = bench
+    pool = benchmark.pool("dev", path, root, encode)
+    pairs = [line.split("\t")[:2] for line in pool.read_text().splitlines() if line.startswith("q-")]
+    assert pairs and {q for q, _ in pairs} == {"q-dev-001", "q-dev-002"}
+    assert "# run hybrid-rrf60-official" in pool.read_text() and len(set(map(tuple, pairs))) == len(pairs)
+    assert benchmark.pool("dev", path, root, encode).read_text() == pool.read_text()  # incremental, idempotent
+
+    n = len(pairs)
+    benchmark.judge("dev", "M1", index_path=path, root=root, ask=answers("?", "2", *["1"] * (n - 1)))
+    benchmark.judge("dev", "M2", index_path=path, root=root, ask=answers("0", *["1"] * (n - 2), "q"))
+    benchmark.qrels("dev", root)
+    out = capsys.readouterr().out
+    assert "kappa M1-M2" in out and "1 disagreements wait" in out
+    first = tuple(pairs[0])
+    assert f"{first[0]} 0 {first[1]} 0\n" in (root / "qrels" / "dev.qrels").read_text()  # lower grade until adjudicated
+
+    benchmark.judge("dev", "M3", adjudicate=True, index_path=path, root=root, ask=answers("2"))
+    benchmark.qrels("dev", root)
+    assert f"{first[0]} 0 {first[1]} 2\n" in (root / "qrels" / "dev.qrels").read_text()
+    assert "disagreements wait" not in capsys.readouterr().out

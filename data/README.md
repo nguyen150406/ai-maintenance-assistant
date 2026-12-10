@@ -109,6 +109,10 @@ uv run python -m pipeline search "không vắt" --model samsung:ww90t554daw --so
 - Results are sections (MaxP over chunks) with the contract's fields: `section_id`, `document_id`, `rank`, `score`, `stage_scores`, `title`, `heading_path`, `page`, `url`, `source_type`, `trust_level`, `text`.
 - The backend retrieval module can import these or take them over; they live here so the build and the experiments share one analyzer.
 
+## Retrieval test collection (AMA-62)
+
+`benchmark/retrieval/`: dev queries, pools, judgments and qrels, with `pipeline pool`, `judge` and `qrels`. See its README.
+
 ## Validating the KB (AMA-40)
 
 `uv run python -m pipeline validate [--version <index_version>]` checks the registry, raw files, sections, model compatibility and the latest (or given) index version (data-knowledge-base.md B9). Blocking errors exit with code 1. On 2026-12-06 the full corpus gives 0 blocking errors and 1 warning (6 section texts shared by several iFixit pages). Checks that need git-ignored folders are skipped where those folders are absent, so CI (`.github/workflows/data.yml`) checks the committed metadata, runs the tests and runs `contracts/validate.py`.
