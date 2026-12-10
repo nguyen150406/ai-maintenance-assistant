@@ -46,9 +46,10 @@ curl http://localhost:8000/api/v1/health/ready
 
 `mock` means the module answers from `contracts/fixtures` (system-design.md §2.1). `devices` is `degraded` (empty catalogue) until a vocabulary exists in `data/vocab/` or `contracts/fixtures/vocab/`. The database tables are created by migrations when the backend starts.
 
+- Web app: http://localhost:3000 (register an account on first use).
 - API docs (Swagger UI): http://localhost:8000/docs
 - Backend tests: `docker compose run --rm backend pytest`, or `cd backend && uv run pytest` without Docker.
-- Mock API for frontend work: `docker compose --profile mock up mock-api` → http://localhost:4010.
+- Mock API for frontend work: `docker compose --profile mock up mock-api` → http://localhost:4010. To run the web app against it, see [frontend/README.md](frontend/README.md).
 - Port conflicts and other problems: [infra/README.md](infra/README.md#troubleshooting).
 
 To use a real LLM, set `LLM_PROVIDER=groq`, `LLM_MODEL` (pinned id) and `GROQ_API_KEY` in `infra/.env`, then `docker compose up -d` again.
