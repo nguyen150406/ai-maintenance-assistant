@@ -1,0 +1,4 @@
+# R3 candidate: gte-multilingual-base (305M, Apache-2.0, 8192 tokens); needs trust_remote_code; its code comes from Alibaba-NLP/new-impl, which this revision does not pin.
+name: dense-gte-multilingual-base
+retrievers:
+  - {mode: dense, model: Alibaba-NLP/gte-multilingual-base, revision: 6dde5e2ebcac02a5459a3cf310346901fa1dc8ff}

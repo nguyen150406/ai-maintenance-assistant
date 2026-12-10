@@ -1,3 +1,132 @@
 # eval
 
-Reproducible evaluation harness (AMA-30) and experiments (AMA-8). Results are stored with config hash, model versions and dataset checksums.
+Reproducible retrieval experiments (AMA-30 harness; experiments are AMA-8). A system is a YAML file. `pipeline eval` runs it on the dev queries, writes a TREC run and the metrics with everything needed to rerun it. `pipeline compare` tests systems against a baseline. Protocol: `docs/05-evaluation/evaluation-plan.md`. Queries, pools and qrels: `data/benchmark/retrieval/`.
+
+## Quick start
+
+```bash
+cd data
+uv sync --extra dense                     # sentence-transformers, torch
+uv run --extra dense python -m pipeline eval --experiment r3-embedders --version kb-2026-12-10-53593f \
+    --system ../eval/systems/dense-e5-small.yaml ../eval/systems/dense-bge-m3.yaml
+uv run --extra dense python -m pipeline eval --experiment r3-embedders --variant nodiac --system ...   # same qrels
+uv run python -m pipeline compare --experiment r3-embedders --baseline dense-e5-small            # nDCG@10
+uv run python -m pipeline compare --experiment r3-embedders --baseline dense-e5-small --metric recall@100 --by language
+```
+
+`--version` pins the frozen KB. Without it the latest local build is used, so always pass it. The frozen KB for all dev experiments is `kb-2026-12-10-53593f`: 132 documents, 1,070 sections, 1,349 chunks, chunks hash `51ccfe59…`. A change of chunking or enrichment builds a new version and compares across versions; `compare` notes when two systems ran on different chunks.
+
+## System files (`eval/systems/*.yaml`)
+
+```yaml
+name: hybrid-bge-m3-rerank20            # run tag; defaults to the file name
+retrievers:                             # one or more, scored on chunks, mapped to sections by MaxP
+  - {mode: bm25, analyzer: syllable+fold, k1: 1.2, b: 0.75}   # analyzer: v1 | syllable | word, +fold, +stop
+  - {mode: tfidf, analyzer: syllable+fold}
+  - {mode: dense, model: BAAI/bge-m3, revision: <40-char commit>, max_seq_length: 1024,
+     query_prefix: "...", passage_prefix: "...", batch_size: 16}  # prefixes default to the model card's prompts
+fusion: {method: rrf, k: 60, depth: 100}  # or {method: cc, weights: [0.3, 0.7], depth: 100}: min-max convex combination
+rerank: {model: BAAI/bge-reranker-v2-m3, revision: <commit>, top_n: 20, max_length: 512,
+         query_template: "{text}", passage_template: "{text}"}
+filters: none                           # none | slots (the query's gold slots, RQ2 upper bound) | official | {field: value}
+depth: 100                              # sections kept per query in the run file
+```
+
+- Pin `revision` for every model. The result file records the revision actually loaded either way.
+- Prompts for known embedders are in `data/pipeline/models.py` (`EMBEDDERS`). A wrong prompt does not fail, it lowers the scores; the harness warns when a model ships a query prompt that differs from the config.
+- The reranker scores, for each of the top-N sections, the chunks that won each retriever, and the section keeps its best chunk score. Sections below N keep the fused order.
+- Models load in the dtype of their config (the transformers 5 default): the Qwen3 embedder and reranker run in bfloat16, so their scores tie more often; ties keep the fused order.
+- `Alibaba-NLP/gte-multilingual-base` needs `trust_remote_code`, which runs code downloaded from the Hub. Decide as a team before running it.
+
+## What a run writes
+
+`eval/results/<experiment>/`:
+
+| File | Content |
+|---|---|
+| `runs/<split>/<tag>-<index_version>.run` | TREC run, top 100 per query. Feeds `pipeline pool --runs` |
+| `<tag>.<split>.json` | config and its hash, index version and hashes, model revisions, truncated passages, queries and qrels SHA-256, git commit and dirty flag, environment (Python, torch, libraries, device), latency, metrics overall and per stratum, per-query metrics |
+| `summary.csv` | one row per system |
+| `compare-<baseline>-<metric>-<split>[-by-<stratum>].md` | the comparison table |
+
+Commit result folders: they hold IDs, scores and metrics, never KB text. Rerun before committing if `git.dirty` is true, so the commit in the file is the code that produced it.
+
+The `test` split needs `--final`, and its result files are never overwritten (evaluation-plan.md section 1).
+
+## Metrics and statistics
+
+- Per query, trec_eval conventions, checked against `pytrec_eval`: nDCG@10 (graded, primary), recall@10, strict recall@10 (grade 2), MRR@10, P@5, judged@10, recall@20/50/100 and MAP@100. Pools are depth 10, so the deep metrics count only judged sections: read them as bounds, useful to compare first stages before a reranker.
+- A query without any relevant section is left out of the means (`n` in the tables). Report `judged@10`. Below 0.9, pool the system (`pipeline pool --runs`) and judge the new pairs before trusting its score.
+- Strata: `query_type`, `language` (`vi+` with diacritics, `vi-` without, `en`), `category`. Strata are descriptive: no tests per stratum.
+- `compare`: two-sided paired randomization test (10,000 sign flips, seed 0), Holm across the systems in the table, 95% bootstrap CI of the mean difference, win/tie/loss, and MDE = 2.8 · SD(Δ) / √n, the smallest true difference the test finds 80% of the time at α = 0.05.
+
+**Decision rule** for choosing a configuration on dev (proposal, to confirm with the evaluation plan):
+
+1. Fix the baseline, the candidates and the metric before running, in the experiment card below.
+2. A candidate replaces the baseline when the Holm-adjusted p < 0.05 and the CI excludes 0.
+3. Otherwise keep the simpler or cheaper option, and report the difference as "not significant", with the MDE. With 50 dev queries the MDE is expected around 0.04–0.08 nDCG@10.
+4. A candidate that breaks the latency budget (retrieval ≤ 2 s p95 on a laptop CPU, NFR-06) is not adopted, whatever its score.
+5. Dev numbers choose configurations. Only the single test run is reported as a result.
+
+## Experiment card
+
+Copy into `eval/results/<experiment>/README.md` and commit it before the first run.
+
+```markdown
+# <experiment> (matrix ID, RQ)
+- Question:
+- Baseline: <system file>      Candidates: <system files>
+- Fixed: index version, split, variant, everything not under test
+- Primary metric: nDCG@10. Secondary:
+- Expected effect and why:
+- Decision rule: Holm p < 0.05 and CI excludes 0, within the latency budget; else keep the simpler option
+- Cost: downloads, compute, LLM calls
+- Result (after the run): table from compare, decision, surprises
+```
+
+## Caches (`eval/cache/`, git-ignored)
+
+| Cache | Key | Notes |
+|---|---|---|
+| `embeddings/<model>@<rev12>-<hash>/` | model revision, passage prefix, max length; one vector per passage text SHA-256 | query vectors are never cached: they are part of query latency |
+| `rerank/<model>@<rev12>-<hash>.jsonl` | model revision, max length, templates; one score per (query, passage) | `--latency` bypasses it |
+| `llm/<sha[:2]>/<sha>.json` | SHA-256 of the whole request (model, messages, parameters) | `usage.jsonl` logs tokens, attempts and rate-limit headers of every live call |
+
+A rerun from the caches gives identical runs. Vectors computed on another device (CUDA, MPS, CPU) differ in the last digits and can swap near ties, so share the cache folder with the team rather than recompute it.
+
+## Latency
+
+Default runs report latency with cached passage vectors and cached reranker scores (`latency_ms.mode: cached`): this is not a latency measurement. For a number to report, run with `--latency --device cpu`: three warm-up queries, then every query timed with the reranker cache off. Query encoding is always live.
+
+First numbers on an Apple Silicon laptop (MPS), dev, cached mode, no warm-up: the bge-m3 hybrid ≈ 30 ms p50; bge-reranker-v2-m3 on the top 50 with no scores cached ≈ 3.0 s p50 and 3.8 s p95, over the 2 s budget. K1 therefore starts at the top 20.
+
+## LLM client (`data/pipeline/llm.py`)
+
+`LLM(model).chat(messages, **params)` calls an OpenAI-compatible endpoint (Groq by default), temperature 0, cached by request. HTTP 429 and 5xx are retried with Retry-After or exponential backoff (at most 60 s, 6 retries).
+
+- Key: `GROQ_API_KEY` in the environment or in `.env` at the repository root (copy `.env.example`). The key is never written to the cache or the logs.
+- Free-tier limits change. Read them from `eval/cache/llm/usage.jsonl` (`x-ratelimit-*` headers) after the first calls instead of trusting a number in a document.
+- Token budget reference (KB `kb-2026-12-10-53593f`): chunks total 300,314 tokens with `cl100k_base` and 203,907 with `o200k_base`; the whole KB as sections is 192,330 `o200k` tokens, more than a 131k context.
+- LLMs may draft queries, translations and rewrites. They never produce relevance labels.
+
+## Running on Colab or another machine
+
+The index and caches are git-ignored. Share `data/indexes/kb-2026-12-10-53593f/` (6 MB) and `eval/cache/` privately with the team (Drive, team members only; the index holds KB text). Then:
+
+```bash
+# Colab: Runtime > GPU; a fine-grained GitHub token with read access to this repo in Colab secrets (GH_TOKEN),
+# exported in a cell first; mount Drive with `from google.colab import drive; drive.mount('/content/drive')`
+git clone https://$GH_TOKEN@github.com/nguyen150406/ai-maintenance-assistant.git && cd ai-maintenance-assistant
+pip install uv && cd data && uv sync --extra dense
+cp -r /content/drive/MyDrive/ama/indexes/kb-2026-12-10-53593f indexes/
+mkdir -p ../eval && cp -r /content/drive/MyDrive/ama/cache ../eval/cache
+uv run --extra dense python -m pipeline eval --device cuda --version kb-2026-12-10-53593f --experiment <exp> --system ...
+cp -r ../eval/cache /content/drive/MyDrive/ama/ && cp -r ../eval/results/<exp> /content/drive/MyDrive/ama/results/
+```
+
+Latency from Colab is not the laptop budget: measure it on a laptop with `--device cpu`. To load keys in a local shell: `set -a && . ../.env && set +a` (also sets `HF_TOKEN`).
+
+## Systems and results so far
+
+- `eval/systems/`: baselines (`bm25-v1`, `bm25-syllable-fold`, `dense-e5-small`, `hybrid-e5-small`, matching the pooled runs), R3 embedders (`dense-bge-m3`, `dense-qwen3-0.6b`, `dense-e5-large-instruct`, `dense-gte-multilingual-base`), hybrids with bge-m3, and K1 rerankers on the top 20 (`-rerank20`: bge-reranker-v2-m3, `-vi`: AITeamVN/Vietnamese_Reranker, `-qwen3`: Qwen3-Reranker-0.6B).
+- `eval/results/pool-extension-dev/`: the runs added to the dev pool. They have no scores until the pool is judged.
