@@ -141,10 +141,11 @@ FSM persistence (AMA-14 A5): the columns are `fsm_state` and `slots`. Everything
   - A KB rebuild therefore never breaks an old session.
   - A citation stays readable as long as its section ID exists (data-knowledge-base.md, frozen section IDs).
 - **Index version.** Every trace records `index_version`, so any turn can be traced back to the KB build that answered it.
-- **Catalog pick-lists.** These are served by the `devices` module. Until the `kb` tables exist (AMA-24), it reads the vocabulary files in `data/vocab/*.jsonl`, the same layout that `contracts/validate.py` checks.
+- **Catalog pick-lists.** These are served by the `devices` module. The target source is `kb.vocab` for `INDEX_VERSION`, read through the KB read API (data-knowledge-base.md B8). Until the backend `kb` module exists, it reads `data/vocab/*.jsonl`, the same layout that `contracts/validate.py` checks.
+- **Schema ownership.** Alembic manages only the default `public` schema. The `kb` schema is created and written by the data pipeline (`data/pipeline/kb_schema.sql`, data-knowledge-base.md B4). Autogenerate leaves it alone because `include_schemas` stays off (Alembic's default); turning it on requires an `include_name` filter that skips `kb`.
 
 ## 5. Open points for reviewers
 
 1. **M2:** does the FSM (AMA-14 A5) need any field outside `agent_memory` as a real column, for example `questions_asked` for evaluation queries? Adding a column later is a small migration.
-2. **M1:** confirm the `kb` schema name and that sessions store `section_id` / `document_id` as text, with no foreign key.
+2. ~~**M1:** confirm the `kb` schema name and that sessions store `section_id` / `document_id` as text, with no foreign key.~~ Answered by data-knowledge-base.md B4 (AMA-24).
 3. **All:** cross-module foreign keys exist only to `users` and inside `sessions`. Account deletion must remove everything atomically (FR-12), and a database cascade is the simplest correct way to do that. This is a deliberate exception to system-design.md §2.1 rule 2, which keeps foreign keys out of other modules' tables.
