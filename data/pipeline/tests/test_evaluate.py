@@ -111,3 +111,19 @@ def test_embedder_encodes_each_passage_once(tmp_path):
     assert np.allclose(fresh.encode_passages(["hai", "một"]), first[[1, 0]]) and calls == [2]
     Embedder("fake", revision="r2", passage_prefix="passage: ", cache=tmp_path, encoder=encode).encode_passages(["một"])
     assert calls == [2, 1]  # a new model revision never reuses old vectors
+
+
+def test_compare_posts_rows_to_jira(setup, monkeypatch):
+    from pipeline import jira
+    paths, kw = setup
+    evaluate.evaluate(paths, "dev", experiment="exp", **kw)
+    calls = []
+
+    def send(method, path, body=None):
+        calls.append((path, body))
+        return {"issues": [{"key": "AMA-9", "fields": {"summary": "hybrid candidate (hybrid)"}}]} if method == "GET" else {}
+
+    monkeypatch.setattr(jira, "request", send)
+    evaluate.compare("exp", "bm25", jira="AMA-8", results=kw["results"], root=kw["root"])
+    sub = next(b["body"] for p, b in calls if p == "/rest/api/2/issue/AMA-9/comment")
+    assert "||System||" in sub and "| hybrid |" in sub

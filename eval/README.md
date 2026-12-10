@@ -68,6 +68,16 @@ The `test` split needs `--final`, and its result files are never overwritten (ev
 4. A candidate that breaks the latency budget (retrieval ≤ 2 s p95 on a laptop CPU, NFR-06) is not adopted, whatever its score.
 5. Dev numbers choose configurations. Only the single test run is reported as a result.
 
+## Posting results to Jira
+
+Each experiment task in Jira has one subtask per candidate, and the system name sits in parentheses at the end of the subtask title: `R3 · BAAI/bge-m3 (dense-bge-m3)`, or a family with a wildcard, `R1 · Syllable analyzer (bm25-syllable*)`. Add `--jira <task>` to `compare`:
+
+```bash
+uv run python -m pipeline compare --experiment r3-embedders --baseline dense-e5-small --jira AMA-37
+```
+
+The whole table (and the per-stratum table with `--by`) goes as a comment on the task; each subtask gets the rows of the systems its title names, with a link to the result folder. Put your own `JIRA_EMAIL` and `JIRA_API_TOKEN` in `.env` (see `.env.example`). Commit the result folder first, so the link shows the files. Then write the conclusion as a comment yourself.
+
 ## Experiment card
 
 Copy into `eval/results/<experiment>/README.md` and commit it before the first run.

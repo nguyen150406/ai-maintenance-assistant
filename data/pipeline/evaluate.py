@@ -361,7 +361,7 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
 
 def compare(experiment: str, baseline: str, systems: list[str] | None = None, metric: str = "ndcg@10",
             split: str = "dev", variant: str | None = None, by: str | None = None, results: Path = RESULTS,
-            root: Path = benchmark.BENCH, n: int = 10000, seed: int = 0) -> Path:
+            root: Path = benchmark.BENCH, n: int = 10000, seed: int = 0, jira: str | None = None) -> Path:
     folder = results / experiment
     recs = {r["tag"]: r for r in (json.loads(p.read_text(encoding="utf-8")) for p in folder.glob(f"*.{split}.json"))}
     suffix = f".{variant}" if variant else ""
@@ -424,4 +424,8 @@ def compare(experiment: str, baseline: str, systems: list[str] | None = None, me
     path = folder / f"compare-{base_tag}-{metric}-{split}{'-by-' + by if by else ''}.md"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
+    if jira:  # whole table on the task, each system's row on the subtask that names it (pipeline/jira.py)
+        from . import jira as jira_
+        names = [r["tag"][: len(r["tag"]) - len(suffix)] for r in rows]
+        print("posted to Jira:", ", ".join(jira_.post(jira, lines, dict(zip(names, lines[6:6 + len(rows)])), experiment)))
     return path

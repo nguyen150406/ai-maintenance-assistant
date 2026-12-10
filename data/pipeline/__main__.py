@@ -68,6 +68,7 @@ def main() -> int:
     cp.add_argument("--split", default="dev", choices=["dev", "test"])
     cp.add_argument("--variant", choices=["nodiac", "xl"])
     cp.add_argument("--by", choices=["query_type", "language", "category"], help="also show deltas per stratum")
+    cp.add_argument("--jira", metavar="ISSUE", help="post the table on this Jira task, each system's row on its subtask")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -109,7 +110,8 @@ def main() -> int:
         return 0 if records else 1
     if args.cmd == "compare":
         from . import evaluate
-        evaluate.compare(args.experiment, args.baseline, args.systems, args.metric, args.split, args.variant, args.by)
+        evaluate.compare(args.experiment, args.baseline, args.systems, args.metric, args.split, args.variant, args.by,
+                         jira=args.jira)
         return 0
     if args.cmd == "validate":
         from . import validate_kb
