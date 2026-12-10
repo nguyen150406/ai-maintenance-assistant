@@ -1,0 +1,1221 @@
+{
+ "tag": "dense-e5-small",
+ "system": "dense-e5-small",
+ "split": "dev",
+ "variant": null,
+ "experiment": "pool-extension-dev",
+ "config": {
+  "name": "dense-e5-small",
+  "retrievers": [
+   {
+    "mode": "dense",
+    "model": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+   }
+  ],
+  "depth": 100,
+  "filters": "none"
+ },
+ "config_hash": "f32e607de2a02fb0eb896dea47b8698914f1631864b985e19298fb6f0175a7fd",
+ "index": {
+  "version": "kb-2026-12-10-53593f",
+  "content_hash": "53593f9458add9b5b6b7c1931886a932c92d2c5820e6c1acea688cfdbce89965",
+  "chunks_hash": "51ccfe59cda84dc3b3283917374fb85c8550c170b3511655d55ae01c9828deb2"
+ },
+ "models": {
+  "dense:intfloat/multilingual-e5-small": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+ },
+ "truncated_passages": {
+  "intfloat/multilingual-e5-small": 0
+ },
+ "queries_sha256": "2acc7fcd380b2560b391b5d46b48b3ab336a553df2772512e120df10ac8685e5",
+ "qrels_sha256": null,
+ "git": {
+  "commit": "6494465ee80bd6fc9a18336d5f781e14df9bdd9d",
+  "dirty": false
+ },
+ "created_at": "2026-12-10T14:03:22+00:00",
+ "environment": {
+  "python": "3.13.5",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu_count": 10,
+  "torch_threads": 4,
+  "devices": [
+   "mps"
+  ],
+  "libraries": {
+   "bm25s": "0.3.17",
+   "numpy": "2.5.5",
+   "scikit-learn": "1.9.1",
+   "sentence-transformers": "6.3.0",
+   "transformers": "5.26.0",
+   "torch": "2.15.0"
+  }
+ },
+ "latency_ms": {
+  "p50": 6.6,
+  "p95": 9.7,
+  "mode": "cached",
+  "rerank_cache_hits": null
+ },
+ "run_file": "runs/dev/dense-e5-small-kb-2026-12-10-53593f.run",
+ "metrics": {
+  "all": {
+   "ndcg@10": {
+    "mean": null,
+    "n": 0
+   },
+   "recall@10": {
+    "mean": null,
+    "n": 0
+   },
+   "strict_recall@10": {
+    "mean": null,
+    "n": 0
+   },
+   "mrr@10": {
+    "mean": null,
+    "n": 0
+   },
+   "p@5": {
+    "mean": null,
+    "n": 0
+   },
+   "judged@10": {
+    "mean": 0.0,
+    "n": 50
+   },
+   "recall@20": {
+    "mean": null,
+    "n": 0
+   },
+   "recall@50": {
+    "mean": null,
+    "n": 0
+   },
+   "recall@100": {
+    "mean": null,
+    "n": 0
+   },
+   "map@100": {
+    "mean": null,
+    "n": 0
+   }
+  },
+  "by": {
+   "query_type": {
+    "ambiguous": {
+     "ndcg@10": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "strict_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "mrr@10": {
+      "mean": null,
+      "n": 0
+     },
+     "p@5": {
+      "mean": null,
+      "n": 0
+     },
+     "judged@10": {
+      "mean": 0.0,
+      "n": 4
+     },
+     "recall@20": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@50": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@100": {
+      "mean": null,
+      "n": 0
+     },
+     "map@100": {
+      "mean": null,
+      "n": 0
+     }
+    },
+    "error_code": {
+     "ndcg@10": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "strict_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "mrr@10": {
+      "mean": null,
+      "n": 0
+     },
+     "p@5": {
+      "mean": null,
+      "n": 0
+     },
+     "judged@10": {
+      "mean": 0.0,
+      "n": 8
+     },
+     "recall@20": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@50": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@100": {
+      "mean": null,
+      "n": 0
+     },
+     "map@100": {
+      "mean": null,
+      "n": 0
+     }
+    },
+    "how_to": {
+     "ndcg@10": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "strict_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "mrr@10": {
+      "mean": null,
+      "n": 0
+     },
+     "p@5": {
+      "mean": null,
+      "n": 0
+     },
+     "judged@10": {
+      "mean": 0.0,
+      "n": 5
+     },
+     "recall@20": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@50": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@100": {
+      "mean": null,
+      "n": 0
+     },
+     "map@100": {
+      "mean": null,
+      "n": 0
+     }
+    },
+    "model_specific": {
+     "ndcg@10": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "strict_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "mrr@10": {
+      "mean": null,
+      "n": 0
+     },
+     "p@5": {
+      "mean": null,
+      "n": 0
+     },
+     "judged@10": {
+      "mean": 0.0,
+      "n": 3
+     },
+     "recall@20": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@50": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@100": {
+      "mean": null,
+      "n": 0
+     },
+     "map@100": {
+      "mean": null,
+      "n": 0
+     }
+    },
+    "symptom": {
+     "ndcg@10": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "strict_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "mrr@10": {
+      "mean": null,
+      "n": 0
+     },
+     "p@5": {
+      "mean": null,
+      "n": 0
+     },
+     "judged@10": {
+      "mean": 0.0,
+      "n": 30
+     },
+     "recall@20": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@50": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@100": {
+      "mean": null,
+      "n": 0
+     },
+     "map@100": {
+      "mean": null,
+      "n": 0
+     }
+    }
+   },
+   "language": {
+    "en": {
+     "ndcg@10": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "strict_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "mrr@10": {
+      "mean": null,
+      "n": 0
+     },
+     "p@5": {
+      "mean": null,
+      "n": 0
+     },
+     "judged@10": {
+      "mean": 0.0,
+      "n": 8
+     },
+     "recall@20": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@50": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@100": {
+      "mean": null,
+      "n": 0
+     },
+     "map@100": {
+      "mean": null,
+      "n": 0
+     }
+    },
+    "vi+": {
+     "ndcg@10": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "strict_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "mrr@10": {
+      "mean": null,
+      "n": 0
+     },
+     "p@5": {
+      "mean": null,
+      "n": 0
+     },
+     "judged@10": {
+      "mean": 0.0,
+      "n": 29
+     },
+     "recall@20": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@50": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@100": {
+      "mean": null,
+      "n": 0
+     },
+     "map@100": {
+      "mean": null,
+      "n": 0
+     }
+    },
+    "vi-": {
+     "ndcg@10": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "strict_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "mrr@10": {
+      "mean": null,
+      "n": 0
+     },
+     "p@5": {
+      "mean": null,
+      "n": 0
+     },
+     "judged@10": {
+      "mean": 0.0,
+      "n": 13
+     },
+     "recall@20": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@50": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@100": {
+      "mean": null,
+      "n": 0
+     },
+     "map@100": {
+      "mean": null,
+      "n": 0
+     }
+    }
+   },
+   "category": {
+    "air_conditioner": {
+     "ndcg@10": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "strict_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "mrr@10": {
+      "mean": null,
+      "n": 0
+     },
+     "p@5": {
+      "mean": null,
+      "n": 0
+     },
+     "judged@10": {
+      "mean": 0.0,
+      "n": 12
+     },
+     "recall@20": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@50": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@100": {
+      "mean": null,
+      "n": 0
+     },
+     "map@100": {
+      "mean": null,
+      "n": 0
+     }
+    },
+    "refrigerator": {
+     "ndcg@10": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "strict_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "mrr@10": {
+      "mean": null,
+      "n": 0
+     },
+     "p@5": {
+      "mean": null,
+      "n": 0
+     },
+     "judged@10": {
+      "mean": 0.0,
+      "n": 12
+     },
+     "recall@20": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@50": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@100": {
+      "mean": null,
+      "n": 0
+     },
+     "map@100": {
+      "mean": null,
+      "n": 0
+     }
+    },
+    "television": {
+     "ndcg@10": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "strict_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "mrr@10": {
+      "mean": null,
+      "n": 0
+     },
+     "p@5": {
+      "mean": null,
+      "n": 0
+     },
+     "judged@10": {
+      "mean": 0.0,
+      "n": 13
+     },
+     "recall@20": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@50": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@100": {
+      "mean": null,
+      "n": 0
+     },
+     "map@100": {
+      "mean": null,
+      "n": 0
+     }
+    },
+    "washer": {
+     "ndcg@10": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "strict_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "mrr@10": {
+      "mean": null,
+      "n": 0
+     },
+     "p@5": {
+      "mean": null,
+      "n": 0
+     },
+     "judged@10": {
+      "mean": 0.0,
+      "n": 13
+     },
+     "recall@20": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@50": {
+      "mean": null,
+      "n": 0
+     },
+     "recall@100": {
+      "mean": null,
+      "n": 0
+     },
+     "map@100": {
+      "mean": null,
+      "n": 0
+     }
+    }
+   }
+  }
+ },
+ "per_query": {
+  "q-dev-001": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-002": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-003": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-004": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-005": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-006": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-007": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-008": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-009": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-010": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-011": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-012": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-013": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-014": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-015": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-016": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-017": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-018": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-019": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-020": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-021": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-022": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-023": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-024": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-025": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-026": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-027": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-028": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-029": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-030": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-031": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-032": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-033": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-034": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-035": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-036": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-037": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-038": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-039": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-040": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-041": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-042": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-043": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-044": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-045": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-046": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-047": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-048": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-049": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  },
+  "q-dev-050": {
+   "ndcg@10": null,
+   "recall@10": null,
+   "strict_recall@10": null,
+   "mrr@10": null,
+   "p@5": null,
+   "judged@10": 0.0,
+   "recall@20": null,
+   "recall@50": null,
+   "recall@100": null,
+   "map@100": null
+  }
+ }
+}
