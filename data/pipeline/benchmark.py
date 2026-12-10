@@ -167,12 +167,12 @@ def pool(split: str, index_path: Path | None = None, root: Path = BENCH, encode=
     v = index.manifest["index_version"]
     runs_header = {f"# run {n} {v} depth {RUN_DEPTH.get(n, DEPTH)}" for n in names}
     ids = {q["query_id"] for q in qs}
-    for path in run_files:
-        tag, version, ranked = read_run(Path(path))
+    for run_file in map(Path, run_files):
+        tag, version, ranked = read_run(run_file)
         if unknown := sorted(set(ranked) - ids):
-            raise SystemExit(f"{Path(path).name}: queries not in {split}: {', '.join(unknown[:5])}")
+            raise SystemExit(f"{run_file.name}: queries not in {split}: {', '.join(unknown[:5])}")
         if missing := sorted({s for r in ranked.values() for s in r} - set(index.sections)):
-            raise SystemExit(f"{Path(path).name}: sections not in {v}: {', '.join(missing[:5])}")
+            raise SystemExit(f"{run_file.name}: sections not in {v}: {', '.join(missing[:5])}")
         names.add(tag)
         runs_header.add(f"# run {tag} {version} depth {DEPTH}")
         for qid, ranking in ranked.items():

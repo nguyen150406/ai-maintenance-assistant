@@ -86,7 +86,10 @@ def test_pool_adds_run_files(bench):
     sid = next(iter(Index(path).sections))
     run = root / "cand-x-kb-2026-01-01-abcdef.run"
     run.write_text(f"q-dev-002 Q0 {sid} 1 3.5 cand-x\n")
-    text = benchmark.pool("dev", path, root, encode, run_files=(run,)).read_text()
+    out = benchmark.pool("dev", path, root, encode, run_files=(str(run),))  # the CLI passes strings
+    assert out == root / "pools" / "dev.tsv"
+    assert run.read_text() == f"q-dev-002 Q0 {sid} 1 3.5 cand-x\n"  # the run file is input only
+    text = out.read_text()
     assert "# run cand-x kb-2026-01-01-abcdef depth 10" in text
     assert any(line.startswith(f"q-dev-002\t{sid}\t") and "cand-x@1" in line for line in text.splitlines())
     bad = root / "y-kb-2026-01-01-abcdef.run"
