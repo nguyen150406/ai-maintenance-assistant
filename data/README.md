@@ -82,6 +82,20 @@ DATABASE_URL=postgresql://ama:ama@localhost:5432/ama uv run python -m pipeline l
 
 Build on 2026-12-10 (`kb-2026-12-10-329bde`): 99 sources, 883 sections, 1,162 chunks (`table_rows`), BM25 vocabulary 4,757 tokens, 1,162 vectors from `intfloat/multilingual-e5-small` (384 d, placeholder until AMA-37).
 
+## Lexical analyzers (AMA-64)
+
+`pipeline/analyze.py` turns text into BM25 terms. `lexical.analyzer` in `configs/kb.yaml` picks one; the manifest records it and `search` analyses the query with the same one.
+
+| Spec | Terms |
+|---|---|
+| `v1` | NFC, lower-case, `\w+` syllables (first build; baseline) |
+| `syllable` | v1 + one tone-mark placement ("hoà" = "hòa") + technical tokens kept whole: "F-07", "WM-1234", "WW90T554DAW/SV" become `f07`, `wm1234`, `ww90t554dawsv` (+ `ww90t554daw`), so "F07" matches "F-07" |
+| `word` | `syllable` with Vietnamese word segmentation (pyvi): "máy giặt" -> `máy_giặt` |
+| `+fold` | also index every term without diacritics, so "may giat khong vat" matches "máy giặt không vắt" |
+| `+stop` | drop Vietnamese and English function words ("và", "của", "the"…); "không" is kept |
+
+The default stays `v1` until the analyzers are compared on the dev queries (AMA-62); the choice and its numbers go into an ADR.
+
 ## Validating the KB (AMA-40)
 
 `uv run python -m pipeline validate [--version <index_version>]` checks the registry, raw files, sections, model compatibility and the latest (or given) index version (data-knowledge-base.md B9). Blocking errors exit with code 1. On 2026-12-06 the full corpus gives 0 blocking errors and 1 warning (6 section texts shared by several iFixit pages). Checks that need git-ignored folders are skipped where those folders are absent, so CI (`.github/workflows/data.yml`) checks the committed metadata, runs the tests and runs `contracts/validate.py`.
