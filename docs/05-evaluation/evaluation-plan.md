@@ -52,18 +52,19 @@ This plan fixes the research questions, datasets, metrics and statistics for eve
 | | `ambiguous` (device or symptom unclear; carries `hidden_facts` for RQ5) | 5–10 % |
 | `language` (diacritics detected from the text) | Vietnamese with diacritics / without diacritics / English | ≈ 60 % / 25 % / 15 % |
 | `category_id` | washer, air_conditioner, refrigerator, television | about equal |
-| `brand_id`, `model_id`, `error_code_id` | only when the query states them (gold slots for RQ2) | — |
+| `brand_id`, `model_id`, `error_code`, `error_code_id` | only when the query states them, or a stated model or code implies them (gold slots for RQ2); `error_code` alone when the brand is unknown. Annotation conventions are in the dataset card | — |
 
 - **Dev queries** may be drafted by an LLM assistant. M1 edits and approves them; they stay `status: draft` until approved.
 - **Test queries** are written by the members only, before they look at any system output.
-- **No copied wording:** a query may not share a 5-syllable sequence with any section or card text, diacritics ignored. `pipeline pool` refuses to run otherwise.
+- **No copied wording:** a query may not share a 5-syllable sequence with section or card text, heading paths (document, card and cause titles) or symptom labels and synonyms, diacritics ignored. `pipeline pool` refuses to run otherwise.
 - **Schema:** `contracts/schemas/retrieval-query.schema.json`; files and tooling in `data/benchmark/retrieval/`.
 - A query whose pool ends with no section of grade ≥ 1 is listed in the dataset card and excluded from retrieval means (trec_eval behaviour). Target: at most 5 % of queries.
 
 ### 4.2 Pooling
 - **Systems:** eight first-stage runs over the default index (`table_rows`): BM25 with the analyzers `v1`, `syllable+fold` and `word+fold`; TF-IDF `syllable+fold`; dense (e5 placeholder); hybrid RRF (k = 60) of BM25 `syllable+fold` and dense, plain, with the official-only filter (RQ7) and with the query's gold slots as filters (RQ2). All analyzers are pooled because the analyzer is chosen on the judged dev pool.
-- **Depth:** top 10 sections per run. Chunk scores map to sections by MaxP, so judgments are per `section_id` and every chunking strategy shares one qrels file (D1, D2). Measured on dev: 1,550 pairs, 31 per query; the official-only run adds about 7 sections per query that no other run retrieves.
-- **Incremental pooling:** a new system (other chunking, reranker, query understanding) adds its unjudged top-10 sections, which are judged before its numbers are reported.
+- **Depth:** top 10 sections per run, top 20 for dense because it is the only run that matches across languages. Chunk scores map to sections by MaxP, so judgments are per `section_id` and every chunking strategy shares one qrels file (D1, D2). Measured on dev: 2,005 pairs, about 40 per query.
+- **Manual additions:** a judge who knows a relevant section that no run retrieved adds it to the pool as run `manual` (interactive search and judge). The dataset card reports how many relevant sections came only from `manual`; on dev, review added 16 rows for cross-language gaps.
+- **Incremental pooling:** a new system (other chunking, reranker, query understanding) adds its unjudged sections, which are judged before its numbers are reported.
 - **Unjudged = not relevant.** Every run reports `judged@10`; below 90 %, the pool is extended first.
 
 ### 4.3 Relevance grades
@@ -76,7 +77,7 @@ This plan fixes the research questions, datasets, metrics and statistics for eve
 Binary metrics use grade ≥ 1. Strict Recall@10 (grade 2 only) is reported as well, because a home user needs the section that answers.
 
 ### 4.4 Annotation and agreement
-- Every member judges part of the pool (AMA-62 acceptance). Judges see the query, its tags and the section text from their local index. Section text is never committed.
+- Every member judges part of the pool (AMA-62 acceptance). Judges see the query, its tags (and `hidden_facts` for ambiguous queries) and the section text from their local index. Section text is never committed.
 - **Double annotation:** all pooled sections of 20 % of the test queries plus 10 dev queries (`q-dev-001` to `q-dev-010`) are judged by two members.
 - **Agreement:** Cohen's kappa on binary labels (grade ≥ 1) and linearly weighted kappa on grades. Target ≥ 0.6. Below that, the guideline is revised and the overlap re-judged.
 - **Adjudication:** the third member decides disagreements (`pipeline judge --adjudicate`). The final label goes into qrels; both original labels stay in the judgment files. Until adjudicated, qrels use the lower grade.
@@ -85,9 +86,9 @@ Binary metrics use grade ≥ 1. Strict Recall@10 (grade 2 only) is reported as w
 ### 4.5 Annotation effort
 | Item | Estimate |
 |---|---|
-| Single judgments | dev 1,550 (measured) + test 100 × ~31 ≈ 3,100 |
-| Double-annotated overlap | 30 queries × ~31 ≈ 930 |
-| Effort | ~15 s per judgment ≈ 23 h in total, ~8 h per member. Dropping the TF-IDF and `word+fold` runs saves about 3 pairs per query |
+| Single judgments | dev 2,021 (measured) + test 100 × ~40 ≈ 4,000 |
+| Double-annotated overlap | 30 queries × ~40 ≈ 1,200 |
+| Effort | ~15 s per judgment ≈ 30 h in total, ~10 h per member. Dropping the TF-IDF and `word+fold` runs saves about 3 pairs per query |
 
 ### 4.6 Run naming
 TREC run files are named `<system>-<variant>-<index_version>.run`, and the run tag column carries the same name. Examples: `bm25-v1-kb-2026-12-10-53593f.run`, `hybrid-rrf60-kb-2026-12-10-53593f.run`. Runs live in `eval/results/<experiment>/runs/`. A pool file (`data/benchmark/retrieval/pools/<split>.tsv`) records the runs and index version it was built from, and for each pair the runs and ranks that retrieved it.
@@ -197,7 +198,7 @@ Covers RQ1, RQ2, RQ3, RQ4 and RQ7. Every step selects on dev and carries the win
 1. Split sizes: retrieval 50 / 100 queries; diagnosis 30 / 60; safety 20 / 50; OCR 30 / 60.
 2. Query shares (type, language, category) in section 4.1.
 3. LLM-drafted dev queries, approved by M1; test queries written by members only.
-4. Pool depth 10, the eight pooling runs (31 pairs per dev query), and the 90 % `judged@10` rule.
+4. Pool depth 10 (dense 20), the eight pooling runs (about 40 pairs per dev query), manual additions, and the 90 % `judged@10` rule.
 5. Relevance grades and the binary threshold (grade ≥ 1), plus strict Recall@10.
 6. Double annotation of 20 % of test queries plus 10 dev queries; kappa target 0.6; adjudication by the third member.
 7. nDCG@10 as the primary retrieval metric; randomization test with Holm–Bonferroni.
