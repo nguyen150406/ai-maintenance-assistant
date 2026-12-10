@@ -188,7 +188,8 @@ def pool(split: str, index_path: Path | None = None, root: Path = BENCH, encode=
     for q, _ in rows:
         per_query[q] += 1
     print(f"{path.relative_to(root)}: {len(rows)} (query, section) pairs for {len(per_query)} queries, "
-          f"{len(rows) / max(len(per_query), 1):.1f} per query, from {len(names)} runs on {v}")
+          f"{len(rows) / max(len(per_query), 1):.1f} per query, from {sum(h.startswith('# run ') for h in header)} runs "
+          f"on {v}")
     return path
 
 
