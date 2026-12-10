@@ -9,6 +9,7 @@ Queries, pools, relevance judgments and qrels for the retrieval experiments. Pro
 | `variants/<split>.<variant>.jsonl` | the same queries reworded, sharing their qrels: `nodiac` (diacritics removed by `pipeline variants`, 29 dev queries) and `xl` (Vietnamese ↔ English, 50 dev queries, LLM-drafted, `status: draft` until a member approves) | yes |
 | `pools/<split>.tsv` | pooled (query, section) pairs and the runs that retrieved them (`run@rank`) | yes, IDs only |
 | `judgments/<split>.<M1\|M2\|M3\|adj>.tsv` | one file per annotator, plus adjudications | yes, IDs and grades |
+| `judgments/<split>.claude.tsv` | LLM pre-labels with a short reason (dev only); never merged into qrels, only reviewed | yes, IDs, grades, notes |
 | `qrels/<split>.qrels` | TREC qrels `query_id 0 section_id grade` | yes |
 
 Section text is never committed; `judge` reads it from the local index.
@@ -39,7 +40,8 @@ Leakage rule: no query shares a 5-syllable sequence with section or card text, h
 uv run python -m pipeline variants --split dev                     # regenerate variants/dev.nodiac.jsonl
 uv run --extra dense python -m pipeline pool --split dev          # leakage check (queries and variants), then pool (8 runs)
 uv run --extra dense python -m pipeline pool --split dev --runs ../eval/results/<exp>/runs/*.run  # add other systems' top 10
-uv run python -m pipeline judge --split dev --annotator M1 --queries 'q-dev-0[0-1]*'
+uv run python -m pipeline judge --split dev --annotator M1 --review claude --queries 'q-dev-0[0-1]*'  # review pre-labels
+uv run python -m pipeline judge --split dev --annotator M3 --queries 'q-dev-00*'   # blind check: no pre-labels shown
 uv run python -m pipeline judge --split dev --annotator M3 --adjudicate
 uv run python -m pipeline qrels --split dev                       # qrels + Cohen's kappa per annotator pair
 ```
@@ -47,9 +49,13 @@ uv run python -m pipeline qrels --split dev                       # qrels + Cohe
 - **Runs pooled** on `kb-2026-12-10-53593f`: BM25 with `v1`, `syllable+fold` and `word+fold`; TF-IDF `syllable+fold`; dense (e5 placeholder); hybrid RRF (k = 60) of BM25 `syllable+fold` and dense, plain, with the official-only filter (RQ7) and with the query's gold slots as filters (RQ2). Depth 10, dense depth 20 because it is the only run that crosses languages → 2,005 pairs. Then the top 10 of the candidate systems from the eval harness (`eval/results/pool-extension-dev`): dense bge-m3, Qwen3-Embedding-0.6B and multilingual-e5-large-instruct; hybrid RRF of BM25 and bge-m3; that hybrid reranked by bge-reranker-v2-m3 (top 50 and top 20), AITeamVN/Vietnamese_Reranker and Qwen3-Reranker-0.6B (top 20); and the hybrid on the `nodiac` and `xl` variants. The systems we expect to compare are thus judged at depth 10. Not pooled yet: gte-multilingual-base (needs `trust_remote_code`).
 - **Manual additions:** a judge who knows a relevant section the runs missed appends `query_id<TAB>section_id<TAB>manual` to the pool, then reruns `pool` to re-sort it (TREC interactive search and judge). Report how many relevant sections came only from `manual`. Current: 16 rows for the cross-language gaps found in review (`q-dev-024` → washer door-locked card, `q-dev-034` → iFixit fridge door, `q-dev-031` → VI fridge electric leak). Pool total 3,003 pairs from 18 runs, 34 to 97 per query (median 58.5); 982 pairs come only from the candidate systems, 356 of them only from the `xl` variant.
 - **Incremental pooling:** a new system adds its unjudged sections to the pool; existing judgments stay valid.
-- **Grades:** 2 answers the query for the stated device and brand; 1 on topic but partial, or right only for another brand/model when the advice is generic; 0 not useful. Binary metrics use grade ≥ 1.
+- **Grades:** 2 answers the query for the stated device and brand; 1 on topic but partial, or right only for another brand/model when the advice is generic; 0 not useful. Binary metrics use grade ≥ 1. In detail:
+  - 2 for a symptom query: causes and fixes for this symptom on this device, from that brand or from a source that applies to all brands (repair card, iFixit). For a code: meaning and action of that code for that brand. For a how-to: the procedure. For a model: that model, or the brand and device when the procedure does not depend on the model.
+  - 1: same device and the same or a close problem but only part of the answer (causes without fixes, one narrow step, a code row with meaning but no action, symptom advice for what a code indicates without explaining the code); or another brand's page whose advice is generic.
+  - 0: another device or problem, another brand's meaning of the same code (codes differ across brands), navigation or marketing text.
 - **Judging notes:** `samsung-vn-wm-ai-no-drain` is about softener dosing ("nước xả" = nước xả vải), not drain faults: grade 0 for drain queries. `samsung-vn-tv-update#s0001` holds only the intro of the firmware page (extraction gap).
-- **Double annotation:** `q-dev-001` to `q-dev-010` are judged by two members. Kappa target ≥ 0.6 (binary and linear weighted).
+- **LLM pre-labels (dev only, decided by M1):** Claude grades every pooled dev pair with the rules above and a reason of at most 15 words, without seeing which runs retrieved it. A member reviews every pre-label (`judge --review claude`): Enter keeps the grade, a key replaces it, and the result is that member's judgment. `claude.tsv` itself never enters the qrels. Test pairs are judged by members only.
+- **Blind check:** `q-dev-001` to `q-dev-010` are also judged by a second member without seeing the pre-labels. `qrels` reports kappa for member–member (reviewed vs blind) and for Claude against each member. Target ≥ 0.6 (binary and linear weighted). Report the share of pre-labels the reviewer changed: a reviewer who changes almost nothing while the blind kappa is low is anchored, not checking.
 - **Disagreements:** the third member adjudicates (`--adjudicate`). Until then qrels use the lower grade.
 - Queries whose pool has no section of grade ≥ 1 are listed here after judging and excluded from means.
 - **Reporting:** give metrics per stratum (query type, language, diacritics, category) as well as overall; split English queries by whether their relevant sections are English or Vietnamese (derived from the qrels).

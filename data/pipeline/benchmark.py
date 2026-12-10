@@ -38,6 +38,9 @@ GUIDE = """2 = answers the query for the stated device/brand (cause + fix of the
 Ambiguous queries: judge against their hidden_facts (device, brand, detail), not only the words typed"""
 
 
+PRELABELS = {"claude"}  # LLM pre-labels: reviewed by a member, never merged into qrels themselves
+
+
 def read_lines(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
@@ -193,6 +196,14 @@ def pool(split: str, index_path: Path | None = None, root: Path = BENCH, encode=
     return path
 
 
+def read_notes(split: str, annotator: str, root: Path = BENCH) -> dict[tuple, str]:
+    path = root / "judgments" / f"{split}.{annotator}.tsv"
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8", newline="") as f:
+        return {(r["query_id"], r["section_id"]): r.get("note") or "" for r in csv.DictReader(f, delimiter="\t")}
+
+
 def read_judgments(split: str, root: Path = BENCH) -> dict[str, dict[tuple, int]]:
     """{annotator: {(query_id, section_id): grade}}; the adjudication file is the annotator 'adj'."""
     out = {}
@@ -206,7 +217,7 @@ def read_judgments(split: str, root: Path = BENCH) -> dict[str, dict[tuple, int]
 def conflicts(judged: dict[str, dict[tuple, int]]) -> dict[tuple, dict[str, int]]:
     by_pair: dict[tuple, dict[str, int]] = defaultdict(dict)
     for annotator, grades in judged.items():
-        if annotator != "adj":
+        if annotator != "adj" and annotator not in PRELABELS:
             for key, g in grades.items():
                 by_pair[key][annotator] = g
     adj = judged.get("adj", {})
@@ -214,7 +225,9 @@ def conflicts(judged: dict[str, dict[tuple, int]]) -> dict[tuple, dict[str, int]
 
 
 def judge(split: str, annotator: str, pattern: str = "*", adjudicate: bool = False, index_path: Path | None = None,
-          root: Path = BENCH, ask=input) -> int:
+          root: Path = BENCH, ask=input, review: str | None = None) -> int:
+    """Interactive 0/1/2 judging. With review="claude", go through that file's pre-labels instead: Enter keeps the
+    proposed grade, a key replaces it; the member's grades are written as their own judgments."""
     from fnmatch import fnmatch
 
     index = Index(index_path or latest())
@@ -223,13 +236,16 @@ def judge(split: str, annotator: str, pattern: str = "*", adjudicate: bool = Fal
     judged = read_judgments(split, root)
     name = "adj" if adjudicate else annotator
     open_conflicts = conflicts(judged)
+    proposed, notes = judged.get(review, {}), read_notes(split, review, root) if review else {}
+    if review and not proposed:
+        raise SystemExit(f"no {split}.{review}.tsv judgments to review")
     todo = [k for k in rows if fnmatch(k[0], pattern) and k not in judged.get(name, {})
-            and (k in open_conflicts if adjudicate else True)]
+            and (k in open_conflicts if adjudicate else True) and (k in proposed if review else True)]
     path = root / "judgments" / f"{split}.{name}.tsv"
     path.parent.mkdir(parents=True, exist_ok=True)
     new = not path.exists()
-    print(f"{len(todo)} to judge as {annotator}{' (adjudication)' if adjudicate else ''}. Keys: 0 1 2, s skip, "
-          f"? guide, q quit\n{GUIDE}")
+    mode = " (adjudication)" if adjudicate else f" (review of {review}: Enter keeps its grade)" if review else ""
+    print(f"{len(todo)} to judge as {annotator}{mode}. Keys: 0 1 2, s skip, ? guide, q quit\n{GUIDE}")
     with path.open("a", encoding="utf-8", newline="") as f:
         if new:
             f.write("query_id\tsection_id\tgrade\tannotator\tjudged_at\n")
@@ -247,7 +263,11 @@ def judge(split: str, annotator: str, pattern: str = "*", adjudicate: bool = Fal
                   f"{src['title']} — {' > '.join(sec['heading_path'][1:]) or '(top)'}\n\n{sec['text'][:3000]}")
             if adjudicate:
                 print(f"\n    judgments: {open_conflicts[qid, sid]}")
-            while (answer := ask("grade> ").strip().lower()) == "?" or answer not in {"0", "1", "2", "s", "q"}:
+            if review:
+                print(f"\n    {review}: {proposed[qid, sid]}  {notes.get((qid, sid), '')}")
+            prompt = f"grade [Enter = {proposed[qid, sid]}]> " if review else "grade> "
+            while (answer := ask(prompt).strip().lower() or (str(proposed[qid, sid]) if review else "")) == "?" \
+                    or answer not in {"0", "1", "2", "s", "q"}:
                 print(GUIDE)
             if answer == "q":
                 break
@@ -278,7 +298,7 @@ def qrels(split: str, root: Path = BENCH) -> int:
     adj, final = judged.get("adj", {}), {}
     for annotator, grades in judged.items():
         for key, g in grades.items():
-            if annotator != "adj":
+            if annotator != "adj" and annotator not in PRELABELS:
                 final[key] = min(g, final.get(key, g))  # disagreements count low until adjudicated
     final.update(adj)
     path = root / "qrels" / f"{split}.qrels"

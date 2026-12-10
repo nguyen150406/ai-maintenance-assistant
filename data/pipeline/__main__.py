@@ -46,6 +46,7 @@ def main() -> int:
     j.add_argument("--annotator", required=True, choices=["M1", "M2", "M3"])
     j.add_argument("--queries", default="*", help="query_id glob, e.g. 'q-dev-0[0-1]*'")
     j.add_argument("--adjudicate", action="store_true", help="judge only open disagreements")
+    j.add_argument("--review", choices=["claude"], help="review LLM pre-labels: Enter keeps a grade")
     j.add_argument("--version", help="index version to read section text from (default: latest build)")
     r = sub.add_parser("qrels", help="merge judgments into TREC qrels, report kappa (AMA-62)")
     r.add_argument("--split", default="dev", choices=["dev", "test"])
@@ -80,7 +81,8 @@ def main() -> int:
         if args.cmd == "variants":
             return 0 if benchmark.variants(args.split) else 1
         if args.cmd == "judge":
-            return benchmark.judge(args.split, args.annotator, args.queries, args.adjudicate, index)
+            return benchmark.judge(args.split, args.annotator, args.queries, args.adjudicate, index,
+                                   review=args.review)
         return benchmark.qrels(args.split)
     if args.cmd == "validate":
         from . import validate_kb
