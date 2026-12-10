@@ -18,14 +18,19 @@ def main() -> int:
     b = sub.add_parser("build", help="build an immutable index version: chunks, BM25, embeddings (AMA-39)")
     b.add_argument("--config", default="configs/kb.yaml")
     b.add_argument("--version", help="index version name (default kb-<date>-<hash6>)")
-    s = sub.add_parser("search", help="query an index version, print sections with provenance (AMA-39)")
+    s = sub.add_parser("search", help="query an index version, print sections with provenance (AMA-39, AMA-42)")
     s.add_argument("query")
     s.add_argument("--version", help="index version (default: latest build)")
-    s.add_argument("--mode", choices=["bm25", "dense"], default="bm25")
+    s.add_argument("--mode", choices=["bm25", "tfidf", "dense"], default="bm25")
     s.add_argument("-k", type=int, default=5)
-    s.add_argument("--category")
-    s.add_argument("--brand")
-    s.add_argument("--model")
+    s.add_argument("--analyzer", help="lexical analyzer spec (default: the version's), e.g. syllable+fold")
+    s.add_argument("--k1", type=float)
+    s.add_argument("--b", type=float)
+    s.add_argument("--category", dest="category_id")
+    s.add_argument("--brand", dest="brand_id")
+    s.add_argument("--model", dest="model_id")
+    s.add_argument("--error-code", dest="error_code_id", help="error_code_id, e.g. samsung:washer:4C")
+    s.add_argument("--source-types", type=lambda v: v.split(","), help="comma-separated, e.g. official_support_article")
     d = sub.add_parser("load-db", help="load an index version into the PostgreSQL kb schema (DATABASE_URL)")
     d.add_argument("--version", help="index version (default: latest build)")
     v = sub.add_parser("validate", help="integrity and compatibility checks of the KB (AMA-40)")
@@ -46,7 +51,9 @@ def main() -> int:
         return build.run(args.config, args.version)
     if args.cmd == "search":
         from . import search
-        return search.run(args.query, args.version, args.mode, args.k, args.category, args.brand, args.model)
+        filters = {f: getattr(args, f) for f in ("category_id", "brand_id", "model_id", "error_code_id", "source_types")}
+        params = {"analyzer": args.analyzer, "k1": args.k1, "b": args.b}
+        return search.run(args.query, args.version, args.mode, args.k, filters, params)
     if args.cmd == "load-db":
         from . import db
         return db.run(args.version)

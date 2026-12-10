@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .analyze import analyzer
+from .lexical import BM25
 from .chunk import chunk_section
 from .common import (
     DATA, INDEXES, LIST_COLUMNS, load_config, load_sections, read_registry, sha256_file, sha256_text, split_list,
@@ -102,9 +102,6 @@ def default_encoder(dense: dict):
 
 
 def build(config: dict, root: Path = DATA, out: Path = INDEXES, version: str | None = None, encoder=None) -> Path:
-    import bm25s
-    from bm25s.tokenization import Tokenized
-
     sources, sections, cards = collect_inputs(root)
     ch = config["chunking"]
     params = {k: v for k, v in ch.items() if k != "strategy"}
@@ -142,12 +139,8 @@ def build(config: dict, root: Path = DATA, out: Path = INDEXES, version: str | N
     shutil.copytree(root / "vocab", tmp / "vocab")  # the version is self-contained: load-db needs nothing else
 
     lex = config.get("lexical", {})
-    analyze = analyzer(analyzer_spec(lex))
-    docs = [analyze(c["text"]) for c in chunks]
-    vocab = {t: i for i, t in enumerate(sorted({t for d in docs for t in d}))}  # sorted: same files every build
-    bm25 = bm25s.BM25(k1=lex.get("k1", 1.5), b=lex.get("b", 0.75))
-    bm25.index(Tokenized(ids=[[vocab[t] for t in d] for d in docs], vocab=vocab), show_progress=False)
-    bm25.save(str(tmp / "bm25"), show_progress=False)
+    bm25 = BM25(chunks, analyzer_spec(lex), lex.get("k1", 1.5), lex.get("b", 0.75))
+    bm25.model.save(str(tmp / "bm25"), show_progress=False)
 
     dense = config.get("dense", {})
     model = dim = revision = None
@@ -161,7 +154,7 @@ def build(config: dict, root: Path = DATA, out: Path = INDEXES, version: str | N
         "index_version": version, "created_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "content_hash": content_hash, "config_hash": config_hash, "config": config, "inputs": inputs,
         "counts": {"sources": len(sources), "sections": len(sections), "chunks": len(chunks), "cards": len(cards),
-                   "vocabulary": len(vocab)},
+                   "vocabulary": len(bm25.vocab)},
         "chunking_strategy": ch["strategy"], "analyzer": analyzer_spec(lex),
         "embedding": {"model": model, "revision": revision, "dim": dim, "normalized": True} if model else None,
         "libraries": {p: _installed(p) for p in ("bm25s", "numpy", "sentence-transformers")},

@@ -21,6 +21,7 @@ dependencies = [
     { name = "pymupdf" },
     { name = "pyvi" },
     { name = "pyyaml" },
+    { name = "scikit-learn" },
     { name = "trafilatura" },
 ]
 
@@ -50,6 +51,7 @@ requires-dist = [
     { name = "pymupdf", specifier = ">=1.24" },
     { name = "pyvi", specifier = ">=0.1.1" },
     { name = "pyyaml", specifier = ">=6" },
+    { name = "scikit-learn", specifier = ">=1.4" },
     { name = "sentence-transformers", marker = "extra == 'dense'", specifier = ">=3" },
     { name = "trafilatura", specifier = ">=1.12" },
 ]

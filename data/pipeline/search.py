@@ -1,6 +1,7 @@
-"""AMA-39: query an index version from the files (BM25 or dense), return sections with provenance.
+"""AMA-39/AMA-42: query an index version from the files and return sections in the shape of the retrieval contract.
 
-A quick check of the KB, not the retrieval module: fusion, rewriting and reranking live in backend retrieval.
+Modes: `bm25` and `tfidf` (lexical, AMA-42) and `dense`. Fusion, rewriting and reranking belong to the retrieval
+module; this is the KB-side baseline that experiments and the pooling of AMA-62 run on.
 """
 from __future__ import annotations
 
@@ -9,9 +10,9 @@ from pathlib import Path
 
 import numpy as np
 
-from .analyze import analyzer
 from .build import analyzer_spec
 from .common import INDEXES, read_jsonl
+from .lexical import BM25, TfIdf, allowed
 
 
 def latest(out: Path = INDEXES) -> Path:
@@ -22,27 +23,28 @@ def latest(out: Path = INDEXES) -> Path:
     return built[-1]
 
 
-def matches(chunk: dict, category: str | None, brand: str | None, model: str | None) -> bool:
-    """Model filter rule (data-knowledge-base.md B5): an empty brand or model list means 'all'."""
-    return ((not category or category in chunk["category_ids"])
-            and (not brand or not chunk["brand_ids"] or brand in chunk["brand_ids"])
-            and (not model or not chunk["model_ids"] or model in chunk["model_ids"]))
-
-
 class Index:
     def __init__(self, path: Path):
-        import bm25s
-
         self.path = path
         self.manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
         self.chunks = read_jsonl(path / "chunks.jsonl")
         self.sections = {s["section_id"]: s for s in read_jsonl(path / "sections.jsonl")}
         self.sources = {s["source_id"]: s for s in read_jsonl(path / "sources.jsonl")}
-        self.bm25 = bm25s.BM25.load(str(path / "bm25"))
-        self.analyze = analyzer(analyzer_spec(self.manifest))  # the analyzer the index was built with
         emb = path / "embeddings.npy"
         self.vectors = np.load(emb) if emb.exists() else None
         self._model = None
+        self._lexical: dict[tuple, BM25 | TfIdf] = {}
+
+    def lexical(self, mode: str = "bm25", analyzer: str | None = None, k1: float | None = None,
+                b: float | None = None) -> BM25 | TfIdf:
+        """A lexical retriever over this version's chunks. Defaults (analyzer, k1, b) come from the version's config,
+        so the default BM25 scores equal those of the stored `bm25/` index."""
+        lex = self.manifest["config"].get("lexical", {})
+        spec = analyzer or analyzer_spec(self.manifest)
+        key = (mode, spec) + ((k1 or lex.get("k1", 1.5), b or lex.get("b", 0.75)) if mode == "bm25" else ())
+        if key not in self._lexical:
+            self._lexical[key] = BM25(self.chunks, spec, *key[2:]) if mode == "bm25" else TfIdf(self.chunks, spec)
+        return self._lexical[key]
 
     def encode_query(self, query: str) -> np.ndarray:
         from sentence_transformers import SentenceTransformer
@@ -52,39 +54,46 @@ class Index:
             self._model = SentenceTransformer(emb["model"], revision=emb["revision"], device="cpu")
         return self._model.encode(dense["query_prefix"] + query, normalize_embeddings=True)
 
-    def search(self, query: str, mode: str = "bm25", k: int = 5, category=None, brand=None, model=None,
-               query_vector: np.ndarray | None = None) -> list[dict]:
-        if mode == "bm25":
-            scores = self.bm25.get_scores(self.analyze(query))
-        elif mode == "dense":
+    def scores(self, query: str, mode: str = "bm25", query_vector: np.ndarray | None = None, **params) -> np.ndarray:
+        if mode in ("bm25", "tfidf"):
+            return self.lexical(mode, **params).scores(query)
+        if mode == "dense":
             if self.vectors is None:
                 raise SystemExit(f"{self.path.name} has no embeddings (dense disabled in its config)")
-            qv = query_vector if query_vector is not None else self.encode_query(query)
-            scores = self.vectors @ qv
-        else:
-            raise ValueError(mode)
-        mask = np.array([matches(c, category, brand, model) for c in self.chunks])
-        best: dict[str, tuple[float, dict]] = {}
-        for i in np.argsort(-scores):
-            if len(best) >= k or (mode == "bm25" and scores[i] <= 0):
+            return self.vectors @ (query_vector if query_vector is not None else self.encode_query(query))
+        raise ValueError(f"unknown mode {mode!r}")
+
+    def rank(self, scores: np.ndarray, k: int, filters: dict | None = None, positive: bool = True) -> list[tuple]:
+        """Best chunk per section (MaxP, D2) after the filter: [(section_id, score)] in rank order."""
+        best: dict[str, float] = {}
+        for i in np.argsort(-scores, kind="stable"):
+            if len(best) >= k or (positive and scores[i] <= 0):
                 break
             c = self.chunks[i]
-            if mask[i] and c["section_id"] not in best:  # MaxP: a section scores as its best chunk (D2)
-                best[c["section_id"]] = (float(scores[i]), c)
-        out = []
-        for rank, (sid, (score, c)) in enumerate(best.items(), 1):
-            sec, src = self.sections[sid], self.sources[c["document_id"]]
-            out.append({"rank": rank, "score": round(score, 4), "section_id": sid, "chunk_id": c["chunk_id"],
-                        "document_id": c["document_id"], "heading_path": sec["heading_path"],
-                        "page": sec.get("page_start"), "title": src["title"], "url": src["url"],
-                        "source_type": src["source_type"], "trust_level": src["trust_level"],
-                        "text": sec["text"], "index_version": self.manifest["index_version"]})
-        return out
+            if c["section_id"] not in best and allowed(c, filters):
+                best[c["section_id"]] = float(scores[i])
+        return list(best.items())
+
+    def section(self, section_id: str, rank: int, score: float, stage_scores: dict[str, float]) -> dict:
+        """One RetrievedSection of the retrieval contract (module-interfaces.md §5)."""
+        sec = self.sections[section_id]
+        src = self.sources[sec["document_id"]]
+        return {"section_id": section_id, "document_id": sec["document_id"], "rank": rank, "score": round(score, 4),
+                "stage_scores": {k: round(v, 4) for k, v in stage_scores.items()}, "title": src["title"],
+                "heading_path": sec["heading_path"], "page": sec.get("page_start"), "url": src["url"],
+                "source_type": src["source_type"], "trust_level": src["trust_level"], "text": sec["text"]}
+
+    def search(self, query: str, mode: str = "bm25", k: int = 5, filters: dict | None = None,
+               query_vector: np.ndarray | None = None, **params) -> list[dict]:
+        scores = self.scores(query, mode, query_vector, **params)
+        stage = "dense" if mode == "dense" else "lexical"
+        ranked = self.rank(scores, k, filters, positive=mode != "dense")
+        return [self.section(sid, r, s, {stage: s}) for r, (sid, s) in enumerate(ranked, 1)]
 
 
-def run(query: str, version: str | None, mode: str, k: int, category, brand, model) -> int:
+def run(query: str, version: str | None, mode: str, k: int, filters: dict, params: dict) -> int:
     index = Index(INDEXES / version if version else latest())
-    hits = index.search(query, mode, k, category, brand, model)
+    hits = index.search(query, mode, k, filters, **{p: v for p, v in params.items() if v is not None})
     print(f"{index.manifest['index_version']} · {mode} · {len(hits)} sections")
     for h in hits:
         where = " > ".join(h["heading_path"][1:]) or "(top)"
