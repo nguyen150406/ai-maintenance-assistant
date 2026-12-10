@@ -11,6 +11,7 @@ Expected layout under --root:
     cards/*.json | cards/*.jsonl
     cases/*.jsonl                                  (optional)
     benchmark/retrieval/{dev,test}.jsonl           (optional)
+    benchmark/retrieval/variants/<split>.<variant>.jsonl (optional)
 
 Requires: jsonschema>=4.18 (pip install jsonschema).
 """
@@ -111,6 +112,20 @@ def main() -> int:
         for where, q in queries.items():
             if where.startswith(f"{path}:") and not q["query_id"].startswith(f"q-{path.stem}-"):
                 errors.append(f"{where}: query_id must start with 'q-{path.stem}-'")
+    variants = {}
+    query_ids = {q["query_id"] for q in queries.values()}
+    for path in sorted((root / "benchmark" / "retrieval" / "variants").glob("*.jsonl")):
+        split, _, name = path.stem.partition(".")
+        seen = set()
+        for where, v in check(read_jsonl(path), "retrieval-query-variant.schema.json").items():
+            variants[where] = v
+            if v["variant"] != name or not v["query_id"].startswith(f"q-{split}-"):
+                errors.append(f"{where}: belongs in variants/{v['query_id'].split('-')[1]}.{v['variant']}.jsonl")
+            if v["query_id"] not in query_ids:
+                errors.append(f"{where}: {v['query_id']} is not a retrieval query")
+            if v["query_id"] in seen:
+                errors.append(f"{where}: second {name} variant of {v['query_id']}")
+            seen.add(v["query_id"])
 
     # ---- uniqueness -------------------------------------------------------
     def ids(table, key):
@@ -251,7 +266,7 @@ def main() -> int:
             if "error_code_id" in q and not q["error_code_id"].endswith(":" + q["error_code"]):
                 errors.append(f"{where}: error_code {q['error_code']!r} does not match error_code_id")
 
-    total = sum(map(len, (cats, brands, models, symptoms, codes, sources, sections, cards, cases, queries)))
+    total = sum(map(len, (cats, brands, models, symptoms, codes, sources, sections, cards, cases, queries, variants)))
     if errors:
         print("\n".join(errors))
         print(f"\nFAILED: {len(errors)} error(s) in {total} records under {root}")

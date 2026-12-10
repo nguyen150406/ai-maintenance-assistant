@@ -6,6 +6,7 @@ Queries, pools, relevance judgments and qrels for the retrieval experiments. Pro
 |---|---|---|
 | `dev.jsonl` | 50 dev queries, LLM-drafted, approved by M1 (`status: approved`) | yes |
 | `test.jsonl` | 100 test queries, written by members before they see any system output | not yet |
+| `variants/<split>.<variant>.jsonl` | the same queries reworded, sharing their qrels: `nodiac` (diacritics removed by `pipeline variants`, 29 dev queries) and `xl` (Vietnamese ↔ English, 50 dev queries, LLM-drafted, `status: draft` until a member approves) | yes |
 | `pools/<split>.tsv` | pooled (query, section) pairs and the runs that retrieved them (`run@rank`) | yes, IDs only |
 | `judgments/<split>.<M1\|M2\|M3\|adj>.tsv` | one file per annotator, plus adjudications | yes, IDs and grades |
 | `qrels/<split>.qrels` | TREC qrels `query_id 0 section_id grade` | yes |
@@ -35,7 +36,9 @@ Leakage rule: no query shares a 5-syllable sequence with section or card text, h
 ## Workflow
 
 ```bash
-uv run --extra dense python -m pipeline pool --split dev          # leakage check, then pool (8 runs)
+uv run python -m pipeline variants --split dev                     # regenerate variants/dev.nodiac.jsonl
+uv run --extra dense python -m pipeline pool --split dev          # leakage check (queries and variants), then pool (8 runs)
+uv run --extra dense python -m pipeline pool --split dev --runs ../eval/results/<exp>/runs/*.run  # add other systems' top 10
 uv run python -m pipeline judge --split dev --annotator M1 --queries 'q-dev-0[0-1]*'
 uv run python -m pipeline judge --split dev --annotator M3 --adjudicate
 uv run python -m pipeline qrels --split dev                       # qrels + Cohen's kappa per annotator pair

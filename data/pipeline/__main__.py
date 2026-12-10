@@ -38,6 +38,9 @@ def main() -> int:
     o = sub.add_parser("pool", help="leakage check and top-10 pooling of the retrieval queries (AMA-62)")
     o.add_argument("--split", default="dev", choices=["dev", "test"])
     o.add_argument("--version", help="index version (default: latest build)")
+    o.add_argument("--runs", nargs="*", default=[], help="TREC run files of other systems to add (top 10 each)")
+    vr = sub.add_parser("variants", help="regenerate the no-diacritics query variants of a split (AMA-62)")
+    vr.add_argument("--split", default="dev", choices=["dev", "test"])
     j = sub.add_parser("judge", help="judge pooled sections 0/1/2 (AMA-62)")
     j.add_argument("--split", default="dev", choices=["dev", "test"])
     j.add_argument("--annotator", required=True, choices=["M1", "M2", "M3"])
@@ -68,12 +71,14 @@ def main() -> int:
     if args.cmd == "load-db":
         from . import db
         return db.run(args.version)
-    if args.cmd in ("pool", "judge", "qrels"):
+    if args.cmd in ("pool", "judge", "qrels", "variants"):
         from . import benchmark
         from .common import INDEXES
         index = INDEXES / args.version if getattr(args, "version", None) else None
         if args.cmd == "pool":
-            return 0 if benchmark.pool(args.split, index) else 1
+            return 0 if benchmark.pool(args.split, index, run_files=tuple(args.runs)) else 1
+        if args.cmd == "variants":
+            return 0 if benchmark.variants(args.split) else 1
         if args.cmd == "judge":
             return benchmark.judge(args.split, args.annotator, args.queries, args.adjudicate, index)
         return benchmark.qrels(args.split)

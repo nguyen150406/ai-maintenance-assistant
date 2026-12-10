@@ -1,6 +1,8 @@
 """AMA-62: retrieval test collection tooling (evaluation-plan.md section 4).
 
-    pool    leakage check, then the top-10 sections of several systems per query -> pools/<split>.tsv
+    pool      leakage check, then the top-10 sections of several systems per query -> pools/<split>.tsv;
+              --runs adds TREC run files of other systems (eval harness) to the same pool
+    variants  regenerate variants/<split>.nodiac.jsonl (queries typed without diacritics, same qrels)
     judge   interactive relevance judgments (0/1/2) -> judgments/<split>.<annotator>.tsv
     qrels   merge judgments -> qrels/<split>.qrels (TREC) and report Cohen's kappa
 
@@ -12,6 +14,7 @@ import csv
 import datetime as dt
 import hashlib
 import json
+import re
 from collections import defaultdict
 from itertools import combinations
 from pathlib import Path
@@ -35,8 +38,40 @@ GUIDE = """2 = answers the query for the stated device/brand (cause + fix of the
 Ambiguous queries: judge against their hidden_facts (device, brand, detail), not only the words typed"""
 
 
-def queries(split: str, root: Path = BENCH) -> list[dict]:
-    return [json.loads(line) for line in (root / f"{split}.jsonl").read_text(encoding="utf-8").splitlines() if line]
+def read_lines(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+def queries(split: str, root: Path = BENCH, variant: str | None = None) -> list[dict]:
+    """The queries of a split; with a variant (nodiac, xl), the queries that have one, reworded, with the original
+    query's slots and strata and a `variant` key. Variants share the original qrels."""
+    qs = read_lines(root / f"{split}.jsonl")
+    if not variant:
+        return qs
+    other = {v["query_id"]: v for v in read_lines(root / "variants" / f"{split}.{variant}.jsonl")}
+    return [{**q, "text": other[q["query_id"]]["text"], "language": other[q["query_id"]]["language"],
+             "variant": variant} for q in qs if q["query_id"] in other]
+
+
+def variant_names(split: str, root: Path = BENCH) -> list[str]:
+    return sorted(p.stem.split(".", 1)[1] for p in (root / "variants").glob(f"{split}.*.jsonl"))
+
+
+def nodiac(text: str) -> str:
+    """The text as typed without diacritics; case and punctuation kept ("Điều hoà" -> "Dieu hoa")."""
+    return fold(text.replace("Đ", "D"))
+
+
+def variants(split: str, root: Path = BENCH) -> Path:
+    """Write variants/<split>.nodiac.jsonl from the Vietnamese queries typed with diacritics."""
+    rows = [{"query_id": q["query_id"], "variant": "nodiac", "text": nodiac(q["text"]), "language": "vi",
+             "status": "approved", "origin": "derived"}
+            for q in queries(split, root) if q["language"] == "vi" and nodiac(q["text"]) != q["text"]]
+    path = root / "variants" / f"{split}.nodiac.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    print(f"{path.relative_to(root)}: {len(rows)} queries without diacritics")
+    return path
 
 
 def ngrams(text: str, n: int = NGRAM) -> set[tuple]:
@@ -93,10 +128,32 @@ def read_pool(path: Path) -> tuple[list[str], dict[tuple, set]]:
     return header, rows
 
 
-def pool(split: str, index_path: Path | None = None, root: Path = BENCH, encode=None) -> Path:
+RUN_FILE = re.compile(r"(kb-\d{4}-\d{2}-\d{2}-[0-9a-f]{6})\.run$")
+
+
+def read_run(path: Path, depth: int = DEPTH) -> tuple[str, str, dict[str, list[str]]]:
+    """(run tag, index version, {query_id: section_ids in rank order}) of a TREC run file named
+    <system>-<index_version>.run, as the eval harness writes them; only the top `depth` per query."""
+    version = RUN_FILE.search(path.name)
+    if not version:
+        raise SystemExit(f"{path.name}: run files are named <system>-<index_version>.run")
+    tags, ranked = set(), defaultdict(list)
+    for line in path.read_text(encoding="utf-8").splitlines():
+        qid, _, sid, rank, _, tag = line.split()
+        tags.add(tag)
+        ranked[qid].append((int(rank), sid))
+    if len(tags) != 1:
+        raise SystemExit(f"{path.name}: expected one run tag, found {sorted(tags)}")
+    return tags.pop(), version.group(1), {q: [s for _, s in sorted(r)[:depth]] for q, r in ranked.items()}
+
+
+def pool(split: str, index_path: Path | None = None, root: Path = BENCH, encode=None,
+         run_files: tuple[Path, ...] = ()) -> Path:
     index = Index(index_path or latest())
     qs = queries(split, root)
-    if problems := leaks(qs, index):
+    others = [{**q, "query_id": f"{q['query_id']}.{v}"} for v in variant_names(split, root)
+              for q in queries(split, root, v)]
+    if problems := leaks(qs + others, index):
         raise SystemExit("queries copy KB text; reword them first:\n  " + "\n  ".join(problems))
     encode = encode or index.encode_query
     path = root / "pools" / f"{split}.tsv"
@@ -108,7 +165,20 @@ def pool(split: str, index_path: Path | None = None, root: Path = BENCH, encode=
             for r, sid in enumerate(ranking, 1):
                 rows.setdefault((q["query_id"], sid), set()).add(f"{name}@{r}")
     v = index.manifest["index_version"]
-    header = sorted(set(header) | {f"# run {n} {v} depth {RUN_DEPTH.get(n, DEPTH)}" for n in names})
+    runs_header = {f"# run {n} {v} depth {RUN_DEPTH.get(n, DEPTH)}" for n in names}
+    ids = {q["query_id"] for q in qs}
+    for path in run_files:
+        tag, version, ranked = read_run(Path(path))
+        if unknown := sorted(set(ranked) - ids):
+            raise SystemExit(f"{Path(path).name}: queries not in {split}: {', '.join(unknown[:5])}")
+        if missing := sorted({s for r in ranked.values() for s in r} - set(index.sections)):
+            raise SystemExit(f"{Path(path).name}: sections not in {v}: {', '.join(missing[:5])}")
+        names.add(tag)
+        runs_header.add(f"# run {tag} {version} depth {DEPTH}")
+        for qid, ranking in ranked.items():
+            for r, sid in enumerate(ranking, 1):
+                rows.setdefault((qid, sid), set()).add(f"{tag}@{r}")
+    header = sorted(set(header) | runs_header)
     order = sorted(rows, key=lambda k: (k[0], hashlib.sha1(k[1].encode()).hexdigest()))  # not in system rank order
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(header + ["query_id\tsection_id\truns"]

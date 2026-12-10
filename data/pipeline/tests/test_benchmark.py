@@ -70,3 +70,26 @@ def test_pool_judge_qrels(bench, capsys):
     benchmark.qrels("dev", root)
     assert f"{first[0]} 0 {first[1]} 2\n" in (root / "qrels" / "dev.qrels").read_text()
     assert "disagreements wait" not in capsys.readouterr().out
+
+
+def test_variants_keep_slots_and_qrels(bench):
+    root, _ = bench
+    assert benchmark.nodiac("Điều hoà Daikin báo lỗi U4") == "Dieu hoa Daikin bao loi U4"
+    benchmark.variants("dev", root)
+    (nd,) = benchmark.queries("dev", root, "nodiac")  # only the query typed with diacritics gets one
+    assert (nd["query_id"], nd["text"], nd["variant"]) == ("q-dev-001", "may giat samsung bao 4C", "nodiac")
+    assert nd["error_code_id"] == "samsung:washer:4C"
+
+
+def test_pool_adds_run_files(bench):
+    root, path = bench
+    sid = next(iter(Index(path).sections))
+    run = root / "cand-x-kb-2026-01-01-abcdef.run"
+    run.write_text(f"q-dev-002 Q0 {sid} 1 3.5 cand-x\n")
+    text = benchmark.pool("dev", path, root, encode, run_files=(run,)).read_text()
+    assert "# run cand-x kb-2026-01-01-abcdef depth 10" in text
+    assert any(line.startswith(f"q-dev-002\t{sid}\t") and "cand-x@1" in line for line in text.splitlines())
+    bad = root / "y-kb-2026-01-01-abcdef.run"
+    bad.write_text(f"q-dev-999 Q0 {sid} 1 1.0 y\n")
+    with pytest.raises(SystemExit, match="not in dev"):
+        benchmark.pool("dev", path, root, encode, run_files=(bad,))
