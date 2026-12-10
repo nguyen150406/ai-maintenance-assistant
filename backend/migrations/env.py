@@ -16,6 +16,9 @@ if config.config_file_name and config.attributes.get("configure_logger", True):
 
 url = config.attributes.get("url") or get_settings().database_url
 with make_engine(url).connect() as connection:
+    # Only the default schema is managed here. The `kb` schema belongs to the data pipeline
+    # (data/pipeline/kb_schema.sql); include_schemas stays off so autogenerate never drops it.
+    # Turning it on needs an include_name filter that skips "kb" (database-erd.md §4).
     context.configure(connection=connection, target_metadata=Base.metadata, render_as_batch=True)
     with context.begin_transaction():
         context.run_migrations()
