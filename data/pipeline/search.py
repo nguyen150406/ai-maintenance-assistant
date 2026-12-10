@@ -9,7 +9,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .build import tokenize
+from .analyze import analyzer
+from .build import analyzer_spec
 from .common import INDEXES, read_jsonl
 
 
@@ -38,6 +39,7 @@ class Index:
         self.sections = {s["section_id"]: s for s in read_jsonl(path / "sections.jsonl")}
         self.sources = {s["source_id"]: s for s in read_jsonl(path / "sources.jsonl")}
         self.bm25 = bm25s.BM25.load(str(path / "bm25"))
+        self.analyze = analyzer(analyzer_spec(self.manifest))  # the analyzer the index was built with
         emb = path / "embeddings.npy"
         self.vectors = np.load(emb) if emb.exists() else None
         self._model = None
@@ -53,7 +55,7 @@ class Index:
     def search(self, query: str, mode: str = "bm25", k: int = 5, category=None, brand=None, model=None,
                query_vector: np.ndarray | None = None) -> list[dict]:
         if mode == "bm25":
-            scores = self.bm25.get_scores(tokenize(query))
+            scores = self.bm25.get_scores(self.analyze(query))
         elif mode == "dense":
             if self.vectors is None:
                 raise SystemExit(f"{self.path.name} has no embeddings (dense disabled in its config)")
