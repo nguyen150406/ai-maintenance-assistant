@@ -72,12 +72,12 @@ Three strategies share one interface (`pipeline/chunk.py`); `configs/kb.yaml` pi
 ```bash
 uv sync --extra dense --extra db                 # sentence-transformers, psycopg, pgvector
 uv run python -m pipeline build                  # -> indexes/kb-<date>-<hash6>/ (about 1 min on CPU)
-uv run python -m pipeline search "máy giặt không vắt" --category washer [--brand samsung] [--mode dense]
+uv run python -m pipeline search "máy giặt không vắt" --category washer [--brand samsung] [--mode bm25|tfidf|dense]
 DATABASE_URL=postgresql://ama:ama@localhost:5432/ama uv run python -m pipeline load-db
 ```
 
 - `build` writes an immutable index version (data-knowledge-base.md B2): chunks, sections, sources, cards, vocabularies, the `bm25s` index and the embeddings, plus a manifest with the config, input checksums and the embedding model revision. The same inputs give the same version name and identical files; an existing version is never overwritten.
-- `search` reads the files, applies the model filter rule (B5) and returns sections (best chunk per section) with title, URL, source type and trust level. It is a check of the KB, not the retrieval module.
+- `search` reads the files, applies the filters (B5) and returns sections (best chunk per section) with title, URL, source type and trust level. It is the KB-side baseline (see AMA-42 below), not the retrieval module.
 - `load-db` creates the `kb` schema (`pipeline/kb_schema.sql`) and replaces that version's rows in one transaction.
 
 Build on 2026-12-10 (`kb-2026-12-10-329bde`): 99 sources, 883 sections, 1,162 chunks (`table_rows`), BM25 vocabulary 4,757 tokens, 1,162 vectors from `intfloat/multilingual-e5-small` (384 d, placeholder until AMA-37).
@@ -95,6 +95,19 @@ Build on 2026-12-10 (`kb-2026-12-10-329bde`): 99 sources, 883 sections, 1,162 ch
 | `+stop` | drop Vietnamese and English function words ("và", "của", "the"…); "không" is kept |
 
 The default stays `v1` until the analyzers are compared on the dev queries (AMA-62); the choice and its numbers go into an ADR.
+
+## Lexical baselines and filters (AMA-42)
+
+```bash
+uv run python -m pipeline search "may giat bao loi UE" --mode bm25 --analyzer syllable+fold --k1 1.2 --b 0.6
+uv run python -m pipeline search "washer won't drain" --mode tfidf --error-code samsung:washer:4C
+uv run python -m pipeline search "không vắt" --model samsung:ww90t554daw --source-types official_support_article
+```
+
+- `pipeline/lexical.py`: `BM25` (bm25s, `k1`/`b`) and `TfIdf` (scikit-learn cosine, sublinear tf) over any analyzer. `search` builds them in memory from the version's chunks (under a second), so analyzers and parameters vary without a new build; with the version's own settings the scores equal the stored `bm25/` index (tested).
+- Filters are the retrieval contract's: `category_id`, `brand_id`, `model_id`, `error_code_id`, `source_types`. B5: a source with no brand or model list matches every brand or model; an error code implies its brand and category.
+- Results are sections (MaxP over chunks) with the contract's fields: `section_id`, `document_id`, `rank`, `score`, `stage_scores`, `title`, `heading_path`, `page`, `url`, `source_type`, `trust_level`, `text`.
+- The backend retrieval module can import these or take them over; they live here so the build and the experiments share one analyzer.
 
 ## Validating the KB (AMA-40)
 
