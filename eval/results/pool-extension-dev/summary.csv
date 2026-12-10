@@ -1,0 +1,15 @@
+tag,split,variant,index,ndcg@10,recall@10,strict_recall@10,mrr@10,p@5,judged@10,recall@20,recall@50,recall@100,map@100,n,latency_p50_ms,latency_p95_ms,latency_mode,config_hash,commit
+bm25-syllable-fold,dev,,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,0.1,0.2,cached,e7ffef742084,6494465ee80b
+bm25-v1,dev,,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,0.1,0.2,cached,0085284406b4,6494465ee80b
+dense-bge-m3,dev,,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,25.9,28.3,cached,e97b44c8ff9b,6494465ee80b
+dense-e5-large-instruct,dev,,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,25.5,59.5,cached,7ad601c86ce1,6494465ee80b
+dense-e5-small,dev,,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,6.6,9.7,cached,f32e607de2a0,6494465ee80b
+dense-qwen3-0.6b,dev,,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,35.9,45.3,cached,0d6a79385d28,6494465ee80b
+hybrid-bge-m3-rerank20-qwen3,dev,,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,26.3,30.0,cached,43721e370f44,6494465ee80b
+hybrid-bge-m3-rerank20-vi,dev,,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,28.0,32.7,cached,3728f5edc1a6,6494465ee80b
+hybrid-bge-m3-rerank20,dev,,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,28.6,37.7,cached,66aa9f2d8463,6494465ee80b
+hybrid-bge-m3-rerank50,dev,,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,28.2,35.3,cached,60833b3fe662,6494465ee80b
+hybrid-bge-m3,dev,,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,26.7,28.6,cached,52c264b21f6d,6494465ee80b
+hybrid-bge-m3.nodiac,dev,nodiac,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,26.4,53.3,cached,52c264b21f6d,6494465ee80b
+hybrid-bge-m3.xl,dev,xl,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,26.7,123.7,cached,52c264b21f6d,6494465ee80b
+hybrid-e5-small,dev,,kb-2026-12-10-53593f,,,,,,0.0,,,,,0,7.0,9.0,cached,cdcc329cf8f0,6494465ee80b
