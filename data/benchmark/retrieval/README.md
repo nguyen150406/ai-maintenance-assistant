@@ -62,5 +62,5 @@ uv run python -m pipeline qrels --split dev                       # qrels + Cohe
 
 ## Status
 
-- Dev: 50 queries approved by M1 and pooled with the candidate systems (3,003 pairs); not yet judged. `xl` variants are LLM drafts awaiting review; rewording one only adds pairs.
+- Dev: 50 queries approved by M1 and pooled with the candidate systems (3,003 pairs). Pre-labelled by Claude (329 grade 2, 351 grade 1, 2,323 grade 0; decisions and hard cases in `judgments/dev.claude.hard-cases.md`); not yet reviewed, so no qrels yet. `xl` variants are LLM drafts awaiting review; rewording one only adds pairs.
 - Test: not written. When frozen, its SHA-256 is recorded here and any change needs a new file version.
