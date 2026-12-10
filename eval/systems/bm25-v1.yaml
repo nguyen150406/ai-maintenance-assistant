@@ -1,0 +1,4 @@
+# Baseline of RQ1: BM25 with the v1 analyzer (NFC, lower-case, \w+ syllables), default k1/b.
+name: bm25-v1
+retrievers:
+  - {mode: bm25, analyzer: v1}

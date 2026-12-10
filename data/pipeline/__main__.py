@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 
 def main() -> int:
@@ -50,6 +51,23 @@ def main() -> int:
     j.add_argument("--version", help="index version to read section text from (default: latest build)")
     r = sub.add_parser("qrels", help="merge judgments into TREC qrels, report kappa (AMA-62)")
     r.add_argument("--split", default="dev", choices=["dev", "test"])
+    ev = sub.add_parser("eval", help="run systems (eval/systems/*.yaml) on a split, write runs and metrics (AMA-30)")
+    ev.add_argument("--system", nargs="+", required=True, help="system YAML files")
+    ev.add_argument("--split", default="dev", choices=["dev", "test"])
+    ev.add_argument("--variant", choices=["nodiac", "xl"], help="score a query variant (same qrels)")
+    ev.add_argument("--experiment", default="scratch", help="folder under eval/results/")
+    ev.add_argument("--version", help="index version (default: latest build)")
+    ev.add_argument("--device", default="auto", help="auto, cpu, mps or cuda")
+    ev.add_argument("--latency", action="store_true", help="warm up and time queries with the reranker cache off")
+    ev.add_argument("--final", action="store_true", help="required for the single test run")
+    cp = sub.add_parser("compare", help="significance of systems against a baseline (AMA-30)")
+    cp.add_argument("--experiment", required=True)
+    cp.add_argument("--baseline", required=True, help="system name of the baseline")
+    cp.add_argument("--systems", nargs="*", help="system names (default: all others in the experiment)")
+    cp.add_argument("--metric", default="ndcg@10")
+    cp.add_argument("--split", default="dev", choices=["dev", "test"])
+    cp.add_argument("--variant", choices=["nodiac", "xl"])
+    cp.add_argument("--by", choices=["query_type", "language", "category"], help="also show deltas per stratum")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -84,6 +102,15 @@ def main() -> int:
             return benchmark.judge(args.split, args.annotator, args.queries, args.adjudicate, index,
                                    review=args.review)
         return benchmark.qrels(args.split)
+    if args.cmd == "eval":
+        from . import evaluate
+        records = evaluate.evaluate([Path(p) for p in args.system], args.split, args.variant, args.experiment,
+                                    args.version, device_name=args.device, latency=args.latency, final=args.final)
+        return 0 if records else 1
+    if args.cmd == "compare":
+        from . import evaluate
+        evaluate.compare(args.experiment, args.baseline, args.systems, args.metric, args.split, args.variant, args.by)
+        return 0
     if args.cmd == "validate":
         from . import validate_kb
         return validate_kb.run(args.version)

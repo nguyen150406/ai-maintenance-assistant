@@ -1,0 +1,4 @@
+# Current dense placeholder; the baseline of the embedder comparison (R3).
+name: dense-e5-small
+retrievers:
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}

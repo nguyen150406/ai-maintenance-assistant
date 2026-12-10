@@ -17,7 +17,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dense = ["sentence-transformers>=3"]
+dense = [
+    "sentence-transformers>=3",
+    "sentencepiece>=0.2.3",
+]
 db = ["psycopg[binary]>=3.2", "pgvector>=0.3"]
 
 [dependency-groups]

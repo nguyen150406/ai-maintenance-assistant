@@ -1,0 +1,4 @@
+# R3 candidate: Qwen3-Embedding-0.6B (Apache-2.0, 32k tokens); queries need the instruction (pipeline/models.py).
+name: dense-qwen3-0.6b
+retrievers:
+  - {mode: dense, model: Qwen/Qwen3-Embedding-0.6B, revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3, max_seq_length: 1024}
