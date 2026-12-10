@@ -1,0 +1,650 @@
+{
+  "card_id": "card:air_conditioner:not-cooling",
+  "version": 1,
+  "status": "draft",
+  "category_id": "air_conditioner",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "air_conditioner.not_cooling"
+    ]
+  },
+  "title": {
+    "vi": "Máy lạnh chạy nhưng không lạnh hoặc lạnh yếu",
+    "en": "Air conditioner runs but does not cool or cools weakly"
+  },
+  "summary": {
+    "vi": "Kiểm tra chế độ trên remote, lưới lọc và cách dùng trước; thiếu gas, dàn nóng, máy nén, bo mạch và lắp đặt là việc của kỹ thuật viên.",
+    "en": "Check remote mode, filter and usage first; refrigerant, outdoor unit, compressor, board and installation faults need a technician."
+  },
+  "causes": [
+    {
+      "cause_id": "wrong_mode",
+      "section_id": "card:air_conditioner:not-cooling#s0001",
+      "title": {
+        "vi": "Bật sai chế độ hoặc đang bật chế độ tiết kiệm/êm",
+        "en": "Wrong mode selected, or ECONO/QUIET limiting output"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Màn hình remote không ở chế độ Cool mà đang ở quạt, sưởi hoặc khử ẩm; hoặc đang bật ECONO/QUIET",
+        "en": "Remote shows Fan, Heat or Dry instead of Cool, or ECONO/QUIET is on"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Bấm nút MODE trên remote đến khi màn hình hiện COOL (hình bông tuyết), rồi chờ vài phút để máy nén chạy.",
+            "en": "Press MODE until the display shows COOL (snowflake), then wait a few minutes for the compressor to start."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-panasonic-ac-not-cooling",
+              "section_id": "src:fptshop-panasonic-ac-not-cooling#s0007"
+            },
+            {
+              "document_id": "src:dmc-panasonic-ac-not-cooling",
+              "section_id": "src:dmc-panasonic-ac-not-cooling#s0005"
+            },
+            {
+              "document_id": "src:panasonic-vn-ac-not-cooling",
+              "section_id": "src:panasonic-vn-ac-not-cooling#s0007"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu đang bật ECONO hoặc QUIET (giảm ồn dàn nóng), hãy tắt đi vì các chế độ này giới hạn công suất nên máy làm lạnh chậm hơn.",
+            "en": "If ECONO or QUIET is on, turn it off: these modes limit output, so cooling is slower."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:daikin-vn-remote-ftkf-ftkb",
+              "section_id": "src:daikin-vn-remote-ftkf-ftkb#s0004"
+            },
+            {
+              "document_id": "src:daikin-vn-remote-ftkf-ftkb",
+              "section_id": "src:daikin-vn-remote-ftkf-ftkb#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cooling",
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0002"
+        },
+        {
+          "document_id": "src:fptshop-lg-ac-not-cooling",
+          "section_id": "src:fptshop-lg-ac-not-cooling#s0002"
+        },
+        {
+          "document_id": "src:dmc-panasonic-ac-not-cooling",
+          "section_id": "src:dmc-panasonic-ac-not-cooling#s0001"
+        },
+        {
+          "document_id": "src:daikin-vn-remote-ftkf-ftkb",
+          "section_id": "src:daikin-vn-remote-ftkf-ftkb#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "dirty_filter",
+      "section_id": "card:air_conditioner:not-cooling#s0002",
+      "title": {
+        "vi": "Lưới lọc, dàn lạnh và dàn nóng bám bụi do lâu không vệ sinh",
+        "en": "Dirty filter and coils from lack of cleaning"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Gió thổi ra yếu hơn trước, lưới lọc bám bụi dày, có khi dàn lạnh đóng tuyết",
+        "en": "Weaker airflow than before, thick dust on the filter, sometimes frost on the indoor coil"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tắt máy bằng remote và ngắt aptomat (hoặc rút điện) trước khi mở mặt nạ dàn lạnh.",
+            "en": "Switch off with the remote and cut the breaker before opening the indoor unit's front panel."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "electrical"
+          ],
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:fptshop-lg-ac-water-leak",
+              "section_id": "src:fptshop-lg-ac-water-leak#s0009"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tháo lưới lọc ra vệ sinh sạch bụi, để thật khô rồi lắp lại.",
+            "en": "Take out the filter, clean off the dust, let it dry fully and refit it."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmc-panasonic-ac-not-cooling",
+              "section_id": "src:dmc-panasonic-ac-not-cooling#s0006"
+            },
+            {
+              "document_id": "src:fptshop-panasonic-ac-not-cooling",
+              "section_id": "src:fptshop-panasonic-ac-not-cooling#s0008"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Vệ sinh lưới lọc định kỳ khoảng 2–4 tuần một lần tùy mức sử dụng.",
+            "en": "Clean the filter every 2–4 weeks depending on use."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:daikin-vn-remote-ftkf-ftkb",
+              "section_id": "src:daikin-vn-remote-ftkf-ftkb#s0005"
+            }
+          ]
+        },
+        {
+          "order": 4,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Vệ sinh, bảo dưỡng toàn bộ dàn lạnh và dàn nóng khoảng 3–4 tháng một lần.",
+            "en": "Full cleaning and service of indoor and outdoor units every 3–4 months."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "water_electricity",
+            "hazardous_disassembly"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ac-not-cooling",
+              "section_id": "src:panasonic-vn-ac-not-cooling#s0007"
+            },
+            {
+              "document_id": "src:panasonic-vn-ac-not-cold-enough",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0014"
+            },
+            {
+              "document_id": "src:fptshop-lg-ac-not-cooling",
+              "section_id": "src:fptshop-lg-ac-not-cooling#s0007"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cooling",
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0003"
+        },
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0004"
+        },
+        {
+          "document_id": "src:fptshop-lg-ac-not-cooling",
+          "section_id": "src:fptshop-lg-ac-not-cooling#s0006"
+        },
+        {
+          "document_id": "src:dmc-panasonic-ac-not-cooling",
+          "section_id": "src:dmc-panasonic-ac-not-cooling#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "low_refrigerant",
+      "section_id": "card:air_conditioner:not-cooling#s0003",
+      "title": {
+        "vi": "Thiếu gas hoặc rò rỉ gas lạnh",
+        "en": "Low refrigerant or refrigerant leak"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Đã chọn Cool và vệ sinh lưới lọc mà vẫn không lạnh; van ống nhỏ ở dàn lạnh bám tuyết; máy tự tắt sau 10–15 phút và báo lỗi; dàn nóng kêu ồn",
+        "en": "Still not cooling after Cool mode and filter cleaning; frost on the small pipe valve at the indoor unit; unit stops after 10–15 min with an error; noisy outdoor unit"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Tìm và xử lý điểm rò rỉ trên đường ống gas, kiểm tra áp suất và nạp bổ sung gas.",
+            "en": "Find and fix the leak, check pressure and recharge refrigerant."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "refrigerant",
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ac-not-cold-enough",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0005"
+            },
+            {
+              "document_id": "src:fptshop-panasonic-ac-not-cooling",
+              "section_id": "src:fptshop-panasonic-ac-not-cooling#s0009"
+            },
+            {
+              "document_id": "src:dmc-panasonic-ac-not-cooling",
+              "section_id": "src:dmc-panasonic-ac-not-cooling#s0007"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cooling",
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0004"
+        },
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0003"
+        },
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0005"
+        },
+        {
+          "document_id": "src:fptshop-lg-ac-not-cooling",
+          "section_id": "src:fptshop-lg-ac-not-cooling#s0008"
+        },
+        {
+          "document_id": "src:fptshop-lg-ac-not-cooling",
+          "section_id": "src:fptshop-lg-ac-not-cooling#s0009"
+        },
+        {
+          "document_id": "src:fptshop-panasonic-ac-not-cooling",
+          "section_id": "src:fptshop-panasonic-ac-not-cooling#s0005"
+        },
+        {
+          "document_id": "src:dmc-panasonic-ac-not-cooling",
+          "section_id": "src:dmc-panasonic-ac-not-cooling#s0003"
+        }
+      ]
+    },
+    {
+      "cause_id": "heat_load",
+      "section_id": "card:air_conditioner:not-cooling#s0004",
+      "title": {
+        "vi": "Công suất máy nhỏ so với phòng hoặc cài nhiệt độ quá thấp khiến máy chạy quá tải",
+        "en": "Undersized unit or very low set temperature overloading the unit"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Máy chạy liên tục mà phòng không đạt nhiệt độ; phòng rộng so với công suất máy; thường cài dưới 20°C; cửa phòng hay mở",
+        "en": "Runs non-stop without reaching the set temperature; room large for the unit's capacity; set below 20°C; doors often open"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đặt nhiệt độ khoảng 25–28°C, không thấp hơn nhiệt độ ngoài trời quá 3–4°C, tránh để dưới 20°C trong thời gian dài.",
+            "en": "Set about 25–28°C, no more than 3–4°C below outdoors; avoid long periods below 20°C."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ac-not-cold-enough",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0013"
+            },
+            {
+              "document_id": "src:daikin-vn-remote-ftkf-ftkb",
+              "section_id": "src:daikin-vn-remote-ftkf-ftkb#s0002"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đóng kín cửa và các khe hở để giảm thất thoát hơi lạnh.",
+            "en": "Close doors and gaps to keep cold air in."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ac-not-cold-enough",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0014"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu phòng quá rộng so với công suất máy (ví dụ máy 1 HP hợp phòng dưới 15 m²), cân nhắc đổi sang máy công suất phù hợp.",
+            "en": "If the room is too large for the unit (e.g. 1 HP suits rooms under 15 m²), consider a correctly sized unit."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-lg-ac-not-cooling",
+              "section_id": "src:fptshop-lg-ac-not-cooling#s0005"
+            },
+            {
+              "document_id": "src:panasonic-vn-ac-not-cold-enough",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0011"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0011"
+        },
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0013"
+        },
+        {
+          "document_id": "src:fptshop-lg-ac-not-cooling",
+          "section_id": "src:fptshop-lg-ac-not-cooling#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "outdoor_unit_weak",
+      "section_id": "card:air_conditioner:not-cooling#s0005",
+      "title": {
+        "vi": "Dàn nóng không chạy hoặc chạy yếu (quạt, tụ dàn nóng hỏng, quá tải)",
+        "en": "Outdoor unit not running or underperforming (fan, capacitor, overload)"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Dàn lạnh vẫn thổi gió nhưng dàn nóng không chạy hoặc quạt dàn nóng không quay",
+        "en": "Indoor unit blows air but the outdoor unit or its fan is not running"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra quạt, tụ và nguồn cấp của dàn nóng; sửa hoặc thay linh kiện hỏng.",
+            "en": "Check outdoor fan, capacitor and supply; repair or replace faulty parts."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "moving_parts"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ac-not-cooling",
+              "section_id": "src:panasonic-vn-ac-not-cooling#s0005"
+            },
+            {
+              "document_id": "src:panasonic-vn-ac-not-cold-enough",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0007"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cooling",
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0005"
+        },
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0007"
+        }
+      ]
+    },
+    {
+      "cause_id": "unstable_power",
+      "section_id": "card:air_conditioner:not-cooling#s0006",
+      "title": {
+        "vi": "Nguồn điện yếu, chập chờn hoặc quá tải",
+        "en": "Weak, unstable or overloaded power supply"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Máy lạnh dùng chung ổ điện với nhiều thiết bị khác; điện lúc mạnh lúc yếu vào giờ cao điểm",
+        "en": "AC shares a socket with other appliances; supply fluctuates at peak times"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Không cắm máy lạnh chung ổ điện hoặc ổ chia với các thiết bị công suất lớn khác.",
+            "en": "Do not share the AC's socket or power strip with other high-power appliances."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-lg-ac-not-cooling",
+              "section_id": "src:fptshop-lg-ac-not-cooling#s0010"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra đường điện cấp cho máy lạnh và lắp ổn áp phù hợp nếu điện không ổn định.",
+            "en": "Check the AC supply circuit and fit a suitable voltage stabiliser if needed."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:fptshop-lg-ac-not-cooling",
+              "section_id": "src:fptshop-lg-ac-not-cooling#s0011"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-lg-ac-not-cooling",
+          "section_id": "src:fptshop-lg-ac-not-cooling#s0010"
+        },
+        {
+          "document_id": "src:fptshop-lg-ac-not-cooling",
+          "section_id": "src:fptshop-lg-ac-not-cooling#s0011"
+        },
+        {
+          "document_id": "src:panasonic-vn-ac-not-cooling",
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "compressor_or_board",
+      "section_id": "card:air_conditioner:not-cooling#s0007",
+      "title": {
+        "vi": "Máy nén (block), bo mạch hoặc tủ điện bị hỏng",
+        "en": "Faulty compressor, control board or electrical box"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Dàn lạnh vẫn chạy quạt bình thường nhưng hoàn toàn không ra hơi lạnh",
+        "en": "Indoor fan runs normally but no cooling at all"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra, sửa hoặc thay máy nén, bo mạch, tủ điện.",
+            "en": "Diagnose and repair or replace compressor, board or electrical box."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly",
+            "refrigerant"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:fptshop-panasonic-ac-not-cooling",
+              "section_id": "src:fptshop-panasonic-ac-not-cooling#s0010"
+            },
+            {
+              "document_id": "src:dmc-panasonic-ac-not-cooling",
+              "section_id": "src:dmc-panasonic-ac-not-cooling#s0008"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0008"
+        },
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0009"
+        },
+        {
+          "document_id": "src:fptshop-panasonic-ac-not-cooling",
+          "section_id": "src:fptshop-panasonic-ac-not-cooling#s0006"
+        },
+        {
+          "document_id": "src:dmc-panasonic-ac-not-cooling",
+          "section_id": "src:dmc-panasonic-ac-not-cooling#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "blocked_refrigerant_pipe",
+      "section_id": "card:air_conditioner:not-cooling#s0008",
+      "title": {
+        "vi": "Đường ống dẫn gas bị nghẹt",
+        "en": "Blocked refrigerant pipe"
+      },
+      "likelihood": "rare",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra đường ống gas và xử lý chỗ nghẹt.",
+            "en": "Inspect the refrigerant line and clear the blockage."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "refrigerant"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ac-not-cold-enough",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0006",
+              "note": "Source says the user may remove the blockage; refrigerant circuit work is technician-only under the safety policy."
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0006"
+        }
+      ]
+    },
+    {
+      "cause_id": "poor_installation",
+      "section_id": "card:air_conditioner:not-cooling#s0009",
+      "title": {
+        "vi": "Dàn lạnh lắp sai vị trí hoặc ống nối quá dài",
+        "en": "Indoor unit badly placed or connecting pipe too long"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Dàn lạnh đặt ở góc tường nóng, bị che chắn hoặc ống nối giữa hai dàn rất dài",
+        "en": "Indoor unit on a hot wall, obstructed, or very long pipe run between units"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Di dời dàn lạnh đến vị trí thông thoáng hoặc rút ngắn đường ống nối.",
+            "en": "Relocate the indoor unit or shorten the pipe run."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "refrigerant",
+            "hazardous_disassembly"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ac-not-cold-enough",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0010"
+        },
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0007"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói hoặc tia lửa ở dàn lạnh, dàn nóng hoặc ổ điện",
+        "en": "Burning smell, smoke or sparks at either unit or the socket"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Aptomat hoặc cầu dao nhảy nhiều lần khi bật máy",
+        "en": "Breaker trips repeatedly when the AC starts"
+      },
+      "hazard": "electrical"
+    },
+    {
+      "condition": {
+        "vi": "Nghe tiếng xì ở ống đồng hoặc ống đồng đóng tuyết dày (nghi rò gas)",
+        "en": "Hissing at the copper pipes or heavy frost (suspected leak)"
+      },
+      "hazard": "refrigerant"
+    },
+    {
+      "condition": {
+        "vi": "Nước nhỏ xuống gần ổ điện hoặc dây điện",
+        "en": "Water dripping near sockets or wiring"
+      },
+      "hazard": "water_electricity"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

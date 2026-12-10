@@ -1,0 +1,708 @@
+{
+  "card_id": "card:refrigerator:not-cooling",
+  "version": 1,
+  "status": "draft",
+  "category_id": "refrigerator",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "refrigerator.not_cooling"
+    ]
+  },
+  "title": {
+    "vi": "Tủ lạnh không lạnh hoặc lạnh yếu",
+    "en": "Refrigerator not cooling or cooling weakly"
+  },
+  "summary": {
+    "vi": "Kiểm tra cài đặt nhiệt độ, cách xếp thực phẩm, cửa tủ, vị trí đặt, chế độ trưng bày và nguồn điện trước; gas, block, quạt và bo mạch do kỹ thuật viên xử lý."
+  },
+  "causes": [
+    {
+      "cause_id": "wrong_temperature_setting",
+      "section_id": "card:refrigerator:not-cooling#s0001",
+      "title": {
+        "vi": "Nhiệt độ cài đặt chưa phù hợp",
+        "en": "Temperature set too warm"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Núm chỉnh hoặc màn hình đang ở mức ít lạnh, hoặc nhiệt kế đặt trong ngăn mát chỉ trên 4–5°C"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Xem lại núm hoặc màn hình nhiệt độ: ngăn mát nên khoảng 3°C (trong khoảng 1–7°C), ngăn đá khoảng -18 đến -19°C. Với tủ dùng núm số, tăng mức lạnh khi trời nóng hoặc khi tủ chứa nhiều đồ."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-ideal-temp",
+              "section_id": "src:samsung-vn-ref-ideal-temp#s0002"
+            },
+            {
+              "document_id": "src:panasonic-vn-ref-not-cooling",
+              "section_id": "src:panasonic-vn-ref-not-cooling#s0009"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đặt nhiệt kế trong ngăn mát và theo dõi khoảng 24 giờ sau khi chỉnh."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-not-cooling",
+              "section_id": "src:ifixit-ref-not-cooling#s0006"
+            },
+            {
+              "document_id": "src:ifixit-ref-compressor-running-not-cooling",
+              "section_id": "src:ifixit-ref-compressor-running-not-cooling#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0009"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-ideal-temp",
+          "section_id": "src:samsung-vn-ref-ideal-temp#s0001"
+        },
+        {
+          "document_id": "src:ifixit-ref-not-cooling",
+          "section_id": "src:ifixit-ref-not-cooling#s0006"
+        }
+      ]
+    },
+    {
+      "cause_id": "overloaded_or_blocked_vents",
+      "section_id": "card:refrigerator:not-cooling#s0002",
+      "title": {
+        "vi": "Thực phẩm quá nhiều hoặc che khe gió lạnh",
+        "en": "Overloaded fridge or blocked air vents"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Tủ chất đầy, đồ ăn đặt sát vách sau hoặc chắn trước các lỗ thổi gió; chỗ lạnh chỗ không"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Bỏ bớt đồ hỏng hoặc không dùng, xếp thực phẩm thưa ra, chừa khoảng 2–3 cm giữa đồ ăn và vách tủ, không để đồ chắn trước lỗ thổi gió."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ref-not-cooling",
+              "section_id": "src:panasonic-vn-ref-not-cooling#s0003"
+            },
+            {
+              "document_id": "src:ifixit-ref-not-cooling",
+              "section_id": "src:ifixit-ref-not-cooling#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0003"
+        },
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0005"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-cooler-not-cold",
+          "section_id": "src:samsung-vn-ref-cooler-not-cold#s0001"
+        },
+        {
+          "document_id": "src:ifixit-ref-not-cooling",
+          "section_id": "src:ifixit-ref-not-cooling#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "door_not_sealed",
+      "section_id": "card:refrigerator:not-cooling#s0003",
+      "title": {
+        "vi": "Cửa đóng không kín hoặc gioăng cửa hở",
+        "en": "Door not closing or worn door seal"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Cửa không khép hẳn, gioăng cao su cong, rách hoặc bẩn; kẹp tờ giấy giữa cửa và thân tủ rút ra rất dễ"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Dọn đồ vướng cửa, đóng cửa chắc tay và hạn chế mở cửa lâu hoặc nhiều lần."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0002"
+            },
+            {
+              "document_id": "src:panasonic-vn-ref-not-cooling",
+              "section_id": "src:panasonic-vn-ref-not-cooling#s0014"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kẹp một tờ giấy giữa cửa và thân tủ rồi đóng cửa; chỗ nào kéo tờ giấy lên xuống dễ dàng là gioăng ở đó đã hở. Lau sạch gioăng bằng khăn ẩm."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ref-not-cooling",
+              "section_id": "src:panasonic-vn-ref-not-cooling#s0006"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Thay gioăng (ron) cửa nếu gioăng đã rách, cứng hoặc hở."
+          },
+          "safety_level": "technician_only",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-frost-leak",
+              "section_id": "src:samsung-vn-ref-frost-leak#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0006"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-frost-leak",
+          "section_id": "src:samsung-vn-ref-frost-leak#s0002"
+        },
+        {
+          "document_id": "src:ifixit-ref-not-cooling",
+          "section_id": "src:ifixit-ref-not-cooling#s0007"
+        }
+      ]
+    },
+    {
+      "cause_id": "poor_location",
+      "section_id": "card:refrigerator:not-cooling#s0004",
+      "title": {
+        "vi": "Vị trí đặt tủ nóng hoặc bí, thiếu chỗ tản nhiệt",
+        "en": "Hot or cramped location"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Tủ đặt sát tường, gần bếp hoặc lò nướng, bị nắng chiếu trực tiếp, hoặc nóc tủ bị che kín"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Dời tủ để mặt sau và hai bên cách tường ít nhất 10 cm, phía trên chừa khoảng 5 cm; tránh nắng chiếu trực tiếp và nguồn nhiệt như bếp, lò nướng."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-not-working",
+              "section_id": "src:samsung-vn-ref-not-working#s0002"
+            },
+            {
+              "document_id": "src:samsung-vn-ref-cooler-not-cold",
+              "section_id": "src:samsung-vn-ref-cooler-not-cold#s0001"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-not-working",
+          "section_id": "src:samsung-vn-ref-not-working#s0002"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-cooler-not-cold",
+          "section_id": "src:samsung-vn-ref-cooler-not-cold#s0001"
+        },
+        {
+          "document_id": "src:ifixit-ref-not-cooling",
+          "section_id": "src:ifixit-ref-not-cooling#s0004"
+        },
+        {
+          "document_id": "src:dmx-panasonic-ref-15-faults",
+          "section_id": "src:dmx-panasonic-ref-15-faults#s0013"
+        }
+      ]
+    },
+    {
+      "cause_id": "demo_mode_on",
+      "section_id": "card:refrigerator:not-cooling#s0005",
+      "title": {
+        "vi": "Tủ đang ở chế độ trưng bày (Demo), chức năng làm lạnh bị tắt",
+        "en": "Demo/showroom mode is on, cooling disabled"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Đèn và màn hình vẫn sáng nhưng tủ không làm lạnh; màn hình Samsung hiện \"O FF\" hoặc \"OF OF\", tủ LG hiện \"Er OFF\""
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tủ Samsung thường: nhấn giữ cùng lúc Nút 1 và Nút 2 trên bảng điều khiển đến khi có tiếng chuông; nếu chưa tắt được, giữ cùng lúc Nút 1, 2 và 4. Kiểu Family Hub: mở Trình quản lý tủ lạnh > Cài đặt tủ lạnh và tắt mục \"Tắt chế độ làm mát\"."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-demo-mode",
+              "section_id": "src:samsung-vn-ref-demo-mode#s0002"
+            },
+            {
+              "document_id": "src:samsung-vn-ref-demo-mode",
+              "section_id": "src:samsung-vn-ref-demo-mode#s0003"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tủ LG: nhấn giữ cùng lúc nút Refrigerator và Ice Plus khoảng 5 giây, khi có tiếng bíp thì cài lại nhiệt độ mong muốn."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-lg-ref-repair",
+              "section_id": "src:fptshop-lg-ref-repair#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-demo-mode",
+          "section_id": "src:samsung-vn-ref-demo-mode#s0001"
+        },
+        {
+          "document_id": "src:fptshop-lg-ref-repair",
+          "section_id": "src:fptshop-lg-ref-repair#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "unstable_power",
+      "section_id": "card:refrigerator:not-cooling#s0006",
+      "title": {
+        "vi": "Nguồn điện chập chờn hoặc phích cắm lỏng",
+        "en": "Unstable power or loose plug"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Đèn trong tủ lúc sáng lúc tắt, phích cắm lỏng trong ổ, nhà hay dùng nhiều thiết bị công suất lớn cùng lúc"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Mở cửa xem đèn trong tủ có sáng không, cắm lại phích cắm cho chặt vào ổ."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-cooler-not-cold",
+              "section_id": "src:samsung-vn-ref-cooler-not-cold#s0001"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Không cắm tủ chung ổ với nhiều thiết bị công suất lớn; nếu điện khu vực hay dao động, cân nhắc dùng ổn áp cho tủ."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ref-not-cooling",
+              "section_id": "src:panasonic-vn-ref-not-cooling#s0010"
+            },
+            {
+              "document_id": "src:panasonic-vn-ref-common-problems",
+              "section_id": "src:panasonic-vn-ref-common-problems#s0001"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Thay ổ cắm bị lỏng, cháy sém; kiểm tra dây điện bị hở hoặc rò điện."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ref-not-cooling",
+              "section_id": "src:panasonic-vn-ref-not-cooling#s0010",
+              "note": "Trang Panasonic để người dùng tự tắt cầu dao và thay ổ cắm; card giao cho thợ điện theo chính sách an toàn."
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0010"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-cooler-not-cold",
+          "section_id": "src:samsung-vn-ref-cooler-not-cold#s0001"
+        },
+        {
+          "document_id": "src:fptshop-panasonic-ref-not-cooling",
+          "section_id": "src:fptshop-panasonic-ref-not-cooling#s0003"
+        }
+      ]
+    },
+    {
+      "cause_id": "dirty_condenser",
+      "section_id": "card:refrigerator:not-cooling#s0007",
+      "title": {
+        "vi": "Dàn ngưng (mặt sau hoặc dưới tủ) bám nhiều bụi",
+        "en": "Dirty condenser coils"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Mặt sau hoặc gầm tủ phủ bụi dày, block chạy liên tục, tủ tốn điện"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích cắm điện trước khi vệ sinh mặt sau tủ."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-side-heat",
+              "section_id": "src:samsung-vn-ref-side-heat#s0002"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kéo tủ ra, dùng máy hút bụi và chổi mềm làm sạch dàn ngưng ở mặt sau hoặc dưới gầm, nhẹ tay để không làm cong ống; nên làm 1–2 lần mỗi năm."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-not-working",
+              "section_id": "src:samsung-vn-ref-not-working#s0004"
+            },
+            {
+              "document_id": "src:panasonic-vn-ref-not-cooling",
+              "section_id": "src:panasonic-vn-ref-not-cooling#s0011"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0011"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-not-working",
+          "section_id": "src:samsung-vn-ref-not-working#s0004"
+        },
+        {
+          "document_id": "src:ifixit-ref-not-cooling",
+          "section_id": "src:ifixit-ref-not-cooling#s0008"
+        }
+      ]
+    },
+    {
+      "cause_id": "frost_on_evaporator",
+      "section_id": "card:refrigerator:not-cooling#s0008",
+      "title": {
+        "vi": "Dàn lạnh hoặc đường gió bị đóng tuyết",
+        "en": "Frost-clogged evaporator or air duct"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Vách sau ngăn đá phủ kín tuyết hoặc đá, gió lạnh thổi ra yếu; tuyết quay lại nhanh sau khi xả"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút điện, lấy thực phẩm ra, mở cửa để tuyết tan tự nhiên khoảng 4–5 giờ, lót khăn hứng nước; không dùng dao hay vật nhọn cạy đá vì có thể làm thủng ống gas."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ref-not-cooling",
+              "section_id": "src:panasonic-vn-ref-not-cooling#s0005"
+            },
+            {
+              "document_id": "src:fptshop-ref-warm-leaking",
+              "section_id": "src:fptshop-ref-warm-leaking#s0012"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Nếu tuyết đóng lại nhanh sau khi xả, kiểm tra hệ thống xả đá (điện trở xả đá, cầu chì nhiệt, timer, cảm biến, bo mạch)."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:dmc-ref-lower-not-cold",
+              "section_id": "src:dmc-ref-lower-not-cold#s0010"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0005"
+        },
+        {
+          "document_id": "src:panasonic-vn-ref-common-problems",
+          "section_id": "src:panasonic-vn-ref-common-problems#s0001"
+        },
+        {
+          "document_id": "src:ifixit-ref-compressor-running-not-cooling",
+          "section_id": "src:ifixit-ref-compressor-running-not-cooling#s0001"
+        }
+      ]
+    },
+    {
+      "cause_id": "fan_failure",
+      "section_id": "card:refrigerator:not-cooling#s0009",
+      "title": {
+        "vi": "Quạt gió dàn lạnh hoặc quạt dàn ngưng hỏng",
+        "en": "Evaporator or condenser fan failure"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Block vẫn chạy nhưng không nghe tiếng quạt gió trong ngăn đá, gió lạnh không thổi ra; ngăn đá có thể còn lạnh trong khi ngăn mát ấm"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Mở cửa ngăn đá, lắng nghe xem có tiếng quạt gió chạy và gió thổi ra từ khe gió không."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-panasonic-ref-not-cooling",
+              "section_id": "src:fptshop-panasonic-ref-not-cooling#s0009"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra, vệ sinh hoặc thay mô tơ quạt gió."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "moving_parts"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ref-not-cooling",
+              "section_id": "src:panasonic-vn-ref-not-cooling#s0004"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0004"
+        },
+        {
+          "document_id": "src:panasonic-vn-ref-common-problems",
+          "section_id": "src:panasonic-vn-ref-common-problems#s0001"
+        },
+        {
+          "document_id": "src:ifixit-ref-not-cooling",
+          "section_id": "src:ifixit-ref-not-cooling#s0010"
+        }
+      ]
+    },
+    {
+      "cause_id": "refrigerant_leak",
+      "section_id": "card:refrigerator:not-cooling#s0010",
+      "title": {
+        "vi": "Thiếu gas, rò rỉ gas hoặc tắc ẩm hệ thống lạnh",
+        "en": "Low refrigerant, leak or moisture blockage"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Block chạy gần như liên tục mà tủ vẫn không đủ lạnh dù đã loại trừ các nguyên nhân trên; có thể thấy vết dầu quanh ống đồng hoặc block"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra áp suất gas, tìm và hàn điểm rò, xử lý tắc ẩm và nạp gas đúng loại."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "refrigerant",
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:fptshop-ref-warm-leaking",
+              "section_id": "src:fptshop-ref-warm-leaking#s0014"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0008"
+        },
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0012"
+        },
+        {
+          "document_id": "src:ifixit-ref-not-cooling",
+          "section_id": "src:ifixit-ref-not-cooling#s0017"
+        },
+        {
+          "document_id": "src:ifixit-ref-fridge-warm-freezer-ok",
+          "section_id": "src:ifixit-ref-fridge-warm-freezer-ok#s0015"
+        }
+      ]
+    },
+    {
+      "cause_id": "compressor_or_board_failure",
+      "section_id": "card:refrigerator:not-cooling#s0011",
+      "title": {
+        "vi": "Block (máy nén), rơ-le khởi động, cảm biến nhiệt hoặc bo mạch hỏng",
+        "en": "Compressor, start relay, sensor or control board failure"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Block không chạy hoặc chạy chập chờn, có tiếng \"tách\" lặp lại ở phía sau; quạt chạy nhưng tủ không lạnh"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Đo kiểm block, rơ-le khởi động, tụ điện, cảm biến nhiệt và bo mạch; sửa hoặc thay linh kiện hỏng."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0007"
+        },
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0013"
+        },
+        {
+          "document_id": "src:ifixit-ref-not-cooling",
+          "section_id": "src:ifixit-ref-not-cooling#s0015"
+        },
+        {
+          "document_id": "src:ifixit-ref-not-cooling",
+          "section_id": "src:ifixit-ref-not-cooling#s0016"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói hoặc tia lửa ở phía sau hay dưới tủ"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Ngửi thấy mùi gas lạ hoặc nghe tiếng xì từ dàn ống của tủ"
+      },
+      "hazard": "gas"
+    },
+    {
+      "condition": {
+        "vi": "Chạm vào vỏ tủ thấy tê hoặc bị giật điện"
+      },
+      "hazard": "electrical"
+    },
+    {
+      "condition": {
+        "vi": "Cầu dao/aptomat nhảy lại ngay hoặc nhảy nhiều lần khi cắm tủ"
+      },
+      "hazard": "electrical"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

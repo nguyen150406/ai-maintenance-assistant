@@ -1,0 +1,382 @@
+{
+  "card_id": "card:television:apps-no-internet",
+  "version": 1,
+  "status": "draft",
+  "category_id": "television",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "television.apps_no_internet"
+    ]
+  },
+  "title": {
+    "vi": "Tivi không vào mạng hoặc ứng dụng lỗi",
+    "en": "TV apps or internet not working"
+  },
+  "summary": {
+    "vi": "Xác định lỗi ở router/nhà mạng, ở cài đặt mạng của tivi hay ở ứng dụng; khôi phục cài đặt gốc là bước cuối."
+  },
+  "causes": [
+    {
+      "cause_id": "router_or_network",
+      "section_id": "card:television:apps-no-internet#s0001",
+      "title": {
+        "vi": "Modem/bộ định tuyến, Wi-Fi yếu hoặc nhà mạng lỗi",
+        "en": "Router, weak Wi-Fi or ISP problem"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Điện thoại, laptop dùng cùng router cũng mất mạng hoặc mạng rất chậm"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút điện cả tivi và modem/bộ định tuyến khoảng 30 giây, cắm lại rồi đợi vài phút cho hai bên kết nối."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-internet",
+              "section_id": "src:samsung-vn-tv-internet#s0001"
+            },
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0005"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kiểm tra thiết bị khác có vào mạng qua cùng router không; nếu cũng mất mạng thì liên hệ nhà mạng. Tốc độ tải nên từ 4 Mbps trở lên."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-internet",
+              "section_id": "src:samsung-vn-tv-internet#s0001"
+            },
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0005"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đưa router lại gần tivi, bỏ vật cản; tốt nhất nối tivi với router bằng cáp mạng; tạm tắt bớt thiết bị đang dùng Wi-Fi."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-internet",
+              "section_id": "src:samsung-vn-tv-internet#s0001"
+            },
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-internet",
+          "section_id": "src:samsung-vn-tv-internet#s0001"
+        },
+        {
+          "document_id": "src:dmx-lg-tv-31-faults",
+          "section_id": "src:dmx-lg-tv-31-faults#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "tv_network_settings",
+      "section_id": "card:television:apps-no-internet#s0002",
+      "title": {
+        "vi": "Cài đặt mạng trên tivi bị lỗi",
+        "en": "TV network settings corrupted"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Các thiết bị khác vào mạng bình thường, chỉ riêng tivi không kết nối"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Samsung: Cài đặt > Tất cả cài đặt > Kết nối > Mạng > Đặt lại mạng, rồi vào Mở Cài đặt Mạng để kết nối lại (có dây hoặc Wi-Fi)."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-internet",
+              "section_id": "src:samsung-vn-tv-internet#s0001"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-reset",
+              "section_id": "src:samsung-vn-tv-reset#s0003"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Samsung: chạy Hỗ trợ > Chăm sóc thiết bị > Tự chẩn đoán > Kiểm tra kết nối Smart Hub để xem lỗi nằm ở đâu."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-smart-hub",
+              "section_id": "src:samsung-vn-tv-smart-hub#s0001"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-device-care",
+              "section_id": "src:samsung-vn-tv-device-care#s0002"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "LG: thử cài đặt mạng thủ công, hoặc phát Wi-Fi từ điện thoại để thử tivi có kết nối được không."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-internet",
+          "section_id": "src:samsung-vn-tv-internet#s0001"
+        },
+        {
+          "document_id": "src:samsung-vn-tv-smart-hub",
+          "section_id": "src:samsung-vn-tv-smart-hub#s0001"
+        },
+        {
+          "document_id": "src:dmx-lg-tv-31-faults",
+          "section_id": "src:dmx-lg-tv-31-faults#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "app_glitch",
+      "section_id": "card:television:apps-no-internet#s0003",
+      "title": {
+        "vi": "Ứng dụng lỗi, dữ liệu cũ hoặc tivi thiếu bộ nhớ",
+        "en": "App glitch, stale data or low storage"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Mạng vẫn vào được nhưng một ứng dụng (YouTube, Netflix...) không mở, treo hoặc tự thoát"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Khởi động lại tivi hoàn toàn: giữ nút nguồn trên remote khoảng 5 giây đến khi tivi tắt và bật lại."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-apps",
+              "section_id": "src:samsung-vn-tv-apps#s0002"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-reset",
+              "section_id": "src:samsung-vn-tv-reset#s0002"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Cập nhật phần mềm tivi (Cài đặt > Hỗ trợ > Cập nhật phần mềm)."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-apps",
+              "section_id": "src:samsung-vn-tv-apps#s0003"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-update",
+              "section_id": "src:samsung-vn-tv-update#s0001"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Xóa rồi cài lại ứng dụng (chuẩn bị sẵn tài khoản đăng nhập); xóa bớt ứng dụng không dùng hoặc chạy Chăm sóc thiết bị để giải phóng bộ nhớ."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-apps",
+              "section_id": "src:samsung-vn-tv-apps#s0003"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-device-care",
+              "section_id": "src:samsung-vn-tv-device-care#s0002"
+            },
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0003"
+            }
+          ]
+        },
+        {
+          "order": 4,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đặt lại Smart Hub (Hỗ trợ > Chăm sóc thiết bị > Tự chẩn đoán > Đặt lại Smart Hub, PIN mặc định 0000); sau đó phải đăng nhập lại các ứng dụng."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-apps",
+              "section_id": "src:samsung-vn-tv-apps#s0003"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-reset",
+              "section_id": "src:samsung-vn-tv-reset#s0003"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-apps",
+          "section_id": "src:samsung-vn-tv-apps#s0002"
+        },
+        {
+          "document_id": "src:samsung-vn-tv-apps",
+          "section_id": "src:samsung-vn-tv-apps#s0003"
+        },
+        {
+          "document_id": "src:samsung-vn-tv-reset",
+          "section_id": "src:samsung-vn-tv-reset#s0001"
+        },
+        {
+          "document_id": "src:dmx-lg-tv-31-faults",
+          "section_id": "src:dmx-lg-tv-31-faults#s0003"
+        }
+      ]
+    },
+    {
+      "cause_id": "wrong_date_time",
+      "section_id": "card:television:apps-no-internet#s0004",
+      "title": {
+        "vi": "Ngày giờ trên tivi sai làm YouTube báo lỗi kết nối an toàn (SSL)",
+        "en": "Wrong date/time causes SSL errors in YouTube"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "YouTube hoặc trình duyệt báo lỗi kết nối an toàn (SSL)"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Vào cài đặt thời gian của tivi, chỉnh ngày giờ khớp với giờ thực tế."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0007"
+            },
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0023"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmx-lg-tv-31-faults",
+          "section_id": "src:dmx-lg-tv-31-faults#s0007"
+        },
+        {
+          "document_id": "src:dmx-lg-tv-31-faults",
+          "section_id": "src:dmx-lg-tv-31-faults#s0023"
+        }
+      ]
+    },
+    {
+      "cause_id": "system_software",
+      "section_id": "card:television:apps-no-internet#s0005",
+      "title": {
+        "vi": "Lỗi phần mềm hệ thống cần khôi phục cài đặt gốc",
+        "en": "System software fault needing a factory reset"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Đã đặt lại mạng, cập nhật phần mềm và đặt lại Smart Hub mà vẫn lỗi"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Ghi lại danh sách kênh, mật khẩu Wi-Fi rồi khôi phục cài đặt gốc (Samsung: Cài đặt > Tất cả cài đặt > Chung & Quyền riêng tư > Đặt lại), sau đó kết nối lại mạng. Vẫn lỗi thì liên hệ trung tâm bảo hành."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-internet",
+              "section_id": "src:samsung-vn-tv-internet#s0001"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-reset",
+              "section_id": "src:samsung-vn-tv-reset#s0003"
+            },
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-internet",
+          "section_id": "src:samsung-vn-tv-internet#s0001"
+        },
+        {
+          "document_id": "src:samsung-vn-tv-reset",
+          "section_id": "src:samsung-vn-tv-reset#s0003"
+        }
+      ]
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

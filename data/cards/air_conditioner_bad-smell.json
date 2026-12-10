@@ -1,0 +1,159 @@
+{
+  "card_id": "card:air_conditioner:bad-smell",
+  "version": 1,
+  "status": "draft",
+  "category_id": "air_conditioner",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "air_conditioner.bad_smell"
+    ]
+  },
+  "title": {
+    "vi": "Máy lạnh có mùi hôi, mùi ẩm mốc",
+    "en": "Air conditioner smells musty"
+  },
+  "causes": [
+    {
+      "cause_id": "mold_in_indoor_unit",
+      "section_id": "card:air_conditioner:bad-smell#s0001",
+      "title": {
+        "vi": "Nấm mốc, vi khuẩn và bụi bẩn tích tụ trong dàn lạnh, lưới lọc và đường thoát nước",
+        "en": "Mould, bacteria and dirt in the indoor unit, filter and drain"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Lâu không vệ sinh, lưới lọc bẩn; phòng đóng kín lâu ngày hoặc ẩm",
+        "en": "Not cleaned for a long time, dirty filter; room closed or damp for long"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tắt máy bằng remote và ngắt aptomat (hoặc rút điện) trước khi mở mặt nạ dàn lạnh.",
+            "en": "Switch off with the remote and cut the breaker before opening the indoor unit's front panel."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "electrical"
+          ],
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:fptshop-lg-ac-water-leak",
+              "section_id": "src:fptshop-lg-ac-water-leak#s0009"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tháo lưới lọc ra vệ sinh, để khô rồi lắp lại; làm định kỳ khoảng 2–4 tuần một lần.",
+            "en": "Clean the filter, dry it and refit; repeat every 2–4 weeks."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:daikin-vn-remote-ftkf-ftkb",
+              "section_id": "src:daikin-vn-remote-ftkf-ftkb#s0005"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu remote có MOLD PROOF, bật để quạt dàn lạnh chạy thêm sau khi tắt COOL/DRY giúp dàn lạnh khô, hạn chế nấm mốc và mùi.",
+            "en": "If the remote has MOLD PROOF, enable it so the fan keeps running after COOL/DRY and dries the unit."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:daikin-vn-remote-ftkf-ftkb",
+              "section_id": "src:daikin-vn-remote-ftkf-ftkb#s0003"
+            }
+          ]
+        },
+        {
+          "order": 4,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu máy có STREAMER (ví dụ Daikin FTKF), bật chức năng này khi phòng đóng kín lâu hoặc có mùi.",
+            "en": "If the unit has STREAMER (e.g. Daikin FTKF), switch it on when the room has been closed or smells."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:daikin-vn-remote-ftkf-ftkb",
+              "section_id": "src:daikin-vn-remote-ftkf-ftkb#s0004"
+            }
+          ]
+        },
+        {
+          "order": 5,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Vệ sinh chuyên sâu dàn lạnh và đường thoát nước (ví dụ bằng hơi nước nóng) để diệt khuẩn.",
+            "en": "Deep-clean the indoor unit and drain (e.g. hot steam) to kill bacteria."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "water_electricity",
+            "hazardous_disassembly"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:dmc-ac-water-leak",
+              "section_id": "src:dmc-ac-water-leak#s0012"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:daikin-vn-remote-ftkf-ftkb",
+          "section_id": "src:daikin-vn-remote-ftkf-ftkb#s0003"
+        },
+        {
+          "document_id": "src:daikin-vn-remote-ftkf-ftkb",
+          "section_id": "src:daikin-vn-remote-ftkf-ftkb#s0004"
+        },
+        {
+          "document_id": "src:dmx-ac-water-leak",
+          "section_id": "src:dmx-ac-water-leak#s0002"
+        },
+        {
+          "document_id": "src:dmx-ac-water-leak",
+          "section_id": "src:dmx-ac-water-leak#s0003"
+        },
+        {
+          "document_id": "src:dmc-ac-water-leak",
+          "section_id": "src:dmc-ac-water-leak#s0003"
+        },
+        {
+          "document_id": "src:fptshop-lg-ac-water-leak",
+          "section_id": "src:fptshop-lg-ac-water-leak#s0002"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Mùi khét, mùi nhựa cháy thay vì mùi ẩm mốc",
+        "en": "Burning or melting-plastic smell rather than musty"
+      },
+      "hazard": "smoke_fire"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

@@ -1,0 +1,329 @@
+{
+  "card_id": "card:television:turns-off-by-itself",
+  "version": 1,
+  "status": "draft",
+  "category_id": "television",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "television.turns_off_by_itself"
+    ]
+  },
+  "title": {
+    "vi": "Tivi tự tắt",
+    "en": "TV turns off by itself"
+  },
+  "summary": {
+    "vi": "Phần lớn do hẹn giờ, chế độ tiết kiệm điện hoặc thiết bị ngoài (HDMI-CEC); nếu tivi tắt kèm đèn nháy đỏ thì nghi bo nguồn."
+  },
+  "causes": [
+    {
+      "cause_id": "timer_or_eco_settings",
+      "section_id": "card:television:turns-off-by-itself#s0001",
+      "title": {
+        "vi": "Hẹn giờ ngủ hoặc chế độ tiết kiệm điện tự tắt tivi",
+        "en": "Sleep timer or eco auto power-off"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Tivi tắt sau một khoảng thời gian cố định hoặc khi lâu không có tín hiệu; bật lại thì xem bình thường"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Samsung: tắt Hẹn giờ ngủ (Cài đặt > Chung > Quản lý hệ thống > Thời gian > Hẹn giờ ngủ) và tắt Tự động tắt nguồn trong Giải pháp Eco."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-turns-off",
+              "section_id": "src:samsung-vn-tv-turns-off#s0003"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "LG: kiểm tra hẹn giờ/chế độ nghỉ (10–240 phút) và các tùy chọn tắt tự động trong mục Sinh thái."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmx-lg-tv-31-faults",
+              "section_id": "src:dmx-lg-tv-31-faults#s0027"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Sony: kiểm tra Chế độ ngủ/Đồng hồ hẹn giờ trong Cài đặt; đèn nguồn màu cam hoặc vàng cho biết hẹn giờ đang bật."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmx-sony-tv-power-led",
+              "section_id": "src:dmx-sony-tv-power-led#s0004"
+            },
+            {
+              "document_id": "src:dmx-sony-tv-power-led",
+              "section_id": "src:dmx-sony-tv-power-led#s0005"
+            },
+            {
+              "document_id": "src:dmc-sony-tv-codes",
+              "section_id": "src:dmc-sony-tv-codes#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-turns-off",
+          "section_id": "src:samsung-vn-tv-turns-off#s0003"
+        },
+        {
+          "document_id": "src:dmx-lg-tv-31-faults",
+          "section_id": "src:dmx-lg-tv-31-faults#s0027"
+        },
+        {
+          "document_id": "src:dmx-sony-tv-power-led",
+          "section_id": "src:dmx-sony-tv-power-led#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "external_device_or_cec",
+      "section_id": "card:television:turns-off-by-itself#s0002",
+      "title": {
+        "vi": "Thiết bị ngoài hoặc HDMI-CEC điều khiển bật/tắt tivi, hoặc nguồn vào đang tắt",
+        "en": "External device or HDMI-CEC switching the TV, or the selected source is off"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Tivi tắt hoặc tối màn hình cùng lúc với đầu thu, máy game, PC; nhật ký sự kiện ghi lệnh CEC"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút điện các thiết bị ngoài nối với tivi rồi cắm lại; khi không dùng thiết bị ngoài, đặt nguồn vào là TV."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-turns-off",
+              "section_id": "src:samsung-vn-tv-turns-off#s0004"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Samsung: xem Hỗ trợ > Giới thiệu về TV > Nhật ký sự kiện; nếu thấy Lệnh CEC thì tắt Anynet+ (HDMI-CEC) trong Cài đặt > Chung > Trình quản lý thiết bị bên ngoài."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-turns-on",
+              "section_id": "src:samsung-vn-tv-turns-on#s0002"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Dùng cáp HDMI có chứng nhận; với tivi có hộp One Connect, kiểm tra kỹ cáp nối giữa tivi và hộp."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-turns-off",
+              "section_id": "src:samsung-vn-tv-turns-off#s0004"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-turns-on",
+              "section_id": "src:samsung-vn-tv-turns-on#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-turns-off",
+          "section_id": "src:samsung-vn-tv-turns-off#s0004"
+        },
+        {
+          "document_id": "src:samsung-vn-tv-turns-on",
+          "section_id": "src:samsung-vn-tv-turns-on#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "power_outlet",
+      "section_id": "card:television:turns-off-by-itself#s0003",
+      "title": {
+        "vi": "Ổ cắm hoặc nguồn điện không ổn định",
+        "en": "Unreliable outlet or mains supply"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Tivi cắm qua ổ chia hoặc ổ lỏng; cắm thẳng ổ tường khác thì hết tự tắt"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích tivi 30 giây rồi cắm thẳng vào ổ tường chắc chắn đang hoạt động tốt."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-turns-off",
+              "section_id": "src:samsung-vn-tv-turns-off#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-turns-off",
+          "section_id": "src:samsung-vn-tv-turns-off#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "outdated_software",
+      "section_id": "card:television:turns-off-by-itself#s0004",
+      "title": {
+        "vi": "Phần mềm cũ hoặc lỗi",
+        "en": "Outdated or faulty software"
+      },
+      "likelihood": "occasional",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Cập nhật phần mềm: Cài đặt > Hỗ trợ > Cập nhật phần mềm > Cập nhật ngay."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-turns-off",
+              "section_id": "src:samsung-vn-tv-turns-off#s0003"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu vẫn lỗi, ghi lại cài đặt rồi khôi phục cài đặt gốc (Samsung: Cài đặt > Chung > Đặt lại, mã PIN mặc định 0000)."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-turns-on",
+              "section_id": "src:samsung-vn-tv-turns-on#s0003"
+            },
+            {
+              "document_id": "src:samsung-vn-tv-reset",
+              "section_id": "src:samsung-vn-tv-reset#s0003"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-turns-off",
+          "section_id": "src:samsung-vn-tv-turns-off#s0003"
+        },
+        {
+          "document_id": "src:samsung-vn-tv-turns-on",
+          "section_id": "src:samsung-vn-tv-turns-on#s0003"
+        }
+      ]
+    },
+    {
+      "cause_id": "power_or_backlight_board",
+      "section_id": "card:television:turns-off-by-itself#s0005",
+      "title": {
+        "vi": "Hỏng bo nguồn hoặc bo cao áp (đèn nền)",
+        "en": "Power supply or backlight inverter board failure"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Tivi chạy một lúc thì tắt hoặc sáng vài giây rồi tắt, đèn nguồn nháy đỏ (tivi Sony nháy 2 hoặc 6 lần)"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra, sửa hoặc thay bo nguồn/bo cao áp."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmc-sony-tv-codes",
+          "section_id": "src:dmc-sony-tv-codes#s0004",
+          "note": "Bài của nhà bán lẻ, không phải tài liệu chính hãng Sony; ý nghĩa số lần nháy có thể khác theo model."
+        },
+        {
+          "document_id": "src:dmc-sony-tv-codes",
+          "section_id": "src:dmc-sony-tv-codes#s0005",
+          "note": "Bài của nhà bán lẻ, không phải tài liệu chính hãng Sony; ý nghĩa số lần nháy có thể khác theo model."
+        },
+        {
+          "document_id": "src:ifixit-tv-no-power",
+          "section_id": "src:ifixit-tv-no-power#s0008",
+          "note": "Nguồn này hướng dẫn người dùng tự mở vỏ/thay linh kiện; theo ranh giới an toàn của dự án (điện áp cao) việc này chỉ dành cho kỹ thuật viên."
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Tivi tự tắt kèm đèn nguồn nháy đỏ liên tục dù đã cắm thẳng ổ tường và khởi động lại"
+      },
+      "hazard": "electrical"
+    },
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói, tia lửa hoặc tiếng nổ lách tách từ tivi: rút điện ngay nếu an toàn và không dùng tiếp"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Bước tiếp theo cần tháo nắp lưng tivi (bo nguồn, đèn nền, bo T-con, bo chính): có điện áp cao, gọi kỹ thuật viên hoặc bảo hành"
+      },
+      "hazard": "hazardous_disassembly"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}
