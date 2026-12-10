@@ -1,0 +1,66 @@
+# Retrieval test collection (AMA-62)
+
+Queries, pools, relevance judgments and qrels for the retrieval experiments. Protocol: `docs/05-evaluation/evaluation-plan.md`, section 4. Schema: `contracts/schemas/retrieval-query.schema.json` (checked by `contracts/validate.py --root data`).
+
+| File | Content | Committed |
+|---|---|---|
+| `dev.jsonl` | 50 dev queries, LLM-drafted, approved by M1 (`status: approved`) | yes |
+| `test.jsonl` | 100 test queries, written by members before they see any system output | not yet |
+| `variants/<split>.<variant>.jsonl` | the same queries reworded, sharing their qrels: `nodiac` (diacritics removed by `pipeline variants`, 29 dev queries) and `xl` (Vietnamese ↔ English, 50 dev queries, LLM-drafted, `status: draft` until a member approves) | yes |
+| `pools/<split>.tsv` | pooled (query, section) pairs and the runs that retrieved them (`run@rank`) | yes, IDs only |
+| `judgments/<split>.<M1\|M2\|M3\|adj>.tsv` | one file per annotator, plus adjudications | yes, IDs and grades |
+| `judgments/<split>.claude.tsv` | LLM pre-labels with a short reason (dev only); never merged into qrels, only reviewed | yes, IDs, grades, notes |
+| `qrels/<split>.qrels` | TREC qrels `query_id 0 section_id grade` | yes |
+
+Section text is never committed; `judge` reads it from the local index.
+
+## Queries
+
+Fields: `query_id`, `text`, `language`, `query_type` (`symptom`, `error_code`, `how_to`, `model_specific`, `ambiguous`), `category_id`, and `brand_id` / `model_id` / `error_code` / `error_code_id` (gold slots for RQ2). Ambiguous queries keep `category_id` only when the device is stated; their `hidden_facts` are what a simulated user answers (RQ5). `notes` explains any non-obvious label.
+
+Dev composition: 30 symptom, 8 error code, 5 how-to, 4 ambiguous, 3 model-specific · 29 Vietnamese with diacritics, 13 without, 8 English · 13 washer, 13 television, 12 refrigerator, 12 air conditioner · 8 short (≤ 5 words), 9 long (≥ 14 words), median 11 · 21 state a brand, 3 a model, 10 a code. Edge cases on purpose: a misread code (`q-dev-002`, letter O for 0), a code without brand (`q-dev-025`), two brands outside the vocab (`q-dev-023` Aqua, `q-dev-026` Toshiba), two safety queries (`q-dev-031`, `q-dev-048`).
+
+### Annotation conventions
+
+1. **Implied slots.** A stated model or code also sets the brand and category it belongs to (`WW80J4233` → `samsung`, `washer`).
+2. **Type precedence** when several apply: `ambiguous` > `model_specific` > `error_code` > `how_to` > `symptom`.
+3. **Partial model codes** count as stated when they match exactly one vocab model; the form users type is added to that model's `variants` in `vocab/models.jsonl` (`UA55KU6400`).
+4. **Codes** use the canonical vocab form in `error_code` (`0E`, not the `OE` typed) and in `error_code_id`.
+5. **LED blink patterns** are codes (`RED-BLINK-n`); the text states the count and that it repeats.
+6. **A code without a brand** is typed `ambiguous`: `error_code` is set, `error_code_id` is not, and the brand goes in `hidden_facts`. `error_code` mirrors `input.error_code` in diagnostic cases.
+7. **Ambiguous queries are judged against `hidden_facts`**, not only the words typed (`judge` prints them).
+8. **What `hidden_facts` does not say is unknown to the user.** Ambiguous queries always state the brand, or "không nhớ hãng", and whether a code is shown.
+9. **Brands outside the vocab** get no slot and a note; the gold filter is "no brand filter".
+
+Leakage rule: no query shares a 5-syllable sequence with section or card text, heading paths (document titles, card and cause titles), or symptom labels and synonyms, diacritics ignored. `pool` refuses to run otherwise. Shorter copies (a 4-syllable heading) are not caught; reviewers check those by eye. Test queries are written by members only.
+
+## Workflow
+
+```bash
+uv run python -m pipeline variants --split dev                     # regenerate variants/dev.nodiac.jsonl
+uv run --extra dense python -m pipeline pool --split dev          # leakage check (queries and variants), then pool (8 runs)
+uv run --extra dense python -m pipeline pool --split dev --runs ../eval/results/<exp>/runs/*.run  # add other systems' top 10
+uv run python -m pipeline judge --split dev --annotator M1 --review claude --queries 'q-dev-0[0-1]*'  # review pre-labels
+uv run python -m pipeline judge --split dev --annotator M3 --queries 'q-dev-00*'   # blind check: no pre-labels shown
+uv run python -m pipeline judge --split dev --annotator M3 --adjudicate
+uv run python -m pipeline qrels --split dev                       # qrels + Cohen's kappa per annotator pair
+```
+
+- **Runs pooled** on `kb-2026-12-10-53593f`: BM25 with `v1`, `syllable+fold` and `word+fold`; TF-IDF `syllable+fold`; dense (e5 placeholder); hybrid RRF (k = 60) of BM25 `syllable+fold` and dense, plain, with the official-only filter (RQ7) and with the query's gold slots as filters (RQ2). Depth 10, dense depth 20 because it is the only run that crosses languages → 2,005 pairs. Then the top 10 of the candidate systems from the eval harness (`eval/results/pool-extension-dev`): dense bge-m3, Qwen3-Embedding-0.6B and multilingual-e5-large-instruct; hybrid RRF of BM25 and bge-m3; that hybrid reranked by bge-reranker-v2-m3 (top 50 and top 20), AITeamVN/Vietnamese_Reranker and Qwen3-Reranker-0.6B (top 20); and the hybrid on the `nodiac` and `xl` variants. The systems we expect to compare are thus judged at depth 10. Not pooled yet: gte-multilingual-base (needs `trust_remote_code`).
+- **Manual additions:** a judge who knows a relevant section the runs missed appends `query_id<TAB>section_id<TAB>manual` to the pool, then reruns `pool` to re-sort it (TREC interactive search and judge). Report how many relevant sections came only from `manual`. Current: 16 rows for the cross-language gaps found in review (`q-dev-024` → washer door-locked card, `q-dev-034` → iFixit fridge door, `q-dev-031` → VI fridge electric leak). Pool total 3,003 pairs from 18 runs, 34 to 97 per query (median 58.5); 982 pairs come only from the candidate systems, 356 of them only from the `xl` variant.
+- **Incremental pooling:** a new system adds its unjudged sections to the pool; existing judgments stay valid.
+- **Grades:** 2 answers the query for the stated device and brand; 1 on topic but partial, or right only for another brand/model when the advice is generic; 0 not useful. Binary metrics use grade ≥ 1. In detail:
+  - 2 for a symptom query: causes and fixes for this symptom on this device, from that brand or from a source that applies to all brands (repair card, iFixit). For a code: meaning and action of that code for that brand. For a how-to: the procedure. For a model: that model, or the brand and device when the procedure does not depend on the model.
+  - 1: same device and the same or a close problem but only part of the answer (causes without fixes, one narrow step, a code row with meaning but no action, symptom advice for what a code indicates without explaining the code); or another brand's page whose advice is generic.
+  - 0: another device or problem, another brand's meaning of the same code (codes differ across brands), navigation or marketing text.
+- **Judging notes:** `samsung-vn-wm-ai-no-drain` is about softener dosing ("nước xả" = nước xả vải), not drain faults: grade 0 for drain queries. `samsung-vn-tv-update#s0001` holds only the intro of the firmware page (extraction gap).
+- **LLM pre-labels (dev only, decided by M1):** Claude grades every pooled dev pair with the rules above and a reason of at most 15 words, without seeing which runs retrieved it. A member reviews every pre-label (`judge --review claude`): Enter keeps the grade, a key replaces it, and the result is that member's judgment. `claude.tsv` itself never enters the qrels. Test pairs are judged by members only.
+- **Blind check:** `q-dev-001` to `q-dev-010` are also judged by a second member without seeing the pre-labels. `qrels` reports kappa for member–member (reviewed vs blind) and for Claude against each member. Target ≥ 0.6 (binary and linear weighted). Report the share of pre-labels the reviewer changed: a reviewer who changes almost nothing while the blind kappa is low is anchored, not checking.
+- **Disagreements:** the third member adjudicates (`--adjudicate`). Until then qrels use the lower grade.
+- Queries whose pool has no section of grade ≥ 1 are listed here after judging and excluded from means.
+- **Reporting:** give metrics per stratum (query type, language, diacritics, category) as well as overall; split English queries by whether their relevant sections are English or Vietnamese (derived from the qrels).
+
+## Status
+
+- Dev: 50 queries approved by M1 and pooled with the candidate systems (3,003 pairs). Pre-labelled by Claude (329 grade 2, 351 grade 1, 2,323 grade 0; decisions and hard cases in `judgments/dev.claude.hard-cases.md`); not yet reviewed, so no qrels yet. `xl` variants are LLM drafts awaiting review; rewording one only adds pairs.
+- Test: not written. When frozen, its SHA-256 is recorded here and any change needs a new file version.

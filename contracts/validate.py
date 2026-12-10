@@ -10,6 +10,8 @@ Expected layout under --root:
     sections/*.jsonl
     cards/*.json | cards/*.jsonl
     cases/*.jsonl                                  (optional)
+    benchmark/retrieval/{dev,test}.jsonl           (optional)
+    benchmark/retrieval/variants/<split>.<variant>.jsonl (optional)
 
 Requires: jsonschema>=4.18 (pip install jsonschema).
 """
@@ -104,6 +106,26 @@ def main() -> int:
     cases = {}
     for path in sorted((root / "cases").glob("*.jsonl")):
         cases.update(check(read_jsonl(path), "diagnostic-case.schema.json"))
+    queries = {}
+    for path in sorted((root / "benchmark" / "retrieval").glob("*.jsonl")):
+        queries.update(check(read_jsonl(path), "retrieval-query.schema.json"))
+        for where, q in queries.items():
+            if where.startswith(f"{path}:") and not q["query_id"].startswith(f"q-{path.stem}-"):
+                errors.append(f"{where}: query_id must start with 'q-{path.stem}-'")
+    variants = {}
+    query_ids = {q["query_id"] for q in queries.values()}
+    for path in sorted((root / "benchmark" / "retrieval" / "variants").glob("*.jsonl")):
+        split, _, name = path.stem.partition(".")
+        seen = set()
+        for where, v in check(read_jsonl(path), "retrieval-query-variant.schema.json").items():
+            variants[where] = v
+            if v["variant"] != name or not v["query_id"].startswith(f"q-{split}-"):
+                errors.append(f"{where}: belongs in variants/{v['query_id'].split('-')[1]}.{v['variant']}.jsonl")
+            if v["query_id"] not in query_ids:
+                errors.append(f"{where}: {v['query_id']} is not a retrieval query")
+            if v["query_id"] in seen:
+                errors.append(f"{where}: second {name} variant of {v['query_id']}")
+            seen.add(v["query_id"])
 
     # ---- uniqueness -------------------------------------------------------
     def ids(table, key):
@@ -119,6 +141,7 @@ def main() -> int:
     symptom_ids, code_ids = ids(symptoms, "symptom_id"), ids(codes, "error_code_id")
     source_ids, section_ids, card_ids = ids(sources, "source_id"), ids(sections, "section_id"), ids(cards, "card_id")
     ids(cases, "case_id")
+    ids(queries, "query_id")
 
     def need(where, kind, value, pool):
         if value not in pool:
@@ -224,7 +247,26 @@ def main() -> int:
         if set(case["authors"]) & set(case.get("reviewed_by", [])):
             errors.append(f"{where}: reviewer must not be an author")
 
-    total = sum(map(len, (cats, brands, models, symptoms, codes, sources, sections, cards, cases)))
+    model_brand = {m["model_id"]: m["brand_id"] for m in models.values()}
+    code_slots = {c["error_code_id"]: (c["brand_id"], c["category_id"]) for c in codes.values()}
+    for where, q in queries.items():
+        slots = {**q.get("hidden_facts", {}), **q}
+        for key, kind, pool in (("category_id", "category", cat_ids), ("brand_id", "brand", brand_ids),
+                                ("model_id", "model", model_ids), ("error_code_id", "error code", code_ids)):
+            if key in slots:
+                need(where, kind, slots[key], pool)
+        if "model_id" in slots and slots.get("brand_id") != model_brand.get(slots["model_id"]):
+            errors.append(f"{where}: model {slots['model_id']} needs brand_id {model_brand.get(slots['model_id'])!r}")
+        if q.get("error_code_id") in code_slots and code_slots[q["error_code_id"]] != (q.get("brand_id"), q.get("category_id")):
+            errors.append(f"{where}: error code {q['error_code_id']} disagrees with brand_id/category_id")
+        if "error_code" in q:
+            known = {cid.rsplit(":", 1)[1] for cid, (_, cat) in code_slots.items() if cat == slots.get("category_id")}
+            if q["error_code"] not in known:
+                errors.append(f"{where}: error_code {q['error_code']!r} is not a {slots.get('category_id')} code in the vocab")
+            if "error_code_id" in q and not q["error_code_id"].endswith(":" + q["error_code"]):
+                errors.append(f"{where}: error_code {q['error_code']!r} does not match error_code_id")
+
+    total = sum(map(len, (cats, brands, models, symptoms, codes, sources, sections, cards, cases, queries, variants)))
     if errors:
         print("\n".join(errors))
         print(f"\nFAILED: {len(errors)} error(s) in {total} records under {root}")
