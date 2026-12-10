@@ -1,0 +1,60 @@
+{
+  "reply": {
+    "kind": "blocked",
+    "state": "BLOCKED",
+    "message": "Ngắt cầu dao ngay, không chạm vào ổ cắm. Gọi thợ điện, hoặc 114 nếu có cháy.",
+    "citations": [],
+    "warnings": [
+      {
+        "rule_id": "SAF-ELEC-001",
+        "hazard": "electrical",
+        "message": "Nguy cơ chập điện, cháy nổ."
+      }
+    ],
+    "safety": {
+      "decision": "BLOCK",
+      "rule_ids": [
+        "SAF-ELEC-001"
+      ]
+    },
+    "slots": {
+      "category_id": "air_conditioner",
+      "brand_id": null,
+      "model_id": null,
+      "error_code_id": null,
+      "symptom_ids": [],
+      "confirmed": []
+    },
+    "escalation": {
+      "reason": "safety_block"
+    },
+    "degraded": []
+  },
+  "new_state": "BLOCKED",
+  "slots": {
+    "category_id": "air_conditioner",
+    "brand_id": null,
+    "model_id": null,
+    "error_code_id": null,
+    "symptom_ids": [],
+    "confirmed": []
+  },
+  "agent_memory": {},
+  "retrieval_traces": [],
+  "safety_decisions": [
+    {
+      "check": "input",
+      "decision": "BLOCK",
+      "rule_ids": [
+        "SAF-ELEC-001"
+      ],
+      "hazards": [
+        "electrical"
+      ],
+      "message_key": "block_electrical",
+      "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rules_version": "fixture"
+    }
+  ],
+  "llm_calls": []
+}

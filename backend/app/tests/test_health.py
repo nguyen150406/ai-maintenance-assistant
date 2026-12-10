@@ -12,10 +12,23 @@ def test_live():
     assert client().get("/api/v1/health/live").json() == {"status": "ok"}
 
 
-def test_ready_with_database():
-    r = client(database_url="sqlite://").get("/api/v1/health/ready")
+def test_ready_with_database(settings):
+    r = TestClient(create_app(settings.model_copy(update={"database_url": "sqlite://"}))).get(
+        "/api/v1/health/ready"
+    )
     assert r.status_code == 200
-    assert r.json() == {"status": "ready", "index_version": None, "modules": {"db": "ok", "llm": "mock"}}
+    modules = {"db": "ok", "devices": "ok", "agent": "mock", "ocr": "mock", "llm": "mock"}
+    assert r.json() == {"status": "ready", "index_version": None, "modules": modules}
+
+
+def test_degraded_without_vocabulary(settings, tmp_path):
+    app = create_app(
+        settings.model_copy(update={"database_url": "sqlite://", "vocab_dir": tmp_path / "none"})
+    )
+    body = TestClient(app).get("/api/v1/health/ready").json()
+    # contracts/fixtures/vocab (AMA-11) is served as "mock" when present, else the catalogue is empty
+    assert body["modules"]["devices"] in ("mock", "degraded")
+    assert body["status"] == ("degraded" if body["modules"]["devices"] == "degraded" else "ready")
 
 
 def test_not_ready_without_database():

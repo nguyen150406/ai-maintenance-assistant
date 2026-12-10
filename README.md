@@ -41,8 +41,10 @@ cd ai-maintenance-assistant/infra
 cp .env.example .env          # optional: defaults work; LLM_PROVIDER=mock needs no key
 docker compose up --build -d
 curl http://localhost:8000/api/v1/health/ready
-# {"status":"ready","index_version":null,"modules":{"db":"ok","llm":"mock"}}
+# {"status":"ready","index_version":null,"modules":{"db":"ok","devices":"mock","agent":"mock","ocr":"mock","llm":"mock"}}
 ```
+
+`mock` means the module answers from `contracts/fixtures` (system-design.md §2.1). `devices` is `degraded` (empty catalogue) until a vocabulary exists in `data/vocab/` or `contracts/fixtures/vocab/`. The database tables are created by migrations when the backend starts.
 
 - API docs (Swagger UI): http://localhost:8000/docs
 - Backend tests: `docker compose run --rm backend pytest`, or `cd backend && uv run pytest` without Docker.

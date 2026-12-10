@@ -28,10 +28,16 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ama}:${POSTGRES_PASSWORD:-ama}@db:5432/${POSTGRES_DB:-ama}
       WATCHFILES_FORCE_POLLING: "true" # file events do not cross Windows/macOS bind mounts
-    # --reload + bind mount: code edits apply without rebuilding the image.
-    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    # Migrations run at every start (no-op when up to date). --reload + bind mount: code edits
+    # apply without rebuilding the image.
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"]
     volumes:
-      - ../backend/app:/app/app
+      - ../backend/app:/repo/backend/app
+      - ../backend/migrations:/repo/backend/migrations
+      - ../contracts:/repo/contracts:ro # module mocks read contracts/fixtures
+      - ../data:/repo/data:ro # catalogue vocabulary (data/vocab)
+      - ../docs:/repo/docs:ro # openapi.yaml for the contract tests
+      - uploads:/data/uploads
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     depends_on:
@@ -54,3 +60,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:
