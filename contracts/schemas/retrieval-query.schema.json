@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ama.example/schemas/retrieval-query.schema.json",
   "title": "RetrievalQuery",
-  "description": "A query of the retrieval test collection (AMA-62, evaluation-plan.md section 4). Slots (brand, model, error code) are set only when the query states them; they are the gold slots for query understanding (RQ2). Relevance lives in the qrels, not here.",
+  "description": "A query of the retrieval test collection (AMA-62, evaluation-plan.md section 4). Slots are the gold slots for query understanding (RQ2): set only when the query states them, or when they follow from a stated model or error code by vocab lookup. Entities missing from the vocab (e.g. an unlisted brand) get no slot; say so in notes. Annotation conventions: data/benchmark/retrieval/README.md. Relevance lives in the qrels, not here.",
   "type": "object",
   "properties": {
     "query_id": {"type": "string", "pattern": "^q-(dev|test)-[0-9]{3}$", "examples": ["q-dev-001"]},
@@ -12,7 +12,8 @@
     "category_id": {"$ref": "common.schema.json#/$defs/categoryId"},
     "brand_id": {"$ref": "common.schema.json#/$defs/brandId"},
     "model_id": {"$ref": "common.schema.json#/$defs/modelId"},
-    "error_code_id": {"$ref": "common.schema.json#/$defs/errorCodeId"},
+    "error_code": {"$ref": "common.schema.json#/$defs/errorCode", "description": "The stated code in its canonical vocab form, whatever the user typed (\"OF OF\" -> OFOF, \"OE\" -> 0E). Also set when the brand is unknown, as in diagnostic cases."},
+    "error_code_id": {"$ref": "common.schema.json#/$defs/errorCodeId", "description": "Only when the brand is known; its code part equals error_code."},
     "hidden_facts": {
       "type": "object",
       "description": "Ambiguous queries only: what the simulated user answers to clarifying questions (RQ5).",
@@ -20,7 +21,7 @@
         "category_id": {"$ref": "common.schema.json#/$defs/categoryId"},
         "brand_id": {"$ref": "common.schema.json#/$defs/brandId"},
         "model_id": {"$ref": "common.schema.json#/$defs/modelId"},
-        "detail": {"type": "string", "minLength": 1}
+        "detail": {"type": "string", "minLength": 1, "description": "Anything not stated here counts as unknown to the user; state the brand (or that the user doesn't remember it) and whether a code or light is shown."}
       },
       "required": ["category_id", "detail"],
       "additionalProperties": false
@@ -31,6 +32,7 @@
     "notes": {"type": "string"}
   },
   "required": ["query_id", "text", "language", "query_type", "status", "origin"],
+  "dependentRequired": {"error_code_id": ["error_code"]},
   "allOf": [
     {"if": {"properties": {"query_type": {"const": "ambiguous"}}},
      "then": {"required": ["hidden_facts"]},

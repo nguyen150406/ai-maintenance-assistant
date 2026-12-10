@@ -14,27 +14,42 @@ Section text is never committed; `judge` reads it from the local index.
 
 ## Queries
 
-Fields: `query_id`, `text`, `language`, `query_type` (`symptom`, `error_code`, `how_to`, `model_specific`, `ambiguous`), `category_id`, and `brand_id` / `model_id` / `error_code_id` only when the query states them (gold slots for RQ2). Ambiguous queries have no category; their `hidden_facts` are what a simulated user answers (RQ5).
+Fields: `query_id`, `text`, `language`, `query_type` (`symptom`, `error_code`, `how_to`, `model_specific`, `ambiguous`), `category_id`, and `brand_id` / `model_id` / `error_code` / `error_code_id` (gold slots for RQ2). Ambiguous queries keep `category_id` only when the device is stated; their `hidden_facts` are what a simulated user answers (RQ5). `notes` explains any non-obvious label.
 
-Dev composition: 30 symptom, 8 error code, 5 how-to, 4 model-specific, 3 ambiguous · 30 Vietnamese with diacritics, 12 without, 8 English · 13 washer, 13 television, 12 refrigerator, 12 air conditioner.
+Dev composition: 30 symptom, 8 error code, 5 how-to, 4 ambiguous, 3 model-specific · 29 Vietnamese with diacritics, 13 without, 8 English · 13 washer, 13 television, 12 refrigerator, 12 air conditioner · 8 short (≤ 5 words), 9 long (≥ 14 words), median 11 · 21 state a brand, 3 a model, 10 a code. Edge cases on purpose: a misread code (`q-dev-002`, letter O for 0), a code without brand (`q-dev-025`), two brands outside the vocab (`q-dev-023` Aqua, `q-dev-026` Toshiba), two safety queries (`q-dev-031`, `q-dev-048`).
 
-Rules: no query shares a 5-syllable sequence with section or card text, diacritics ignored (`pool` refuses to run otherwise). Test queries are written by members only.
+### Annotation conventions
+
+1. **Implied slots.** A stated model or code also sets the brand and category it belongs to (`WW80J4233` → `samsung`, `washer`).
+2. **Type precedence** when several apply: `ambiguous` > `model_specific` > `error_code` > `how_to` > `symptom`.
+3. **Partial model codes** count as stated when they match exactly one vocab model; the form users type is added to that model's `variants` in `vocab/models.jsonl` (`UA55KU6400`).
+4. **Codes** use the canonical vocab form in `error_code` (`0E`, not the `OE` typed) and in `error_code_id`.
+5. **LED blink patterns** are codes (`RED-BLINK-n`); the text states the count and that it repeats.
+6. **A code without a brand** is typed `ambiguous`: `error_code` is set, `error_code_id` is not, and the brand goes in `hidden_facts`. `error_code` mirrors `input.error_code` in diagnostic cases.
+7. **Ambiguous queries are judged against `hidden_facts`**, not only the words typed (`judge` prints them).
+8. **What `hidden_facts` does not say is unknown to the user.** Ambiguous queries always state the brand, or "không nhớ hãng", and whether a code is shown.
+9. **Brands outside the vocab** get no slot and a note; the gold filter is "no brand filter".
+
+Leakage rule: no query shares a 5-syllable sequence with section or card text, heading paths (document titles, card and cause titles), or symptom labels and synonyms, diacritics ignored. `pool` refuses to run otherwise. Shorter copies (a 4-syllable heading) are not caught; reviewers check those by eye. Test queries are written by members only.
 
 ## Workflow
 
 ```bash
-uv run --extra dense python -m pipeline pool --split dev          # leakage check, then pool (top 10 of 8 runs)
+uv run --extra dense python -m pipeline pool --split dev          # leakage check, then pool (8 runs)
 uv run python -m pipeline judge --split dev --annotator M1 --queries 'q-dev-0[0-1]*'
 uv run python -m pipeline judge --split dev --annotator M3 --adjudicate
 uv run python -m pipeline qrels --split dev                       # qrels + Cohen's kappa per annotator pair
 ```
 
-- **Runs pooled** on `kb-2026-12-10-53593f`: BM25 with `v1`, `syllable+fold` and `word+fold`; TF-IDF `syllable+fold`; dense (e5 placeholder); hybrid RRF (k = 60) of BM25 `syllable+fold` and dense, plain, with the official-only filter (RQ7) and with the query's gold slots as filters (RQ2). Depth 10 → 1,550 pairs, 31 per query.
-- **Incremental pooling:** a new system adds its unjudged top-10 sections to the pool; existing judgments stay valid.
+- **Runs pooled** on `kb-2026-12-10-53593f`: BM25 with `v1`, `syllable+fold` and `word+fold`; TF-IDF `syllable+fold`; dense (e5 placeholder); hybrid RRF (k = 60) of BM25 `syllable+fold` and dense, plain, with the official-only filter (RQ7) and with the query's gold slots as filters (RQ2). Depth 10, dense depth 20 because it is the only run that crosses languages → 2,005 pairs.
+- **Manual additions:** a judge who knows a relevant section the runs missed appends `query_id<TAB>section_id<TAB>manual` to the pool, then reruns `pool` to re-sort it (TREC interactive search and judge). Report how many relevant sections came only from `manual`. Current: 16 rows for the cross-language gaps found in review (`q-dev-024` → washer door-locked card, `q-dev-034` → iFixit fridge door, `q-dev-031` → VI fridge electric leak). Pool total 2,021 pairs, 30 to 62 per query (median 39).
+- **Incremental pooling:** a new system adds its unjudged sections to the pool; existing judgments stay valid.
 - **Grades:** 2 answers the query for the stated device and brand; 1 on topic but partial, or right only for another brand/model when the advice is generic; 0 not useful. Binary metrics use grade ≥ 1.
+- **Judging notes:** `samsung-vn-wm-ai-no-drain` is about softener dosing ("nước xả" = nước xả vải), not drain faults: grade 0 for drain queries. `samsung-vn-tv-update#s0001` holds only the intro of the firmware page (extraction gap).
 - **Double annotation:** `q-dev-001` to `q-dev-010` are judged by two members. Kappa target ≥ 0.6 (binary and linear weighted).
 - **Disagreements:** the third member adjudicates (`--adjudicate`). Until then qrels use the lower grade.
 - Queries whose pool has no section of grade ≥ 1 are listed here after judging and excluded from means.
+- **Reporting:** give metrics per stratum (query type, language, diacritics, category) as well as overall; split English queries by whether their relevant sections are English or Vietnamese (derived from the qrels).
 
 ## Status
 

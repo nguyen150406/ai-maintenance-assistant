@@ -244,6 +244,12 @@ def main() -> int:
             errors.append(f"{where}: model {slots['model_id']} needs brand_id {model_brand.get(slots['model_id'])!r}")
         if q.get("error_code_id") in code_slots and code_slots[q["error_code_id"]] != (q.get("brand_id"), q.get("category_id")):
             errors.append(f"{where}: error code {q['error_code_id']} disagrees with brand_id/category_id")
+        if "error_code" in q:
+            known = {cid.rsplit(":", 1)[1] for cid, (_, cat) in code_slots.items() if cat == slots.get("category_id")}
+            if q["error_code"] not in known:
+                errors.append(f"{where}: error_code {q['error_code']!r} is not a {slots.get('category_id')} code in the vocab")
+            if "error_code_id" in q and not q["error_code_id"].endswith(":" + q["error_code"]):
+                errors.append(f"{where}: error_code {q['error_code']!r} does not match error_code_id")
 
     total = sum(map(len, (cats, brands, models, symptoms, codes, sources, sections, cards, cases, queries)))
     if errors:

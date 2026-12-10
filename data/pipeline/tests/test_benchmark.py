@@ -10,8 +10,8 @@ from pipeline.tests.conftest import CONFIG, fake_encoder
 QUERIES = [
     {"query_id": "q-dev-001", "text": "máy giặt samsung báo 4C", "language": "vi", "query_type": "error_code",
      "category_id": "washer", "brand_id": "samsung", "error_code_id": "samsung:washer:4C"},
-    {"query_id": "q-dev-002", "text": "washer won't drain water", "language": "en", "query_type": "symptom",
-     "category_id": "washer"},
+    {"query_id": "q-dev-002", "text": "washer won't drain water", "language": "en", "query_type": "ambiguous",
+     "category_id": "washer", "hidden_facts": {"brand_id": "samsung"}},
 ]
 
 
@@ -33,11 +33,19 @@ def encode(text):
 
 
 def test_leakage_ignores_diacritics(bench):
-    root, path = bench
+    _, path = bench
     copied = {**QUERIES[1], "text": "my washer: clogged drain pump filter stops the water"}
     unaccented = {**QUERIES[0], "query_id": "q-dev-003", "text": "do giat don mot phia lam may khong vat"}
     assert [x.split(":")[0] for x in benchmark.leaks([copied, unaccented, QUERIES[0]], Index(path))] == \
         ["q-dev-002", "q-dev-003"]
+
+
+def test_leakage_covers_headings_and_symptom_words(bench):
+    _, path = bench
+    qs = [{"query_id": "q-dev-004", "text": "nhà mình máy giặt không cấp nước"},  # card title in the heading path
+          {"query_id": "q-dev-005", "text": "tivi màn hình đen nhưng vẫn nghe tiếng"}]  # vocab symptom synonym
+    assert [x.split(" also in ")[1] for x in benchmark.leaks(qs, Index(path))] == \
+        ["card:washer:t-no-water#s0001", "television.sound_no_picture"]
 
 
 def test_pool_judge_qrels(bench, capsys):
@@ -54,6 +62,7 @@ def test_pool_judge_qrels(bench, capsys):
     benchmark.qrels("dev", root)
     out = capsys.readouterr().out
     assert "kappa M1-M2" in out and "1 disagreements wait" in out
+    assert "hidden_facts (judge against these): brand_id=samsung" in out
     first = tuple(pairs[0])
     assert f"{first[0]} 0 {first[1]} 0\n" in (root / "qrels" / "dev.qrels").read_text()  # lower grade until adjudicated
 

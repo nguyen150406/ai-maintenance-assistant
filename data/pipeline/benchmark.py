@@ -22,6 +22,7 @@ from .search import Index, latest
 
 BENCH = DATA / "benchmark" / "retrieval"
 DEPTH, FUSE_DEPTH, RRF_K, NGRAM = 10, 100, 60, 5
+RUN_DEPTH = {"dense": 20}  # dense is the only run that matches across languages (VI query -> EN iFixit, EN -> VI cards)
 OFFICIAL = {"source_types": ["official_support_article", "manual"]}
 SLOTS = ("category_id", "brand_id", "model_id", "error_code_id")
 # (run name, mode, analyzer); the hybrid runs fuse bm25-syllable+fold with dense
@@ -30,7 +31,8 @@ BASE_RUNS = [("bm25-v1", "bm25", "v1"), ("bm25-syllable+fold", "bm25", "syllable
              ("dense", "dense", None)]
 GUIDE = """2 = answers the query for the stated device/brand (cause + fix of the symptom, or meaning + action of the code)
 1 = on topic but partial, or right only for another brand/model when the advice is generic
-0 = not useful for this query"""
+0 = not useful for this query
+Ambiguous queries: judge against their hidden_facts (device, brand, detail), not only the words typed"""
 
 
 def queries(split: str, root: Path = BENCH) -> list[dict]:
@@ -43,11 +45,17 @@ def ngrams(text: str, n: int = NGRAM) -> set[tuple]:
 
 
 def leaks(qs: list[dict], index: Index) -> list[str]:
-    """Queries that share a 5-syllable sequence with any section or card text (A4.8), diacritics ignored."""
+    """Queries that share a 5-syllable sequence with KB wording (A4.8), diacritics ignored: section and card text,
+    headings and titles (every chunk starts with them), symptom labels and synonyms."""
+    texts = [(sid, t) for sid, sec in index.sections.items() for t in [sec["text"], *sec["heading_path"]]]
+    for line in (index.path / "vocab" / "symptoms.jsonl").read_text(encoding="utf-8").splitlines():
+        sym = json.loads(line)
+        texts += [(sym["symptom_id"], t) for lang, label in sym["label"].items()
+                  for t in [label, *sym.get("synonyms", {}).get(lang, [])]]
     seen: dict[tuple, str] = {}
-    for sid, sec in index.sections.items():
-        for g in ngrams(sec["text"]):
-            seen.setdefault(g, sid)
+    for where, text in texts:
+        for g in ngrams(text):
+            seen.setdefault(g, where)
     hits = {q["query_id"]: next((g for g in sorted(ngrams(q["text"])) if g in seen), None) for q in qs}
     return [f"{qid}: '{' '.join(g)}' also in {seen[g]}" for qid, g in hits.items() if g]
 
@@ -63,7 +71,8 @@ def rrf(*rankings: list[tuple]) -> list[str]:
 def runs(q: dict, index: Index, query_vector) -> dict[str, list[str]]:
     scores = {name: index.scores(q["text"], mode, query_vector, **({"analyzer": a} if a else {}))
               for name, mode, a in BASE_RUNS}
-    out = {name: [s for s, _ in index.rank(scores[name], DEPTH, positive=mode != "dense")] for name, mode, _ in BASE_RUNS}
+    out = {name: [s for s, _ in index.rank(scores[name], RUN_DEPTH.get(name, DEPTH), positive=mode != "dense")]
+           for name, mode, _ in BASE_RUNS}
     slots = {k: q[k] for k in SLOTS if k in q}
     for suffix, filters in (("", None), ("-official", OFFICIAL), ("-slots", slots)):
         lexical = index.rank(scores["bm25-syllable+fold"], FUSE_DEPTH, filters)
@@ -99,7 +108,7 @@ def pool(split: str, index_path: Path | None = None, root: Path = BENCH, encode=
             for r, sid in enumerate(ranking, 1):
                 rows.setdefault((q["query_id"], sid), set()).add(f"{name}@{r}")
     v = index.manifest["index_version"]
-    header = sorted(set(header) | {f"# run {n} {v} depth {DEPTH}" for n in names})
+    header = sorted(set(header) | {f"# run {n} {v} depth {RUN_DEPTH.get(n, DEPTH)}" for n in names})
     order = sorted(rows, key=lambda k: (k[0], hashlib.sha1(k[1].encode()).hexdigest()))  # not in system rank order
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(header + ["query_id\tsection_id\truns"]
@@ -160,6 +169,8 @@ def judge(split: str, annotator: str, pattern: str = "*", adjudicate: bool = Fal
                 continue
             src = index.sources[sec["document_id"]]
             tags = ", ".join(f"{k}={q[k]}" for k in ("query_type",) + SLOTS if k in q)
+            if "hidden_facts" in q:
+                tags += "\n    hidden_facts (judge against these): " + ", ".join(f"{k}={v}" for k, v in q["hidden_facts"].items())
             print(f"\n{'=' * 100}\n[{n}/{len(todo)}] {qid}  {q['text']}\n    ({tags})\n{'-' * 100}\n"
                   f"{sid}  [{src['source_type']}, {', '.join(src.get('brand_ids') or ['all brands'])}]\n"
                   f"{src['title']} — {' > '.join(sec['heading_path'][1:]) or '(top)'}\n\n{sec['text'][:3000]}")
@@ -170,7 +181,7 @@ def judge(split: str, annotator: str, pattern: str = "*", adjudicate: bool = Fal
             if answer == "q":
                 break
             if answer != "s":
-                stamp = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+                stamp = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
                 f.write(f"{qid}\t{sid}\t{answer}\t{annotator}\t{stamp}\n")
                 f.flush()  # every judgment is on disk at once
     return 0
