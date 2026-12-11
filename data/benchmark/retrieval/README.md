@@ -9,7 +9,7 @@ Queries, pools, relevance judgments and qrels for the retrieval experiments. Pro
 | `variants/<split>.<variant>.jsonl` | the same queries reworded, sharing their qrels: `nodiac` (diacritics removed by `pipeline variants`, 29 dev queries) and `xl` (Vietnamese ↔ English, 50 dev queries, LLM-drafted, `status: draft` until a member approves) | yes |
 | `pools/<split>.tsv` | pooled (query, section) pairs and the runs that retrieved them (`run@rank`) | yes, IDs only |
 | `judgments/<split>.<M1\|M2\|M3\|adj>.tsv` | one file per annotator, plus adjudications | yes, IDs and grades |
-| `judgments/<split>.claude.tsv` | LLM pre-labels with a short reason (dev only); never merged into qrels, only reviewed | yes, IDs, grades, notes |
+| `judgments/<split>.claude.tsv` | LLM labels with a short reason (dev only); they fill the dev qrels where no member judged | yes, IDs, grades, notes |
 | `qrels/<split>.qrels` | TREC qrels `query_id 0 section_id grade` | yes |
 
 Section text is never committed; `judge` reads it from the local index.
@@ -40,8 +40,8 @@ Leakage rule: no query shares a 5-syllable sequence with section or card text, h
 uv run python -m pipeline variants --split dev                     # regenerate variants/dev.nodiac.jsonl
 uv run --extra dense python -m pipeline pool --split dev          # leakage check (queries and variants), then pool (8 runs)
 uv run --extra dense python -m pipeline pool --split dev --runs ../eval/results/<exp>/runs/*.run  # add other systems' top 10
-uv run python -m pipeline judge --split dev --annotator M1 --review claude --queries 'q-dev-0[0-1]*'  # review pre-labels
-uv run python -m pipeline judge --split dev --annotator M3 --queries 'q-dev-00*'   # blind check: no pre-labels shown
+uv run python -m pipeline judge --split dev --annotator M1 --review claude --queries 'q-dev-0[0-1]*'  # optional: go through the LLM labels
+uv run python -m pipeline judge --split dev --annotator M3 --queries 'q-dev-00*'   # blind check: no LLM labels shown
 uv run python -m pipeline judge --split dev --annotator M3 --adjudicate
 uv run python -m pipeline qrels --split dev                       # qrels + Cohen's kappa per annotator pair
 ```
@@ -54,13 +54,13 @@ uv run python -m pipeline qrels --split dev                       # qrels + Cohe
   - 1: same device and the same or a close problem but only part of the answer (causes without fixes, one narrow step, a code row with meaning but no action, symptom advice for what a code indicates without explaining the code); or another brand's page whose advice is generic.
   - 0: another device or problem, another brand's meaning of the same code (codes differ across brands), navigation or marketing text.
 - **Judging notes:** `samsung-vn-wm-ai-no-drain` is about softener dosing ("nước xả" = nước xả vải), not drain faults: grade 0 for drain queries. `samsung-vn-tv-update#s0001` holds only the intro of the firmware page (extraction gap).
-- **LLM pre-labels (dev only, decided by M1):** Claude grades every pooled dev pair with the rules above and a reason of at most 15 words, without seeing which runs retrieved it. A member reviews every pre-label (`judge --review claude`): Enter keeps the grade, a key replaces it, and the result is that member's judgment. `claude.tsv` itself never enters the qrels. Test pairs are judged by members only.
-- **Blind check:** `q-dev-001` to `q-dev-010` are also judged by a second member without seeing the pre-labels. `qrels` reports kappa for member–member (reviewed vs blind) and for Claude against each member. Target ≥ 0.6 (binary and linear weighted). Report the share of pre-labels the reviewer changed: a reviewer who changes almost nothing while the blind kappa is low is anchored, not checking.
-- **Disagreements:** the third member adjudicates (`--adjudicate`). Until then qrels use the lower grade.
+- **LLM labels (dev only, decided by M1 on 2026-12-11):** Claude grades every pooled dev pair with the rules above and a reason of at most 15 words, without seeing which runs retrieved it. `qrels` uses them wherever no member judged the pair; a member's grade always wins, and `judge --review claude` lets a member go through them (Enter keeps the grade, a key replaces it). Dev results are reported as resting on LLM labels. Test pairs are judged by members only.
+- **Blind check:** a member judges `q-dev-001` to `q-dev-010` without seeing the LLM labels; their grades replace Claude's there. `qrels` reports the Claude–member kappa. Target ≥ 0.6 (binary and linear weighted); below that, a member reviews every dev label before dev results are used.
+- **Disagreements between members:** the third member adjudicates (`--adjudicate`). Until then qrels use the lower grade.
 - Queries whose pool has no section of grade ≥ 1 are listed here after judging and excluded from means.
 - **Reporting:** give metrics per stratum (query type, language, diacritics, category) as well as overall; split English queries by whether their relevant sections are English or Vietnamese (derived from the qrels).
 
 ## Status
 
-- Dev: 50 queries approved by M1 and pooled with the candidate systems (3,003 pairs). Pre-labelled by Claude (329 grade 2, 351 grade 1, 2,323 grade 0; decisions and hard cases in `judgments/dev.claude.hard-cases.md`); not yet reviewed, so no qrels yet. `xl` variants are LLM drafts awaiting review; rewording one only adds pairs.
+- Dev: 50 queries approved by M1 and pooled with the candidate systems (3,003 pairs). Labelled by Claude (329 grade 2, 351 grade 1, 2,323 grade 0; decisions and hard cases in `judgments/dev.claude.hard-cases.md`). `qrels/dev.qrels` is built from these labels; every query has a relevant section and every pooled run has `judged@10` = 1.00. Blind check of `q-dev-001` to `q-dev-010` pending. `xl` variants are LLM drafts awaiting review; rewording one only adds pairs.
 - Test: not written. When frozen, its SHA-256 is recorded here and any change needs a new file version.
