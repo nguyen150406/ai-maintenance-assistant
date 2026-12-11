@@ -33,7 +33,7 @@ CC by α, nDCG@10 (default BM25 / BM25 k1 0.9 b 0.4): 0.1 0.437 / 0.435 · 0.3 0
 
 **What the per-query differences show (for R6).** The best BM25 weight changes from query to query, even among error-code queries:
 - `q-dev-005` ("loi A3 dieu hoa daikin"): BM25-heavy CC (α 0.9) 0.87 against 0.60; dense-heavy (α 0.1) 0.27.
-- `q-dev-002` ("may giat lg bao OE", the user types the letter O for LG's 0E) and `q-dev-025` ("máy giặt cứ hiện dE", no brand): dense-heavy (α 0.1) 0.69 and 0.70 against 0.22 and 0.27, because BM25 matches the wrong token or too many brands.
-- `q-dev-011` ("thao tam loc bui dieu hoa ra rua sao cho dung", how-to without diacritics) is the largest loser of every CC setting (0.72 down to 0.13–0.45): min-max scores make a weak BM25 list look as confident as a strong one, which rank-based RRF does not.
+- `q-dev-002` ("may giat lg bao OE", the user types the letter O for LG's 0E) and `q-dev-025` ("máy giặt cứ hiện dE", no brand): dense-heavy (α 0.1) 0.69 and 0.70 against 0.22 and 0.27; likely because BM25 cannot match the misread code and, without a brand, matches the code of several brands (not checked section by section).
+- `q-dev-011` ("thao tam loc bui dieu hoa ra rua sao cho dung", how-to without diacritics) loses in all 18 CC settings (0.72 down to 0.13–0.59) and is the largest loser in 16 of them. A likely cause: min-max scaling stretches a weak BM25 list to the same 0–1 range as a strong one, which rank-based RRF does not.
 
 So a fixed weight cannot serve both kinds of code query. R6 should raise the BM25 weight only when the detected code exists in the vocabulary for the detected brand, and fall back to dense when the code is unknown or misread (`OE`, `dE` without a brand).
