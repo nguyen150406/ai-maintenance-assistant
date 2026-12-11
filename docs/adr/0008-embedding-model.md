@@ -26,5 +26,5 @@ Keep `intfloat/multilingual-e5-small`, revision `614241f622f53c4eeff9890bdc4f31c
 ## Consequences
 
 - `eval/systems/current-best.yaml` stays `hybrid-e5-small`; R5 (fusion) and C1 (chunking) start from e5-small.
-- The larger models are much better on English and cross-language queries (+0.26 to +0.34 on `en` and `xl`, the `xl` numbers provisional until those runs are pooled). Q3 (cross-lingual retrieval) has to close that gap for e5-small, by translation or language-aware fusion; if it cannot, bge-m3 is the model to retest, as it fits the latency budget and has the best recall@100.
+- bge-m3 and Qwen3 may be much better on English and cross-language queries: +0.26 to +0.34 on `en` (8 queries, descriptive) and on `xl` (provisional until those runs are pooled). Q3 (cross-lingual retrieval) has to close that gap for e5-small, by translation or language-aware fusion; if it cannot, bge-m3 is the model to retest, as it fits the latency budget and has the best recall@100.
 - Revisit when the R1/R2 pool extension and the blind-check kappa change the dev qrels (rescore R3 from the cache), or when the `xl` and `nodiac` runs are pooled.
