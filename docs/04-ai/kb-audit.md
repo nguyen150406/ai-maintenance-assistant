@@ -4,7 +4,7 @@
 - Qrels: `data/benchmark/retrieval/qrels/dev.qrels` after the R1/R2 pool extension (3,555 judged pairs from 71 runs, Claude's labels).
 - E0 runs: `eval/results/e0-noise`.
 - Owner M1, reviewer M2. Date: 2026-12-11.
-- No KB text is copied here. Sections are named by ID, and their content is paraphrased.
+- No KB text is copied here. Sections are named by ID (source sections without their `src:` prefix), and their content is paraphrased.
 
 ## Summary
 
@@ -13,7 +13,7 @@
   - `q-dev-047` is missing content.
   - `q-dev-008` and `q-dev-031` are retrieval failures on English queries whose answer is only in Vietnamese text.
   - `q-dev-040` is an ambiguous query typed without diacritics.
-- **The 30-section random sample has 8 sections (27%) with an extraction problem** (95% CI 14–44%, about 150–470 of the 1,070 sections):
+- **The 30-section random sample has 8 sections (27%) with an extraction problem** (95% CI 14–44%, about 150–480 of the 1,070 sections):
   - 6 have a wrong heading. Sub-headings were never split, or bold labels were taken as headings.
   - 2 are an article introduction with no content.
   - None is truncated or has an encoding error or a broken table.
@@ -34,7 +34,7 @@ Method:
 
 No dev query is left without any relevant section.
 
-## 2. Queries no E0 baseline answers
+## 2. Queries current-best misses
 
 These are the queries where `hybrid-e5-small` (current-best) gets nDCG@10 = 0. The table gives the rank of the first relevant section in three E0 runs (top 100).
 
@@ -117,7 +117,7 @@ The six labelling passes over the 3,555 pooled pairs noted these. They are examp
 ## 5. Corpus-wide measurements
 
 - **Near-duplicates.** 76 pairs of sections from different documents have a word-set Jaccard of 0.6 or more, counting sections with at least 15 distinct words.
-  - 14 of the pairs have identical word sets. They involve 26 documents.
+  - The 76 pairs involve 26 documents. 14 of them have identical word sets, between 7 documents.
   - 64 pairs are between iFixit pages: the refrigerator guides (not cooling, warm fridge with a cold freezer, ice build-up, compressor) repeat the same sub-steps.
   - 8 pairs are between repair cards, where one cause is listed under two symptoms. Examples: the demo-mode cause is identical in `card:refrigerator:not-cooling#s0005` and `card:refrigerator:not-working#s0002`; `card:television:red-light-blinking#s0005` and `card:television:sound-no-picture#s0004` share most of their text.
   - 4 pairs are between retailers.
@@ -128,7 +128,7 @@ The six labelling passes over the 3,555 pooled pairs noted these. They are examp
   - 14 sections are over 3,000 characters.
 - **Language.**
   - Sections: 782 Vietnamese and 288 English.
-  - Repair cards: all 33 have bilingual titles. Their bodies (summary, how to confirm, steps) are Vietnamese-only in the 26 refrigerator, television and washer cards. Only the 7 air-conditioner cards carry English text, in 27 of the 187 card sections.
+  - Repair cards: all 33 have bilingual titles. Their bodies (summary, how to confirm, steps) are Vietnamese-only in the 26 refrigerator, television and washer cards. Only the 7 air-conditioner cards carry English text, in all 31 of their sections (of 187 card sections).
   - The dev set has 8 English queries. Three of the four E0 failures are English (`q-dev-008`, `q-dev-031`, `q-dev-047`).
 
 ## 6. Decisions
