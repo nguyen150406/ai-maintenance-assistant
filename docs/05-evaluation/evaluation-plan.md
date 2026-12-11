@@ -78,8 +78,8 @@ Binary metrics use grade ≥ 1. Strict Recall@10 (grade 2 only) is reported as w
 
 ### 4.4 Annotation and agreement
 - Every member judges part of the pool (AMA-62 acceptance). Judges see the query, its tags (and `hidden_facts` for ambiguous queries) and the section text from their local index. Section text is never committed.
-- **Dev pre-labels:** an LLM (Claude) may pre-label the dev pool with a short reason; a member reviews every pre-label (`pipeline judge --review claude`) and the member's grade is the judgment. Pre-labels never enter qrels. Test pairs are judged by members only.
-- **Double annotation:** all pooled sections of 20 % of the test queries are judged by two members. For dev, `q-dev-001` to `q-dev-010` are also judged blind (no pre-labels shown) by a second member; we report kappa member–member and LLM–member, and the share of pre-labels the reviewer changed.
+- **Dev labels from an LLM (decided by M1, 2026-12-11):** Claude grades every pooled dev pair with the guideline above and a reason of at most 15 words, without seeing which runs retrieved it. These labels are the dev qrels wherever no member judged the pair; a member's grade always wins (`pipeline judge --review claude` lets a member go through them). Dev results are reported as resting on LLM labels. Test pairs are judged by members only, so the final test numbers rest on human judgments.
+- **Double annotation:** all pooled sections of 20 % of the test queries are judged by two members. For dev, a member judges `q-dev-001` to `q-dev-010` blind (no LLM labels shown); we report the LLM–member kappa. Below 0.6, a member reviews every dev label before dev results are used.
 - **Agreement:** Cohen's kappa on binary labels (grade ≥ 1) and linearly weighted kappa on grades. Target ≥ 0.6. Below that, the guideline is revised and the overlap re-judged.
 - **Adjudication:** the third member decides disagreements (`pipeline judge --adjudicate`). The final label goes into qrels; both original labels stay in the judgment files. Until adjudicated, qrels use the lower grade.
 - **Qrels format:** TREC, `query_id 0 section_id grade` (A4.10), one file per split.
@@ -87,9 +87,9 @@ Binary metrics use grade ≥ 1. Strict Recall@10 (grade 2 only) is reported as w
 ### 4.5 Annotation effort
 | Item | Estimate |
 |---|---|
-| Single judgments | dev 2,021 (measured) + test 100 × ~40 ≈ 4,000 |
-| Double-annotated overlap | 30 queries × ~40 ≈ 1,200 |
-| Effort | ~15 s per judgment ≈ 30 h in total, ~10 h per member. Dropping the TF-IDF and `word+fold` runs saves about 3 pairs per query |
+| Single judgments | dev: 3,003 LLM labels, no member pass; test 100 × ~40 ≈ 4,000 |
+| Double-annotated overlap | test 20 queries × ~40 ≈ 800; dev blind check 495 pairs |
+| Effort | ~15 s per judgment ≈ 22 h in total, ~7 h per member. Dropping the TF-IDF and `word+fold` runs saves about 3 pairs per query |
 
 ### 4.6 Run naming
 TREC run files are named `<system>-<variant>-<index_version>.run`, and the run tag column carries the same name. Examples: `bm25-v1-kb-2026-12-10-53593f.run`, `hybrid-rrf60-kb-2026-12-10-53593f.run`. Runs live in `eval/results/<experiment>/runs/`. A pool file (`data/benchmark/retrieval/pools/<split>.tsv`) records the runs and index version it was built from, and for each pair the runs and ranks that retrieved it.
@@ -186,7 +186,7 @@ Covers RQ1, RQ2, RQ3, RQ4 and RQ7. Every step selects on dev and carries the win
 - **Error analysis:** failures are categorised with at least two examples each: retrieval miss, wrong brand or model filter, chunk boundary, tokenization (no diacritics), unsupported generation, safety over- or under-blocking, OCR misread.
 
 ## 8. LLM use in evaluation
-- **Relevance judgments:** test, never. Dev, only as pre-labels that a member reviews one by one, with the blind check of section 4.4; the protocol and agreement are reported with the results. Other benchmark labels (slots, diagnoses, safety), never.
+- **Relevance judgments:** test, never. Dev, yes: the LLM labels are the dev qrels, checked against a member's blind judgments on 10 queries (section 4.4); the protocol and agreement are reported with the results. Other benchmark labels (slots, diagnoses, safety), never.
 - **Drafting:** an LLM may draft dev queries and paraphrase user inputs. A member edits and approves them.
 - **Judging RAG answers:** an LLM judge for groundedness and citations is allowed only after it agrees with human judgments on at least 50 answers with kappa ≥ 0.6. The human-judged sample and the agreement are reported with the results.
 
@@ -201,7 +201,7 @@ Covers RQ1, RQ2, RQ3, RQ4 and RQ7. Every step selects on dev and carries the win
 3. LLM-drafted dev queries, approved by M1; test queries written by members only.
 4. Pool depth 10 (dense 20), the eight pooling runs (about 40 pairs per dev query), manual additions, and the 90 % `judged@10` rule.
 5. Relevance grades and the binary threshold (grade ≥ 1), plus strict Recall@10.
-6. Double annotation of 20 % of test queries; dev pre-labelled by an LLM and reviewed by members, with 10 dev queries judged blind; kappa target 0.6; adjudication by the third member.
+6. Double annotation of 20 % of test queries; dev labelled by an LLM and checked by a member's blind judgments on 10 dev queries (full member review if kappa < 0.6); kappa target 0.6; adjudication by the third member.
 7. nDCG@10 as the primary retrieval metric; randomization test with Holm–Bonferroni.
 8. RQ7 run as official-only vs multi-source until a manual is ingested.
 9. Second-member check of every test item and 30 % of dev items.

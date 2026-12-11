@@ -38,7 +38,7 @@ GUIDE = """2 = answers the query for the stated device/brand (cause + fix of the
 Ambiguous queries: judge against their hidden_facts (device, brand, detail), not only the words typed"""
 
 
-PRELABELS = {"claude"}  # LLM pre-labels: reviewed by a member, never merged into qrels themselves
+PRELABELS = {"claude"}  # LLM labels, dev only: they fill the dev qrels where no member judged (evaluation plan 4.4)
 
 
 def read_lines(path: Path) -> list[dict]:
@@ -226,7 +226,7 @@ def conflicts(judged: dict[str, dict[tuple, int]]) -> dict[tuple, dict[str, int]
 
 def judge(split: str, annotator: str, pattern: str = "*", adjudicate: bool = False, index_path: Path | None = None,
           root: Path = BENCH, ask=input, review: str | None = None) -> int:
-    """Interactive 0/1/2 judging. With review="claude", go through that file's pre-labels instead: Enter keeps the
+    """Interactive 0/1/2 judging. With review="claude", go through that file's LLM labels instead: Enter keeps the
     proposed grade, a key replaces it; the member's grades are written as their own judgments."""
     from fnmatch import fnmatch
 
@@ -300,6 +300,11 @@ def qrels(split: str, root: Path = BENCH) -> int:
         for key, g in grades.items():
             if annotator != "adj" and annotator not in PRELABELS:
                 final[key] = min(g, final.get(key, g))  # disagreements count low until adjudicated
+    members = len(final)
+    if split == "dev":  # a member's grade wins; test qrels are members only
+        for annotator in PRELABELS:
+            for key, g in judged.get(annotator, {}).items():
+                final.setdefault(key, g)
     final.update(adj)
     path = root / "qrels" / f"{split}.qrels"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -307,7 +312,8 @@ def qrels(split: str, root: Path = BENCH) -> int:
 
     pooled = {q for q, _ in rows}
     relevant = {q for (q, _), g in final.items() if g > 0}
-    print(f"{path.relative_to(root)}: {len(final)} judgments, {len(pooled & {q for q, _ in final})}/{len(pooled)} "
+    print(f"{path.relative_to(root)}: {len(final)} judgments ({len(final) - members} LLM labels), "
+          f"{len(pooled & {q for q, _ in final})}/{len(pooled)} "
           f"pooled queries judged, {len(set(rows) - set(final))} pooled pairs not judged yet")
     for a, b, n, binary, weighted in kappas(judged):
         print(f"kappa {a}-{b} on {n} pairs: binary {binary:.2f}, linear weighted {weighted:.2f} (target >= 0.6)")

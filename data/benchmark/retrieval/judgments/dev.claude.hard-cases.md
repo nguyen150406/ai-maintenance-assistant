@@ -1,9 +1,10 @@
-# Dev pre-labels: decisions and hard cases for the review
+# Dev LLM labels: decisions and hard cases
 
-Pre-labels in `dev.claude.tsv`: 3,003 pairs, 329 grade 2, 351 grade 1, 2,323 grade 0. Review with
+Labels in `dev.claude.tsv`: 3,003 pairs, 329 grade 2, 351 grade 1, 2,323 grade 0. They are the dev qrels
+(evaluation plan 4.4); a member can go through them with
 `uv run python -m pipeline judge --split dev --annotator M1 --review claude --version kb-2026-12-10-53593f`.
 
-## Rules applied across all queries (confirm or change before reviewing)
+## Rules applied across all queries (confirm or change)
 
 1. A section that gives one cause of the symptom and its fix or check is 2; a cause without a fix, a single narrow or
    last-resort step, or signs only is 1. "Call a technician to check X" counts as a fix when X is named.

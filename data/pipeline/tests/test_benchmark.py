@@ -72,7 +72,7 @@ def test_pool_judge_qrels(bench, capsys):
     assert "disagreements wait" not in capsys.readouterr().out
 
 
-def test_review_of_prelabels(bench, capsys):
+def test_llm_labels_fill_dev_qrels(bench, capsys):
     root, path = bench
     pool = benchmark.pool("dev", path, root, encode)
     pairs = [tuple(line.split("\t")[:2]) for line in pool.read_text().splitlines() if line.startswith("q-")]
@@ -81,13 +81,19 @@ def test_review_of_prelabels(bench, capsys):
         "query_id\tsection_id\tgrade\tannotator\tjudged_at\tnote\n"
         + "".join(f"{q}\t{s}\t2\tclaude\t-\tlý do {i}\n" for i, (q, s) in enumerate(pairs[:2])), encoding="utf-8")
     benchmark.qrels("dev", root)
-    assert (root / "qrels" / "dev.qrels").read_text() == ""  # pre-labels alone are not qrels
+    assert (root / "qrels" / "dev.qrels").read_text() == "".join(f"{q} 0 {s} 2\n" for q, s in sorted(pairs[:2]))
+    assert "2 judgments (2 LLM labels)" in capsys.readouterr().out
     benchmark.judge("dev", "M1", index_path=path, root=root, ask=answers("", "0"), review="claude")
     assert "claude: 2  lý do 0" in capsys.readouterr().out
     assert benchmark.read_judgments("dev", root)["M1"] == {pairs[0]: 2, pairs[1]: 0}  # Enter keeps, a key replaces
     benchmark.qrels("dev", root)
     assert "kappa M1-claude on 2 pairs" in capsys.readouterr().out
+    assert f"{pairs[1][0]} 0 {pairs[1][1]} 0\n" in (root / "qrels" / "dev.qrels").read_text()  # the member's grade wins
     assert not benchmark.conflicts(benchmark.read_judgments("dev", root))  # the LLM never needs adjudication
+    for name in ("pools/test.tsv", "judgments/test.claude.tsv"):
+        (root / name).write_text((root / name.replace("test", "dev", 1)).read_text(), encoding="utf-8")
+    benchmark.qrels("test", root)
+    assert (root / "qrels" / "test.qrels").read_text() == ""  # test qrels never use LLM labels
 
 
 def test_variants_keep_slots_and_qrels(bench):
