@@ -247,7 +247,9 @@ def git_info() -> dict:
         return subprocess.run(["git", *args], cwd=DATA.parent, capture_output=True, text=True, check=False).stdout.strip()
 
     try:
-        return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain", "--untracked-files=no"))}
+        # an uncommitted system file is dirty too: the run could not be reproduced from the commit
+        dirty = git("status", "--porcelain", "--untracked-files=no") or git("ls-files", "--others", "--", "eval/systems")
+        return {"commit": git("rev-parse", "HEAD"), "dirty": bool(dirty)}
     except OSError:
         return {"commit": None, "dirty": None}
 
@@ -428,4 +430,59 @@ def compare(experiment: str, baseline: str, systems: list[str] | None = None, me
         from . import jira as jira_
         names = [r["tag"][: len(r["tag"]) - len(suffix)] for r in rows]
         print("posted to Jira:", ", ".join(jira_.post(jira, lines, dict(zip(names, lines[6:6 + len(rows)])), experiment)))
+    return path
+
+
+def cv(experiment: str, family: str, baseline: str, metric: str = "ndcg@10", folds: int = 5, split: str = "dev",
+       results: Path = RESULTS, n: int = 10000, seed: int = 0) -> Path:
+    """Choose one setting among the systems whose tag matches `family` (a glob) by k-fold cross-validation (R2): in
+    each fold, the setting with the best mean on the other folds scores the held-out queries. Testing those held-out
+    scores against the baseline gives an estimate that the choice itself does not inflate."""
+    from collections import Counter
+    from fnmatch import fnmatchcase
+
+    folder = results / experiment
+    recs = {r["tag"]: r for r in (json.loads(p.read_text(encoding="utf-8")) for p in folder.glob(f"*.{split}.json"))
+            if r.get("variant") is None}  # query variants are scored on other queries
+    tags = sorted(t for t in recs if fnmatchcase(t, family))
+    if baseline not in recs or not tags:
+        raise SystemExit(f"need {baseline} and systems matching {family!r} in {folder}")
+    for t in tags:
+        for key, what in (("qrels_sha256", "qrels"), ("queries_sha256", "queries")):
+            if recs[t].get(key) != recs[baseline].get(key):
+                raise SystemExit(f"{t} and {baseline} were scored on different {what}: rerun both with `pipeline eval`")
+    pq = {t: recs[t]["per_query"] for t in {*tags, baseline}}
+    qids = sorted(q for q in pq[baseline] if all(pq[t].get(q, {}).get(metric) is not None for t in pq))
+    fold_of = {qids[i]: k % folds for k, i in enumerate(np.random.default_rng(seed).permutation(len(qids)))}
+
+    def mean(t: str, qs: list[str]) -> float:
+        return float(np.mean([pq[t][q][metric] for q in qs]))
+
+    held, chosen = {}, []
+    for f in range(folds):
+        train = [q for q in qids if fold_of[q] != f]
+        best = max(tags, key=lambda t: (round(mean(t, train), 12), t == baseline))  # a tie keeps the baseline
+        chosen.append(best)
+        held.update({q: pq[best][q][metric] for q in qids if fold_of[q] == f})
+    d = np.array([held[q] - pq[baseline][q][metric] for q in qids])
+    counts = Counter(chosen)
+    pick = max(counts, key=lambda t: (counts[t], mean(t, qids)))
+    lo, hi = bootstrap(d, n, seed)
+    lines = [f"# {experiment}: {folds}-fold cross-validation of {family} on {split} {metric}, baseline {baseline}", "",
+             (f"Folds: random split of the {len(qids)} queries (seed {seed}). Each fold uses the setting with the best "
+              f"mean on the other {folds - 1} folds (a tie keeps the baseline). Held-out scores against the baseline: "
+              f"paired randomization test ({n} sign flips), 95% bootstrap CI."), "",
+             "| Fold | Queries | Chosen on the other folds | Held-out mean | Baseline on the fold |", "|---|---|---|---|---|"]
+    for f, t in enumerate(chosen):
+        qs = [q for q in qids if fold_of[q] == f]
+        lines.append(f"| {f + 1} | {len(qs)} | {t} | {mean(t, qs):.4f} | {mean(baseline, qs):.4f} |")
+    lines += ["", "| Cross-validated mean | Baseline mean | Δ | 95% CI | p | W/T/L | n |", "|---|---|---|---|---|---|---|",
+              (f"| {mean(baseline, qids) + d.mean():.4f} | {mean(baseline, qids):.4f} | {d.mean():+.4f} | "
+               f"[{lo:+.4f}, {hi:+.4f}] | {randomization(d, n, seed):.4f} | {int((d > 1e-9).sum())}/"
+               f"{int((abs(d) <= 1e-9).sum())}/{int((d < -1e-9).sum())} | {len(d)} |"), "",
+              (f"Setting chosen most often: {pick} ({counts[pick]} of {folds} folds; mean on all queries "
+               f"{mean(pick, qids):.4f}, baseline {mean(baseline, qids):.4f}).")]
+    path = folder / f"cv-{family.replace('*', '')}-{metric}-{split}.md"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
     return path

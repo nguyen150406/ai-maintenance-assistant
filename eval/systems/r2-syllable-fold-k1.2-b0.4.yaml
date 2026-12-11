@@ -1,0 +1,4 @@
+# R2 (AMA-42): BM25 syllable+fold, k1 = 1.2, b = 0.4.
+name: r2-syllable-fold-k1.2-b0.4
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold, k1: 1.2, b: 0.4}

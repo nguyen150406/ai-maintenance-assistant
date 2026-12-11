@@ -69,6 +69,13 @@ def main() -> int:
     cp.add_argument("--variant", choices=["nodiac", "xl"])
     cp.add_argument("--by", choices=["query_type", "language", "category"], help="also show deltas per stratum")
     cp.add_argument("--jira", metavar="ISSUE", help="post the table on this Jira task, each system's row on its subtask")
+    cv = sub.add_parser("cv", help="choose a setting in a family of systems by k-fold cross-validation (R2)")
+    cv.add_argument("--experiment", required=True)
+    cv.add_argument("--family", required=True, help="tag glob, e.g. 'r2-syllable-fold-k*'")
+    cv.add_argument("--baseline", required=True, help="system name of the baseline (may be in the family)")
+    cv.add_argument("--metric", default="ndcg@10")
+    cv.add_argument("--folds", type=int, default=5)
+    cv.add_argument("--split", default="dev", choices=["dev", "test"])
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -108,6 +115,10 @@ def main() -> int:
         records = evaluate.evaluate([Path(p) for p in args.system], args.split, args.variant, args.experiment,
                                     args.version, device_name=args.device, latency=args.latency, final=args.final)
         return 0 if records else 1
+    if args.cmd == "cv":
+        from . import evaluate
+        evaluate.cv(args.experiment, args.family, args.baseline, args.metric, args.folds, args.split)
+        return 0
     if args.cmd == "compare":
         from . import evaluate
         evaluate.compare(args.experiment, args.baseline, args.systems, args.metric, args.split, args.variant, args.by,
