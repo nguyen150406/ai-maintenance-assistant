@@ -18,7 +18,7 @@
 
 ## Result (dev, 50 queries, harness commit fb304d9, not dirty)
 
-judged@10 ≥ 0.998 for every run. Only the queries where detection fires change (8 for the adaptive weights, 10 for the boosts); the other 40 rank as the baseline, so the rule's "no loss outside the code and model queries" holds for every candidate.
+judged@10 ≥ 0.998 for every run. Detection fires on 9 queries for the adaptive weights (a model, or a code with its brand) and 10 for the boosts (also `q-dev-025`); only those can change, and the other 40 rank as the baseline, so the rule's "no loss outside the code and model queries" holds for every candidate.
 
 | System | nDCG@10 | Δ | 95% CI | p | p (Holm) | W/T/L | MDE | MRR@10 |
 |---|---|---|---|---|---|---|---|---|
@@ -34,7 +34,7 @@ judged@10 ≥ 0.998 for every run. Only the queries where detection fires change
 
 **What the per-query differences show.**
 - The code boost works where the code is right: every query with a detected code gains or ties. `q-dev-025` ("máy giặt cứ hiện dE", no brand) 0.27 → 0.77, `q-dev-001` (Samsung 5C) 0.39 → 0.59, `q-dev-006` (LG fridge FF) 0.25 → 0.47, `q-dev-005` (Daikin A3) 0.60 → 0.87, `q-dev-003` (Panasonic H01) 0.54 → 0.70. Pinning also lifts `q-dev-008` (Samsung "OF OF") from 0 to 0.27.
-- The model boost hurts: `model_ids` tags every section of a model's pages, whatever the topic. `q-dev-016` (UA55KU6400 turns itself off) gets the model's picture-quality page pushed up, 0.36 → 0.32 (0.23 pinned); `q-dev-014` (WA10J5710 noisy spin) gets its no-power page next to the noise page, 0.67 → 0.62.
-- Leaning on BM25 does not help on its own: `q-dev-005` gains (0.60 → 0.77) but `q-dev-001` (0.39 → 0.30) and `q-dev-015` (WW80J4233 SUD, 0.81 → 0.61) lose, because BM25 also ranks list articles that mention the code among many.
+- The model boost hurts: `model_ids` tags every section of a model's pages, whatever the topic. `q-dev-016` (UA55KU6400 turns itself off) gets the model's picture-quality page moved from rank 80 to 6 (to 1 when pinned), 0.36 → 0.32 (0.23 pinned); `q-dev-014` (WA10J5710 noisy spin) gets its no-power page at rank 2, under the model's noise page, 0.67 → 0.62.
+- Leaning on BM25 does not help on its own: `q-dev-005` gains (0.60 → 0.77) but `q-dev-001` (0.39 → 0.30) and `q-dev-015` (WW80J4233 SUD, 0.81 → 0.61) lose: the heavier BM25 vote lifts sections that share the query's other words (Samsung door-opening sections for `q-dev-001`, unrelated Daikin U4 card sections for `q-dev-015`) above the relevant cards.
 
 **Not tested here (after seeing the numbers, so not a candidate of this card):** a boost on detected error codes only, without models. On these queries it would keep the code gains and drop the model losses; it needs its own card and, better, the test split. The rule-based slot extractor of Q1 should reuse `detect.py` or replace it, so both experiments detect codes the same way.
