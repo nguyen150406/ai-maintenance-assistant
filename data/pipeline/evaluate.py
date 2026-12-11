@@ -29,6 +29,7 @@ import yaml
 
 from . import benchmark
 from .common import DATA, INDEXES, sha256_file
+from .detect import Vocab, detect
 from .lexical import allowed
 from .models import Embedder, Reranker, sha
 from .search import Index, latest
@@ -96,6 +97,14 @@ def fuse(rankings: list[list[tuple]], method: str = "rrf", k: int = 60, weights:
     return sorted(fused.items(), key=lambda x: (-x[1], x[0]))
 
 
+def boost(ranked: list[tuple], sections: set[str], bonus: float) -> list[tuple]:
+    """R6 exact match: add `bonus` to the fused score of `sections`, adding those no retriever returned."""
+    scores = dict(ranked)
+    for sid in sections:
+        scores[sid] = scores.get(sid, 0.0) + bonus
+    return sorted(scores.items(), key=lambda x: (-x[1], x[0]))
+
+
 class System:
     def __init__(self, cfg: dict, index: Index, make_embedder=Embedder, make_reranker=Reranker,
                  device_name: str = "auto", rerank_cache: bool = True):
@@ -116,6 +125,17 @@ class System:
             else:
                 raise SystemExit(f"unknown retriever mode {mode!r}: bm25, tfidf or dense")
         self.fusion = {"method": "rrf", "k": 60, "depth": 100, **cfg.get("fusion", {})}
+        self.vocab = None
+        if cfg.get("adaptive") or cfg.get("boost"):  # R6: codes and models named in the query (pipeline/detect.py)
+            self.vocab = Vocab(index.path / "vocab")
+            self.exact = defaultdict(set)  # error_code_id or model_id -> sections that state it
+            for entries in self.vocab.codes.values():
+                for e in entries:
+                    self.exact[e["error_code_id"]] |= {x["section_id"] for x in e.get("evidence", [])
+                                                       if x["section_id"] in index.sections}
+            for c in index.chunks:
+                for m in c["model_ids"]:
+                    self.exact[m].add(c["section_id"])
         self.reranker = None
         if rr := cfg.get("rerank"):
             kw = {k: rr[k] for k in RERANK_KEYS if k in rr}
@@ -134,11 +154,20 @@ class System:
             else:
                 scores = self.index.scores(q["text"], mode, **spec)
             rankings.append(by_section(self.index, scores, depth, filters, positive=mode != "dense"))
+        found = detect(q["text"], self.vocab) if self.vocab else None
+        weights = self.fusion.get("weights")
+        if (a := self.cfg.get("adaptive")) and found and (found["model_ids"] or found["error_code_ids"] and (
+                found["brand_ids"] or not a.get("require_brand"))):
+            weights = a["weights"]  # R6: lean on BM25 when the query names a code or model
         if len(rankings) == 1:
             ranked = [(s, v) for s, v, _ in rankings[0]]
         else:
             ranked = fuse([r[: self.fusion["depth"]] for r in rankings], self.fusion["method"],
-                          self.fusion["k"], self.fusion.get("weights"))
+                          self.fusion["k"], weights)
+        if (b := self.cfg.get("boost")) and found:
+            # ponytail: boosted sections skip `filters`; check them with lexical.allowed if R6 runs with filters
+            ranked = boost(ranked, {s for k in found["model_ids"] | found["error_code_ids"] for s in self.exact[k]},
+                           b["bonus"])
         if self.reranker:
             ranked = self.rerank(q["text"], ranked, rankings)
         return ranked[: self.cfg["depth"]]

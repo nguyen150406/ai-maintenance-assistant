@@ -1,0 +1,7 @@
+# R6 (AMA-49): current-best with BM25 weight 3 in RRF when the query names a model, or an error code and its brand.
+name: hybrid-adaptive-w3
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}
+adaptive: {weights: [3, 1], require_brand: true}
