@@ -69,6 +69,7 @@ def main() -> int:
     cp.add_argument("--variant", choices=["nodiac", "xl"])
     cp.add_argument("--by", choices=["query_type", "language", "category"], help="also show deltas per stratum")
     cp.add_argument("--jira", metavar="ISSUE", help="post the table on this Jira task, each system's row on its subtask")
+    sub.add_parser("check", help="CI checks of relevance judgments and experiment results (AMA-71)")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -108,6 +109,9 @@ def main() -> int:
         records = evaluate.evaluate([Path(p) for p in args.system], args.split, args.variant, args.experiment,
                                     args.version, device_name=args.device, latency=args.latency, final=args.final)
         return 0 if records else 1
+    if args.cmd == "check":
+        from . import checks
+        return checks.run()
     if args.cmd == "compare":
         from . import evaluate
         evaluate.compare(args.experiment, args.baseline, args.systems, args.metric, args.split, args.variant, args.by,

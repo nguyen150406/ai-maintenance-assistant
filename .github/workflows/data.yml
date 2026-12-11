@@ -1,20 +1,45 @@
-# Data and KB pipeline checks (AMA-40). Runs on the committed metadata only: raw files, section text and
-# indexes are git-ignored, so the checks that need them are skipped here and run locally before a build.
+# Data, benchmark and experiment checks (AMA-40, AMA-71). Runs on the committed files only: raw files, section text
+# and indexes are git-ignored, so the checks that need them run locally before a build.
+# Required check on main: "data gate". It runs on every pull request and passes when the data job passed or was not
+# needed (nothing changed under data/, eval/ or contracts/), so a docs-only pull request is never left waiting.
 name: data
 
 on:
   pull_request:
-    paths: ["data/**", "contracts/**", ".github/workflows/data.yml"]
   push:
     branches: [main]
-    paths: ["data/**", "contracts/**"]
+    paths: ["data/**", "eval/**", "contracts/**", ".github/workflows/data.yml"]
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    name: data changes
+    runs-on: ubuntu-latest
+    outputs:
+      data: ${{ steps.diff.outputs.data }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "data=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "origin/$BASE...HEAD" | grep -qE '^(data|eval|contracts)/|^\.github/workflows/data\.yml$'; then
+            echo "data=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "data=false" >> "$GITHUB_OUTPUT"
+          fi
+
   data:
-    name: data (pytest, KB validation, schemas)
+    name: data (pytest, KB validation, schemas, benchmark checks)
+    needs: changes
+    if: needs.changes.outputs.data == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -29,3 +54,22 @@ jobs:
       - run: uv run pytest -q
       - run: uv run python -m pipeline validate
       - run: uv run python ../contracts/validate.py --root .
+      - name: Judgments and experiment results (AMA-71)
+        run: uv run python -m pipeline check
+      - name: Ruff (modules written before AMA-71 with known warnings are excluded)
+        run: >-
+          uvx ruff@0.17.7 check --output-format=github pipeline --extend-exclude
+          "pipeline/analyze.py,pipeline/build.py,pipeline/collect.py,pipeline/extract.py,pipeline/validate_kb.py,pipeline/tests/conftest.py,pipeline/tests/test_extract.py"
+
+  gate:
+    name: data gate
+    needs: [changes, data]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          DATA: ${{ needs.data.result }}
+        run: |
+          echo "changes: $CHANGES, data: $DATA"
+          [ "$CHANGES" = success ] && { [ "$DATA" = success ] || [ "$DATA" = skipped ]; }
