@@ -1,0 +1,7 @@
+# K1 candidate (M1): bge-reranker-v2-m3 (568M, Apache-2.0), on the current-best first stage (hybrid-e5-small), top 20 sections, max length 512.
+name: hybrid-e5-small-rerank20
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}
+rerank: {model: BAAI/bge-reranker-v2-m3, revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e, top_n: 20, max_length: 512}

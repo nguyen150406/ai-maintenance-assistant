@@ -1,0 +1,7 @@
+# K1 candidate: Qwen3-Reranker-0.6B (Apache-2.0), on the current-best first stage (hybrid-e5-small), top 20 sections, max length 512.
+name: hybrid-e5-small-rerank20-qwen3
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}
+rerank: {model: Qwen/Qwen3-Reranker-0.6B, revision: e61197ed45024b0ed8a2d74b80b4d909f1255473, top_n: 20, max_length: 512}

@@ -1,0 +1,7 @@
+# K1 candidate: AITeamVN/Vietnamese_Reranker (bge-reranker-v2-m3 fine-tuned on Vietnamese, Apache-2.0), on the current-best first stage (hybrid-e5-small), top 20 sections, max length 512.
+name: hybrid-e5-small-rerank20-vi
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}
+rerank: {model: AITeamVN/Vietnamese_Reranker, revision: f536976248403314225d7fdfdbc87f0e9516a54e, top_n: 20, max_length: 512}
