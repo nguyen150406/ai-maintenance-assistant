@@ -47,12 +47,12 @@ nDCG@10 against p95 latency (the plot asked for, as numbers): 8.9 s → 0.484, 1
   - `q-dev-002` ("may giat lg bao OE") 0.53 → 0.87;
   - `q-dev-038` ("tivi bị chớp hình") 0.59 → 0.90;
   - `q-dev-005` ("loi A3 dieu hoa daikin") 0.70 → 0.97.
-  Length 256 costs little because chunks are mostly short.
-- **Unaccented long sentences get worse with depth.** With more candidates there are more accented passages the reranker prefers:
+  Length 256 costs little: the small time difference between 256 and 512 suggests most chunks are shorter than 256 tokens anyway (not checked directly).
+- **Unaccented long sentences get worse with depth.** A likely cause, not checked: more candidates bring more accented passages that the reranker prefers to the relevant ones:
   - `q-dev-049` (0.76 baseline) 0.36 at top 20 → 0 at top 50;
   - `q-dev-011` (0.72) 0.25 → 0.
   This is the K1 pattern again: a reranker needs accent restoration in front of it for `vi-` queries.
-- **The latency is the cross-encoder.** It grows with the number of (query, chunk) pairs, from about 15 pairs at top 10 to about 60 at top 50. On this CPU each pair costs about 0.3 s at 256 tokens and 0.5 s at 512. A 2 s budget allows about 5 pairs: less than top 10, which already misses significance.
+- **The latency is the cross-encoder.** It grows with the number of (query, chunk) pairs. Top 50 scores 2,661 pairs over the 50 queries, about 53 per query. That is about 0.55 s per pair at 256 tokens and 0.65 s at 512, so top 10 is about 14 pairs. A 2 s budget allows about 3 pairs, well below top 10, which already misses significance.
 
 **Options for later (not candidates of this card):**
 - run the reranker on a GPU or with an ONNX/int8 build;
