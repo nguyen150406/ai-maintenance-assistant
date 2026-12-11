@@ -38,6 +38,6 @@ Folding gains a lot on queries typed without diacritics and loses some on accent
 
 **Decision.** `eval/systems/current-best.yaml` = `hybrid-e5-small`, the best baseline that passes the rule against `bm25-v1` (rule fixed in this card before the run). Hybrid against dense alone was not tested here; R5 (fusion) does that with the R3 embedder. Latency is in cached mode (p50 ≈ 6.6 ms), not a measurement, and far from the 2 s budget.
 
-**Queries no baseline answers** (nDCG@10 = 0 for the hybrid): `q-dev-008` (Samsung fridge OF OF, English), `q-dev-031` (fridge door gives a small shock, English), `q-dev-040` (TV sound delay, no diacritics), `q-dev-047` (air conditioner clanks at night, English). They go to the KB audit (D1) with the other low scorers, to separate missing content from retrieval failures.
+**Queries current-best misses** (nDCG@10 = 0 for the hybrid): `q-dev-008` (Samsung fridge OF OF, English), `q-dev-031` (fridge door gives a small shock, English), `q-dev-040` (TV sound delay, no diacritics), `q-dev-047` (air conditioner clanks at night, English). Dense alone finds a relevant section for `q-dev-008` and `q-dev-040` (rank 9 and 8); `q-dev-031` and `q-dev-047` score 0 in all four runs. They go to the KB audit (D1) with the other low scorers, to separate missing content from retrieval failures.
 
 **Caveat.** The qrels are Claude's labels; these numbers are provisional until the blind-check kappa on `q-dev-001` to `q-dev-010` is in. If it is below 0.6, the labels are reviewed and this experiment is rescored from the cache (same runs, new qrels).
