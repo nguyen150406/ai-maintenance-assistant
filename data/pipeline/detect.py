@@ -1,6 +1,7 @@
 """R6 (AMA-49): find the error codes, models and brands a query names, from the vocab frozen with the index.
 
-Only what the text states: no gold slots. Used by query-adaptive fusion and the exact-match boost in evaluate.py.
+Only what the text states: no gold slots. Used by query-adaptive fusion and the exact-match boost in evaluate.py,
+and by language-aware fusion (Q3, AMA-85) for the words that read the same in Vietnamese and English.
 """
 from __future__ import annotations
 
@@ -42,3 +43,12 @@ def detect(text: str, vocab: Vocab) -> dict[str, set[str]]:
     if brands:
         codes = {c for c in codes if c.split(":", 1)[0] in brands}
     return {"brand_ids": brands, "model_ids": models, "error_code_ids": codes}
+
+
+def crossing(text: str, vocab: Vocab) -> str:
+    """Q3: the query words that read the same in Vietnamese and English: tokens with a digit (codes, model numbers,
+    numbers), vocab error codes ("dE", "OE") and brand names. Empty if there are none."""
+    low = text.lower()
+    out = [t for t in TOKEN.findall(text) if any(c.isdigit() for c in t) or (not t.islower() and t.upper() in vocab.codes)]
+    out += [n for n in vocab.brands.values() if re.search(rf"(?<![a-z0-9]){re.escape(n)}(?![a-z0-9])", low)]
+    return " ".join(out)
