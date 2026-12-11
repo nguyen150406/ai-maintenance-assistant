@@ -133,10 +133,14 @@ def test_cv_scores_each_fold_with_a_setting_chosen_without_it(tmp_path):
     folder = tmp_path / "r2"
     folder.mkdir()
     qids = [f"q-dev-{i:03d}" for i in range(1, 21)]
-    scores = {"r2-k1.5": [0.5] * 20, "r2-k0.9": [0.6] * 20, "r2-k2.0": [0.5] * 19 + [1.0]}  # k2.0 wins on one query
+    fold0 = {qids[i] for k, i in enumerate(np.random.default_rng(0).permutation(20)) if k % 5 == 0}  # cv's folds
+    # k2.0 is perfect on the 4 queries of fold 0 and 0.55 elsewhere: its mean (0.64) beats k0.9 (0.6) only with fold 0
+    scores = {"r2-k1.5": {q: 0.5 for q in qids}, "r2-k0.9": {q: 0.6 for q in qids},
+              "r2-k2.0": {q: 1.0 if q in fold0 else 0.55 for q in qids}}
     for tag, s in scores.items():
-        (folder / f"{tag}.dev.json").write_text(json.dumps(
-            {"tag": tag, "per_query": {q: {"ndcg@10": v} for q, v in zip(qids, s)}}))
+        (folder / f"{tag}.dev.json").write_text(json.dumps({"tag": tag, "per_query": {q: {"ndcg@10": v} for q, v in s.items()}}))
+    (folder / "r2-k2.0.nodiac.dev.json").write_text(json.dumps({"tag": "r2-k2.0.nodiac", "variant": "nodiac", "per_query": {}}))
     out = evaluate.cv("r2", "r2-k*", "r2-k1.5", folds=5, results=tmp_path, n=200).read_text()
-    assert "Setting chosen most often: r2-k0.9 (5 of 5 folds" in out
-    assert "| 0.6000 | 0.5000 | +0.1000 |" in out  # every held-out query scored by k0.9
+    assert "Setting chosen most often: r2-k2.0 (4 of 5 folds" in out
+    assert "| 1 | 4 | r2-k0.9 | 0.6000 | 0.5000 |" in out  # fold 0 is scored by a setting chosen without it
+    assert "| 0.5600 | 0.5000 | +0.0600 |" in out  # a leaky choice would score 0.64
