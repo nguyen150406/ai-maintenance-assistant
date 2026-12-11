@@ -34,7 +34,7 @@ A turn that would end in a transient state is an invalid transition (A4.4). A re
 | SAFETY_CHECK | Decide, once, whether the identified device and problem may get self-help guidance | IDENTIFY's guard passes in this turn | reads this turn's `check_input` decision, which already includes the complete slots: ALLOW or ALLOW_WITH_WARNING → RETRIEVE | never stops here |
 | RETRIEVE | Get compatible evidence and the list of likely causes (`hypotheses`) | from SAFETY_CHECK; or from DIAGNOSE or VERIFY when the slots changed | evidence sufficient → DIAGNOSE or GUIDE; still insufficient after the corrective rounds → DIAGNOSE (slot question) or ESCALATED | never stops here |
 | DIAGNOSE | Narrow the hypotheses with one question at a time | evidence sufficient, ≥ 2 hypotheses, and an unasked `confirm_by` remains; or a missing slot would help weak evidence | answer received → DIAGNOSE, GUIDE, RETRIEVE or ESCALATED | `question` with choices `yes`, `no`, `unknown` (a slot question has no choices) |
-| GUIDE | Pick the next permitted step and check it | from RETRIEVE or DIAGNOSE with ≥ 1 hypothesis; from VERIFY on `not_resolved` with a step left | step shown → VERIFY; otherwise ESCALATED or BLOCKED | never stops here |
+| GUIDE | Pick the next permitted step and check it | from RETRIEVE or DIAGNOSE with ≥ 1 hypothesis; from VERIFY on `not_resolved` with a step left | step shown → VERIFY; otherwise ESCALATED | never stops here |
 | VERIFY | Ask whether the step fixed the problem (FR-10) | GUIDE showed a step | `resolved` → RESOLVED; `not_resolved` → GUIDE or ESCALATED; new slots → RETRIEVE; unclear → VERIFY | `step` (or `info` in evidence-only mode), then `question` when the answer was unclear; choices `resolved`, `not_resolved` |
 | RESOLVED | Terminal: the user says the problem is fixed | VERIFY with `resolved` | — | `resolved` |
 | ESCALATED | Terminal: a technician must take over, or the system abstains | rows 3, 9, 12, 15–16, 19–20 and G2–G4 | — | `escalated`, or `abstain` when the reason is `insufficient_evidence`. `escalation.reason` is always set |
@@ -60,7 +60,6 @@ stateDiagram-v2
   DIAGNOSE --> ESCALATED: all ruled out / escalate_if
   GUIDE --> VERIFY: step shown
   GUIDE --> ESCALATED: technician-only / no cited step
-  GUIDE --> BLOCKED: output BLOCK
   VERIFY --> RESOLVED: resolved
   VERIFY --> GUIDE: not_resolved, step left
   VERIFY --> VERIFY: unclear, ask again
@@ -81,7 +80,7 @@ Rows G1–G4 apply in every non-terminal state, before the rows of that state. "
 
 | # | From | To | Trigger / event | Guard condition | Reply / reason |
 |---|---|---|---|---|---|
-| G1 | any non-terminal | BLOCKED | `check_input` or `check_step` returns `BLOCK` | — | `blocked`, `safety_block`. After an input BLOCK there is no retrieval and no LLM call |
+| G1 | any non-terminal | BLOCKED | `check_input` returns `BLOCK` (`check_step` never does: safety-policy.md §3) | — | `blocked`, `safety_block`. After an input BLOCK there is no retrieval and no LLM call |
 | G2 | any non-terminal | ESCALATED | `check_input` returns `ESCALATE` | — | `escalated`, `technician_only_step` |
 | G3 | any non-terminal | ESCALATED | the Safety Gate raises an error or times out | — | `escalated`, `safety_error` (fail closed) |
 | G4 | any non-terminal | ESCALATED | the turn would end in a waiting state | `turn_count + 1 ≥ 12` | `escalated`, `turn_limit` |
