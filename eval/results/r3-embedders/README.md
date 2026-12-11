@@ -1,0 +1,12 @@
+# r3-embedders (R3, embedding model selection; RQ1)
+
+- Question: which multilingual embedding model should replace the `multilingual-e5-small` placeholder in the dense retriever (and so in the hybrid that R5 tunes)?
+- Baseline: `dense-e5-small`. Candidates: `dense-bge-m3`, `dense-e5-large-instruct`, `dense-qwen3-0.6b` (system files in `eval/systems/`, revisions pinned). `dense-openai-3-small` is M3's paid reference and joins the same table when its run exists. Not run: `dense-gte-multilingual-base`, which needs `trust_remote_code` (code downloaded from the Hub, not pinned by the revision); it is added only after a team decision, written here.
+- Fixed: index `kb-2026-12-10-53593f`, dev split (50 queries), depth 100, harness defaults, prompts from `data/pipeline/models.py`. Qrels: `data/benchmark/retrieval/qrels/dev.qrels` (Claude's labels, provisional until the blind-check kappa is in). Variants `nodiac` and `xl` are scored with the same qrels.
+- Primary metric: nDCG@10. Secondary: recall@100 (first-stage ceiling for fusion and reranking), recall@10, MRR@10, judged@10; deltas per `language` stratum (descriptive); query-encoding latency on a laptop CPU (`--latency --device cpu`).
+- Noise floor (E0): with 50 dev queries the MDE is about **0.09 nDCG@10**. A difference below that is reported as "not significant" with the MDE.
+- Expected effect and why: the three candidates are 5× larger than e5-small and stronger on multilingual benchmarks, so a gain is expected, largest on English (`en`) and cross-language (`xl`) queries. Unaccented Vietnamese (`vi-`, `nodiac`) may gain less: all four models saw little Vietnamese without diacritics. Gains around the MDE are likely, so the latency budget may decide.
+- Decision rule: a candidate replaces `dense-e5-small` only if Holm p < 0.05 and the 95% CI excludes 0 on nDCG@10 dev, all candidates in one table, and query encoding keeps retrieval ≤ 2 s p95 on a laptop CPU. If several pass, the one with the highest mean; if the best two are within the MDE of each other, the cheaper one. If none passes, keep e5-small. judged@10 ≥ 0.9 before trusting a score.
+- Cost: model downloads (e5-small 0.5 GB, bge-m3 2.3 GB, e5-large-instruct 2.2 GB, Qwen3-0.6B 1.2 GB); passage vectors come from the shared cache, queries are encoded live; no LLM call.
+- Error analysis (one query group each, after the run): M1 queries without diacritics, M2 English and cross-language queries, M3 error-code and model queries.
+- Result (after the run): below.
