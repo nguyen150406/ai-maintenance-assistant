@@ -15,3 +15,26 @@
 - Decision rule: a candidate replaces the baseline if Holm p < 0.05, the 95% CI excludes 0, and no query outside the 11 code and model queries loses. If several pass, the highest mean; within the MDE of each other, the simpler (adaptive weights before boost, smaller constant before larger). Otherwise `current-best` stays. judged@10 ≥ 0.9 before trusting a score; below that the run goes to M1 for pooling first.
 - Cost: 4 runs with cached passage vectors; no download, no LLM call.
 - Result (after the run): below.
+
+## Result (dev, 50 queries, harness commit fb304d9, not dirty)
+
+judged@10 ≥ 0.998 for every run. Only the queries where detection fires change (8 for the adaptive weights, 10 for the boosts); the other 40 rank as the baseline, so the rule's "no loss outside the code and model queries" holds for every candidate.
+
+| System | nDCG@10 | Δ | 95% CI | p | p (Holm) | W/T/L | MDE | MRR@10 |
+|---|---|---|---|---|---|---|---|---|
+| `hybrid-e5-small` | 0.445 | | | | | | | 0.723 |
+| `hybrid-adaptive-w2` | 0.442 | −0.003 | [−0.014, +0.008] | 0.601 | 0.821 | 2/42/6 | 0.016 | 0.722 |
+| `hybrid-adaptive-w3` | 0.440 | −0.005 | [−0.018, +0.007] | 0.410 | 0.821 | 2/42/6 | 0.018 | 0.722 |
+| `hybrid-exact` | 0.471 | +0.026 | [+0.004, +0.054] | 0.059 | 0.176 | 6/42/2 | 0.036 | 0.755 |
+| `hybrid-exact-pin` | 0.474 | +0.029 | [+0.004, +0.059] | 0.038 | 0.154 | 7/41/2 | 0.040 | 0.765 |
+
+Δ by query type (descriptive): error code (8) +0.006 / −0.006 / **+0.108 / +0.142**; model-specific (3) −0.064 / −0.074 / −0.032 / −0.062; ambiguous (4) 0 / 0 / +0.126 / +0.126 (all from `q-dev-025`); how-to and symptom 0. Table: `compare-hybrid-e5-small-ndcg@10-dev-by-query_type.md`.
+
+**Decision.** No candidate passes the rule: the boosts have CIs above 0 but Holm p 0.15 and 0.18 across the four. **`current-best` stays `hybrid-e5-small`.**
+
+**What the per-query differences show.**
+- The code boost works where the code is right: every query with a detected code gains or ties. `q-dev-025` ("máy giặt cứ hiện dE", no brand) 0.27 → 0.77, `q-dev-001` (Samsung 5C) 0.39 → 0.59, `q-dev-006` (LG fridge FF) 0.25 → 0.47, `q-dev-005` (Daikin A3) 0.60 → 0.87, `q-dev-003` (Panasonic H01) 0.54 → 0.70. Pinning also lifts `q-dev-008` (Samsung "OF OF") from 0 to 0.27.
+- The model boost hurts: `model_ids` tags every section of a model's pages, whatever the topic. `q-dev-016` (UA55KU6400 turns itself off) gets the model's picture-quality page pushed up, 0.36 → 0.32 (0.23 pinned); `q-dev-014` (WA10J5710 noisy spin) gets its no-power page next to the noise page, 0.67 → 0.62.
+- Leaning on BM25 does not help on its own: `q-dev-005` gains (0.60 → 0.77) but `q-dev-001` (0.39 → 0.30) and `q-dev-015` (WW80J4233 SUD, 0.81 → 0.61) lose, because BM25 also ranks list articles that mention the code among many.
+
+**Not tested here (after seeing the numbers, so not a candidate of this card):** a boost on detected error codes only, without models. On these queries it would keep the code gains and drop the model losses; it needs its own card and, better, the test split. The rule-based slot extractor of Q1 should reuse `detect.py` or replace it, so both experiments detect codes the same way.
