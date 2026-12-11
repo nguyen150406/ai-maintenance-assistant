@@ -1,6 +1,6 @@
 # Dev LLM labels: decisions and hard cases
 
-Labels in `dev.claude.tsv`: 3,003 pairs, 329 grade 2, 351 grade 1, 2,323 grade 0. They are the dev qrels
+Labels in `dev.claude.tsv`: 3,555 pairs, 336 grade 2, 369 grade 1, 2,850 grade 0 (3,003 from the first pool, 552 added on 2026-12-11 from the R1 and R2 runs, labelled with the same rules; 7 grade 2 and 18 grade 1 among them). They are the dev qrels
 (evaluation plan 4.4); a member can go through them with
 `uv run python -m pipeline judge --split dev --annotator M1 --review claude --version kb-2026-12-10-53593f`.
 
