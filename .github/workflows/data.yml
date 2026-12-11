@@ -30,7 +30,10 @@ jobs:
         run: |
           if [ "$EVENT" != "pull_request" ]; then
             echo "data=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "origin/$BASE...HEAD" | grep -qE '^(data|eval|contracts)/|^\.github/workflows/data\.yml$'; then
+            exit 0
+          fi
+          files=$(git diff --name-only "origin/$BASE...HEAD")  # a failed diff fails the job (bash -e), so the gate goes red
+          if grep -qE '^(data|eval|contracts)/|^\.github/workflows/data\.yml$' <<< "$files"; then
             echo "data=true" >> "$GITHUB_OUTPUT"
           else
             echo "data=false" >> "$GITHUB_OUTPUT"

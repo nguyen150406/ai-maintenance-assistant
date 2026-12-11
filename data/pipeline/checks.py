@@ -28,7 +28,10 @@ def judgments(root: Path = benchmark.BENCH) -> list[str]:
     errors = []
     for path in sorted((root / "judgments").glob("*.tsv")):
         where = path.relative_to(root)
-        split, name = path.stem.split(".", 1)
+        split, _, name = path.stem.partition(".")
+        if split not in ("dev", "test"):
+            errors.append(f"{where}: the file name must be <dev|test>.<annotator>.tsv")
+            continue
         if name not in MEMBERS | benchmark.PRELABELS | {"adj"}:
             errors.append(f"{where}: unknown annotator {name!r} in the file name (M1, M2, M3, adj or claude)")
             continue
