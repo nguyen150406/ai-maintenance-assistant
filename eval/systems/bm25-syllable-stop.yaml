@@ -1,0 +1,4 @@
+# R1 (AMA-64): BM25 with the syllable+stop analyzer, default k1/b.
+name: bm25-syllable-stop
+retrievers:
+  - {mode: bm25, analyzer: syllable+stop}

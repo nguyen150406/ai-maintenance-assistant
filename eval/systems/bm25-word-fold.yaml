@@ -1,0 +1,4 @@
+# R1 (AMA-64): BM25 with the word+fold analyzer, default k1/b.
+name: bm25-word-fold
+retrievers:
+  - {mode: bm25, analyzer: word+fold}
