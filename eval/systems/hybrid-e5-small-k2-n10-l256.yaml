@@ -1,0 +1,7 @@
+# K2: bge-reranker-v2-m3 (K1 highest nDCG@10) on the current-best first stage, top 10 sections, max length 256.
+name: hybrid-e5-small-k2-n10-l256
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}
+rerank: {model: BAAI/bge-reranker-v2-m3, revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e, top_n: 10, max_length: 256}
