@@ -63,4 +63,5 @@ uv run python -m pipeline qrels --split dev                       # qrels + Cohe
 ## Status
 
 - Dev: 50 queries approved by M1 and pooled with the candidate systems and the R1/R2 runs (3,555 pairs). Labelled by Claude: 3,555 pairs after the R1/R2 pool extension (336 grade 2, 369 grade 1, 2,850 grade 0; decisions and hard cases in `judgments/dev.claude.hard-cases.md`). `qrels/dev.qrels` is built from these labels; every query has a relevant section and every pooled run has `judged@10` = 1.00. Blind check of `q-dev-001` to `q-dev-010` pending. `xl` variants are LLM drafts awaiting review; rewording one only adds pairs.
+- Dev queries without a grade-2 section (KB audit, `docs/04-ai/kb-audit.md`): `q-dev-022` (washer, sour smell) and `q-dev-047` (air conditioner clanking at night). The KB has no answer for either, only related grade-1 sections. Both are kept and scored, not excluded: nDCG is defined, and dropping queries after seeing scores would bias the comparisons. Content for both is planned between experiment phases; its sections will be pooled and judged.
 - Test: not written. When frozen, its SHA-256 is recorded here and any change needs a new file version.
