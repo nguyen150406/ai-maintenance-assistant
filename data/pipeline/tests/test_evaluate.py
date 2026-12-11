@@ -127,3 +127,16 @@ def test_compare_posts_rows_to_jira(setup, monkeypatch):
     evaluate.compare("exp", "bm25", jira="AMA-8", results=kw["results"], root=kw["root"])
     sub = next(b["body"] for p, b in calls if p == "/rest/api/2/issue/AMA-9/comment")
     assert "||System||" in sub and "| hybrid |" in sub
+
+
+def test_cv_scores_each_fold_with_a_setting_chosen_without_it(tmp_path):
+    folder = tmp_path / "r2"
+    folder.mkdir()
+    qids = [f"q-dev-{i:03d}" for i in range(1, 21)]
+    scores = {"r2-k1.5": [0.5] * 20, "r2-k0.9": [0.6] * 20, "r2-k2.0": [0.5] * 19 + [1.0]}  # k2.0 wins on one query
+    for tag, s in scores.items():
+        (folder / f"{tag}.dev.json").write_text(json.dumps(
+            {"tag": tag, "per_query": {q: {"ndcg@10": v} for q, v in zip(qids, s)}}))
+    out = evaluate.cv("r2", "r2-k*", "r2-k1.5", folds=5, results=tmp_path, n=200).read_text()
+    assert "Setting chosen most often: r2-k0.9 (5 of 5 folds" in out
+    assert "| 0.6000 | 0.5000 | +0.1000 |" in out  # every held-out query scored by k0.9
