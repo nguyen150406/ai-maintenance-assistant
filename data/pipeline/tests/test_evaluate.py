@@ -7,7 +7,8 @@ import yaml
 
 from pipeline import evaluate
 from pipeline.build import build
-from pipeline import analysis
+from pipeline import analysis, generate
+from pipeline.llm import LLM
 from pipeline.models import BigramRestorer, Embedder, Reranker, Restorer, Seq2Seq, Translator
 from pipeline.search import Index
 from pipeline.tests.conftest import CONFIG, fake_encoder
@@ -236,3 +237,27 @@ def test_errors_and_gate_read_the_runs(setup):
     assert analysis.classify({"a": None, "b": None}, "a", "b", 50) == "not retrieved"
     assert analysis.auroc(np.array([0.9, 0.8, 0.3, 0.1]), np.array([True, True, False, True])) == pytest.approx(2 / 3)
     assert "AUROC" in analysis.gate("exp", "hybrid", k=1, n=100, **common).read_text()
+
+
+def test_generate_answers_from_the_run_and_counts_citations(setup, tmp_path, monkeypatch):
+    paths, kw = setup
+    evaluate.evaluate(paths, "dev", experiment="exp", **kw)
+    monkeypatch.setenv("AMA_TEST_KEY", "secret")
+    seen = []
+
+    def transport(url, body, key):  # the first query cites passages 1 and 9, the second abstains
+        seen.append(body["messages"])
+        text = "Kiểm tra ống xả [1], rồi gọi thợ [9]." if len(seen) == 1 else f"{generate.NO_ANSWER} thiếu mã lỗi"
+        return 200, {}, {"choices": [{"message": {"content": text}}], "usage": {"prompt_tokens": 5, "completion_tokens": 2}}
+
+    llm = LLM("m", key_name="AMA_TEST_KEY", cache=None, transport=transport)
+    common = {"results": kw["results"], "root": kw["root"], "index_path": kw["index_path"], "llm": llm,
+              "answers": tmp_path / "answers"}
+    record = json.loads(generate.generate("exp", "bm25", "org/m", "vi", k=2, **common).read_text())
+    assert record["counts"]["abstained"] == 1 and record["counts"]["invalid_citations"] == 1
+    assert record["counts"]["citations"] == 1 and record["tokens"] == {"prompt_tokens": 10, "completion_tokens": 4}
+    assert "[1] " in seen[0][1]["content"] and "[3] " not in seen[0][1]["content"] and "[NO_ANSWER]" in seen[0][0]["content"]
+    rows = [json.loads(line) for line in (tmp_path / "answers/exp/bm25.org--m.vi-k2.dev.jsonl").read_text().splitlines()]
+    assert rows[0]["cited"] == [1] and rows[1]["abstained"] and (tmp_path / "answers/exp/bm25.org--m.vi-k2.dev.sheet.tsv").exists()
+    generate.generate("exp", "bm25", "org/m", "en", k=0, **common)  # LLM only: no passages, no citation rules
+    assert "Passages" not in seen[-1][1]["content"] and "[NO_ANSWER]" not in seen[-1][0]["content"]

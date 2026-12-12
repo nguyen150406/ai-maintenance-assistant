@@ -97,6 +97,15 @@ uv run python -m pipeline gate --experiment k3-small-reranker --system k3-minilm
 - `errors` writes `errors-<last stage>[.variant]-<split>.md`: for each query, the rank of its first grade-2 section after each stage, and an outcome (`ok` rank ≤ 3, `low` ≤ 10, `ranked low` when the first stage had it within `--depth` and the last stage left it below 10, `too deep`, `not retrieved`, `no answer in the KB` when no section has grade 2). It needs no model: it reads the run files and the qrels.
 - `gate` writes `gate-<system>-top<k>-<split>.md`: how well the top score of a run separates the queries with a grade-2 section in the top k from the others (AUROC with a bootstrap CI over queries), and what answering only above a score threshold would give (coverage, share of answered queries with a grade-2 section in the top k). Scores of different systems are not comparable; pick the threshold per system.
 
+## Answers from a frozen run (`pipeline generate`)
+
+```bash
+uv run python -m pipeline generate --experiment g1-answers --system hybrid-e5-small --version kb-2026-12-10-53593f \
+    --model <llm id> --prompt vi -k 5        # --prompt vi | en; -k 0 = LLM only
+```
+
+The context is the top k sections of a run file the experiment folder already holds, so generation settings are compared on identical retrieval. The command writes the counts that need no judging to `<system>.<model>.<prompt>-k<k>.gen.<split>.json` (abstentions, citations, the retrieval grade of the cited sections), and the answers with a judging sheet to `eval/cache/answers/<experiment>/` (git-ignored: answers repeat KB text). Groundedness and citation quality come from the members' judgments on that sheet. It needs `GROQ_API_KEY` (LLM client below).
+
 ## Posting results to Jira
 
 Each experiment task in Jira has one subtask per candidate, and the system name sits in parentheses at the end of the subtask title: `R3 · BAAI/bge-m3 (dense-bge-m3)`, or a family with a wildcard, `R1 · Syllable analyzer (bm25-syllable*)`. Add `--jira <task>` to `compare`:

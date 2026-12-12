@@ -90,6 +90,15 @@ def main() -> int:
     ga.add_argument("-k", type=int, default=5)
     ga.add_argument("--split", default="dev", choices=["dev", "test"])
     ga.add_argument("--variants", nargs="*", default=[], choices=["nodiac", "xl"], help="variants to add as instances")
+    ge = sub.add_parser("generate", help="answer the queries from the top k of a run file with an LLM (M07.4)")
+    ge.add_argument("--experiment", required=True, help="folder under eval/results/ that holds the run")
+    ge.add_argument("--system", required=True, help="system name whose run gives the context")
+    ge.add_argument("--model", required=True, help="LLM id at the endpoint, e.g. a Groq model id")
+    ge.add_argument("--prompt", default="vi", choices=["vi", "en"], help="language of the system prompt")
+    ge.add_argument("-k", type=int, default=5, help="sections in the context; 0 = LLM only")
+    ge.add_argument("--split", default="dev", choices=["dev", "test"])
+    ge.add_argument("--variant", choices=["nodiac", "xl"])
+    ge.add_argument("--version", help="index version (default: latest build)")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -145,6 +154,11 @@ def main() -> int:
     if args.cmd == "gate":
         from . import analysis
         analysis.gate(args.experiment, args.system, args.k, args.split, tuple(args.variants))
+        return 0
+    if args.cmd == "generate":
+        from . import generate
+        generate.generate(args.experiment, args.system, args.model, args.prompt, args.k, args.split, args.variant,
+                          args.version)
         return 0
     if args.cmd == "validate":
         from . import validate_kb
