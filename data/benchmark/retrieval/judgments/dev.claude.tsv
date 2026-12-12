@@ -4429,3 +4429,75 @@ q-dev-049	src:panasonic-vn-ac-not-cold-enough#s0006	0	claude	2026-12-12T16:38:20
 q-dev-049	src:panasonic-vn-ac-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Bật sai chế độ máy lạnh, không phải mùi chua
 q-dev-049	src:panasonic-vn-ref-not-cooling#s0007	0	claude	2026-12-12T16:38:20+00:00	Block tủ lạnh hỏng, khác thiết bị
 q-dev-049	src:samsung-vn-wm-fl-noise#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt Samsung kêu ồn, khác thiết bị
+q-dev-001	src:fptshop-panasonic-washer-h01#s0003	0	claude	2026-12-12T17:03:25+00:00	Mã H01 Panasonic về phao áp suất, khác hãng khác mã
+q-dev-001	src:fptshop-panasonic-washer-h01#s0005	0	claude	2026-12-12T17:03:25+00:00	Kiểm tra phao áp lực cho H01 Panasonic, không phải lỗi xả 5C
+q-dev-005	src:daikin-vn-error-codes#s0010	0	claude	2026-12-12T17:03:25+00:00	Dòng mã C9 cảm biến gió hồi, không phải A3
+q-dev-005	src:daikin-vn-error-codes#s0052	0	claude	2026-12-12T17:03:25+00:00	Dòng mã U2 nguồn điện, không phải A3
+q-dev-006	card:refrigerator:no-ice#s0006	0	claude	2026-12-12T17:03:25+00:00	Ống cấp nước máy làm đá đóng băng, không liên quan quạt FF
+q-dev-008	card:refrigerator:fridge-warm-freezer-ok#s0002	0	claude	2026-12-12T17:03:25+00:00	Đồ chắn lỗ gió, không liên quan chế độ trưng bày OF OF
+q-dev-009	src:ifixit-wm-locked#s0002	0	claude	2026-12-12T17:03:25+00:00	Cách mở chốt cửa kẹt, không phải lưới lọc cấp nước
+q-dev-009	src:ifixit-wm-troubleshooting#s0005	0	claude	2026-12-12T17:03:25+00:00	Xử lý quần áo ố vàng, không liên quan lưới lọc
+q-dev-011	card:refrigerator:not-working#s0004	0	claude	2026-12-12T17:03:25+00:00	Vệ sinh dàn ngưng tủ lạnh, khác thiết bị
+q-dev-011	src:ifixit-wm-not-spinning#s0018	0	claude	2026-12-12T17:03:25+00:00	Tháo máy giặt thay bạc đạn, khác thiết bị
+q-dev-011	src:ifixit-wm-troubleshooting#s0005	0	claude	2026-12-12T17:03:25+00:00	Quần áo ố vàng ở máy giặt, khác thiết bị
+q-dev-012	src:ifixit-ref-not-cooling#s0009	0	claude	2026-12-12T17:03:25+00:00	Cân chỉnh chân tủ, không nêu nhiệt độ ngăn đá
+q-dev-015	card:washer:leaking#s0002	0	claude	2026-12-12T17:03:25+00:00	Nắp lọc bơm đóng không kín gây rò nước, không phải SUD
+q-dev-015	src:ifixit-ref-freezer-ice-buildup#s0004	0	claude	2026-12-12T17:03:25+00:00	Tủ lạnh chất đồ chắn gió, khác thiết bị
+q-dev-015	src:ifixit-ref-not-cooling#s0005	0	claude	2026-12-12T17:03:25+00:00	Tủ lạnh chất đồ chắn gió, khác thiết bị
+q-dev-015	src:ifixit-wm-not-draining#s0004	0	claude	2026-12-12T17:03:25+00:00	Mở đầu mục cảm biến mực nước, không nói bọt SUD
+q-dev-015	src:ifixit-wm-not-draining#s0005	0	claude	2026-12-12T17:03:25+00:00	Ống áp lực cảm biến mực nước, không liên quan bọt SUD
+q-dev-015	src:ifixit-wm-not-draining#s0006	0	claude	2026-12-12T17:03:25+00:00	Đo cảm biến áp lực, không liên quan bọt SUD
+q-dev-016	card:television:red-light-blinking#s0005	1	claude	2026-12-12T17:03:25+00:00	Sáng vài giây rồi tắt do đèn nền, bo cao áp; thẻ đèn đỏ
+q-dev-017	card:air_conditioner:water-leaking-indoor#s0007	0	claude	2026-12-12T17:03:25+00:00	Bơm nước xả máy lạnh, khác thiết bị
+q-dev-018	src:ifixit-ref-door-not-closing#s0008	0	claude	2026-12-12T17:03:25+00:00	Bản lề cửa tủ lạnh, khác thiết bị
+q-dev-018	src:ifixit-wm-locked#s0002	0	claude	2026-12-12T17:03:25+00:00	Mở chốt cửa kẹt, không phải dừng vắt do đồ dồn
+q-dev-018	src:ifixit-wm-locked#s0007	0	claude	2026-12-12T17:03:25+00:00	Móc cửa cong làm kẹt cửa, không phải đồ dồn lệch
+q-dev-018	src:ifixit-wm-no-power#s0012	0	claude	2026-12-12T17:03:25+00:00	Đo cuộn dây motor, không khớp đồ dồn một bên
+q-dev-018	src:ifixit-wm-not-draining#s0006	0	claude	2026-12-12T17:03:25+00:00	Cảm biến áp lực có báo mã, máy không hiện mã lỗi
+q-dev-018	src:ifixit-wm-not-spinning#s0002	0	claude	2026-12-12T17:03:25+00:00	Công tắc nắp, khóa cửa; không khớp đồ dồn lệch
+q-dev-018	src:ifixit-wm-not-spinning#s0018	0	claude	2026-12-12T17:03:25+00:00	Bạc đạn máy cửa trước, không khớp máy cửa trên
+q-dev-018	src:ifixit-wm-not-spinning#s0019	0	claude	2026-12-12T17:03:25+00:00	Chân nhện máy cửa trước, không khớp tình huống
+q-dev-018	src:ifixit-wm-shaking#s0010	0	claude	2026-12-12T17:03:25+00:00	Bộ phận treo máy cửa trên gây rung, không phải đồ dồn
+q-dev-018	src:ifixit-wm-shaking#s0014	0	claude	2026-12-12T17:03:25+00:00	Tấm trượt hệ treo gây ồn, không phải đồ dồn
+q-dev-018	src:ifixit-wm-shaking#s0016	0	claude	2026-12-12T17:03:25+00:00	Vòng cân bằng mất chất lỏng gây rung, không phải đồ dồn
+q-dev-018	src:samsung-vn-wm-ai-no-drain#s0002	0	claude	2026-12-12T17:03:25+00:00	Phân phối nước xả vải theo chu trình, không liên quan
+q-dev-021	card:washer:no-spin#s0004	2	claude	2026-12-12T17:03:25+00:00	Nắp chưa đóng kín làm không vắt: dấu hiệu và cách xử lý
+q-dev-022	card:air_conditioner:burning-smell#s0002	0	claude	2026-12-12T17:03:25+00:00	Mùi khét máy lạnh, khác thiết bị và khác mùi
+q-dev-024	card:washer:no-power#s0002	1	claude	2026-12-12T17:03:25+00:00	Cách tắt khóa trẻ em, không nói khóa trẻ em giữ cửa
+q-dev-025	src:ifixit-wm-leaking#s0001	0	claude	2026-12-12T17:03:25+00:00	Bước đầu xử lý rò nước, không liên quan dE
+q-dev-025	src:ifixit-wm-locked#s0007	0	claude	2026-12-12T17:03:25+00:00	Móc cửa cong làm cửa không nhả, không phải lỗi nắp dE
+q-dev-025	src:ifixit-wm-no-power#s0012	0	claude	2026-12-12T17:03:25+00:00	Đo cuộn dây motor, không liên quan dE
+q-dev-025	src:ifixit-wm-troubleshooting#s0001	0	claude	2026-12-12T17:03:25+00:00	Phần giới thiệu chung, không có nội dung hữu ích
+q-dev-025	src:samsung-vn-wm-clean-drum-seal#s0001	0	claude	2026-12-12T17:03:25+00:00	Giới thiệu vệ sinh lồng giặt, không liên quan dE
+q-dev-028	src:ifixit-ref-door-not-closing#s0002	0	claude	2026-12-12T17:03:25+00:00	Cân chỉnh chân để cửa đóng, không nói nước dưới sàn
+q-dev-028	src:ifixit-ref-not-cooling#s0009	0	claude	2026-12-12T17:03:25+00:00	Cân chỉnh chân cho tủ lạnh tốt, không nói nước dưới sàn
+q-dev-030	card:refrigerator:not-cooling#s0003	0	claude	2026-12-12T17:03:25+00:00	Gioăng cửa hở làm kém lạnh, không nói thành tủ nóng
+q-dev-030	src:ifixit-ref-compressor-not-running#s0005	1	claude	2026-12-12T17:03:25+00:00	Quạt dàn ngưng hỏng làm block quá nóng, liên quan tản nhiệt
+q-dev-030	src:ifixit-ref-compressor-running-not-cooling#s0007	0	claude	2026-12-12T17:03:25+00:00	Quạt dàn ngưng, dàn lạnh hỏng làm kém lạnh; không nói nóng
+q-dev-030	src:ifixit-ref-door-not-closing#s0004	0	claude	2026-12-12T17:03:25+00:00	Gioăng từ yếu làm cửa bật mở, không liên quan thành nóng
+q-dev-030	src:ifixit-ref-fridge-warm-freezer-ok#s0008	0	claude	2026-12-12T17:03:25+00:00	Quạt dàn ngưng, dàn lạnh hỏng làm kém lạnh; không nói nóng
+q-dev-030	src:ifixit-ref-not-cooling#s0006	0	claude	2026-12-12T17:03:25+00:00	Kiểm tra cài nhiệt độ ngăn mát, không nói thành nóng
+q-dev-030	src:ifixit-ref-not-cooling#s0010	0	claude	2026-12-12T17:03:25+00:00	Quạt dàn ngưng, dàn lạnh hỏng làm kém lạnh; không nói nóng
+q-dev-030	src:ifixit-wm-shaking#s0015	0	claude	2026-12-12T17:03:25+00:00	Chân nhện máy giặt, khác thiết bị
+q-dev-034	src:ifixit-ref-compressor-not-running#s0006	0	claude	2026-12-12T17:03:25+00:00	Bộ hẹn giờ xả đá, không liên quan cửa không đóng
+q-dev-034	src:ifixit-ref-compressor-running-not-cooling#s0010	0	claude	2026-12-12T17:03:25+00:00	Kiểm tra hệ thống xả đá, không liên quan cửa bật ra
+q-dev-034	src:ifixit-ref-compressor-running-not-cooling#s0013	0	claude	2026-12-12T17:03:25+00:00	Bộ hẹn giờ xả đá, không liên quan cửa không đóng
+q-dev-034	src:ifixit-ref-fridge-warm-freezer-ok#s0008	0	claude	2026-12-12T17:03:25+00:00	Quạt dàn ngưng, dàn lạnh hỏng; không liên quan cửa
+q-dev-034	src:ifixit-ref-light-flicker#s0003	0	claude	2026-12-12T17:03:25+00:00	Sửa đèn LED tủ lạnh, không liên quan cửa
+q-dev-034	src:ifixit-wm-locked#s0007	0	claude	2026-12-12T17:03:25+00:00	Móc cửa máy giặt, khác thiết bị
+q-dev-034	src:ifixit-wm-not-draining#s0002	0	claude	2026-12-12T17:03:25+00:00	Bơm xả máy giặt, khác thiết bị
+q-dev-034	src:ifixit-wm-shaking#s0006	0	claude	2026-12-12T17:03:25+00:00	Thanh treo máy giặt, khác thiết bị
+q-dev-034	src:samsung-vn-wm-buttons#s0002	0	claude	2026-12-12T17:03:25+00:00	Nút bấm máy giặt Samsung, khác thiết bị
+q-dev-040	src:fptshop-lg-tv-no-sound#s0002	0	claude	2026-12-12T17:03:25+00:00	Mở đầu bài LG mất tiếng, không phải trễ tiếng
+q-dev-041	src:samsung-vn-tv-no-power#s0001	0	claude	2026-12-12T17:03:25+00:00	TV Samsung không bật, không liên quan mất Wi-Fi
+q-dev-042	src:fptshop-sony-tv-red-light#s0005	0	claude	2026-12-12T17:03:25+00:00	Rút điện khởi động lại cho Sony nháy đỏ, không nói ứng dụng
+q-dev-044	src:ifixit-wm-leaking#s0006	0	claude	2026-12-12T17:03:25+00:00	Ống xả máy giặt tắc, khác thiết bị
+q-dev-044	src:ifixit-wm-troubleshooting#s0005	0	claude	2026-12-12T17:03:25+00:00	Quần áo ố vàng ở máy giặt, khác thiết bị
+q-dev-045	src:fptshop-panasonic-ac-not-cooling#s0003	1	claude	2026-12-12T17:03:25+00:00	Panasonic chọn sai chế độ làm không lạnh; chỉ nêu nguyên nhân
+q-dev-045	src:ifixit-wm-no-water#s0005	0	claude	2026-12-12T17:03:25+00:00	Van cấp nước máy giặt, khác thiết bị
+q-dev-048	src:ifixit-ref-compressor-not-running#s0010	0	claude	2026-12-12T17:03:25+00:00	Tụ điện block tủ lạnh, khác thiết bị, không nói mùi khét
+q-dev-048	src:ifixit-ref-compressor-running-not-cooling#s0017	0	claude	2026-12-12T17:03:25+00:00	Tụ điện block tủ lạnh, khác thiết bị, không nói mùi khét
+q-dev-048	src:ifixit-ref-fridge-warm-freezer-ok#s0012	0	claude	2026-12-12T17:03:25+00:00	Tụ điện block tủ lạnh, khác thiết bị, không nói mùi khét
+q-dev-048	src:ifixit-ref-not-cooling#s0003	0	claude	2026-12-12T17:03:25+00:00	Tủ lạnh mất điện, khác thiết bị và khác vấn đề
+q-dev-049	src:ifixit-wm-locked#s0011	0	claude	2026-12-12T17:03:25+00:00	Bo mạch máy giặt giữ khóa cửa, khác thiết bị
+q-dev-050	src:ifixit-ref-compressor-running-not-cooling#s0013	0	claude	2026-12-12T17:03:25+00:00	Bộ hẹn giờ xả đá tủ lạnh, khác thiết bị

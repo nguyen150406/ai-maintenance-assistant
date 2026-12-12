@@ -1,6 +1,6 @@
 # Dev LLM labels: decisions and hard cases
 
-Labels in `dev.claude.tsv`: 4,430 pairs, 398 grade 2, 457 grade 1, 3,575 grade 0 (3,003 from the first pool, 552 added on 2026-12-11 from the R1 and R2 runs, 875 added on 2026-12-12 from the L1, C3, Q2 and K3 runs, all labelled with the same rules; for the 2026-12-11 batch: 7 grade 2 and 18 grade 1 among them). They are the dev qrels
+Labels in `dev.claude.tsv`: 4,502 pairs, 399 grade 2, 461 grade 1, 3,642 grade 0 (3,003 from the first pool, 552 added on 2026-12-11 from the R1 and R2 runs, 875 added on 2026-12-12 from the L1, C3, Q2 and K3 runs, 72 added on 2026-12-13 from the K4 runs, all labelled with the same rules; for the 2026-12-11 batch: 7 grade 2 and 18 grade 1 among them). They are the dev qrels
 (evaluation plan 4.4); a member can go through them with
 `uv run python -m pipeline judge --split dev --annotator M1 --review claude --version kb-2026-12-10-53593f`.
 
@@ -150,3 +150,11 @@ Ten batches, each graded with the guideline, the notes above and the sections al
 - q-dev-050: fptshop-daikin-ac-e5#s0001 (intro that ties a sudden stop to E5) → 1; 0 defensible. #s0004, #s0007 (one cause each, no fix) → 1.
 - q-dev-050: rows of other Daikin codes (daikin-vn-error-codes#s0025 H3, #s0007 C4, #s0042 P4, #s0057 UA, #s0058 UH; dmx-daikin-ac-codes#s0003, no E5 row) → 0; H3 could be 1.
 - q-dev-050: panasonic-vn-ac-not-cooling#s0007 (generic fixes, no self-shutoff) → 0; card:air_conditioner:not-cooling#s0004 (undersized unit, runs non-stop) → 0; 1 arguable for both.
+
+## Pool extension 4 (2026-12-13, K4 runs; 72 pairs: 1 grade 2, 4 grade 1, 67 grade 0)
+
+- q-dev-016 (TV turns itself off): card:television:red-light-blinking#s0005 (screen lights then goes off; backlight or inverter board) → 1, like dmc-sony-tv-codes#s0005; 2 or 0 both arguable.
+- q-dev-030 (fridge sides hot): ifixit-ref-compressor-not-running#s0005 (failed condenser fan, compressor can overheat) → 1; the near-identical fan text without the overheating clause (compressor-running-not-cooling#s0007, fridge-warm-freezer-ok#s0008, not-cooling#s0010) → 0; card:refrigerator:not-cooling#s0003 (door seal) → 0.
+- q-dev-024 (door locked): card:washer:no-power#s0002 (turn off child lock, door not named) → 1, like fptshop-lg-washer-top-codes#s0009.
+- q-dev-021: card:washer:no-spin#s0004 (lid not closed or latch not detected, with fixes) → 2. q-dev-045: fptshop-panasonic-ac-not-cooling#s0003 (wrong mode, cause only) → 1.
+- q-dev-018: ifixit-wm-shaking#s0016 (balance-ring leak) → 0. q-dev-028: ifixit-ref-door-not-closing#s0002 (levelling, icemaker leaks in passing) → 0. q-dev-025: ifixit-wm-locked#s0007 → 0.
