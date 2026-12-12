@@ -32,6 +32,24 @@ filters: none                           # none | slots (the query's gold slots, 
 depth: 100                              # sections kept per query in the run file
 ```
 
+Options for the language and diacritics experiments (L1, C3, Q2, K3):
+
+```yaml
+retrievers:
+  - {mode: dense, model: ..., split: language}     # one ranking per chunk language, all fused (equal weights)
+  - {mode: dense, model: ..., center: language, alpha: 1.0}  # subtract each language's centroid offset, then renormalize
+  - {mode: dense, model: ..., folded: true}        # also index a copy without diacritics of every accented chunk (MaxP)
+  - {mode: bm25, analyzer: syllable+fold,          # BM25 also reads a machine translation of the chunks
+     translate: {model: VietAI/envit5-translation, revision: <commit>, only: en}}   # only: translate these chunk languages
+query: {restore: {model: nrl-ai/vn-diacritic-vit5-base, revision: <commit>, mode: fuse}}  # fuse | replace; model: kb-bigram needs no download
+rerank: {model: ..., onnx_file: onnx/model_qint8_arm64.onnx}   # score with onnxruntime on CPU instead of torch
+```
+
+- `query.restore` runs only on queries that `analyze.unaccented_vietnamese` detects (no diacritics, mostly Vietnamese syllables). `fuse` searches both wordings and fuses all rankings; `replace` searches the restored wording only. The reranker reads the restored wording. A restorer may change diacritics only: any other change is dropped word by word. The rewrites are saved in the result file (`rewrites`).
+- `kb-bigram` restores diacritics from unigram and bigram counts of the index's own chunks (Viterbi, no model, under 1 ms). It only knows words the KB contains.
+- `center` changes the chunk vectors only (the query is not moved) and needs no parallel text. `alpha` scales the offset.
+- With `split` or `fuse`, `cc` fusion needs one weight per ranking; the run stops with the count when they differ.
+
 - Pin `revision` for every model. The result file records the revision actually loaded either way.
 - Prompts for known embedders are in `data/pipeline/models.py` (`EMBEDDERS`). A wrong prompt does not fail, it lowers the scores; the harness warns when a model ships a query prompt that differs from the config.
 - The reranker scores, for each of the top-N sections, the chunks that won each retriever, and the section keeps its best chunk score. Sections below N keep the fused order.
@@ -55,7 +73,8 @@ The `test` split needs `--final`, and its result files are never overwritten (ev
 
 ## Metrics and statistics
 
-- Per query, trec_eval conventions, checked against `pytrec_eval`: nDCG@10 (graded, primary), recall@10, strict recall@10 (grade 2), MRR@10, P@5, judged@10, recall@20/50/100 and MAP@100. Pools are depth 10, so the deep metrics count only judged sections: read them as bounds, useful to compare first stages before a reranker.
+- Per query, trec_eval conventions, checked against `pytrec_eval`: nDCG@10 (graded, primary), recall@10, strict recall@10 (grade 2), MRR@10, P@5, judged@10, recall@20/50/100 and MAP@100.
+- `xl_recall@10` and `xl_recall@50`: recall over the relevant sections written in another language than the query (None, and left out of the mean, for a query without one). They show cross-language retrieval apart from the same-language sections that dominate nDCG@10. The same pooling caveat applies. Pools are depth 10, so the deep metrics count only judged sections: read them as bounds, useful to compare first stages before a reranker.
 - A query without any relevant section is left out of the means (`n` in the tables). Report `judged@10`. Below 0.9, pool the system (`pipeline pool --runs`) and judge the new pairs before trusting its score.
 - Strata: `query_type`, `language` (`vi+` with diacritics, `vi-` without, `en`), `category`. Strata are descriptive: no tests per stratum.
 - `compare`: two-sided paired randomization test (10,000 sign flips, seed 0), Holm across the systems in the table, 95% bootstrap CI of the mean difference, win/tie/loss, and MDE = 2.8 · SD(Δ) / √n, the smallest true difference the test finds 80% of the time at α = 0.05.
@@ -67,6 +86,16 @@ The `test` split needs `--final`, and its result files are never overwritten (ev
 3. Otherwise keep the simpler or cheaper option, and report the difference as "not significant", with the MDE. With 50 dev queries the MDE measured in E0 is 0.09–0.10 nDCG@10 (`eval/results/e0-noise`).
 4. A candidate that breaks the latency budget (retrieval ≤ 2 s p95 on a laptop CPU, NFR-06) is not adopted, whatever its score.
 5. Dev numbers choose configurations. Only the single test run is reported as a result.
+
+## Reports from run files
+
+```bash
+uv run python -m pipeline errors --experiment k3-small-reranker --stages hybrid-e5-small k3-minilm-n50 --depth 50
+uv run python -m pipeline gate --experiment k3-small-reranker --system k3-minilm-n50 -k 5 --variants nodiac
+```
+
+- `errors` writes `errors-<last stage>[.variant]-<split>.md`: for each query, the rank of its first grade-2 section after each stage, and an outcome (`ok` rank ≤ 3, `low` ≤ 10, `ranked low` when the first stage had it within `--depth` and the last stage left it below 10, `too deep`, `not retrieved`, `no answer in the KB` when no section has grade 2). It needs no model: it reads the run files and the qrels.
+- `gate` writes `gate-<system>-top<k>-<split>.md`: how well the top score of a run separates the queries with a grade-2 section in the top k from the others (AUROC with a bootstrap CI over queries), and what answering only above a score threshold would give (coverage, share of answered queries with a grade-2 section in the top k). Scores of different systems are not comparable; pick the threshold per system.
 
 ## Posting results to Jira
 
@@ -100,6 +129,7 @@ Copy into `eval/results/<experiment>/README.md` and commit it before the first r
 |---|---|---|
 | `embeddings/<model>@<rev12>-<hash>/` | model revision, passage prefix, max length; one vector per passage text SHA-256 | query vectors are never cached: they are part of query latency |
 | `rerank/<model>@<rev12>-<hash>.jsonl` | model revision, max length, templates; one score per (query, passage) | `--latency` bypasses it |
+| `seq2seq/<model>@<rev12>-<hash>.jsonl` | model revision, max length, beams; one output per input text | chunk translations (C3) and restored queries (Q2); `--latency` bypasses it for queries |
 | `llm/<sha[:2]>/<sha>.json` | SHA-256 of the whole request (model, messages, parameters) | `usage.jsonl` logs tokens, attempts and rate-limit headers of every live call |
 
 A rerun from the caches gives identical runs. Vectors computed on another device (CUDA, MPS, CPU) differ in the last digits and can swap near ties, so share the cache folder with the team rather than recompute it.

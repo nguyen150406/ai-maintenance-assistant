@@ -8,10 +8,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import re
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
 
+from .analyze import WORD, fold, normalize, unaccented_vietnamese
 from .common import DATA
 
 CACHE = DATA.parent / "eval" / "cache"
@@ -119,25 +123,48 @@ class Embedder:
 
 
 class Reranker:
-    """Cross-encoder scores of (query, passage) pairs. Templates wrap the texts for models that need a prompt."""
+    """Cross-encoder scores of (query, passage) pairs. Templates wrap the texts for models that need a prompt.
+    `onnx_file` runs an ONNX export from the model's repository with onnxruntime on the CPU instead of PyTorch
+    (K3: int8 builds such as onnx/model_qint8_arm64.onnx); its scores are raw logits."""
 
     def __init__(self, model: str, revision: str | None = None, max_length: int = 512, batch_size: int = 16,
                  query_template: str = "{text}", passage_template: str = "{text}", device_name: str = "auto",
-                 cache: Path | None = CACHE / "rerank", scorer=None):
+                 cache: Path | None = CACHE / "rerank", scorer=None, onnx_file: str | None = None):
         self.model, self.max_length, self.device = model, max_length, device_name
         self.query_template, self.passage_template = query_template, passage_template
         self._score = scorer  # tests: list of (query, passage) -> scores
         self.revision = revision if scorer else None
         self.hits = 0
-        if scorer is None:
+        if scorer is None and onnx_file:
+            import onnxruntime as ort
+            from huggingface_hub import hf_hub_download
+            from transformers import AutoTokenizer
+
+            self.device = "cpu"
+            tok = AutoTokenizer.from_pretrained(model, revision=revision)
+            session = ort.InferenceSession(hf_hub_download(model, onnx_file, revision=revision),
+                                           providers=["CPUExecutionProvider"])
+            self.revision = revision_of(model, revision)
+            inputs = {i.name for i in session.get_inputs()}
+
+            def score(pairs):
+                out = []
+                for i in range(0, len(pairs), batch_size):
+                    batch = pairs[i:i + batch_size]
+                    enc = tok([a for a, _ in batch], [b for _, b in batch], truncation=True, max_length=max_length,
+                              padding=True, return_tensors="np")
+                    out.extend(session.run(None, {k: v for k, v in enc.items() if k in inputs})[0][:, 0])
+                return out
+            self._score = score
+        elif scorer is None:
             from sentence_transformers import CrossEncoder
 
             self.device = device(device_name)
             ce = CrossEncoder(model, revision=revision, max_length=max_length, device=self.device)
             self.revision = revision_of(model, revision)
             self._score = lambda pairs: ce.predict(pairs, batch_size=batch_size, show_progress_bar=False)
-        self.path = cache / (slug(model, self.revision, f"{max_length}|{query_template}|{passage_template}")
-                             + ".jsonl") if cache else None
+        settings = f"{max_length}|{query_template}|{passage_template}" + (f"|{onnx_file}" if onnx_file else "")
+        self.path = cache / (slug(model, self.revision, settings) + ".jsonl") if cache else None
         self.known: dict[str, float] = {}
         if self.path and self.path.exists():
             for line in self.path.read_text().splitlines():
@@ -158,3 +185,161 @@ class Reranker:
                 with self.path.open("a") as f:
                     f.writelines(json.dumps({"k": k, "s": s}) + "\n" for (k, _), s in zip(todo, scores))
         return [self.known[k] for k in keys]
+
+
+class Seq2Seq:
+    """A text-to-text model with a disk cache keyed by the input text: translation (C3), diacritic restoration (Q2).
+    Greedy decoding by default, so a rerun without the cache gives the same text."""
+
+    def __init__(self, model: str, revision: str | None = None, max_length: int = 256, batch_size: int = 16,
+                 num_beams: int = 1, device_name: str = "auto", cache: Path | None = CACHE / "seq2seq", generator=None):
+        self.model, self.max_length, self.device = model, max_length, device_name
+        self._generate = generator  # tests: list of texts -> list of texts
+        self.revision = revision if generator else None
+        if generator is None:
+            import torch
+            from huggingface_hub import hf_hub_download
+            from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, PreTrainedTokenizerFast
+
+            self.device = device(device_name)
+            try:
+                tok = AutoTokenizer.from_pretrained(model, revision=revision)
+            except TypeError:  # transformers 5 fails to rebuild some T5 sentencepiece tokenizers: read tokenizer.json
+                tok = PreTrainedTokenizerFast(tokenizer_file=hf_hub_download(model, "tokenizer.json", revision=revision),
+                                              eos_token="</s>", unk_token="<unk>", pad_token="<pad>")
+            net = AutoModelForSeq2SeqLM.from_pretrained(model, revision=revision).to(self.device).eval()
+            self.revision = revision_of(model, revision)
+
+            def generate(texts: list[str]) -> list[str]:
+                out = [""] * len(texts)
+                order = sorted(range(len(texts)), key=lambda i: len(texts[i]))  # batches of similar length
+                with torch.inference_mode():
+                    for i in range(0, len(order), batch_size):
+                        rows = order[i:i + batch_size]
+                        enc = tok([texts[j] for j in rows], return_tensors="pt", padding=True, truncation=True,
+                                  max_length=max_length).to(self.device)
+                        ids = net.generate(**enc, max_length=max_length, num_beams=num_beams, do_sample=False)
+                        for j, text in zip(rows, tok.batch_decode(ids, skip_special_tokens=True)):
+                            out[j] = text
+                return out
+            self._generate = generate
+        self.path = cache / (slug(model, self.revision, f"{max_length}|{num_beams}") + ".jsonl") if cache else None
+        self.known: dict[str, str] = {}
+        if self.path and self.path.exists():
+            for line in self.path.read_text(encoding="utf-8").splitlines():
+                row = json.loads(line)
+                self.known[row["k"]] = row["t"]
+
+    def generate(self, texts: list[str]) -> list[str]:
+        todo = sorted({sha(t): t for t in texts if sha(t) not in self.known}.items())
+        if todo:
+            new = dict(zip([k for k, _ in todo], self._generate([t for _, t in todo])))
+            self.known.update(new)
+            if self.path:
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                with self.path.open("a", encoding="utf-8") as f:
+                    f.writelines(json.dumps({"k": k, "t": t}, ensure_ascii=False) + "\n" for k, t in new.items())
+        return [self.known[sha(t)] for t in texts]
+
+
+SENTENCE = re.compile(r"(?<=[.!?;:])\s+")
+# How each translation model marks the languages: a prefix on the input, and one to strip from the output.
+TRANSLATORS = {"VietAI/envit5-translation": {"source": "{src}: ", "strip": "{tgt}: "}}
+
+
+def pieces(line: str, limit: int = 300) -> list[str]:
+    """A line cut at sentence ends into pieces of about `limit` characters: translation models read sentences."""
+    out: list[str] = []
+    for s in SENTENCE.split(line):
+        if out and len(out[-1]) + len(s) < limit:
+            out[-1] += " " + s
+        else:
+            out.append(s)
+    return out
+
+
+class Translator(Seq2Seq):
+    """C3: Vietnamese <-> English, line by line, so headings, table rows and list items stay apart."""
+
+    def translate(self, texts: list[str], langs: list[str], only: str | None = None) -> list[str]:
+        """Each text in the other language; with `only`, texts in any other language get an empty translation."""
+        marks = TRANSLATORS.get(self.model, {"source": "", "strip": ""})
+        jobs, plan = [], []  # plan: per text, per line, the job indexes of its pieces (None: the line is kept)
+        for text, lang in zip(texts, langs):
+            src, tgt = ("en", "vi") if lang == "en" else ("vi", "en")
+            lines = []
+            for line in text.split("\n") if only in (None, lang) else []:
+                if not any(c.isalpha() for c in line):
+                    lines.append((line, None))
+                    continue
+                parts = pieces(line.strip())
+                lines.append((line, (len(jobs), len(jobs) + len(parts), marks["strip"].format(src=src, tgt=tgt))))
+                jobs.extend(marks["source"].format(src=src, tgt=tgt) + p for p in parts)
+            plan.append(lines)
+        done = self.generate(jobs)
+        return ["\n".join(line if span is None else
+                          " ".join(d.removeprefix(span[2]).strip() for d in done[span[0]:span[1]])
+                          for line, span in lines) for lines in plan]
+
+
+class Restorer(Seq2Seq):
+    """Q2: put the diacritics back on a Vietnamese query typed without them. Only diacritics may change: a word the
+    model rewrote, dropped or added is kept as typed, so codes, brands and model numbers survive."""
+
+    def __init__(self, model: str, revision: str | None = None, max_length: int = 128, **kwargs):
+        super().__init__(model, revision, max_length, **kwargs)
+
+    def restore(self, text: str) -> str | None:
+        """The query with diacritics, or None when it is not Vietnamese typed without diacritics."""
+        if not unaccented_vietnamese(text):
+            return None
+        typed, out = text.split(), self.generate([text])[0].split()
+        if len(typed) != len(out):
+            return None
+        return " ".join(o if fold(o.lower()) == t.lower() else t for t, o in zip(typed, out))
+
+
+# Chat shorthand with one reading, expanded before the diacritics are restored.
+SHORTHAND = {"ko": "không", "k": "không", "khg": "không", "hok": "không", "dc": "được", "đc": "được", "j": "gì",
+             "ntn": "như thế nào", "mk": "mình"}
+
+
+class BigramRestorer:
+    """Q2: diacritics from the KB's own wording, with no model. The candidates of a word typed without diacritics
+    are the accented forms the chunks contain; a Viterbi pass keeps the sequence with the best bigram score (stupid
+    back-off to the word's frequency). A word the KB never uses stays as typed.
+    ponytail: counts from one KB version (about 1.3k chunks); back off to a trained model if coverage falls short."""
+
+    model, device = "kb-bigram", "cpu"
+
+    def __init__(self, texts: list[str], revision: str = ""):
+        self.revision, self.known = revision, {}
+        self.forms: dict[str, Counter] = defaultdict(Counter)  # word without diacritics -> its forms in the KB
+        self.pairs: Counter = Counter()
+        for text in texts:
+            words = WORD.findall(normalize(text))
+            for w in words:
+                self.forms[fold(w)][w] += 1
+            self.pairs.update(zip(words, words[1:]))
+        self.count = Counter({w: n for forms in self.forms.values() for w, n in forms.items()})
+        self.total = sum(self.count.values())
+
+    def step(self, prev: str | None, word: str) -> float:
+        if prev is not None and self.pairs[prev, word]:
+            return math.log(self.pairs[prev, word] / self.count[prev])
+        return math.log(0.4 * (self.count[word] or 0.5) / self.total)
+
+    def restore(self, text: str) -> str | None:
+        """The query with diacritics, or None when it is not Vietnamese typed without diacritics."""
+        if not unaccented_vietnamese(text):
+            return None
+        tokens = [SHORTHAND.get(t.lower(), t) for t in text.split()]
+        cores = [m.group(0) if (m := WORD.search(t)) else "" for t in tokens]
+        options = [list(self.forms[c.lower()]) if c.isalpha() and c.lower() in self.forms else [c] for c in cores]
+        best = {w: (self.step(None, w), [w]) for w in options[0]}  # Viterbi: best path ending in each candidate
+        for words in options[1:]:
+            best = {w: max(((s + self.step(p, w), path + [w]) for p, (s, path) in best.items()), key=lambda x: x[0])
+                    for w in words}
+        path = max(best.values(), key=lambda x: x[0])[1]
+        # a word that gains no diacritic stays exactly as typed (LG, FF, block)
+        return " ".join(t.replace(c, w, 1) if c and w != c.lower() else t for t, c, w in zip(tokens, cores, path))

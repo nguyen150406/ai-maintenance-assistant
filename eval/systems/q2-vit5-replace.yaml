@@ -1,0 +1,7 @@
+# Q2: current-best with diacritics restored on unaccented Vietnamese queries (nrl-ai/vn-diacritic-vit5-base); the restored wording replaces the query.
+name: q2-vit5-replace
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}
+query: {restore: {model: nrl-ai/vn-diacritic-vit5-base, revision: 30ea5a9e4a0b9436e18915fd4dbb5876eaee7325, mode: replace}}

@@ -1,6 +1,6 @@
 import pytest
 
-from pipeline.analyze import analyzer, fold, normalize
+from pipeline.analyze import analyzer, fold, normalize, unaccented_vietnamese
 
 CODES = ["E21", "5C", "4C", "F-07", "WM-1234", "U11", "dE", "WW90T554DAW/SV", "RAS-H10Z1KCVG-V"]
 
@@ -42,3 +42,11 @@ def test_v1_baseline_is_unchanged():
 def test_unknown_spec():
     with pytest.raises(ValueError):
         analyzer("syllable+stem")
+
+
+def test_unaccented_vietnamese_is_told_from_english_and_codes():
+    assert unaccented_vietnamese("may giat lg bao OE")
+    assert unaccented_vietnamese("tivi samsung ko vao dc netflix, cu bao loi hoai")
+    assert not unaccented_vietnamese("máy giặt lg báo OE")  # has diacritics already
+    assert not unaccented_vietnamese("the side of my fridge is really hot to the touch, is it about to die")
+    assert not unaccented_vietnamese("loi E4")  # a code and one word: nothing to restore

@@ -19,6 +19,7 @@ dependencies = [
 [project.optional-dependencies]
 dense = [
     "sentence-transformers>=3",
+    "onnxruntime>=1.17",                # int8 rerankers (rerank.onnx_file); already installed through pymupdf
     "sentencepiece>=0.2.3",
 ]
 db = ["psycopg[binary]>=3.2", "pgvector>=0.3"]

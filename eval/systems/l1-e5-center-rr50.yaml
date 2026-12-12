@@ -1,0 +1,8 @@
+# L1: current-best with e5-small vectors centred per language (SHIFT without parallel pairs).
+# -rr50: the same first stage read by the reference reranker (bge-reranker-v2-m3, top 50, length 256; K2's best).
+name: l1-e5-center-rr50
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3, center: language}
+fusion: {method: rrf, k: 60, depth: 100}
+rerank: {model: BAAI/bge-reranker-v2-m3, revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e, top_n: 50, max_length: 256}

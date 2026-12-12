@@ -1,0 +1,6 @@
+# L1: BM25 syllable+fold + Qwen3-Embedding-0.6B, RRF k=60.
+name: l1-qwen3
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: Qwen/Qwen3-Embedding-0.6B, revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3, max_seq_length: 1024}
+fusion: {method: rrf, k: 60, depth: 100}

@@ -7,7 +7,9 @@ import yaml
 
 from pipeline import evaluate
 from pipeline.build import build
-from pipeline.models import Embedder, Reranker
+from pipeline import analysis
+from pipeline.models import BigramRestorer, Embedder, Reranker, Restorer, Seq2Seq, Translator
+from pipeline.search import Index
 from pipeline.tests.conftest import CONFIG, fake_encoder
 from pipeline.tests.test_benchmark import QUERIES
 
@@ -56,6 +58,10 @@ def test_query_metrics_follow_trec_eval():
     assert (deep["recall@10"], deep["recall@20"], deep["recall@100"]) == (0.0, 1.0, 1.0)
     none = evaluate.query_metrics(["a"], {"a": 0})  # no relevant section: left out of the means
     assert none["ndcg@10"] is None and none["judged@10"] == pytest.approx(0.1)
+    # recall over the relevant sections written in another language than the query
+    assert m["xl_recall@10"] is None  # the query has none
+    xl = evaluate.query_metrics(["a", "c"] + [f"n{i}" for i in range(20)] + ["b"], {"a": 2, "b": 1, "c": 0}, {"b", "c"})
+    assert (xl["xl_recall@10"], xl["xl_recall@50"]) == (0.0, 1.0)
 
 
 def test_statistics():
@@ -144,3 +150,89 @@ def test_cv_scores_each_fold_with_a_setting_chosen_without_it(tmp_path):
     assert "Setting chosen most often: r2-k2.0 (4 of 5 folds" in out
     assert "| 1 | 4 | r2-k0.9 | 0.6000 | 0.5000 |" in out  # fold 0 is scored by a setting chosen without it
     assert "| 0.5600 | 0.5000 | +0.0600 |" in out  # a leaky choice would score 0.64
+
+
+def test_language_and_diacritics_options(setup):
+    _, kw = setup
+    index = Index(kw["index_path"])
+    unaccented = {"query_id": "q1", "text": "do giat don mot phia lam may khong vat", "language": "vi"}
+    dense = {"mode": "dense", "model": "fake"}
+
+    def system(cfg, **extra):
+        return evaluate.System({"depth": 100, "filters": "none", **cfg}, index, kw["make_embedder"],
+                               kw["make_reranker"], **extra)
+
+    # split: one ranking per language, so the best section of each language shares the top
+    top = system({"retrievers": [{**dense, "split": "language"}]}).run(unaccented)[:2]
+    assert {index.sections[s]["language"] for s, _ in top} == {"vi", "en"}
+    # center: after the shift every language has the same centroid
+    v = fake_encoder()[0]([c["text"] for c in index.chunks])
+    langs = np.array([c["language"] for c in index.chunks])
+    shifted = v - evaluate.language_offsets(v, langs)
+    assert np.allclose(shifted[langs == "vi"].mean(axis=0), shifted[langs == "en"].mean(axis=0), atol=1e-6)
+    assert system({"retrievers": [{**dense, "center": "language", "folded": True}]}).run(unaccented)
+    # folded: a query typed without diacritics meets the copy of the chunk without diacritics
+    plain = dict(system({"retrievers": [dense]}).run(unaccented))
+    folded = system({"retrievers": [{**dense, "folded": True}]}).run(unaccented)
+    assert folded[0][0] == "src:t-samsung-wm#s0002" and folded[0][1] > plain["src:t-samsung-wm#s0002"]
+    # translate: BM25 also reads each chunk's translation, so a Vietnamese query reaches the English guide
+    mt = Translator("fake-mt", revision="test", cache=None,
+                    generator=lambda texts: ["bơm xả tắc" if "drain pump" in t else "x" for t in texts])
+    lexical = {"mode": "bm25", "analyzer": "syllable+fold", "translate": {"model": "fake-mt"}}
+    translated = system({"retrievers": [lexical]}, make_translator=lambda **k: mt)
+    assert translated.run({"query_id": "q2", "text": "bơm xả tắc", "language": "vi"})[0][0] == "src:t-ifixit-wm#s0001"
+    assert translated.models == {"translate:fake-mt": "test"}
+    # restore: the query gets its diacritics back; both wordings are searched (fuse) or only the restored one
+    text = "đồ giặt dồn một phía làm máy không vắt"
+    rs = Restorer("fake-vit5", revision="test", cache=None, generator=lambda texts: [text for _ in texts])
+    for mode in ("fuse", "replace"):
+        restored = system({"retrievers": [dense], "query": {"restore": {"model": "fake-vit5", "mode": mode}}},
+                          make_restorer=lambda **k: rs)
+        hits = restored.run(unaccented)
+        assert restored.rewrites == {"q1": text}
+        assert mode == "fuse" or hits[0][0] == "src:t-samsung-wm#s0002"  # replace: only the restored wording
+    with pytest.raises(SystemExit, match="fusion weights"):
+        system({"retrievers": [{**dense, "split": "language"}], "fusion": {"weights": [1.0]}}).run(unaccented)
+
+
+def test_restorer_changes_only_diacritics():
+    rs = Restorer("fake-vit5", revision="test", cache=None,
+                  generator=lambda texts: ["máy giặt lg báo 0E" if t == "may giat lg bao OE" else "một hai" for t in texts])
+    assert rs.restore("may giat lg bao OE") == "máy giặt lg báo OE"  # the code stays as typed
+    assert rs.restore("máy giặt lg báo OE") is None and rs.restore("washer won't drain water") is None
+    assert rs.restore("may giat khong vat nuoc") is None  # the model changed the number of words: keep the query
+
+
+def test_seq2seq_generates_each_text_once(tmp_path):
+    calls = []
+
+    def generate(texts):
+        calls.append(sorted(texts))
+        return [t.upper() for t in texts]
+
+    assert Seq2Seq("fake", revision="r1", cache=tmp_path, generator=generate).generate(["b", "a", "b"]) == ["B", "A", "B"]
+    assert Seq2Seq("fake", revision="r1", cache=tmp_path, generator=generate).generate(["a"]) == ["A"]
+    assert calls == [["a", "b"]]
+    mt = Translator("VietAI/envit5-translation", revision="r1", cache=None,
+                    generator=lambda texts: ["vi: " + t.removeprefix("en: ").upper() for t in texts])
+    assert mt.translate(["Title > Row\n---\nFirst. Second."], ["en"]) == ["TITLE > ROW\n---\nFIRST. SECOND."]
+    assert mt.translate(["Title", "Tiêu đề"], ["en", "vi"], only="en") == ["TITLE", ""]
+
+
+def test_bigram_restorer_uses_the_wording_of_the_kb():
+    rs = BigramRestorer(["Máy giặt không vắt, báo lỗi.", "Bảo hành máy. Không chạy. Máy LG báo lỗi."])
+    assert rs.restore("may giat LG ko vat, bao loi OE") == "máy giặt LG không vắt, báo lỗi OE"  # "báo" before "lỗi"
+    assert rs.restore("máy giặt không vắt") is None and rs.restore("my washer is leaking water") is None
+
+
+def test_errors_and_gate_read_the_runs(setup):
+    paths, kw = setup
+    evaluate.evaluate(paths, "dev", experiment="exp", **kw)
+    common = {"results": kw["results"], "root": kw["root"]}
+    text = analysis.errors("exp", ["bm25", "hybrid"], depth=3, index_path=kw["index_path"], **common).read_text()
+    assert "| q-dev-001 | vi+ | error_code | 1 | 0 |" in text and "| ok |" in text
+    assert analysis.classify({"a": 60, "b": 40}, "a", "b", 50) == "too deep"
+    assert analysis.classify({"a": 20, "b": 40}, "a", "b", 50) == "ranked low"
+    assert analysis.classify({"a": None, "b": None}, "a", "b", 50) == "not retrieved"
+    assert analysis.auroc(np.array([0.9, 0.8, 0.3, 0.1]), np.array([True, True, False, True])) == pytest.approx(2 / 3)
+    assert "AUROC" in analysis.gate("exp", "hybrid", k=1, n=100, **common).read_text()
