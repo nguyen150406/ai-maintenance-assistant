@@ -11,3 +11,31 @@
 - Not covered: the answer-level judge (does the context support the answer), which needs an LLM and human labels.
 - Cost: none (reads run files).
 - Result (after the run): below.
+
+## Result (dev, 50 queries, and dev + `nodiac`, 79 instances; harness commit 9ab20cd, not dirty, qrels c193d09b)
+
+judged@5 = 1.00 for every run. Reports: `gate-*.md` (one per system and query set, with the coverage table).
+
+| System | Signal | Sufficient on dev | AUROC, dev | AUROC, dev + `nodiac` | CI lower bound above 0.6 |
+|---|---|---|---|---|---|
+| `hybrid-e5-small` | RRF score | 36 of 50 | 0.533 [0.356, 0.716] | 0.542 [0.376, 0.716] | no |
+| `hybrid-e5-small-k2-n50-l256` | bge-reranker score | 38 of 50 | 0.814 [0.655, 0.937] | 0.803 [0.689, 0.905] | yes, on both |
+| `k3-minilm-n50` | mMiniLM score | 35 of 50 | 0.733 [0.570, 0.866] | 0.759 [0.648, 0.855] | only with `nodiac` added |
+| `k3-minilm-n50-bigram` | mMiniLM score, restorer in front | 39 of 50 | 0.664 [0.493, 0.827] | 0.710 [0.537, 0.860] | no |
+
+`k3-minilm-n50-bigram` was added after K3's numbers were read, because it is the setting K3 proposes. It is not in the card's list.
+
+**Reading, by the card's rule.**
+- **The RRF score carries no signal**, as expected (AUROC 0.53; the CI includes 0.5). A threshold on the current first stage's score cannot work.
+- **The bge-reranker score is worth a threshold experiment.** For scale, at 80 % coverage on dev, 88 % of the answered queries have a grade-2 section in the top 5 (76 % without a gate): 7 of the 12 insufficient queries are refused, and 3 of the 38 sufficient ones.
+- **The mMiniLM score is weaker, and weaker still with the restorer in front.** For `k3-minilm-n50-bigram` the lower bound is 0.49 on dev and 0.54 with `nodiac`: by the rule, not worth a threshold experiment on this signal alone.
+- A possible reason, not checked: without the restorer, part of the signal was "the query is unaccented" (low scores and wrong rankings together). The restorer repairs those rankings. What remains insufficient is KB gaps and cross-language queries, where the top section is on topic and scores well.
+
+**Limits.**
+- The label is retrieval sufficiency from Claude's dev labels (a grade-2 section in the top 5). It is not answer correctness.
+- Each system has 11 to 15 insufficient queries on dev, so the CIs are wide.
+- No threshold was chosen, and none should be chosen on dev alone.
+
+**Options for the gate experiment (not candidates of this card):**
+- other signals from the same run: the gap between the first and second score, the number of sections above a score, agreement between BM25 and the dense ranking;
+- an LLM check that the context answers the question, which needs LLM calls and human labels.

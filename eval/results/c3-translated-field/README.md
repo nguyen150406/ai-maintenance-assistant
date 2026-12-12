@@ -14,3 +14,54 @@
 - Decision rule: Holm p < 0.05 (one candidate: the plain p), CI excludes 0, within the budget; else `current-best` stays. A new field changes the index, so adoption would also need a KB version built with it.
 - Cost: no download left (the model is in the local cache); one translation pass over 351 chunks, a few minutes on MPS; no LLM call.
 - Result (after the run): below.
+
+## Result (dev, 50 queries, harness commit 9ab20cd, not dirty, qrels c193d09b)
+
+judged@10 = 1.000 for every run, on dev and on `xl`. The translation runs at index time, so query latency is the baseline's; it was not measured again.
+
+| System | nDCG@10 | Δ | 95% CI | p | W/T/L | MDE | `xl_recall@10` | `xl_recall@50` | recall@50 |
+|---|---|---|---|---|---|---|---|---|---|
+| `hybrid-e5-small` | 0.438 | | | | | | 0.013 | 0.071 | 0.636 |
+| `c3-e5-tr` | 0.428 | -0.009 | [-0.028, +0.008] | 0.316 | 14/17/19 | 0.026 | 0.018 | 0.143 | 0.662 |
+| `hybrid-e5-small-k2-n50-l256` | 0.590 | | | | | | 0.041 | | |
+| `c3-e5-tr-rr50` | 0.624 | +0.034 | [+0.003, +0.075] | 0.060 | 12/33/5 | 0.054 | 0.083 | | |
+
+Secondary metrics, `c3-e5-tr` against the baseline (`xl_recall` is over the 32 queries that have a relevant section in another language, with the qrels of this round):
+- `xl_recall@50` +0.072, CI [+0.023, +0.128], p 0.011;
+- `xl_recall@10` +0.004, CI [+0.000, +0.013] (not significant);
+- recall@50 +0.026, CI [-0.002, +0.057], p 0.098.
+Through the reranker, `xl_recall@10` +0.042, CI [+0.006, +0.087], p 0.060.
+
+Δ nDCG@10 by language (descriptive):
+
+| Language | n | `c3-e5-tr` | `c3-e5-tr-rr50` |
+|---|---|---|---|
+| en | 8 | -0.009 | +0.166 |
+| vi+ | 29 | -0.016 | +0.011 |
+| vi- | 13 | +0.005 | +0.005 |
+
+`xl` variant (every query translated into the other language by an LLM, not reviewed; descriptive):
+
+| System | nDCG@10 | Δ | 95% CI | p | W/T/L |
+|---|---|---|---|---|---|
+| `hybrid-e5-small` | 0.332 | | | | |
+| `c3-e5-tr` | 0.371 | +0.039 | [+0.020, +0.059] | **0.0008** | 25/15/10 |
+| `hybrid-e5-small-k2-n50-l256` | 0.566 | | | | |
+| `c3-e5-tr-rr50` | 0.626 | +0.060 | [+0.024, +0.104] | **0.0005** | 19/25/6 |
+
+Comparison tables: `compare-*.md`.
+
+**Decision.**
+- **`current-best` stays.** The first stage does not gain on nDCG@10 (−0.009, CI includes 0).
+- **The expected secondary effect is there.** `xl_recall@50` doubles (0.071 → 0.143, p 0.011): the translated field brings English sections into the candidate list of Vietnamese queries.
+- **Through the reference reranker the gain misses the test narrowly** (+0.034, CI [+0.003, +0.075], p 0.060), and all of it is in the 8 English queries (+0.166).
+- **Under the small reranker (K4)** the same field adds +0.005 to K3's pick, not significant.
+- On the `xl` variant the gain is significant at both stages. That variant is an LLM translation of the dev queries and nobody reviewed it, so it supports the direction and decides nothing.
+
+**What the run files show** (counted over the top 50 of the first stage, relevant = grade ≥ 1):
+- **Vietnamese queries (42).** English sections go from 9 to 74 of the 2,100 places. 9 relevant English sections enter. On the Vietnamese side 17 relevant sections leave and 10 enter. In the top 10 the trade is worse (2 English sections enter, neither relevant; 12 relevant Vietnamese sections leave, 7 enter), which is the small loss on `vi+` without a reranker.
+- **English queries (8).** The effect is not the one the card expected. 7 relevant Vietnamese-labelled sections enter the top 50, 4 of them bilingual repair cards, among them grade-2 sections of `q-dev-008` and `q-dev-013`, the two queries the error analysis files under "too deep". The reranker lifts them: `en` +0.166. A likely cause, not checked: the English chunks are longer now, BM25 length normalization lowers their scores for English queries, and the bilingual cards move up.
+
+**If this is taken further:**
+- adoption needs a KB version built with the field, and a member's review of the translations (wrong part names add noise terms);
+- dev has 8 English queries; whether the gain on them is real needs the test set or more English dev queries.
