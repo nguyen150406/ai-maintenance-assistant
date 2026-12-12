@@ -95,7 +95,7 @@ uv run python -m pipeline gate --experiment k3-small-reranker --system k3-minilm
 ```
 
 - `errors` writes `errors-<last stage>[.variant]-<split>.md`: for each query, the rank of its first grade-2 section after each stage, and an outcome (`ok` rank ≤ 3, `low` ≤ 10, `ranked low` when the first stage had it within `--depth` and the last stage left it below 10, `too deep`, `not retrieved`, `no answer in the KB` when no section has grade 2). It needs no model: it reads the run files and the qrels.
-- `gate` writes `gate-<system>-top<k>-<split>.md`: how well the top score of a run separates the queries with a grade-2 section in the top k from the others (AUROC with a bootstrap CI over queries), and what answering only above a score threshold would give (coverage, share of answered queries with a grade-2 section in the top k). Scores of different systems are not comparable; pick the threshold per system.
+- `gate` writes `gate-<system>-top<k>-<split>[+variant].md`: how well the top score of a run separates the queries with a grade-2 section in the top k from the others (AUROC with a bootstrap CI over queries), and what answering only above a score threshold would give (coverage, share of answered queries with a grade-2 section in the top k). Scores of different systems are not comparable; pick the threshold per system.
 
 ## Answers from a frozen run (`pipeline generate`)
 

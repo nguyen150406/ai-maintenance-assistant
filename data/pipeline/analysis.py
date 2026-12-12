@@ -154,7 +154,7 @@ def gate(experiment: str, system: str, k: int = 5, split: str = "dev", variants:
         answered = scores >= t
         lines.append(f"| {t:.4f} ({quantile:.0%}) | {answered.mean():.0%} | {labels[answered].mean():.0%} | "
                      f"{(~labels & ~answered).sum()}/{(~labels).sum()} | {(labels & ~answered).sum()}/{labels.sum()} |")
-    path = folder / f"gate-{system}-top{k}-{split}.md"
+    path = folder / f"gate-{system}-top{k}-{split}{''.join('+' + v for v in variants)}.md"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     return path
