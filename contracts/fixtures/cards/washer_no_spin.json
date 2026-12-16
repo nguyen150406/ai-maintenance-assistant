@@ -1,0 +1,138 @@
+{
+  "card_id": "card:washer:no-spin",
+  "version": 1,
+  "status": "draft",
+  "category_id": "washer",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "washer.no_spin"
+    ]
+  },
+  "title": {
+    "vi": "Máy giặt không vắt hoặc vắt không khô",
+    "en": "Washer does not spin"
+  },
+  "causes": [
+    {
+      "cause_id": "unbalanced_load",
+      "section_id": "card:washer:no-spin#s0001",
+      "title": {
+        "vi": "Đồ giặt bị dồn một phía (mất cân bằng)"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Mở cửa thấy đồ cuộn thành một cục, hoặc chỉ giặt một món lớn như chăn"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Dừng máy, gỡ và trải đều đồ trong lồng, thêm vài món nhỏ nếu chỉ có một món lớn, rồi chạy lại chế độ vắt."
+          },
+          "safety_level": "safe"
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-washer-guides",
+          "section_id": "src:ifixit-washer-guides#s0001"
+        },
+        {
+          "document_id": "src:samsung-vn-laundry-support",
+          "section_id": "src:samsung-vn-laundry-support#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "spin_option_off",
+      "section_id": "card:washer:no-spin#s0002",
+      "title": {
+        "vi": "Chế độ vắt bị tắt hoặc tốc độ vắt quá thấp"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Màn hình hiển thị tốc độ vắt là 0, 'No Spin' hoặc đang bật giữ nước xả"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kiểm tra tùy chọn tốc độ vắt trên bảng điều khiển và chọn tốc độ phù hợp với loại vải."
+          },
+          "safety_level": "safe"
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-ww90t554daw-manual-en",
+          "section_id": "src:samsung-ww90t554daw-manual-en#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "water_not_drained",
+      "section_id": "card:washer:no-spin#s0003",
+      "title": {
+        "vi": "Máy chưa xả hết nước nên không vào vắt"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Còn nước đọng trong lồng khi đến bước vắt"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Xử lý như lỗi không xả nước: kiểm tra ống xả và vệ sinh lưới lọc xả (xem thẻ lỗi xả)."
+          },
+          "safety_level": "safe"
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-ww90t554daw-manual-en",
+          "section_id": "src:samsung-ww90t554daw-manual-en#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "motor_or_board",
+      "section_id": "card:washer:no-spin#s0004",
+      "title": {
+        "vi": "Hỏng motor, dây curoa hoặc bo mạch"
+      },
+      "likelihood": "rare",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra motor, dây curoa và bo mạch điều khiển."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-washer-guides",
+          "section_id": "src:ifixit-washer-guides#s0001"
+        }
+      ]
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "updated": "2026-11-26"
+}

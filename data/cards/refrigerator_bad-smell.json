@@ -1,0 +1,230 @@
+{
+  "card_id": "card:refrigerator:bad-smell",
+  "version": 1,
+  "status": "draft",
+  "category_id": "refrigerator",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "refrigerator.bad_smell"
+    ]
+  },
+  "title": {
+    "vi": "Tủ lạnh có mùi hôi",
+    "en": "Refrigerator smells bad"
+  },
+  "summary": {
+    "vi": "Mùi hôi thường do thực phẩm hỏng, nước đọng trong ngăn hoặc khay nước phía sau; mùi khét hay mùi gas không phải mùi thức ăn và phải dừng sử dụng."
+  },
+  "causes": [
+    {
+      "cause_id": "spoiled_or_uncovered_food",
+      "section_id": "card:refrigerator:bad-smell#s0001",
+      "title": {
+        "vi": "Thực phẩm hỏng hoặc đựng không kín",
+        "en": "Spoiled or uncovered food"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Có đồ ăn để lâu, hết hạn, hộp đựng không đậy nắp"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Bỏ thực phẩm hỏng, hết hạn; cho đồ ăn vào hộp có nắp hoặc bọc màng bọc thực phẩm."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmx-panasonic-ref-15-faults",
+              "section_id": "src:dmx-panasonic-ref-15-faults#s0005"
+            },
+            {
+              "document_id": "src:dmx-ref-water-leak",
+              "section_id": "src:dmx-ref-water-leak#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmx-panasonic-ref-15-faults",
+          "section_id": "src:dmx-panasonic-ref-15-faults#s0005"
+        },
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0003"
+        }
+      ]
+    },
+    {
+      "cause_id": "dirty_compartments",
+      "section_id": "card:refrigerator:bad-smell#s0002",
+      "title": {
+        "vi": "Ngăn tủ, khay rau bẩn hoặc có nước đọng",
+        "en": "Dirty shelves or liquid in the crisper"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Đáy ngăn rau có nước hoặc chất lỏng đọng, khay kệ bám bẩn"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút điện, lấy hết đồ ra, tháo khay và ngăn rau rửa sạch, lau khô bên trong rồi lắp lại."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-cooler-not-cold",
+              "section_id": "src:samsung-vn-ref-cooler-not-cold#s0001"
+            },
+            {
+              "document_id": "src:dmx-panasonic-ref-15-faults",
+              "section_id": "src:dmx-panasonic-ref-15-faults#s0005"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Duy trì vệ sinh bên trong tủ khoảng mỗi tháng một lần."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-panasonic-ref-not-cooling",
+              "section_id": "src:fptshop-panasonic-ref-not-cooling#s0013"
+            },
+            {
+              "document_id": "src:panasonic-vn-ref-common-problems",
+              "section_id": "src:panasonic-vn-ref-common-problems#s0001"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmx-panasonic-ref-15-faults",
+          "section_id": "src:dmx-panasonic-ref-15-faults#s0005"
+        },
+        {
+          "document_id": "src:fptshop-panasonic-ref-not-cooling",
+          "section_id": "src:fptshop-panasonic-ref-not-cooling#s0013"
+        }
+      ]
+    },
+    {
+      "cause_id": "drain_pan_smell",
+      "section_id": "card:refrigerator:bad-smell#s0003",
+      "title": {
+        "vi": "Khay chứa nước phía sau tủ bốc mùi",
+        "en": "Smelly drain pan at the back"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Mùi hôi rõ hơn ở phía sau hoặc dưới tủ, khay nước có cặn bẩn"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích cắm, kéo tủ ra, lấy khay nước phía sau ra rửa sạch, lau khô rồi đặt lại đúng vị trí."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "water_electricity"
+          ],
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:dmx-ref-water-leak",
+              "section_id": "src:dmx-ref-water-leak#s0007"
+            },
+            {
+              "document_id": "src:dmx-panasonic-ref-15-faults",
+              "section_id": "src:dmx-panasonic-ref-15-faults#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmx-panasonic-ref-15-faults",
+          "section_id": "src:dmx-panasonic-ref-15-faults#s0005"
+        },
+        {
+          "document_id": "src:dmx-ref-water-leak",
+          "section_id": "src:dmx-ref-water-leak#s0006"
+        }
+      ]
+    },
+    {
+      "cause_id": "temperature_too_warm",
+      "section_id": "card:refrigerator:bad-smell#s0004",
+      "title": {
+        "vi": "Tủ không đủ lạnh khiến thực phẩm nhanh hỏng và bốc mùi",
+        "en": "Fridge too warm so food spoils"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Nhiệt kế ngăn mát trên 4–5°C, đồ uống không mát"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Chỉnh ngăn mát về khoảng 3°C, ngăn đá khoảng -19°C; nếu tủ vẫn không lạnh, xử lý theo hướng dẫn tủ lạnh không lạnh."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-ideal-temp",
+              "section_id": "src:samsung-vn-ref-ideal-temp#s0001"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ref-not-cooling",
+          "section_id": "src:panasonic-vn-ref-not-cooling#s0009"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-ideal-temp",
+          "section_id": "src:samsung-vn-ref-ideal-temp#s0001"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Mùi khét, mùi nhựa cháy hoặc có khói"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Mùi gas lạ hoặc nghe tiếng xì từ tủ"
+      },
+      "hazard": "gas"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}
