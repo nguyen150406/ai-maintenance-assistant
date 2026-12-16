@@ -16,6 +16,13 @@ dependencies = [
     "uvicorn[standard]>=0.30",
 ]
 
+[project.optional-dependencies]
+# Dense retrieval (AMA-65): the query encoder. Same pins as data/pyproject.toml's `dense` extra.
+dense = [
+    "sentence-transformers>=3",
+    "sentencepiece>=0.2.3",
+]
+
 [dependency-groups]
 dev = [
     "jsonschema>=4.18",
