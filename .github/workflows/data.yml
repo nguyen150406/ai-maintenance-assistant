@@ -29,3 +29,4 @@ jobs:
       - run: uv run pytest -q
       - run: uv run python -m pipeline validate
       - run: uv run python ../contracts/validate.py --root .
+      - run: uv run python ../contracts/validate.py

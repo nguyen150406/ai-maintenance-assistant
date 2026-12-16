@@ -1,0 +1,11 @@
+{
+  "status": "failed",
+  "needs_user_confirmation": true,
+  "candidates": {},
+  "raw_text": "ACME E9",
+  "uncertain_fields": ["brand_id", "error_code_id"],
+  "missing_fields": ["model_id"],
+  "issues": [
+    { "code": "UNSUPPORTED_DEVICE", "field": "brand_id", "message": "Brand ACME is not in the KB." }
+  ]
+}
