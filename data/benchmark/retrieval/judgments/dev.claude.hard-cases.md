@@ -169,3 +169,17 @@ Ten batches, each graded with the guideline, the notes above and the sections al
 - q-dev-035: fptshop-samsung-tv-sound-no-picture#s0007 (fix only: call service) → 1; 2 arguable under rule 1.
 - q-dev-044: panasonic-vn-ac-not-cold-enough#s0012 (moss in the drain pipe) → 1 because LG is named (2 for the brand-less q-dev-019).
 - q-dev-050: Daikin rows for other codes (C7, CA, EA, AH, A6, C9) → 0 under the other-code rule.
+
+### Pool extension 2026-12-18 (K6 LLM-reranker runs; 113 pairs)
+- q-dev-006: ifixit-ref-compressor-not-running#s0006 (defrost timer, in the compressor guide, no frost named) → 0; 1 defensible. The identical thermistor text in compressor-running-not-cooling#s0015 and freezer-ice-buildup#s0014 → 1 for both (rule 4).
+- q-dev-027: dmc-ref-lower-not-cold#s0010 (defrost failure, parts named, call a technician) → 2; 1 arguable. ifixit-ref-freezer-ice-buildup#s0013 (defrost timer test) → 2, like #s0012. fptshop-ref-warm-leaking#s0016 (water pooling, light frost) → 1.
+- q-dev-023: ifixit-wm-no-water#s0001 ("No Power" step) → 1; 0 defensible. ifixit-wm-no-water#s0002 (supply valves closed) → 2.
+- q-dev-021: card:washer:not-draining#s0004 (water-level sensor or board, technician) → 1.
+- q-dev-022: ifixit-wm-leaking#s0013 (clean the door seal, written for leaks) → 0; 1 defensible. The query still has no grade-2 section.
+- q-dev-030: ifixit-ref-not-cooling#s0004 (heat sources, with a fix) → 1; the near-identical fridge-warm-freezer-ok#s0002 has no fix → 0.
+- q-dev-042: samsung-vn-tv-turns-on#s0003 (factory-reset path in an unrelated page) → 1, like apps-no-internet#s0005; 0 defensible.
+- q-dev-045: dmc-panasonic-ac-not-cooling#s0006 (filter cleaning only, the cause is in #s0002) → 1; 2 arguable.
+- q-dev-047: QUIET-mode, hissing-gas and low-gas sections that mention noise in passing → 0. The query still has no grade-2 section.
+- q-dev-048: card:air_conditioner:daikin-e5#s0003 (loose wiring, technician) → 0; 1 defensible.
+- q-dev-050: dmx-daikin-ac-codes#s0002 (how to read Daikin codes) → 1, like fptshop-daikin-ac-codes#s0002.
+- q-dev-032: card:refrigerator:ice-buildup#s0001 (door seal, never names the ice maker) → 0; 1 defensible.

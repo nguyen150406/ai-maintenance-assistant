@@ -97,3 +97,20 @@ def test_judge_prompt_reads_as_abstention():
     m = messages("judge", "lỗi 5C", "[1] Máy giặt > 5C\nVệ sinh lưới lọc")
     assert "[SUFFICIENT]" in m[0]["content"] and m[0]["content"].count("\n") == 2  # no empty "always" line
     assert read("[NO_ANSWER]", 1)["abstained"] and not read("[SUFFICIENT]", 1)["abstained"]
+
+
+def test_llm_reranker_order():
+    from pipeline.llm import LLMReranker
+
+    class Fake:
+        def __init__(self, reply):
+            self.reply, self.prompts = reply, []
+
+        def chat(self, messages, **_):
+            self.prompts.append(messages[0]["content"])
+            return {"content": self.reply}
+
+    fake = Fake("3, 1, 3, 9")  # a repeat and an unknown number are dropped; 2 and 4 keep their order after
+    rr = LLMReranker("claude-haiku-5-5", llm=fake, passage_chars=5)
+    assert rr.rank("lỗi 5C", ["aaaaaaaa", "b", "c", "d"]) == [2, 0, 1, 3]
+    assert "[1] aaaaa\n" in fake.prompts[0] and "lỗi 5C" in fake.prompts[0]
