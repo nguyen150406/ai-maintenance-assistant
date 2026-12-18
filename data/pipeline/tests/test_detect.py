@@ -1,6 +1,6 @@
 import json
 
-from pipeline.detect import Vocab, detect
+from pipeline.detect import Vocab, detect, slot_filters
 from pipeline.evaluate import boost
 
 
@@ -31,3 +31,13 @@ def test_detect_codes_models_and_brands(tmp_path):
 def test_boost_adds_and_reorders():
     ranked = [("a", 0.03), ("b", 0.02)]
     assert boost(ranked, {"b", "c"}, 0.02) == [("b", 0.04), ("a", 0.03), ("c", 0.02)]
+
+
+def test_slot_filters(tmp_path):
+    v = vocab(tmp_path)
+    assert slot_filters("máy giặt samsung hiện dE", v) == {"category_id": "washer", "brand_id": "samsung",
+                                                           "error_code_id": "samsung:washer:DE"}
+    assert slot_filters("loi dieu hoa", v) == {"category_id": "air_conditioner"}  # no diacritics
+    assert slot_filters("máy giặt cứ hiện dE", v) == {"category_id": "washer"}  # two brands' dE: no code slot
+    assert slot_filters("tv hay tủ lạnh", v) is None  # two devices: no category slot
+    assert slot_filters("nó không lên nguồn", v) is None

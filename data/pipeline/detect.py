@@ -42,3 +42,27 @@ def detect(text: str, vocab: Vocab) -> dict[str, set[str]]:
     if brands:
         codes = {c for c in codes if c.split(":", 1)[0] in brands}
     return {"brand_ids": brands, "model_ids": models, "error_code_ids": codes}
+
+
+# Q1 (AMA-84): the device a query names, from a few words per category (matched without diacritics)
+CATEGORY_WORDS = {
+    "washer": ("may giat", "washer", "washing machine"),
+    "air_conditioner": ("dieu hoa", "may lanh", "aircon", "air conditioner", "air con"),
+    "refrigerator": ("tu lanh", "fridge", "refrigerator", "freezer"),
+    "television": ("tivi", "ti vi", "tv", "television"),
+}
+
+
+def slot_filters(text: str, vocab: Vocab) -> dict | None:
+    """Q1 rules: filters from what the query states. A slot is set only when exactly one value is found: the device
+    from CATEGORY_WORDS, the brand, the model and the error code from detect()."""
+    from .analyze import fold
+
+    low = fold(text.lower().replace("đ", "d"))
+    cats = {c for c, words in CATEGORY_WORDS.items()
+            if any(re.search(rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])", low) for w in words)}
+    found = detect(text, vocab)
+    one = lambda s: next(iter(s)) if len(s) == 1 else None
+    f = {"category_id": one(cats), "brand_id": one(found["brand_ids"]), "model_id": one(found["model_ids"]),
+         "error_code_id": one(found["error_code_ids"])}
+    return {k: v for k, v in f.items() if v} or None
