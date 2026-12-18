@@ -91,6 +91,7 @@ def main() -> int:
     ga.add_argument("--split", default="dev", choices=["dev", "test"])
     ga.add_argument("--variants", nargs="*", default=[], choices=["nodiac", "xl"], help="variants to add as instances")
     ga.add_argument("--answers", type=Path, help="G1 answers (jsonl) on the same run: also gate on [NO_ANSWER]")
+    ga.add_argument("--signal", help="experiment/system whose top score is the signal (default: the system itself)")
     ge = sub.add_parser("generate", help="answer the queries from the top k of a run file with an LLM (M07.4)")
     ge.add_argument("--experiment", required=True, help="folder under eval/results/ that holds the run")
     ge.add_argument("--system", required=True, help="system name whose run gives the context")
@@ -159,7 +160,8 @@ def main() -> int:
         return 0
     if args.cmd == "gate":
         from . import analysis
-        analysis.gate(args.experiment, args.system, args.k, args.split, tuple(args.variants), answers=args.answers)
+        analysis.gate(args.experiment, args.system, args.k, args.split, tuple(args.variants), answers=args.answers,
+                      signal=args.signal)
         return 0
     if args.cmd == "generate":
         from . import generate

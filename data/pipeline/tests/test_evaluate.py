@@ -262,6 +262,8 @@ def test_errors_and_gate_read_the_runs(setup):
     assert analysis.classify({"a": None, "b": None}, "a", "b", 50) == "not retrieved"
     assert analysis.auroc(np.array([0.9, 0.8, 0.3, 0.1]), np.array([True, True, False, True])) == pytest.approx(2 / 3)
     assert "AUROC" in analysis.gate("exp", "hybrid", k=1, n=100, **common).read_text()
+    signal = analysis.gate("exp", "hybrid", k=1, n=100, signal="exp/bm25", **common)
+    assert signal.name.endswith("-signal-bm25.md") and "top score of exp/bm25" in signal.read_text()
     answers = kw["results"] / "answers.jsonl"  # the LLM abstains on every query: nothing is answered
     answers.write_text('{"query_id": "q-dev-001", "abstained": true}\n{"query_id": "q-dev-002", "abstained": true}\n')
     text = analysis.gate("exp", "hybrid", k=1, n=100, answers=answers, **common).read_text()

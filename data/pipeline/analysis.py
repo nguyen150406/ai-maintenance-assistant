@@ -114,8 +114,10 @@ def auroc(scores: np.ndarray, labels: np.ndarray) -> float:
 
 def gate(experiment: str, system: str, k: int = 5, split: str = "dev", variants: tuple[str, ...] = (),
          results: Path = RESULTS, root: Path = benchmark.BENCH, n: int = 10000, seed: int = 0,
-         answers: Path | None = None) -> Path:
-    """Signal: the system's top score (for a reranked run, the cross-encoder score of its best section). Label:
+         answers: Path | None = None, signal: str | None = None) -> Path:
+    """Signal: the system's top score (for a reranked run, the cross-encoder score of its best section), or with
+    `signal` ("experiment/system") the top score of another run, for a last stage that gives no usable score (an
+    LLM reranker's scores are only its ranks). Label:
     sufficient = a grade-2 section in the top k. The query variants add instances of the same queries, so the
     bootstrap resamples queries, not instances. With `answers` (a `pipeline generate` jsonl on the same run), also
     the gate that answers only when the LLM did not write [NO_ANSWER] and the top score passes the threshold."""
@@ -123,14 +125,16 @@ def gate(experiment: str, system: str, k: int = 5, split: str = "dev", variants:
     qrels = read_qrels(root / "qrels" / f"{split}.qrels")
     items = []  # (query_id, variant, top score, sufficient, share of the top k that is judged)
     for variant in (None, *variants):
-        run = run_of(folder, system + (f".{variant}" if variant else ""), split)
+        tag = f".{variant}" if variant else ""
+        run = run_of(folder, system + tag, split)
+        score = run if not signal else run_of(results / signal.split("/")[0], signal.split("/")[1] + tag, split)
         for q in benchmark.queries(split, root, variant):
             hits = run.get(q["query_id"], [])
-            if not hits:
+            if not hits or not score.get(q["query_id"]):
                 continue
             rels = qrels.get(q["query_id"], {})
             top = [s for s, _ in hits[:k]]
-            items.append((q["query_id"], variant or "", hits[0][1], any(rels.get(s) == 2 for s in top),
+            items.append((q["query_id"], variant or "", score[q["query_id"]][0][1], any(rels.get(s) == 2 for s in top),
                           sum(s in rels for s in top) / k))
     scores = np.array([i[2] for i in items])
     labels = np.array([i[3] for i in items])
@@ -143,10 +147,10 @@ def gate(experiment: str, system: str, k: int = 5, split: str = "dev", variants:
         boots.append(auroc(scores[rows], labels[rows]))
     lo, hi = np.nanquantile(boots, [0.025, 0.975])
     lines = [(f"# {experiment}: can `{system}` tell when its top {k} holds no answer? ({split}"
-              f"{''.join(', ' + v for v in variants)})"), "",
+              f"{''.join(', ' + v for v in variants)}{', signal: ' + signal if signal else ''})"), "",
              (f"{len(items)} instances of {len(qids)} queries; sufficient (a grade-2 section in the top {k}): "
               f"{int(labels.sum())} ({labels.mean():.0%}); judged@{k} {np.mean([i[4] for i in items]):.2f}. "
-              f"Signal: the top score. AUROC {auroc(scores, labels):.3f}, 95% CI [{lo:.3f}, {hi:.3f}] "
+              f"Signal: the top score{' of ' + signal if signal else ''}. AUROC {auroc(scores, labels):.3f}, 95% CI [{lo:.3f}, {hi:.3f}] "
               "(bootstrap over queries)."), "",
              "Answer only when the top score is at least the threshold:", "",
              ("| Threshold (quantile of the score) | Answered | Sufficient among answered | Insufficient refused | "
@@ -166,7 +170,8 @@ def gate(experiment: str, system: str, k: int = 5, split: str = "dev", variants:
                        "answered and the top score is at least the threshold. 0% = the LLM alone."), "",
                   lines[-len(quantiles) - 2], lines[-len(quantiles) - 1]]
         lines += [row(float(np.quantile(s, q)), q, said & (s >= np.quantile(s, q)), lab) for q in quantiles]
-    path = folder / f"gate-{system}-top{k}-{split}{''.join('+' + v for v in variants)}.md"
+    path = folder / (f"gate-{system}-top{k}-{split}{''.join('+' + v for v in variants)}"
+                     f"{'-signal-' + signal.split('/')[1] if signal else ''}.md")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     return path
