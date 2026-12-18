@@ -57,6 +57,6 @@ uv run --extra llm python -m pipeline generate --experiment g1-answers --system 
 | LLM `[NO_ANSWER]` only | 70 % / 94 % / 10 of 12 / 5 of 38 | 70 % / 91 % / 8 of 11 / 7 of 39 | 78 % / 92 % / 7 of 10 / 4 of 40 |
 | LLM, then score ≥ 30 % quantile | 54 % / 96 % / 11 of 12 / 12 of 38 | 58 % / 90 % / 8 of 11 / 13 of 39 | 62 % / 90 % / 7 of 10 / 12 of 40 |
 
-- **Reading: the LLM's own abstention is the better gate, and a score threshold on top adds little.** At the same 70 % coverage the LLM refuses more of the insufficient queries than the score does (8–10 against 6) and fewer of the sufficient ones (5–7 against 9). Adding the threshold refuses about one more insufficient query and 5–8 more sufficient ones.
+- **Reading: the LLM's own abstention is the better gate, and a score threshold on top adds little.** At about the same coverage (70–78 %) the LLM refuses more of the insufficient queries than the score does (7–10 against 6) and fewer of the sufficient ones (4–7 against 9). Adding the threshold refuses 0–1 more insufficient query and 6–8 more sufficient ones.
 - So the app should keep `[NO_ANSWER]` as the gate and not add a score threshold now (descriptive, n = 50, no test; no threshold chosen on dev).
 - Open: the 4–7 sufficient queries the LLM refuses. They may be right refusals (a grade-2 section that does not cover the whole question) or over-caution; the members' sheets decide. The 1–3 insufficient queries it still answers are the ones to read for invented answers.
