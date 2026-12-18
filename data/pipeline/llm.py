@@ -66,13 +66,14 @@ def claude_body(model: str, messages: list[dict], effort: str | None, params: di
 class LLM:
     def __init__(self, model: str, base_url: str = GROQ, key_name: str | None = None,
                  cache: Path | None = CACHE / "llm", transport=http, sleep=time.sleep, max_retries: int = 6,
-                 effort: str | None = "low", client=None, thinking: str | None = None):
+                 effort: str | None = "low", client=None, thinking: str | None = None, timeout: float = 120):
         self.claude = model.startswith("claude-")
         self.model, self.url = model, base_url.rstrip("/") + "/chat/completions"
         self.key_name = key_name or ("ANTHROPIC_API_KEY" if self.claude else "GROQ_API_KEY")
         self.cache, self.transport, self.sleep, self.max_retries = cache, transport, sleep, max_retries
         self.effort, self.client = (effort if self.claude else None), client  # client: tests pass a fake SDK client
         self.thinking = thinking if self.claude else None
+        self.timeout = timeout
 
     def chat(self, messages: list[dict], **params) -> dict:
         """{"content", "model", "usage", "cached", ...}; params go to the API as they are (max_tokens, seed, ...).
@@ -106,7 +107,7 @@ class LLM:
         if self.client is None:
             import anthropic  # optional extra `llm`
 
-            self.client = anthropic.Anthropic(api_key=secret, max_retries=self.max_retries, timeout=120)
+            self.client = anthropic.Anthropic(api_key=secret, max_retries=self.max_retries, timeout=self.timeout)
         try:
             raw = self.client.messages.with_raw_response.create(**body)
         except Exception as e:  # the SDK has already retried 429, 5xx and timeouts
@@ -145,18 +146,30 @@ Rank the passages by how well they answer the question for the device and brand 
 
 class LLMReranker:
     """K6: listwise reranking by an LLM. One call per query sees all the passages and returns their order; a number it
-    leaves out keeps its place after the ranked ones, in the order it came in."""
+    leaves out keeps its place after the ranked ones, in the order it came in.
+
+    For the app, `fallback=True` with a short `timeout` (seconds) and few `retries`: when the call fails or times out,
+    the passages keep the previous stage's order and `fallbacks` counts it. Experiments leave it off, so a failed call
+    stops the run instead of silently scoring the previous stage."""
 
     def __init__(self, model: str, effort: str | None = "low", thinking: str | None = None,
-                 cache: Path | None = CACHE / "llm", passage_chars: int = 1200, llm: LLM | None = None):
-        self.llm = llm or LLM(model, effort=effort, thinking=thinking, cache=cache)
+                 cache: Path | None = CACHE / "llm", passage_chars: int = 1200, llm: LLM | None = None,
+                 timeout: float = 120, retries: int = 6, fallback: bool = False):
+        self.llm = llm or LLM(model, effort=effort, thinking=thinking, cache=cache, timeout=timeout,
+                              max_retries=retries)
         self.model, self.revision, self.device = model, model, "api"
-        self.passage_chars = passage_chars
+        self.passage_chars, self.fallback, self.fallbacks = passage_chars, fallback, 0
 
     def rank(self, query: str, passages: list[str]) -> list[int]:
         block = "\n\n".join(f"[{n}] {' '.join(p.split())[: self.passage_chars]}" for n, p in enumerate(passages, 1))
-        out = self.llm.chat([{"role": "user", "content": RANK_PROMPT.format(query=query, passages=block)}],
-                            max_tokens=4096)["content"]
+        try:
+            out = self.llm.chat([{"role": "user", "content": RANK_PROMPT.format(query=query, passages=block)}],
+                                max_tokens=4096)["content"]
+        except Exception:
+            if not self.fallback:
+                raise
+            self.fallbacks += 1
+            return list(range(len(passages)))
         order = []
         for n in map(int, re.findall(r"\d+", out)):
             if 1 <= n <= len(passages) and n - 1 not in order:

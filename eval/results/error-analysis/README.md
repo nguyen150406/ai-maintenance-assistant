@@ -50,3 +50,22 @@ On the `nodiac` variant (29 queries): bge-reranker 17 ok, 8 low, 3 ranked low, 1
 - KB content for the two gaps, if they are in scope.
 
 **Limits.** The causes are one reading, by Claude, of 13 queries. The generation stage is not covered.
+
+## Addendum 2026-12-19: current-best (`k6-haiku-n20`), dev and `nodiac` (qrels d92a3874)
+
+- Stages: `g5-minilm-stage` (current-best without its Haiku stage; see `g5-score-signal`) → `k6-haiku-n20`, depth 20 (Haiku reads the top 20). Runs re-scored into this folder from the caches (no API call). Reports: `errors-k6-haiku-n20-dev.md`, `errors-k6-haiku-n20.nodiac-dev.md`.
+
+| Outcome | dev (50) | `nodiac` (29) |
+|---|---|---|
+| ok (rank ≤ 3) | 45 | 26 |
+| low (rank 4–10) | 2 (`q-dev-018`, `020`) | 2 (`q-dev-018`, `020`) |
+| not retrieved | 1 (`q-dev-031`) | 0 |
+| no answer in the KB | 2 (`q-dev-022`, `047`) | 1 (`q-dev-022`) |
+
+**Causes of the 5 queries that are not `ok`** (Claude's reading, as above):
+- **Ambiguous query, 2:** `q-dev-018` ("máy giặt cứ dừng giữa chừng") and `q-dev-020` ("nó không lên nguồn nữa", no device named). The answer depends on facts the user did not give. A reranker cannot fix this; a clarifying question (slots, multi-turn) can.
+- **Cross-language, 1:** `q-dev-031` ("my fridge door gives me a small electric shock"): its only grade-2 section is Vietnamese and is not in the top 100. Safety-relevant, so it matters more than one query in 50.
+- **KB gap, 2:** `q-dev-022`, `q-dev-047`: no grade-2 section exists.
+- **Unaccented queries are no longer a cause.** On `nodiac` the only queries not `ok` are the same ones as with accents; the two restorer failures of the earlier analysis (`q-dev-025`, `q-dev-018`) are `ok` and `low` now.
+
+**What this says about the next retrieval work:** on dev there is little left for rerankers. 45 of 50 have an answer in the top 3, and the 5 others need a clarifying question, a KB section, or cross-language retrieval for one query. With 5 failures dev cannot rank further retrieval changes; the test set is the next measurement.

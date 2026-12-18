@@ -114,3 +114,18 @@ def test_llm_reranker_order():
     rr = LLMReranker("claude-haiku-5-5", llm=fake, passage_chars=5)
     assert rr.rank("lỗi 5C", ["aaaaaaaa", "b", "c", "d"]) == [2, 0, 1, 3]
     assert "[1] aaaaa\n" in fake.prompts[0] and "lỗi 5C" in fake.prompts[0]
+
+
+def test_llm_reranker_fallback():
+    import pytest
+
+    from pipeline.llm import LLMReranker
+
+    class Down:
+        def chat(self, messages, **_):
+            raise RuntimeError("timeout")
+
+    with pytest.raises(RuntimeError):  # experiments: a failed call stops the run
+        LLMReranker("claude-haiku-5-5", llm=Down()).rank("q", ["a", "b"])
+    rr = LLMReranker("claude-haiku-5-5", llm=Down(), fallback=True)  # app: keep the previous stage's order
+    assert rr.rank("q", ["a", "b", "c"]) == [0, 1, 2] and rr.fallbacks == 1
