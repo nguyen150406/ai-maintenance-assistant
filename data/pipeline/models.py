@@ -52,6 +52,9 @@ def revision_of(model: str, revision: str | None) -> str:
     """The commit actually loaded: the pinned revision, else the one the local Hugging Face cache resolved."""
     if revision and len(revision) == 40:
         return revision
+    if Path(model).is_dir():  # a local fine-tune (F1): its weights' hash stands for the commit
+        from .common import sha256_file
+        return sha256_file(Path(model) / "model.safetensors")[:40]
     from huggingface_hub import snapshot_download
 
     return Path(snapshot_download(model, revision=revision, local_files_only=True)).name

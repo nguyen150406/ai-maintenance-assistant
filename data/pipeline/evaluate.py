@@ -197,13 +197,14 @@ class System:
             for c in index.chunks:
                 for m in c["model_ids"]:
                     self.exact[m].add(c["section_id"])
-        self.reranker = None
-        if rr := cfg.get("rerank"):
-            kw = {k: rr[k] for k in RERANK_KEYS if k in rr}
-            self.reranker = make_reranker(**kw, device_name=device_name,
-                                          **({} if rerank_cache else {"cache": None}))
-            self.models[f"rerank:{self.reranker.model}"] = self.reranker.revision
-            self.devices.add(self.reranker.device)
+        self.reranker = self.reranker2 = None
+        for key in ("rerank", "rerank2"):  # K5: rerank2 reorders the top of the first reranker's ranking
+            if rr := cfg.get(key):
+                kw = {k: rr[k] for k in RERANK_KEYS if k in rr}
+                model = make_reranker(**kw, device_name=device_name, **({} if rerank_cache else {"cache": None}))
+                setattr(self, "reranker" if key == "rerank" else "reranker2", model)
+                self.models[f"{key}:{model.model}"] = model.revision
+                self.devices.add(model.device)
 
     def first_stage(self, text: str, filters: dict | None, depth: int) -> list[list[tuple]]:
         rankings = []
@@ -255,18 +256,21 @@ class System:
                            b["bonus"])
         if self.reranker:
             ranked = self.rerank(query, ranked, rankings)  # the cross-encoder is multilingual: no translation
+        if self.reranker2:
+            ranked = self.rerank(query, ranked, rankings, "rerank2")
         return ranked[: self.cfg["depth"]]
 
-    def rerank(self, query: str, ranked: list[tuple], rankings: list[list[tuple]]) -> list[tuple]:
+    def rerank(self, query: str, ranked: list[tuple], rankings: list[list[tuple]], key: str = "rerank") -> list[tuple]:
         """Cross-encoder on the chunks that won each retriever for the top-N sections; a section keeps its best chunk
         score (MaxP). Whole sections are not reranked: the longest would be cut at max_length."""
-        n = self.cfg["rerank"].get("top_n", 20)
+        n = self.cfg[key].get("top_n", 20)
         chunks = defaultdict(set)
         for ranking in rankings:
             for sid, _, i in ranking:
                 chunks[sid].add(i)
         cands = [(sid, i) for sid, _ in ranked[:n] for i in sorted(chunks[sid])]
-        scores = self.reranker.score(query, [self.index.chunks[i]["text"] for _, i in cands])
+        model = self.reranker if key == "rerank" else self.reranker2
+        scores = model.score(query, [self.index.chunks[i]["text"] for _, i in cands])
         best: dict[str, float] = {}
         for (sid, _), s in zip(cands, scores):
             best[sid] = max(best.get(sid, -math.inf), s)
@@ -439,7 +443,7 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
         if latency:  # warm-up (model load, first-call overhead), then time every query with no cached scores
             for q in qs[:3]:
                 system.run(q)
-            for model in (system.reranker, system.restorer):
+            for model in (system.reranker, system.reranker2, system.restorer):
                 if model:
                     model.known.clear()
         hits0 = system.reranker.hits if system.reranker else 0
