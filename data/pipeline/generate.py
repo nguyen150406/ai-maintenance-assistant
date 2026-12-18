@@ -108,7 +108,7 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
         for r in rows:
             sheet.writerow([r["query_id"], r["query"], " ".join(r["answer"].split()),
                             " ".join(r["context"][c - 1] for c in r["cited"]), "", "", "", "", ""])
-    has = lambda r, grade: any(g is not None and g >= grade for g in r["grades"])  # noqa: E731
+    has = lambda r, grade: any(g is not None and g >= grade for g in r["grades"])
     cited = [r["grades"][c - 1] for r in rows for c in r["cited"]]
     answered = [r for r in rows if not r["abstained"]]
     record = {

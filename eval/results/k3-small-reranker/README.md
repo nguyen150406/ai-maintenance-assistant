@@ -10,7 +10,7 @@
 - Fixed: index `kb-2026-12-10-53593f`, dev split, no filter. Also run on the `nodiac` variant (descriptive).
 - Latency: `--latency --device cpu`, reranker cache off, on an Apple M4 laptop (10 cores), nothing else running. K1 and K2 timed on an AMD Ryzen 7 7435HS; bge-reranker-v2-m3 costs about 116 ms per pair on the M4 against about 550 ms there, so the M4 is about 4.7 times faster on this work. A setting passes only if it fits 2 s on the slower laptop too; this card can measure the M4 and estimate the Ryzen, and the Ryzen number has to be measured there (`onnx_file: onnx/model_quint8_avx2.onnx` for the int8 build on x86).
 - Measured before this card (timing only, 53 pairs, length 256, M4 CPU): mMiniLM fp32 0.8 s (15 ms per pair); its int8 arm64 build 1.1 s, slower than fp32 on this chip; bge-reranker 6.2 s. Spearman of int8 against fp32 scores: 0.993.
-- Primary metric: nDCG@10. Secondary: CPU latency p50 and p95, nDCG@10 by language (`vi-` is where rerankers lost), MRR@10, judged@10.
+- Primary metric: nDCG@10. Secondary: CPU latency p50 and p95, nDCG@10 by language (`vi-` is the stratum where the K1 and K2 rerankers lost on average), MRR@10, judged@10.
 - Pooling: the top 10 of every run is pooled and labelled before the numbers are read.
 - Expected effect and why: mMiniLM-L12 is well below bge-reranker-v2-m3 on multilingual benchmarks, so a gain of about half of K2's is plausible: within the MDE at top 20, possibly significant at top 50. Top 50 is expected near 0.8 s on the M4 and 3–4 s on the Ryzen in fp32; top 20 about 1.5 s there. The restorer should remove part of the `vi-` loss.
 - Decision rule: a setting replaces the baseline if Holm p < 0.05, the 95% CI excludes 0, and p95 ≤ 2 s on the reference laptop. If several pass, the fastest among those within the MDE of the best. Otherwise `current-best` stays. This card proposes; `current-best.yaml` changes in its own PR after the Ryzen timing.
@@ -72,7 +72,7 @@ By query type:
 - For scale: the pick keeps about three quarters of the reference reranker's gain (+0.113 of +0.152) at about one eighth of its time. The difference between the two was not tested.
 
 **What the per-query differences show.**
-- **The restorer is what makes the small reranker pass.** `n50` and `n50-bigram` are identical on `en` and `vi+` (the restorer only touches queries detected as unaccented Vietnamese). On `vi-` the difference is −0.072 against +0.164. mMiniLM without it loses on `vi-` like every reranker in K1 and K2:
+- **The restorer is what makes the small reranker pass.** `n50` and `n50-bigram` are identical on `en` and `vi+` (the restorer only touches queries detected as unaccented Vietnamese). On `vi-` the difference is −0.072 against +0.164. mMiniLM without it loses on `vi-`, as the K1 and K2 rerankers did on average (descriptive, n = 13; not every reranker and depth lost, and per query the results are mixed):
   - `q-dev-011` ("thao tam loc bui dieu hoa ra rua sao cho dung"; baseline 0.72): 0.48 without the restorer, 0.91 with it;
   - `q-dev-016` ("tivi samsung UA55KU6400 xem dc vai phut la tu tat"; 0.36): 0.23 → 0.82;
   - `q-dev-019` ("may cu bi chay nuoc xuong san hoai"; 0.21): 0.00 → 0.69;

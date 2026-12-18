@@ -11,6 +11,7 @@ import json
 import math
 import re
 from collections import Counter, defaultdict
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -199,7 +200,11 @@ class Seq2Seq:
         if generator is None:
             import torch
             from huggingface_hub import hf_hub_download
-            from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, PreTrainedTokenizerFast
+            from transformers import (
+                AutoModelForSeq2SeqLM,
+                AutoTokenizer,
+                PreTrainedTokenizerFast,
+            )
 
             self.device = device(device_name)
             try:
@@ -320,7 +325,7 @@ class BigramRestorer:
             words = WORD.findall(normalize(text))
             for w in words:
                 self.forms[fold(w)][w] += 1
-            self.pairs.update(zip(words, words[1:]))
+            self.pairs.update(pairwise(words))
         self.count = Counter({w: n for forms in self.forms.values() for w, n in forms.items()})
         self.total = sum(self.count.values())
 

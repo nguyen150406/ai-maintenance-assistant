@@ -140,15 +140,15 @@ def gate(experiment: str, system: str, k: int = 5, split: str = "dev", variants:
         rows = [j for q in rng.choice(qids, size=len(qids)) for j in rows_of[q]]
         boots.append(auroc(scores[rows], labels[rows]))
     lo, hi = np.nanquantile(boots, [0.025, 0.975])
-    lines = [f"# {experiment}: can `{system}` tell when its top {k} holds no answer? ({split}"
-             f"{''.join(', ' + v for v in variants)})", "",
+    lines = [(f"# {experiment}: can `{system}` tell when its top {k} holds no answer? ({split}"
+              f"{''.join(', ' + v for v in variants)})"), "",
              (f"{len(items)} instances of {len(qids)} queries; sufficient (a grade-2 section in the top {k}): "
               f"{int(labels.sum())} ({labels.mean():.0%}); judged@{k} {np.mean([i[4] for i in items]):.2f}. "
               f"Signal: the top score. AUROC {auroc(scores, labels):.3f}, 95% CI [{lo:.3f}, {hi:.3f}] "
               "(bootstrap over queries)."), "",
              "Answer only when the top score is at least the threshold:", "",
-             "| Threshold (quantile of the score) | Answered | Sufficient among answered | Insufficient refused | "
-             "Sufficient refused |", "|---|---|---|---|---|"]
+             ("| Threshold (quantile of the score) | Answered | Sufficient among answered | Insufficient refused | "
+              "Sufficient refused |"), "|---|---|---|---|---|"]
     for quantile in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5):
         t = float(np.quantile(scores, quantile))
         answered = scores >= t

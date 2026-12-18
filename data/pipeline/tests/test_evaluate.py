@@ -5,11 +5,17 @@ import numpy as np
 import pytest
 import yaml
 
-from pipeline import evaluate
+from pipeline import analysis, evaluate, generate
 from pipeline.build import build
-from pipeline import analysis, generate
 from pipeline.llm import LLM
-from pipeline.models import BigramRestorer, Embedder, Reranker, Restorer, Seq2Seq, Translator
+from pipeline.models import (
+    BigramRestorer,
+    Embedder,
+    Reranker,
+    Restorer,
+    Seq2Seq,
+    Translator,
+)
 from pipeline.search import Index
 from pipeline.tests.conftest import CONFIG, fake_encoder
 from pipeline.tests.test_benchmark import QUERIES

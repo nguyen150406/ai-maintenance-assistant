@@ -1,6 +1,6 @@
 # q2-diacritics (Q2, queries typed without diacritics; RQ1)
 
-- Question: 13 of the 50 dev queries are Vietnamese typed without diacritics (`vi-`). BM25 already folds diacritics. The dense retriever and the reranker do not: K1 and K2 found that every reranker loses on `vi-`. Does restoring the diacritics of the query, or indexing unaccented copies of the chunks, recover those queries?
+- Question: 13 of the 50 dev queries are Vietnamese typed without diacritics (`vi-`). BM25 already folds diacritics. The dense retriever and the reranker do not: In K1 and K2 the rerankers lost on `vi-` on average (descriptive, n = 13; not every reranker and depth, and mixed per query). Does restoring the diacritics of the query, or indexing unaccented copies of the chunks, recover those queries?
 - Baseline: `hybrid-e5-small` (`current-best`). Through the reranker: `hybrid-e5-small-k2-n50-l256`.
 - Candidates, first stage (5, one table, Holm across them):
   - `q2-vit5-fuse`, `q2-vit5-replace`: restore with `nrl-ai/vn-diacritic-vit5-base` (ViT5-base, 226M). `fuse` searches the typed and the restored wording and fuses all rankings; `replace` searches the restored wording only.
