@@ -60,7 +60,7 @@ The qrels grew as pools were extended, so compare scores only within one card. T
 ## On hold or not run
 
 - F1 (fine-tune a reranker with Claude as teacher): stopped. The `reasoning_extraction` safeguard refused 11 times. Possible only with a non-Claude teacher (bge) and queries not written by Claude.
-- K6c (Gemini as reranker): needs a new Gemini key in `.env`.
+- K6c (Gemini as reranker, a check on the Claude-labels circularity): dropped by the team (2026-12-18). The reranker stays Haiku; the test set (members' labels) is the check.
 - Q6 query expansion (AMA-168), G2 answer variants (AMA-140/141), G4 (AMA-142), G5 threshold and judge (AMA-144): to do.
 - Multi-turn follow-up queries (slots carried over, rewrite): not designed as an experiment yet.
 - Test set (100 queries, members only), blind check of `q-dev-001`–`q-dev-010`, members' judgments of G1/O1: pending.
