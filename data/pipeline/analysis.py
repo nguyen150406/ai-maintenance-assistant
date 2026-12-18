@@ -172,7 +172,7 @@ def gate(experiment: str, system: str, k: int = 5, split: str = "dev", variants:
         lines += [row(float(np.quantile(s, q)), q, said & (s >= np.quantile(s, q)), lab) for q in quantiles]
     path = folder / (f"gate-{system}-top{k}-{split}{''.join('+' + v for v in variants)}"
                      f"{'-signal-' + signal.split('/')[1] if signal else ''}"
-                     f"{'-answers-' + answers.stem.split('.')[-2] if answers else ''}.md")
+                     f"{'-answers-' + answers.stem.removesuffix(f'.{split}').split('.')[-1] if answers else ''}.md")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     return path

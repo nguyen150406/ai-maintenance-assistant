@@ -266,7 +266,9 @@ def test_errors_and_gate_read_the_runs(setup):
     assert signal.name.endswith("-signal-bm25.md") and "top score of exp/bm25" in signal.read_text()
     answers = kw["results"] / "answers.jsonl"  # the LLM abstains on every query: nothing is answered
     answers.write_text('{"query_id": "q-dev-001", "abstained": true}\n{"query_id": "q-dev-002", "abstained": true}\n')
-    text = analysis.gate("exp", "hybrid", k=1, n=100, answers=answers, **common).read_text()
+    path = analysis.gate("exp", "hybrid", k=1, n=100, answers=answers, **common)
+    text = path.read_text()
+    assert path.name.endswith("-answers-answers.md")
     assert "LLM's abstention" in text and text.rstrip().endswith("| 0% | nan% | 0/0 | 2/2 |")
 
 
