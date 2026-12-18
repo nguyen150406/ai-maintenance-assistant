@@ -179,6 +179,9 @@ Latency from Colab is not the laptop budget: measure it on a laptop with `--devi
 
 ## Systems and results so far
 
+All experiments in one table, with the `current-best` history: [`EXPERIMENTS.md`](EXPERIMENTS.md).
+
+
 - `eval/systems/`: baselines (`bm25-v1`, `bm25-syllable-fold`, `dense-e5-small`, `hybrid-e5-small`, matching the pooled runs), R3 embedders (`dense-bge-m3`, `dense-qwen3-0.6b`, `dense-e5-large-instruct`, `dense-gte-multilingual-base`), hybrids with bge-m3, and K1 rerankers on the top 20 (`-rerank20`: bge-reranker-v2-m3, `-vi`: AITeamVN/Vietnamese_Reranker, `-qwen3`: Qwen3-Reranker-0.6B).
 - `eval/results/pool-extension-dev/`: the runs added to the dev pool (pooling, not an experiment).
 - `eval/results/e0-noise/`: E0, the noise floor. With 50 dev queries the MDE is 0.09–0.10 nDCG@10; `eval/systems/current-best.yaml` = `hybrid-e5-small`.
@@ -198,4 +201,4 @@ Latency from Colab is not the laptop budget: measure it on a laptop with `--devi
 - `eval/results/c1-chunking/`: C1/C2 (2026-12-18, qrels `259ea690`, 4,888 pairs), `current-best` on six eval-only index variants with the same sections. No chunking or prefix gains significantly (best: device-name line +0.013, Holm p 0.67); without the heading path −0.157. The chunking stays.
 - `eval/results/q1-slots/`: Q1/S1 (2026-12-18, qrels `259ea690`). Filters from rules (device words, brand, model, code) +0.048 (Holm p 0.012), identical to the gold slots on dev: `current-best` = `q1-rules` (0.681). Official sources only −0.340.
 - `eval/results/g1-latency/`: Haiku 5.5 answers timed live, one setting at a time: thinking adaptive p95 7.7 s, thinking off 4.9 s with 4 answers given on irrelevant context (0 with thinking). G5 sufficient-context judge in the G1 card: it refuses 0–1 sufficient contexts where the answer prompt refuses 4–7.
-- `eval/results/k6-llm-rerank/`: K6 (2026-12-18, qrels `d92a3874`, 5,001 pairs), Claude Haiku 5.5 as a listwise reranker. Haiku in place of bge on the top 20: 0.774 (+0.093, Holm p 0.0004), but p95 4.66 s; thinking off 0.725 (+0.044), p95 3.14 s. No candidate meets the 2 s budget: `current-best` stays `q1-rules`. Dev labels are also Claude's (circularity caveat in the card). Live timing in `k6-llm-rerank-latency/`.
+- `eval/results/k6-llm-rerank/`: K6 (2026-12-18, qrels `d92a3874`, 5,001 pairs), Claude Haiku 5.5 as a listwise reranker. Haiku in place of bge on the top 20: 0.774 (+0.093, Holm p 0.0004), but p95 4.66 s; thinking off 0.725 (+0.044), p95 3.14 s. No candidate meets the 2 s budget; the team chose quality: `current-best` = `k6-haiku-n20` (retrieval p95 about 4.7 s). Dev labels are also Claude's (circularity caveat in the card). Live timing in `k6-llm-rerank-latency/`.

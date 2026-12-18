@@ -29,11 +29,12 @@ Variants (Holm across the four, descriptive):
 - `xl`: `k6-haiku-n20` +0.054 (Holm p 0.0006), `k6-bge-haiku-n10` +0.028 (0.0004); the two without thinking are not significant.
 - `nodiac` (29 queries): `k6-haiku-n20` +0.078 (0.001), `k6-bge-haiku-n10` +0.048 (0.0004), `k6-bge-haiku-n10-nothink` +0.033 (0.008); `k6-haiku-n20-nothink` is not significant.
 
-- **Decision: `current-best` stays `q1-rules`.** All four candidates pass on quality, but none meets the 2 s budget at p95. The fastest, `k6-haiku-n20-nothink`, is 1.72 s at p50 and 3.14 s at p95.
-- `k6-haiku-n20` is the largest single gain since K5 (+0.093). It is the option to take if the team gives retrieval a larger budget. With answers generated with thinking off (p95 4.9 s, `g1-latency`), a turn would be about 9.6 s at p95, at the edge of the 10 s turn budget.
+- All four candidates pass on quality; none meets the 2 s budget at p95 (the fastest, `k6-haiku-n20-nothink`, is 1.72 s at p50 and 3.14 s at p95).
+- **Decision (team, 2026-12-18): `current-best` becomes `k6-haiku-n20`**, the largest single gain since K5 (+0.093). The team chose quality over the 2 s retrieval budget; retrieval is now about 4.7 s at p95. With answers generated with thinking off (p95 4.9 s, `g1-latency`), a turn is about 9.6 s at p95, at the edge of the 10 s turn budget.
+- The app needs a fallback when the API is slow or down (keep mMiniLM's order, or bge on the GPU) and a timeout well below the client's 120 s; `pipeline/llm.py` has neither, which is fine for the eval only.
 - Thinking matters for ranking: turning it off halves the median latency but loses half of the gain, and nothing on English queries.
 - Haiku after bge (`rerank3`) gains less than Haiku in place of bge and is slower, because bge's top 10 already fixes the order that Haiku would fix.
-- Cost: about 0.001 USD per query at Haiku 5.5 prices (estimated from the prompt size: 20 sections of at most 1,200 characters), about 0.15 USD for the 150 dev runs.
+- Cost, from the client's usage log (`eval/cache/llm/usage.jsonl`) at Haiku 5.5 prices: median 4,400 prompt tokens per query; about 0.0007 USD per query with thinking (median 450 output tokens) and 0.0005 USD without; 0.39 USD for the 606 calls of this card.
 - **Caveats.**
   - Circularity: the dev labels are Claude's and the reranker is Claude. The labels were given without seeing the runs, but the two may share preferences, so the gain may be inflated. Only the test set (members' labels) can confirm it.
   - Repeated calls differ: the live latency run and the cached run of `k6-haiku-n20` scored 0.776 and 0.772 on the earlier qrels.
