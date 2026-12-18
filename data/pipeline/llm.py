@@ -47,7 +47,7 @@ def http(url: str, body: dict, key: str) -> tuple[int, dict, dict | str]:
         return e.code, {k.lower(): v for k, v in e.headers.items()}, e.read().decode(errors="replace")
 
 
-def claude_body(model: str, messages: list[dict], effort: str | None, params: dict) -> dict:
+def claude_body(model: str, messages: list[dict], effort: str | None, params: dict, thinking: str | None = None) -> dict:
     """Messages API request: system turns go to the top-level `system`; no temperature (Haiku 5.5 returns 400)."""
     system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
     body: dict[str, Any] = {"model": model, "max_tokens": params.pop("max_tokens", 4096),
@@ -57,24 +57,27 @@ def claude_body(model: str, messages: list[dict], effort: str | None, params: di
         body["system"] = system
     if effort:
         body["output_config"] = {"effort": effort}
+    if thinking:  # "disabled": Haiku 5.5 accepts it at effort high or below
+        body["thinking"] = {"type": thinking}
     return body
 
 
 class LLM:
     def __init__(self, model: str, base_url: str = GROQ, key_name: str | None = None,
                  cache: Path | None = CACHE / "llm", transport=http, sleep=time.sleep, max_retries: int = 6,
-                 effort: str | None = "low", client=None):
+                 effort: str | None = "low", client=None, thinking: str | None = None):
         self.claude = model.startswith("claude-")
         self.model, self.url = model, base_url.rstrip("/") + "/chat/completions"
         self.key_name = key_name or ("ANTHROPIC_API_KEY" if self.claude else "GROQ_API_KEY")
         self.cache, self.transport, self.sleep, self.max_retries = cache, transport, sleep, max_retries
         self.effort, self.client = (effort if self.claude else None), client  # client: tests pass a fake SDK client
+        self.thinking = thinking if self.claude else None
 
     def chat(self, messages: list[dict], **params) -> dict:
         """{"content", "model", "usage", "cached", ...}; params go to the API as they are (max_tokens, seed, ...).
 
         usage is {"prompt_tokens", "completion_tokens"} for both providers; a live call also reports latency_ms."""
-        body = (claude_body(self.model, messages, self.effort, dict(params)) if self.claude
+        body = (claude_body(self.model, messages, self.effort, dict(params), self.thinking) if self.claude
                 else {"model": self.model, "messages": messages, "temperature": 0, **params})
         key = sha(json.dumps(body, sort_keys=True, ensure_ascii=False))
         path = self.cache / key[:2] / f"{key}.json" if self.cache else None

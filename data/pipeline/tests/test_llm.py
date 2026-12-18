@@ -82,3 +82,18 @@ def test_claude_refusal_is_recorded():
     out = LLM("claude-haiku-5-5", cache=None, client=FakeClaude("refusal", "cyber")).chat(
         [{"role": "user", "content": "x"}])
     assert (out["content"], out["stop_reason"], out["refusal_category"]) == ("", "refusal", "cyber")
+
+
+def test_claude_thinking_disabled():
+    fake = FakeClaude()
+    LLM("claude-haiku-5-5", cache=None, client=fake, thinking="disabled").chat([{"role": "user", "content": "x"}])
+    assert fake.requests[0]["thinking"] == {"type": "disabled"}
+    assert LLM("llama-x", cache=None, thinking="disabled").thinking is None  # Groq: no such field
+
+
+def test_judge_prompt_reads_as_abstention():
+    from pipeline.generate import messages, read
+
+    m = messages("judge", "lỗi 5C", "[1] Máy giặt > 5C\nVệ sinh lưới lọc")
+    assert "[SUFFICIENT]" in m[0]["content"] and m[0]["content"].count("\n") == 2  # no empty "always" line
+    assert read("[NO_ANSWER]", 1)["abstained"] and not read("[SUFFICIENT]", 1)["abstained"]
