@@ -64,7 +64,7 @@ The `test` split needs `--final`, and its result files are never overwritten (ev
 
 1. Fix the baseline, the candidates and the metric before running, in the experiment card below.
 2. A candidate replaces the baseline when the Holm-adjusted p < 0.05 and the CI excludes 0.
-3. Otherwise keep the simpler or cheaper option, and report the difference as "not significant", with the MDE. With 50 dev queries the MDE is expected around 0.04–0.08 nDCG@10.
+3. Otherwise keep the simpler or cheaper option, and report the difference as "not significant", with the MDE. With 50 dev queries the MDE measured in E0 is 0.09–0.10 nDCG@10 (`eval/results/e0-noise`).
 4. A candidate that breaks the latency budget (retrieval ≤ 2 s p95 on a laptop CPU, NFR-06) is not adopted, whatever its score.
 5. Dev numbers choose configurations. Only the single test run is reported as a result.
 
@@ -117,7 +117,7 @@ First numbers on an Apple Silicon laptop (MPS), dev, cached mode, no warm-up: th
 - Key: `GROQ_API_KEY` in the environment or in `.env` at the repository root (copy `.env.example`). The key is never written to the cache or the logs.
 - Free-tier limits change. Read them from `eval/cache/llm/usage.jsonl` (`x-ratelimit-*` headers) after the first calls instead of trusting a number in a document.
 - Token budget reference (KB `kb-2026-12-10-53593f`): chunks total 300,314 tokens with `cl100k_base` and 203,907 with `o200k_base`; the whole KB as sections is 192,330 `o200k` tokens, more than a 131k context.
-- LLMs may draft queries, translations and rewrites. They never produce relevance labels.
+- LLMs may draft queries, translations and rewrites. Relevance labels: the dev qrels come from Claude's labels (evaluation plan 4.4); test labels and every other benchmark label come from members only.
 
 ## Running on Colab or another machine
 
@@ -139,4 +139,5 @@ Latency from Colab is not the laptop budget: measure it on a laptop with `--devi
 ## Systems and results so far
 
 - `eval/systems/`: baselines (`bm25-v1`, `bm25-syllable-fold`, `dense-e5-small`, `hybrid-e5-small`, matching the pooled runs), R3 embedders (`dense-bge-m3`, `dense-qwen3-0.6b`, `dense-e5-large-instruct`, `dense-gte-multilingual-base`), hybrids with bge-m3, and K1 rerankers on the top 20 (`-rerank20`: bge-reranker-v2-m3, `-vi`: AITeamVN/Vietnamese_Reranker, `-qwen3`: Qwen3-Reranker-0.6B).
-- `eval/results/pool-extension-dev/`: the runs added to the dev pool. They have no scores until the pool is judged.
+- `eval/results/pool-extension-dev/`: the runs added to the dev pool (pooling, not an experiment).
+- `eval/results/e0-noise/`: E0, the noise floor. With 50 dev queries the MDE is 0.09–0.10 nDCG@10; `eval/systems/current-best.yaml` = `hybrid-e5-small`.
