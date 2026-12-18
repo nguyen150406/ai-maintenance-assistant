@@ -230,6 +230,9 @@ def test_bigram_restorer_uses_the_wording_of_the_kb():
     rs = BigramRestorer(["Máy giặt không vắt, báo lỗi.", "Bảo hành máy. Không chạy. Máy LG báo lỗi."])
     assert rs.restore("may giat LG ko vat, bao loi OE") == "máy giặt LG không vắt, báo lỗi OE"  # "báo" before "lỗi"
     assert rs.restore("máy giặt không vắt") is None and rs.restore("my washer is leaking water") is None
+    rs = BigramRestorer(["Máy giặt cũ hiện để lâu."])
+    assert rs.restore("may giat cu hien dE") == "máy giặt cũ hiện dE"  # a code, not "để"
+    assert rs.restore("may giat cu hien de") == "máy giặt cũ hiện để"
 
 
 def test_errors_and_gate_read_the_runs(setup):

@@ -71,6 +71,7 @@ By query type:
 - **`current-best` stays `hybrid-e5-small`** until the timing on the reference laptop exists. Proposal: `k3-minilm-n50-bigram` replaces it if the reference laptop is in the M4's class. K4 measures the top 20 version for the slower laptop.
 - **Update 2026-12-18.** The team set the latency budget on the M4 class of laptop and dropped the Ryzen timing, so the proposal applies: `current-best.yaml` = `k3-minilm-n50-bigram`.
 - For scale: the pick keeps about three quarters of the reference reranker's gain (+0.113 of +0.152) at about one eighth of its time. The difference between the two was not tested.
+- **Update 2026-12-18, restorer fix.** The kb-bigram restorer now keeps a short word with a capital after its first letter as typed (`dE`, `OE`, `SUD`: error codes), and still scores its neighbours with the lowercase form. Before, `may giat cu hien dE` became `… để`. Rerun of `k3-minilm-n50-bigram`: dev unchanged (0.5513); `nodiac` 0.528 → 0.559, all from one query (q-dev-025: 0.00 → 0.89). Descriptive, n = 1; no other rewrite changed.
 
 **What the per-query differences show.**
 - **The restorer is what makes the small reranker pass.** `n50` and `n50-bigram` are identical on `en` and `vi+` (the restorer only touches queries detected as unaccented Vietnamese). On `vi-` the difference is −0.072 against +0.164. mMiniLM without it loses on `vi-`, as the K1 and K2 rerankers did on average (descriptive, n = 13; not every reranker and depth lost, and per query the results are mixed):
