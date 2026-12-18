@@ -36,14 +36,17 @@ class Index:
         self._lexical: dict[tuple, BM25 | TfIdf] = {}
 
     def lexical(self, mode: str = "bm25", analyzer: str | None = None, k1: float | None = None,
-                b: float | None = None) -> BM25 | TfIdf:
+                b: float | None = None, texts: tuple[str, list[str]] | None = None) -> BM25 | TfIdf:
         """A lexical retriever over this version's chunks. Defaults (analyzer, k1, b) come from the version's config,
-        so the default BM25 scores equal those of the stored `bm25/` index."""
+        so the default BM25 scores equal those of the stored `bm25/` index. `texts` = (name, one text per chunk)
+        indexes that text instead of the chunks' own (C3: the chunk followed by its translation)."""
         lex = self.manifest["config"].get("lexical", {})
         spec = analyzer or analyzer_spec(self.manifest)
-        key = (mode, spec) + ((k1 or lex.get("k1", 1.5), b or lex.get("b", 0.75)) if mode == "bm25" else ())
+        key = (mode, spec, texts[0] if texts else "") + \
+            ((k1 or lex.get("k1", 1.5), b or lex.get("b", 0.75)) if mode == "bm25" else ())
         if key not in self._lexical:
-            self._lexical[key] = BM25(self.chunks, spec, *key[2:]) if mode == "bm25" else TfIdf(self.chunks, spec)
+            chunks = [{"text": t} for t in texts[1]] if texts else self.chunks
+            self._lexical[key] = BM25(chunks, spec, *key[3:]) if mode == "bm25" else TfIdf(chunks, spec)
         return self._lexical[key]
 
     def encode_query(self, query: str) -> np.ndarray:

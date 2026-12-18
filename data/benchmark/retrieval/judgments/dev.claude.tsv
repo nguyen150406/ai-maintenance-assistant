@@ -3554,3 +3554,950 @@ q-dev-050	src:fptshop-panasonic-ref-not-cooling#s0010	0	claude	2026-12-11T04:09:
 q-dev-050	src:fptshop-ref-warm-leaking#s0006	0	claude	2026-12-11T04:09:38+00:00	Tủ lạnh, khác thiết bị
 q-dev-050	src:fptshop-ref-warm-leaking#s0007	0	claude	2026-12-11T04:09:38+00:00	Tủ lạnh, khác thiết bị
 q-dev-050	src:fptshop-ref-warm-leaking#s0020	0	claude	2026-12-11T04:09:38+00:00	Tủ lạnh, khác thiết bị
+q-dev-001	card:washer:no-spin#s0005	0	claude	2026-12-12T16:38:20+00:00	Lỗi không cấp nước, không liên quan lỗi xả 5C
+q-dev-001	src:dmx-panasonic-washer-u11#s0003	1	claude	2026-12-12T16:38:20+00:00	Ống xả gập, tắc gây không thoát nước; hãng khác, không nói 5C
+q-dev-001	src:fptshop-panasonic-washer-codes#s0005	1	claude	2026-12-12T16:38:20+00:00	Dòng U11 Panasonic có cách kiểm tra lọc, ống, bơm xả; lời khuyên chung
+q-dev-001	src:fptshop-panasonic-washer-h01#s0004	0	claude	2026-12-12T16:38:20+00:00	Lỗi H01 dây phao Panasonic, không phải lỗi xả
+q-dev-001	src:fptshop-samsung-washer-noise#s0007	0	claude	2026-12-12T16:38:20+00:00	Giảm xóc hỏng gây tiếng kêu, khác vấn đề
+q-dev-001	src:fptshop-samsung-washer-noise#s0009	0	claude	2026-12-12T16:38:20+00:00	Cân bằng mặt đặt máy để giảm ồn, khác vấn đề
+q-dev-001	src:fptshop-samsung-washer-noise#s0014	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra giảm xóc khi máy kêu to, khác vấn đề
+q-dev-001	src:fptshop-samsung-washer-noise#s0015	0	claude	2026-12-12T16:38:20+00:00	Gọi thợ khi máy kêu, không liên quan lỗi xả
+q-dev-001	src:fptshop-samsung-washer-noise#s0019	0	claude	2026-12-12T16:38:20+00:00	Lưu ý đặt máy chống ồn, khác vấn đề
+q-dev-001	src:fptshop-samsung-washer-noise#s0020	0	claude	2026-12-12T16:38:20+00:00	Phân bố đồ đều chống ồn, khác vấn đề
+q-dev-001	src:fptshop-samsung-washer-noise#s0023	0	claude	2026-12-12T16:38:20+00:00	Lời khuyên bảo trì chung chung, không xử lý lỗi xả
+q-dev-001	src:fptshop-samsung-washer-noise#s0026	0	claude	2026-12-12T16:38:20+00:00	Giới thiệu sản phẩm, nội dung tiếp thị
+q-dev-001	src:fptshop-washer-no-spin#s0002	0	claude	2026-12-12T16:38:20+00:00	Tắc đường cấp nước vào, không phải lỗi xả
+q-dev-001	src:ifixit-wm-leaking#s0007	0	claude	2026-12-12T16:38:20+00:00	Máy cấp quá nhiều nước gây rò, khác vấn đề
+q-dev-001	src:ifixit-wm-leaking#s0010	0	claude	2026-12-12T16:38:20+00:00	Hỏng khay bột giặt gây rò, khác vấn đề
+q-dev-001	src:ifixit-wm-locked#s0001	1	claude	2026-12-12T16:38:20+00:00	Có bước xả nước còn trong lồng qua lọc, nghi bơm; không nói 5C
+q-dev-001	src:ifixit-wm-no-power#s0009	0	claude	2026-12-12T16:38:20+00:00	Công tắc cửa khi máy không lên nguồn, khác vấn đề
+q-dev-001	src:ifixit-wm-no-water#s0002	0	claude	2026-12-12T16:38:20+00:00	Van cấp nước bị khóa, khác vấn đề
+q-dev-001	src:ifixit-wm-no-water#s0003	0	claude	2026-12-12T16:38:20+00:00	Lưới lọc cấp nước tắc, khác vấn đề
+q-dev-001	src:ifixit-wm-no-water#s0006	0	claude	2026-12-12T16:38:20+00:00	Công tắc áp lực khi không cấp nước, khác vấn đề
+q-dev-001	src:ifixit-wm-not-draining#s0004	0	claude	2026-12-12T16:38:20+00:00	Đoạn dẫn nhập ngắn, không có cách xử lý
+q-dev-001	src:ifixit-wm-not-draining#s0005	1	claude	2026-12-12T16:38:20+00:00	Ống áp lực hở/tắc gây lỗi xả, có cách kiểm tra; không nói 5C
+q-dev-001	src:ifixit-wm-not-draining#s0008	0	claude	2026-12-12T16:38:20+00:00	Hỏng timer máy cơ đời cũ, không áp dụng máy Samsung báo 5C
+q-dev-001	src:ifixit-wm-not-spinning#s0002	0	claude	2026-12-12T16:38:20+00:00	Khóa cửa làm máy không vắt, khác vấn đề
+q-dev-001	src:ifixit-wm-not-spinning#s0015	0	claude	2026-12-12T16:38:20+00:00	Hỏng giá đỡ lồng giặt, khác vấn đề
+q-dev-001	src:ifixit-wm-shaking#s0006	0	claude	2026-12-12T16:38:20+00:00	Thanh treo lồng hỏng gây rung, khác vấn đề
+q-dev-001	src:ifixit-wm-troubleshooting#s0009	1	claude	2026-12-12T16:38:20+00:00	Mục xơ vải nhưng có kiểm tra ống xả, lọc và bơm xả
+q-dev-001	src:ifixit-wm-troubleshooting#s0011	0	claude	2026-12-12T16:38:20+00:00	Máy không cấp nước, khác vấn đề
+q-dev-001	src:ifixit-wm-troubleshooting#s0013	0	claude	2026-12-12T16:38:20+00:00	Nguyên nhân sai mực nước, nhiệt độ; khác vấn đề
+q-dev-001	src:ifixit-wm-troubleshooting#s0014	0	claude	2026-12-12T16:38:20+00:00	Cách xử lý mực nước, nhiệt độ; không phải lỗi xả
+q-dev-002	card:washer:door-locked#s0003	0	claude	2026-12-12T16:38:20+00:00	Khóa trẻ em, không liên quan lỗi xả 0E
+q-dev-002	src:ifixit-wm-shaking#s0006	0	claude	2026-12-12T16:38:20+00:00	Thanh treo lồng gây rung, khác vấn đề
+q-dev-002	src:ifixit-wm-troubleshooting#s0001	0	claude	2026-12-12T16:38:20+00:00	Phần giới thiệu, không có nội dung xử lý
+q-dev-002	src:ifixit-wm-troubleshooting#s0011	0	claude	2026-12-12T16:38:20+00:00	Máy không cấp nước, khác lỗi xả 0E
+q-dev-003	src:dmx-panasonic-washer-u11#s0006	0	claude	2026-12-12T16:38:20+00:00	Mô tơ kéo xả hỏng (U11), không phải H01
+q-dev-003	src:fptshop-panasonic-ref-not-cooling#s0010	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh, sai thiết bị
+q-dev-003	src:ifixit-wm-not-draining#s0006	1	claude	2026-12-12T16:38:20+00:00	Đo kiểm cảm biến áp lực mực nước, khớp nghĩa H01 nhưng không nêu mã
+q-dev-003	src:ifixit-wm-shaking#s0015	0	claude	2026-12-12T16:38:20+00:00	Hỏng chân nhện lồng giặt, khác vấn đề
+q-dev-004	src:ifixit-ref-compressor-not-running#s0013	0	claude	2026-12-12T16:38:20+00:00	Bo inverter tủ lạnh, sai thiết bị
+q-dev-004	src:ifixit-ref-compressor-running-not-cooling#s0021	0	claude	2026-12-12T16:38:20+00:00	Bo inverter tủ lạnh, sai thiết bị
+q-dev-004	src:ifixit-wm-not-draining#s0006	0	claude	2026-12-12T16:38:20+00:00	Cảm biến áp lực máy giặt, sai thiết bị
+q-dev-005	card:air_conditioner:daikin-e5#s0001	0	claude	2026-12-12T16:38:20+00:00	Lỗi E5 Daikin về áp suất gas, không phải A3
+q-dev-005	card:air_conditioner:daikin-e5#s0004	0	claude	2026-12-12T16:38:20+00:00	Lỗi E5 Daikin về máy nén, không phải A3
+q-dev-005	src:daikin-vn-error-codes#s0008	0	claude	2026-12-12T16:38:20+00:00	Mã C5 cảm biến ống gas, không phải A3
+q-dev-005	src:daikin-vn-error-codes#s0011	0	claude	2026-12-12T16:38:20+00:00	Mã CA cảm biến gió thổi, không phải A3
+q-dev-005	src:daikin-vn-error-codes#s0057	0	claude	2026-12-12T16:38:20+00:00	Mã UA lỗi nguồn cấp, không phải A3
+q-dev-005	src:dmc-daikin-ac-u4#s0008	0	claude	2026-12-12T16:38:20+00:00	Nguyên nhân U4, không phải A3
+q-dev-005	src:fptshop-daikin-ac-codes#s0006	0	claude	2026-12-12T16:38:20+00:00	Bảng mã nhóm U, không có A3
+q-dev-005	src:ifixit-tv-sound-no-picture#s0013	0	claude	2026-12-12T16:38:20+00:00	Bo T-Con tivi, sai thiết bị
+q-dev-005	src:ifixit-wm-not-spinning#s0011	0	claude	2026-12-12T16:38:20+00:00	Cảm biến mực nước máy giặt, sai thiết bị
+q-dev-006	card:refrigerator:fridge-warm-freezer-ok#s0006	1	claude	2026-12-12T16:38:20+00:00	Quạt dàn lạnh kẹt hoặc đóng đá, khớp nghĩa FF; chỉ gọi thợ
+q-dev-006	card:refrigerator:fridge-warm-freezer-ok#s0007	0	claude	2026-12-12T16:38:20+00:00	Cửa gió ngăn mát kẹt, không liên quan ngăn đá, FF
+q-dev-006	card:refrigerator:fridge-warm-freezer-ok#s0009	0	claude	2026-12-12T16:38:20+00:00	Thiếu gas, không giải thích mã FF quạt ngăn đá
+q-dev-006	card:refrigerator:not-cooling#s0008	1	claude	2026-12-12T16:38:20+00:00	Dàn lạnh đóng tuyết, xả đá thủ công; khớp nguyên nhân FF, không nêu mã
+q-dev-006	card:refrigerator:water-leak#s0006	0	claude	2026-12-12T16:38:20+00:00	Đọng nước cửa tủ Samsung, khác vấn đề
+q-dev-006	card:washer:leaking#s0006	0	claude	2026-12-12T16:38:20+00:00	Máy giặt rò nước, sai thiết bị
+q-dev-006	src:dmc-lg-washer-codes#s0014	0	claude	2026-12-12T16:38:20+00:00	Mã CL máy giặt LG, sai thiết bị
+q-dev-006	src:dmx-lg-tv-31-faults#s0014	0	claude	2026-12-12T16:38:20+00:00	Tivi LG giật màn hình, sai thiết bị
+q-dev-006	src:fptshop-lg-tv-black-screen#s0006	0	claude	2026-12-12T16:38:20+00:00	Tivi LG đen màn hình, sai thiết bị
+q-dev-006	src:fptshop-lg-tv-black-screen#s0009	0	claude	2026-12-12T16:38:20+00:00	Tivi LG gọi thợ, sai thiết bị
+q-dev-006	src:ifixit-ref-compressor-running-not-cooling#s0017	0	claude	2026-12-12T16:38:20+00:00	Tụ máy nén, không liên quan quạt ngăn đá FF
+q-dev-006	src:ifixit-ref-door-not-closing#s0001	0	claude	2026-12-12T16:38:20+00:00	Cửa tủ không đóng, khác vấn đề
+q-dev-006	src:ifixit-ref-door-not-closing#s0002	0	claude	2026-12-12T16:38:20+00:00	Cân bằng tủ để đóng cửa, khác vấn đề
+q-dev-006	src:ifixit-ref-freezer-ice-buildup#s0010	1	claude	2026-12-12T16:38:20+00:00	Kiểm tra hệ thống xả đá gây đóng tuyết, liên quan nguyên nhân FF
+q-dev-006	src:ifixit-ref-freezer-ice-buildup#s0018	0	claude	2026-12-12T16:38:20+00:00	Bo mạch chính, quá chung, không hướng dẫn cụ thể
+q-dev-006	src:ifixit-ref-fridge-warm-freezer-ok#s0003	0	claude	2026-12-12T16:38:20+00:00	Ngăn mát ấm do xếp đồ chắn gió, triệu chứng ngược
+q-dev-006	src:ifixit-ref-fridge-warm-freezer-ok#s0012	0	claude	2026-12-12T16:38:20+00:00	Tụ máy nén, không liên quan quạt ngăn đá FF
+q-dev-006	src:ifixit-ref-ice-maker#s0007	0	claude	2026-12-12T16:38:20+00:00	Gioăng cửa với máy làm đá, khác vấn đề
+q-dev-006	src:ifixit-ref-light-flicker#s0003	0	claude	2026-12-12T16:38:20+00:00	Đèn tủ nhấp nháy, khác vấn đề
+q-dev-006	src:ifixit-ref-light-flicker#s0004	0	claude	2026-12-12T16:38:20+00:00	Đèn bảng vòi nước LG nháy, khác vấn đề
+q-dev-006	src:ifixit-ref-not-cooling#s0001	0	claude	2026-12-12T16:38:20+00:00	Phần giới thiệu, không có nội dung xử lý
+q-dev-007	card:television:no-power#s0004	0	claude	2026-12-12T16:38:20+00:00	Sai cổng vào khi đèn đỏ tắt, khác triệu chứng
+q-dev-007	card:television:red-light-blinking#s0001	1	claude	2026-12-12T16:38:20+00:00	Đèn đỏ nháy do ổ cắm: cắm thẳng ổ tường; không giải thích 2 nhịp
+q-dev-007	card:television:remote-not-working#s0002	0	claude	2026-12-12T16:38:20+00:00	Đèn remote nháy 2 lần do mất ghép nối, khác vấn đề
+q-dev-007	card:television:sound-no-picture#s0003	0	claude	2026-12-12T16:38:20+00:00	Có tiếng không hình, khác triệu chứng không lên nguồn
+q-dev-007	src:dmc-sony-tv-codes#s0002	0	claude	2026-12-12T16:38:20+00:00	Giới thiệu chung màu đèn Sony, không nêu nghĩa 2 nhịp hay cách xử lý
+q-dev-007	src:dmx-lg-tv-31-faults#s0027	0	claude	2026-12-12T16:38:20+00:00	Tivi LG tự tắt do hẹn giờ, khác vấn đề
+q-dev-007	src:ifixit-tv-lines#s0009	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra bo khi màn hình có sọc, khác vấn đề
+q-dev-007	src:ifixit-tv-no-power#s0004	0	claude	2026-12-12T16:38:20+00:00	Lỗi remote, không liên quan đèn đỏ nháy
+q-dev-007	src:ifixit-tv-no-sound#s0006	0	claude	2026-12-12T16:38:20+00:00	Khởi động lại khi mất tiếng, khác vấn đề
+q-dev-007	src:ifixit-tv-sound-no-picture#s0012	0	claude	2026-12-12T16:38:20+00:00	Bo mạch chính khi có tiếng không hình, khác vấn đề
+q-dev-007	src:ifixit-tv-sound-no-picture#s0013	0	claude	2026-12-12T16:38:20+00:00	Bo T-Con khi có tiếng không hình, khác vấn đề
+q-dev-008	card:refrigerator:not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Xếp đồ chắn gió, không liên quan chế độ trưng bày OF OF
+q-dev-008	card:refrigerator:not-cooling#s0004	0	claude	2026-12-12T16:38:20+00:00	Vị trí đặt tủ nóng, không liên quan OF OF
+q-dev-008	card:refrigerator:not-cooling#s0006	0	claude	2026-12-12T16:38:20+00:00	Nguồn điện chập chờn, không liên quan OF OF
+q-dev-008	card:refrigerator:not-cooling#s0011	0	claude	2026-12-12T16:38:20+00:00	Hỏng block, rơ-le; không liên quan chế độ trưng bày
+q-dev-008	card:refrigerator:not-working#s0001	0	claude	2026-12-12T16:38:20+00:00	Mất nguồn, trong khi màn hình vẫn sáng OF OF
+q-dev-008	src:dmc-ref-lower-not-cold#s0005	0	claude	2026-12-12T16:38:20+00:00	Chỉnh nhiệt độ, nguồn điện; không liên quan OF OF
+q-dev-008	src:dmx-panasonic-ref-15-faults#s0015	0	claude	2026-12-12T16:38:20+00:00	Panasonic báo lỗi màn hình chung, quá mơ hồ
+q-dev-008	src:fptshop-lg-ref-repair#s0005	1	claude	2026-12-12T16:38:20+00:00	LG báo OFF là chế độ demo, cách tắt theo phím LG; khái niệm đúng
+q-dev-008	src:fptshop-samsung-tv-sound-no-picture#s0002	0	claude	2026-12-12T16:38:20+00:00	Tivi Samsung, sai thiết bị
+q-dev-008	src:ifixit-ref-fridge-warm-freezer-ok#s0012	0	claude	2026-12-12T16:38:20+00:00	Tụ máy nén, không liên quan chế độ trưng bày
+q-dev-008	src:ifixit-ref-fridge-warm-freezer-ok#s0013	0	claude	2026-12-12T16:38:20+00:00	Rơ-le quá tải máy nén, không liên quan OF OF
+q-dev-008	src:ifixit-ref-fridge-warm-freezer-ok#s0014	0	claude	2026-12-12T16:38:20+00:00	Rơ-le khởi động, không liên quan OF OF
+q-dev-008	src:ifixit-ref-fridge-warm-freezer-ok#s0015	0	claude	2026-12-12T16:38:20+00:00	Rò gas hệ thống kín, không liên quan OF OF
+q-dev-008	src:ifixit-ref-light-flicker#s0011	0	claude	2026-12-12T16:38:20+00:00	Đèn tủ nhấp nháy, khác vấn đề
+q-dev-008	src:panasonic-vn-ref-common-problems#s0001	0	claude	2026-12-12T16:38:20+00:00	Nguyên nhân không đông đá chung, không nói chế độ trưng bày
+q-dev-008	src:panasonic-vn-ref-not-cooling#s0014	0	claude	2026-12-12T16:38:20+00:00	Lưu ý sử dụng chung, không liên quan OF OF
+q-dev-008	src:samsung-vn-ref-frost-leak#s0003	0	claude	2026-12-12T16:38:20+00:00	Chế độ tiết kiệm năng lượng gây đọng nước, khác OF OF
+q-dev-050	card:air_conditioner:not-cooling#s0004	0	claude	2026-12-12T16:38:20+00:00	Máy chạy liên tục do quá tải, không phải ngắt sau vài phút
+q-dev-050	src:daikin-vn-error-codes#s0007	0	claude	2026-12-12T16:38:20+00:00	Mã C4 cảm biến ống lỏng, không phải lỗi E5 của triệu chứng
+q-dev-050	src:daikin-vn-error-codes#s0025	0	claude	2026-12-12T16:38:20+00:00	Mã H3 công tắc áp suất cao, mã khác, không có cách xử lý
+q-dev-050	src:daikin-vn-error-codes#s0042	0	claude	2026-12-12T16:38:20+00:00	Mã P4 cảm biến cánh tản nhiệt, không liên quan E5
+q-dev-050	src:daikin-vn-error-codes#s0057	0	claude	2026-12-12T16:38:20+00:00	Mã UA lỗi nguồn cấp, mã khác với triệu chứng
+q-dev-050	src:daikin-vn-error-codes#s0058	0	claude	2026-12-12T16:38:20+00:00	Mã UH lỗi hệ thống, mã khác, chỉ liệt kê nguyên nhân
+q-dev-050	src:dmc-ac-water-leak#s0012	0	claude	2026-12-12T16:38:20+00:00	Cách xử lý máy lạnh chảy nước, sự cố khác
+q-dev-050	src:dmx-daikin-ac-codes#s0003	0	claude	2026-12-12T16:38:20+00:00	Bảng mã dàn lạnh Daikin không có dòng E5
+q-dev-050	src:fptshop-daikin-ac-e5#s0001	1	claude	2026-12-12T16:38:20+00:00	Mở bài: Daikin đột ngột ngừng báo E5; chưa nêu nguyên nhân, cách xử lý
+q-dev-050	src:fptshop-daikin-ac-e5#s0004	1	claude	2026-12-12T16:38:20+00:00	Dây kết nối lỏng gây E5 Daikin; chỉ nguyên nhân, không cách xử lý
+q-dev-050	src:fptshop-daikin-ac-e5#s0007	1	claude	2026-12-12T16:38:20+00:00	Bo mạch hỏng gây E5 Daikin; chỉ nguyên nhân, không cách xử lý
+q-dev-050	src:fptshop-lg-ac-water-leak#s0003	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh LG chảy nước do lắp đặt, sự cố khác
+q-dev-050	src:ifixit-ref-compressor-not-running#s0006	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh, rơ le xả đá; thiết bị khác
+q-dev-050	src:ifixit-ref-light-flicker#s0003	0	claude	2026-12-12T16:38:20+00:00	Đèn tủ lạnh nhấp nháy, thiết bị khác
+q-dev-050	src:ifixit-ref-light-flicker#s0006	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh Samsung nháy đèn tự chẩn đoán, thiết bị khác
+q-dev-050	src:ifixit-ref-light-flicker#s0008	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh Frigidaire nháy đèn do nguồn, thiết bị khác
+q-dev-050	src:ifixit-ref-light-flicker#s0011	0	claude	2026-12-12T16:38:20+00:00	Mẹo cộng đồng sửa đèn LED tủ lạnh, thiết bị khác
+q-dev-050	src:ifixit-tv-no-power#s0001	0	claude	2026-12-12T16:38:20+00:00	Đèn chờ tivi nhấp nháy, thiết bị khác
+q-dev-050	src:ifixit-tv-no-power#s0003	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra nguồn điện tivi, thiết bị khác
+q-dev-050	src:ifixit-tv-no-power#s0008	0	claude	2026-12-12T16:38:20+00:00	Bo nguồn tivi hỏng, thiết bị khác
+q-dev-050	src:panasonic-vn-ac-not-cooling#s0007	0	claude	2026-12-12T16:38:20+00:00	Khắc phục chung máy lạnh không lạnh, không nói máy tự ngắt
+q-dev-009	card:air_conditioner:bad-smell#s0001	0	claude	2026-12-12T16:38:20+00:00	Lưới lọc máy lạnh, không phải lưới lọc cấp nước máy giặt
+q-dev-009	card:air_conditioner:water-leaking-indoor#s0001	0	claude	2026-12-12T16:38:20+00:00	Ống thoát nước máy lạnh, khác thiết bị
+q-dev-009	card:washer:not-draining#s0002	0	claude	2026-12-12T16:38:20+00:00	Ống xả máy giặt bị gập tắc, không phải lưới lọc cấp nước
+q-dev-009	src:dmx-lg-washer-codes#s0002	0	claude	2026-12-12T16:38:20+00:00	Lỗi 0E thoát nước LG, không nói lưới lọc đầu vào
+q-dev-009	src:fptshop-washer-no-spin#s0007	0	claude	2026-12-12T16:38:20+00:00	Quá tải quần áo gây không vắt, khác vấn đề
+q-dev-009	src:ifixit-wm-leaking#s0006	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra ống xả bị tắc nứt, không phải lưới lọc cấp
+q-dev-009	src:ifixit-wm-leaking#s0012	0	claude	2026-12-12T16:38:20+00:00	Ống thông hơi lồng giặt rò rỉ, không liên quan
+q-dev-009	src:ifixit-wm-no-water#s0005	0	claude	2026-12-12T16:38:20+00:00	Đo cuộn van điện từ cấp nước, không nhắc lưới lọc
+q-dev-009	src:ifixit-wm-no-water#s0006	0	claude	2026-12-12T16:38:20+00:00	Công tắc áp lực mực nước, không phải lưới lọc
+q-dev-009	src:ifixit-wm-troubleshooting#s0012	0	claude	2026-12-12T16:38:20+00:00	Tóm tắt chung chung, không có cách tháo rửa lưới lọc
+q-dev-010	card:television:turns-off-by-itself#s0001	0	claude	2026-12-12T16:38:20+00:00	Tắt hẹn giờ ngủ và Eco, không phải reset tivi
+q-dev-010	src:fptshop-samsung-tv-sound-no-picture#s0004	0	claude	2026-12-12T16:38:20+00:00	Mô tả lỗi dây cáp lỏng, không có thao tác reset
+q-dev-010	src:ifixit-tv-no-sound#s0004	1	claude	2026-12-12T16:38:20+00:00	Đặt lại âm thanh chung, chỉ reset một phần, không có bước
+q-dev-011	card:refrigerator:bad-smell#s0003	0	claude	2026-12-12T16:38:20+00:00	Rửa khay nước tủ lạnh, khác thiết bị
+q-dev-011	card:refrigerator:not-cooling#s0007	0	claude	2026-12-12T16:38:20+00:00	Vệ sinh dàn ngưng tủ lạnh, không phải lưới lọc điều hòa
+q-dev-011	card:refrigerator:water-leak#s0004	0	claude	2026-12-12T16:38:20+00:00	Khay nước tủ lạnh, khác thiết bị
+q-dev-011	card:washer:not-draining#s0001	0	claude	2026-12-12T16:38:20+00:00	Lưới lọc bơm xả máy giặt, khác thiết bị
+q-dev-011	src:daikin-vn-error-codes#s0004	0	claude	2026-12-12T16:38:20+00:00	Mã A5 chỉ nêu lưới lọc bẩn là nguyên nhân, không cách tháo
+q-dev-011	src:daikin-vn-remote-ftkf-ftkb#s0001	0	claude	2026-12-12T16:38:20+00:00	Mở đầu bài remote Daikin, không có nội dung vệ sinh
+q-dev-011	src:dmc-ac-water-leak#s0012	0	claude	2026-12-12T16:38:20+00:00	Bảo dưỡng định kỳ chung, không nói tháo rửa lưới lọc
+q-dev-011	src:dmc-daikin-ac-u4#s0003	0	claude	2026-12-12T16:38:20+00:00	Cách dò mã lỗi U4 Daikin, không liên quan lưới lọc
+q-dev-011	src:dmc-daikin-ac-u4#s0010	0	claude	2026-12-12T16:38:20+00:00	Đấu dây F1 F2 cho lỗi U4, không liên quan
+q-dev-011	src:fptshop-ref-loud#s0006	0	claude	2026-12-12T16:38:20+00:00	Nam châm gây ồn tủ lạnh, khác thiết bị
+q-dev-011	src:fptshop-ref-warm-leaking#s0010	0	claude	2026-12-12T16:38:20+00:00	Thông ống thoát nước tủ lạnh, khác thiết bị
+q-dev-011	src:ifixit-wm-leaking#s0004	0	claude	2026-12-12T16:38:20+00:00	Bơm máy giặt rò rỉ, khác thiết bị
+q-dev-011	src:ifixit-wm-leaking#s0005	0	claude	2026-12-12T16:38:20+00:00	Bộ lọc bơm máy giặt rò rỉ, khác thiết bị
+q-dev-011	src:ifixit-wm-no-water#s0002	0	claude	2026-12-12T16:38:20+00:00	Van nước cấp máy giặt, khác thiết bị
+q-dev-011	src:ifixit-wm-not-draining#s0002	0	claude	2026-12-12T16:38:20+00:00	Bơm xả máy giặt hỏng, khác thiết bị
+q-dev-011	src:ifixit-wm-not-spinning#s0008	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không vắt do xả kém, khác thiết bị
+q-dev-011	src:ifixit-wm-troubleshooting#s0003	0	claude	2026-12-12T16:38:20+00:00	Tẩy vết bẩn quần áo, không liên quan
+q-dev-011	src:panasonic-vn-ac-not-cooling#s0006	0	claude	2026-12-12T16:38:20+00:00	Ống thoát nước rêu gây kém lạnh, không nói lưới lọc
+q-dev-011	src:samsung-vn-wm-emergency-drain#s0001	0	claude	2026-12-12T16:38:20+00:00	Vệ sinh lọc bơm máy giặt Samsung, khác thiết bị
+q-dev-012	card:air_conditioner:bad-smell#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh có mùi, khác thiết bị
+q-dev-012	card:air_conditioner:noisy#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh thiếu gas kêu to, khác thiết bị
+q-dev-012	card:air_conditioner:not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Vệ sinh lưới lọc máy lạnh, khác thiết bị
+q-dev-012	card:air_conditioner:water-leaking-indoor#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh chảy nước, khác thiết bị
+q-dev-012	card:air_conditioner:water-leaking-indoor#s0004	0	claude	2026-12-12T16:38:20+00:00	Ống thoát máy lạnh bị gập, khác thiết bị
+q-dev-012	card:refrigerator:fridge-warm-freezer-ok#s0009	0	claude	2026-12-12T16:38:20+00:00	Thiếu gas tủ lạnh, không nêu nhiệt độ cài đặt
+q-dev-012	card:refrigerator:ice-buildup#s0006	0	claude	2026-12-12T16:38:20+00:00	Nắp máng đá bị kẹt, không nói nhiệt độ ngăn đá
+q-dev-012	card:refrigerator:no-ice#s0007	0	claude	2026-12-12T16:38:20+00:00	Máy làm đá hỏng linh kiện, không nêu nhiệt độ
+q-dev-012	card:refrigerator:noisy#s0006	0	claude	2026-12-12T16:38:20+00:00	Quạt ngăn đá kêu, không nêu mức nhiệt nên chỉnh
+q-dev-012	card:refrigerator:noisy#s0007	0	claude	2026-12-12T16:38:20+00:00	Chân block lỏng gây ồn, không liên quan nhiệt độ
+q-dev-012	card:washer:door-locked#s0004	0	claude	2026-12-12T16:38:20+00:00	Khóa cửa máy giặt, khác thiết bị
+q-dev-012	card:washer:leaking#s0006	0	claude	2026-12-12T16:38:20+00:00	Máy giặt rò nước, khác thiết bị
+q-dev-012	card:washer:noise-vibration#s0004	0	claude	2026-12-12T16:38:20+00:00	Vật lạ trong lồng giặt, khác thiết bị
+q-dev-012	card:washer:not-draining#s0001	0	claude	2026-12-12T16:38:20+00:00	Lưới lọc bơm xả máy giặt, khác thiết bị
+q-dev-012	src:dmc-ac-water-leak#s0012	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh chảy nước, khác thiết bị
+q-dev-012	src:dmc-ref-lower-not-cold#s0009	0	claude	2026-12-12T16:38:20+00:00	Block hoặc bo mạch hỏng, không nêu nhiệt độ ngăn đá
+q-dev-012	src:dmx-panasonic-washer-codes#s0004	0	claude	2026-12-12T16:38:20+00:00	Khi nào gọi thợ máy giặt Panasonic, khác thiết bị
+q-dev-012	src:fptshop-daikin-ac-codes#s0002	0	claude	2026-12-12T16:38:20+00:00	Cách xem mã lỗi máy lạnh Daikin, khác thiết bị
+q-dev-012	src:fptshop-daikin-ac-codes#s0005	0	claude	2026-12-12T16:38:20+00:00	Bảng mã lỗi dàn nóng Daikin, khác thiết bị
+q-dev-012	src:fptshop-daikin-ac-e5#s0003	0	claude	2026-12-12T16:38:20+00:00	Nguyên nhân lỗi E5 máy lạnh Daikin, khác thiết bị
+q-dev-012	src:fptshop-daikin-ac-e5#s0005	0	claude	2026-12-12T16:38:20+00:00	Biến tần hỏng gây E5 máy lạnh, khác thiết bị
+q-dev-012	src:fptshop-daikin-ac-e5#s0011	0	claude	2026-12-12T16:38:20+00:00	Bo mạch máy lạnh Daikin lỗi E5, khác thiết bị
+q-dev-012	src:fptshop-lg-ac-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Chọn sai chế độ máy lạnh LG, khác thiết bị
+q-dev-012	src:fptshop-lg-ac-not-cooling#s0008	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh LG thiếu gas, khác thiết bị
+q-dev-012	src:fptshop-lg-ac-water-leak#s0004	0	claude	2026-12-12T16:38:20+00:00	Lọc gió máy lạnh LG bẩn, khác thiết bị
+q-dev-012	src:fptshop-lg-ref-repair#s0006	0	claude	2026-12-12T16:38:20+00:00	Mã ER-22 máy nén LG, không nêu nhiệt độ ngăn đá
+q-dev-012	src:fptshop-samsung-washer-noise#s0025	0	claude	2026-12-12T16:38:20+00:00	Khi nào thay máy giặt Samsung, khác thiết bị
+q-dev-012	src:ifixit-ref-freezer-ice-buildup#s0004	0	claude	2026-12-12T16:38:20+00:00	Xếp đồ chắn gió ngăn đá, không nêu mức nhiệt
+q-dev-012	src:ifixit-ref-freezer-ice-buildup#s0015	0	claude	2026-12-12T16:38:20+00:00	Đo thông mạch thermostat, không nêu nhiệt độ nên đặt
+q-dev-012	src:ifixit-ref-ice-maker#s0007	0	claude	2026-12-12T16:38:20+00:00	Gioăng cửa hỏng; chỉ thoáng nhắc nhiệt ngăn mát, không khuyên ngăn đá
+q-dev-012	src:ifixit-ref-not-cooling#s0004	0	claude	2026-12-12T16:38:20+00:00	Nhiệt độ phòng đặt tủ, không phải nhiệt độ ngăn đá
+q-dev-013	card:television:lines-on-screen#s0002	0	claude	2026-12-12T16:38:20+00:00	Chỉ nhắc cập nhật phần mềm, không có cách làm
+q-dev-013	card:television:no-sound#s0005	0	claude	2026-12-12T16:38:20+00:00	Chỉ nhắc cập nhật phần mềm, không đường dẫn menu
+q-dev-013	card:television:sound-no-picture#s0003	1	claude	2026-12-12T16:38:20+00:00	Khuyên cập nhật qua mạng dây hoặc USB, không có bước cụ thể
+q-dev-013	src:dmx-sony-tv-power-led#s0005	0	claude	2026-12-12T16:38:20+00:00	Tivi Sony đang cập nhật thì chờ, không hướng dẫn cập nhật
+q-dev-014	card:washer:noise-vibration#s0006	2	claude	2026-12-12T16:38:20+00:00	Giảm xóc, lò xo treo lồng yếu gây đập khi vắt; thợ thay
+q-dev-014	src:fptshop-samsung-washer-noise#s0009	2	claude	2026-12-12T16:38:20+00:00	Kiểm tra mặt sàn, cân chỉnh chân máy Samsung để hết rung ồn
+q-dev-014	src:fptshop-samsung-washer-noise#s0019	1	claude	2026-12-12T16:38:20+00:00	Mẹo đặt máy nơi bằng phẳng, chỉ phòng ngừa
+q-dev-014	src:fptshop-samsung-washer-noise#s0022	1	claude	2026-12-12T16:38:20+00:00	Mẹo không giặt quá tải, chỉ phòng ngừa
+q-dev-014	src:ifixit-ref-compressor-not-running#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy nén tủ lạnh, khác thiết bị
+q-dev-014	src:ifixit-tv-no-power#s0004	0	claude	2026-12-12T16:38:20+00:00	Reset remote tivi, khác thiết bị
+q-dev-014	src:ifixit-tv-sound-no-picture#s0012	0	claude	2026-12-12T16:38:20+00:00	Bo mạch chính tivi, khác thiết bị
+q-dev-014	src:ifixit-wm-leaking#s0007	0	claude	2026-12-12T16:38:20+00:00	Máy giặt cấp quá nhiều nước gây rò, khác vấn đề
+q-dev-014	src:ifixit-wm-no-power#s0007	0	claude	2026-12-12T16:38:20+00:00	Khóa trẻ em khiến máy không chạy, khác vấn đề
+q-dev-014	src:ifixit-wm-no-power#s0010	0	claude	2026-12-12T16:38:20+00:00	Công tắc khởi động hỏng, khác vấn đề
+q-dev-014	src:ifixit-wm-not-draining#s0001	0	claude	2026-12-12T16:38:20+00:00	Bước đầu xử lý máy không xả, khác vấn đề
+q-dev-014	src:ifixit-wm-not-draining#s0005	0	claude	2026-12-12T16:38:20+00:00	Ống áp lực mực nước, khác vấn đề
+q-dev-014	src:ifixit-wm-not-draining#s0006	0	claude	2026-12-12T16:38:20+00:00	Cảm biến áp lực mực nước, khác vấn đề
+q-dev-014	src:ifixit-wm-not-spinning#s0006	0	claude	2026-12-12T16:38:20+00:00	Splutch máy Whirlpool không vắt, không có trên máy Samsung này
+q-dev-014	src:ifixit-wm-not-spinning#s0007	0	claude	2026-12-12T16:38:20+00:00	Côn mòn khiến vắt chậm, không phải tiếng kêu
+q-dev-014	src:ifixit-wm-not-spinning#s0011	0	claude	2026-12-12T16:38:20+00:00	Hệ thống mực nước, khác vấn đề
+q-dev-014	src:ifixit-wm-not-spinning#s0014	1	claude	2026-12-12T16:38:20+00:00	Giảm xóc cửa trước mòn gây đập khi vắt, chỉ có cách kiểm tra
+q-dev-014	src:ifixit-wm-not-spinning#s0019	0	claude	2026-12-12T16:38:20+00:00	Chạc ba lồng máy cửa trước, không có trên máy cửa trên
+q-dev-014	src:ifixit-wm-shaking#s0005	1	claude	2026-12-12T16:38:20+00:00	Giảm xóc máy cửa trước gây rung; cơ chế gần, thao tác khác loại máy
+q-dev-014	src:ifixit-wm-shaking#s0006	2	claude	2026-12-12T16:38:20+00:00	Thanh treo lồng máy cửa trên mòn gây rung: thử nảy và thay thế
+q-dev-014	src:ifixit-wm-shaking#s0018	1	claude	2026-12-12T16:38:20+00:00	Nam châm mô tơ Samsung lỏng gây rung, chỉ nêu nguyên nhân
+q-dev-014	src:samsung-vn-wm-calibration#s0001	0	claude	2026-12-12T16:38:20+00:00	Mở đầu chế độ hiệu chỉnh, không có bước, không nói tiếng ồn
+q-dev-015	card:television:lines-on-screen#s0001	0	claude	2026-12-12T16:38:20+00:00	Sọc màn hình tivi, không liên quan lỗi SUD máy giặt
+q-dev-015	card:television:lines-on-screen#s0002	0	claude	2026-12-12T16:38:20+00:00	Tivi có sọc do phần mềm, khác thiết bị
+q-dev-015	card:television:sound-no-picture#s0001	0	claude	2026-12-12T16:38:20+00:00	Tivi có tiếng không hình, khác thiết bị
+q-dev-015	src:daikin-vn-error-codes#s0057	0	claude	2026-12-12T16:38:20+00:00	Mã UA điều hòa Daikin, khác thiết bị
+q-dev-015	src:daikin-vn-error-codes#s0058	0	claude	2026-12-12T16:38:20+00:00	Mã UH điều hòa Daikin, khác thiết bị
+q-dev-015	src:dmx-lg-tv-31-faults#s0031	0	claude	2026-12-12T16:38:20+00:00	Tivi LG bóng hình, khác thiết bị
+q-dev-015	src:dmx-lg-washer-codes#s0009	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi phần cứng LG, không có SUD hay bọt
+q-dev-015	src:fptshop-lg-ref-repair#s0020	0	claude	2026-12-12T16:38:20+00:00	Chế độ Sabbath tủ lạnh LG, khác thiết bị
+q-dev-015	src:fptshop-panasonic-ref-not-cooling#s0003	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh Panasonic không lạnh do nguồn điện, khác thiết bị
+q-dev-015	src:fptshop-panasonic-washer-codes#s0002	0	claude	2026-12-12T16:38:20+00:00	Giới thiệu chung máy giặt Panasonic, không có nội dung lỗi
+q-dev-015	src:fptshop-panasonic-washer-codes#s0004	0	claude	2026-12-12T16:38:20+00:00	Bảng mã H Panasonic, không nói về bọt hay SUD
+q-dev-015	src:fptshop-panasonic-washer-h01#s0005	0	claude	2026-12-12T16:38:20+00:00	Lỗi H01 phao áp lực Panasonic, khác lỗi
+q-dev-015	src:fptshop-samsung-washer-noise#s0015	0	claude	2026-12-12T16:38:20+00:00	Máy giặt Samsung kêu to, gọi thợ; không phải SUD
+q-dev-015	src:fptshop-samsung-washer-noise#s0025	0	claude	2026-12-12T16:38:20+00:00	Khi nào thay máy giặt mới, không liên quan SUD
+q-dev-015	src:ifixit-ref-light-flicker#s0011	0	claude	2026-12-12T16:38:20+00:00	Đèn tủ lạnh nhấp nháy, khác thiết bị
+q-dev-015	src:ifixit-tv-lines#s0008	0	claude	2026-12-12T16:38:20+00:00	Khôi phục gốc tivi bị sọc, khác thiết bị
+q-dev-015	src:ifixit-tv-lines#s0010	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra cổng vào tivi, khác thiết bị
+q-dev-015	src:ifixit-tv-lines#s0012	0	claude	2026-12-12T16:38:20+00:00	Cáp T-Con tivi, khác thiết bị
+q-dev-015	src:ifixit-tv-lines#s0015	0	claude	2026-12-12T16:38:20+00:00	Chip điều khiển tấm nền tivi, khác thiết bị
+q-dev-015	src:ifixit-tv-sound-no-picture#s0010	0	claude	2026-12-12T16:38:20+00:00	Cáp bên trong tivi, khác thiết bị
+q-dev-015	src:ifixit-tv-sound-no-picture#s0012	0	claude	2026-12-12T16:38:20+00:00	Bo mạch chính tivi, khác thiết bị
+q-dev-015	src:ifixit-tv-sound-no-picture#s0013	0	claude	2026-12-12T16:38:20+00:00	Bo T-Con tivi, khác thiết bị
+q-dev-015	src:ifixit-wm-leaking#s0003	0	claude	2026-12-12T16:38:20+00:00	Máy giặt rò nước, không nhắc bọt thừa hay SUD
+q-dev-015	src:ifixit-wm-no-water#s0006	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không cấp nước do cảm biến mực nước, khác lỗi
+q-dev-015	src:ifixit-wm-not-draining#s0009	0	claude	2026-12-12T16:38:20+00:00	Chỉ nói thay bo mạch khi không xả, không phải SUD
+q-dev-015	src:ifixit-wm-not-spinning#s0007	0	claude	2026-12-12T16:38:20+00:00	Ly hợp máy cửa trên đời cũ không vắt, khác lỗi
+q-dev-015	src:panasonic-vn-ac-not-cold-enough#s0004	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh không lạnh sâu do bẩn, khác thiết bị
+q-dev-015	src:panasonic-vn-ac-not-cooling#s0007	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh không lạnh, khác thiết bị
+q-dev-015	src:panasonic-vn-ref-not-cooling#s0006	0	claude	2026-12-12T16:38:20+00:00	Gioăng cửa tủ lạnh hở, khác thiết bị
+q-dev-015	src:panasonic-vn-ref-not-cooling#s0014	0	claude	2026-12-12T16:38:20+00:00	Lưu ý dùng tủ lạnh, khác thiết bị
+q-dev-015	src:samsung-vn-tv-flicker#s0001	0	claude	2026-12-12T16:38:20+00:00	Màn hình TV Samsung nhấp nháy, khác thiết bị
+q-dev-015	src:samsung-vn-tv-smart-hub#s0001	0	claude	2026-12-12T16:38:20+00:00	Smart Hub TV Samsung, khác thiết bị
+q-dev-016	src:dmx-lg-tv-31-faults#s0005	0	claude	2026-12-12T16:38:20+00:00	Tivi LG không bắt Wi-Fi, không phải tự tắt
+q-dev-016	src:dmx-lg-tv-31-faults#s0031	0	claude	2026-12-12T16:38:20+00:00	Tivi LG bóng hình, không phải tự tắt
+q-dev-016	src:ifixit-tv-lines#s0007	0	claude	2026-12-12T16:38:20+00:00	Cập nhật phần mềm trong bài sọc màn hình, không nói tự tắt
+q-dev-016	src:ifixit-tv-lines#s0009	0	claude	2026-12-12T16:38:20+00:00	Mở vỏ kiểm tra bo cho lỗi sọc, không phải tự tắt
+q-dev-016	src:ifixit-tv-lines#s0014	0	claude	2026-12-12T16:38:20+00:00	Bo chính hoặc tấm nền gây sọc, không phải tự tắt
+q-dev-016	src:ifixit-tv-no-power#s0007	0	claude	2026-12-12T16:38:20+00:00	Đèn nền hỏng khi tivi không lên, khác triệu chứng
+q-dev-016	src:ifixit-tv-no-power#s0008	1	claude	2026-12-12T16:38:20+00:00	Bo nguồn tụ phồng làm tivi chạy rồi tắt, bài không lên nguồn
+q-dev-016	src:ifixit-tv-sound-no-picture#s0009	0	claude	2026-12-12T16:38:20+00:00	Đèn nền hỏng khi có tiếng không hình, khác triệu chứng
+q-dev-016	src:ifixit-tv-sound-no-picture#s0010	0	claude	2026-12-12T16:38:20+00:00	Cắm lại cáp bên trong cho lỗi mất hình, khác triệu chứng
+q-dev-016	src:samsung-vn-tv-turns-off#s0002	1	claude	2026-12-12T16:38:20+00:00	Bài TV Samsung tự tắt: rút điện, cắm ổ tốt; chỉ một bước
+q-dev-017	card:washer:leaking#s0006	0	claude	2026-12-12T16:38:20+00:00	Rò nước bên trong máy giặt, không phải không xả
+q-dev-017	card:washer:no-water-fill#s0004	0	claude	2026-12-12T16:38:20+00:00	Không cấp nước do cảm biến mực nước, khác triệu chứng
+q-dev-017	card:washer:not-draining#s0001	1	claude	2026-12-12T16:38:20+00:00	Lọc bơm xả tắc đúng triệu chứng, nhưng thao tác cho máy cửa trước
+q-dev-017	src:fptshop-lg-washer-top-codes#s0003	2	claude	2026-12-12T16:38:20+00:00	Máy LG cửa trên không thoát nước: nguyên nhân ống xả và cách xử lý
+q-dev-018	card:air_conditioner:bad-smell#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh có mùi hôi, khác thiết bị
+q-dev-018	card:air_conditioner:water-leaking-indoor#s0001	0	claude	2026-12-12T16:38:20+00:00	Dàn lạnh chảy nước, khác thiết bị
+q-dev-018	card:washer:leaking#s0002	0	claude	2026-12-12T16:38:20+00:00	Rò nước ở nắp lọc, không phải dừng giữa chừng
+q-dev-018	card:washer:leaking#s0004	0	claude	2026-12-12T16:38:20+00:00	Bọt trào rò nước, không phải đồ dồn khi vắt
+q-dev-018	card:washer:leaking#s0005	0	claude	2026-12-12T16:38:20+00:00	Gioăng cửa máy cửa trước rò nước, khác lỗi
+q-dev-018	card:washer:leaking#s0006	0	claude	2026-12-12T16:38:20+00:00	Rò nước bên trong máy, khác lỗi
+q-dev-018	card:washer:noise-vibration#s0003	0	claude	2026-12-12T16:38:20+00:00	Ốc vận chuyển máy cửa trước gây ồn, không áp dụng
+q-dev-018	card:washer:noise-vibration#s0005	0	claude	2026-12-12T16:38:20+00:00	Máy chạm tường gây ồn, khác lỗi
+q-dev-018	src:dmc-lg-washer-codes#s0006	1	claude	2026-12-12T16:38:20+00:00	Nguyên nhân UE LG: đồ phân bố lệch, chỉ nguyên nhân, khác hãng
+q-dev-018	src:dmc-lg-washer-codes#s0016	0	claude	2026-12-12T16:38:20+00:00	Lỗi phần cứng LG gọi thợ, không liên quan
+q-dev-018	src:dmx-lg-washer-codes#s0001	0	claude	2026-12-12T16:38:20+00:00	Mã IE LG không cấp nước, khác lỗi
+q-dev-018	src:dmx-panasonic-washer-codes#s0005	0	claude	2026-12-12T16:38:20+00:00	Mẹo dùng máy Panasonic chung chung, không giải thích dừng vắt
+q-dev-018	src:dmx-washer-no-spin#s0007	2	claude	2026-12-12T16:38:20+00:00	Đồ lệch một bên làm không vắt, cách dàn đều, áp dụng chung
+q-dev-018	src:fptshop-lg-ac-not-cooling#s0009	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh LG thiếu gas, khác thiết bị
+q-dev-018	src:fptshop-lg-washer-top-codes#s0004	1	claude	2026-12-12T16:38:20+00:00	UE LG cửa trên: đồ lệch, sắp xếp lại; khác hãng, có mã lỗi
+q-dev-018	src:fptshop-lg-washer-top-codes#s0010	0	claude	2026-12-12T16:38:20+00:00	Lỗi phần cứng LG, không liên quan
+q-dev-018	src:fptshop-panasonic-washer-codes#s0002	0	claude	2026-12-12T16:38:20+00:00	Giới thiệu chung máy giặt Panasonic, không có nội dung lỗi
+q-dev-018	src:fptshop-panasonic-washer-codes#s0005	1	claude	2026-12-12T16:38:20+00:00	Bảng mã U Panasonic có U13 mất cân bằng, sắp lại đồ; một dòng
+q-dev-018	src:fptshop-panasonic-washer-h01#s0004	0	claude	2026-12-12T16:38:20+00:00	Dây phao H01 Panasonic, khác lỗi
+q-dev-018	src:fptshop-samsung-washer-noise#s0002	0	claude	2026-12-12T16:38:20+00:00	Nền không phẳng gây ồn, chỉ nguyên nhân, không phải dừng vắt
+q-dev-018	src:fptshop-samsung-washer-noise#s0013	0	claude	2026-12-12T16:38:20+00:00	Dây curoa gây ồn, khác lỗi
+q-dev-018	src:fptshop-samsung-washer-noise#s0015	0	claude	2026-12-12T16:38:20+00:00	Gọi thợ khi máy kêu to, khác lỗi
+q-dev-018	src:fptshop-samsung-washer-noise#s0016	0	claude	2026-12-12T16:38:20+00:00	Kêu to khi bắt đầu giặt, khác lỗi
+q-dev-018	src:fptshop-samsung-washer-noise#s0018	0	claude	2026-12-12T16:38:20+00:00	Tiếng kim loại do trục, bạc đạn, khác lỗi
+q-dev-018	src:fptshop-samsung-washer-noise#s0025	0	claude	2026-12-12T16:38:20+00:00	Khi nào thay máy mới, không liên quan
+q-dev-018	src:fptshop-washer-no-spin#s0007	2	claude	2026-12-12T16:38:20+00:00	Quá tải, đồ lệch làm không vắt; dàn đều đồ, áp dụng chung
+q-dev-018	src:ifixit-wm-locked#s0001	0	claude	2026-12-12T16:38:20+00:00	Cửa máy giặt bị khóa, khác lỗi
+q-dev-018	src:ifixit-wm-locked#s0010	0	claude	2026-12-12T16:38:20+00:00	Cảm biến mực nước làm kẹt cửa, khác lỗi
+q-dev-018	src:ifixit-wm-no-power#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không lên nguồn, khác lỗi
+q-dev-018	src:ifixit-wm-no-power#s0008	0	claude	2026-12-12T16:38:20+00:00	Núm vặn lỏng máy đời cũ, khác lỗi
+q-dev-018	src:ifixit-wm-no-power#s0009	0	claude	2026-12-12T16:38:20+00:00	Công tắc nắp gây không chạy, nguyên nhân khác
+q-dev-018	src:ifixit-wm-no-water#s0006	0	claude	2026-12-12T16:38:20+00:00	Không cấp nước do cảm biến mực nước, khác lỗi
+q-dev-018	src:ifixit-wm-not-draining#s0001	0	claude	2026-12-12T16:38:20+00:00	Không xả nước, nguyên nhân khác đồ dồn
+q-dev-018	src:ifixit-wm-not-draining#s0002	0	claude	2026-12-12T16:38:20+00:00	Bơm xả hỏng, nguyên nhân khác
+q-dev-018	src:ifixit-wm-not-spinning#s0005	0	claude	2026-12-12T16:38:20+00:00	Khớp nối máy Whirlpool đời cũ, nguyên nhân khác
+q-dev-018	src:ifixit-wm-not-spinning#s0007	0	claude	2026-12-12T16:38:20+00:00	Ly hợp mòn máy đời cũ, nguyên nhân khác
+q-dev-018	src:ifixit-wm-not-spinning#s0010	0	claude	2026-12-12T16:38:20+00:00	Ống cảm biến mực nước máy GE cũ, nguyên nhân khác
+q-dev-018	src:ifixit-wm-shaking#s0002	1	claude	2026-12-12T16:38:20+00:00	Tải lệch: dừng, dàn lại đồ rồi vắt; nằm trong bài rung lắc
+q-dev-018	src:ifixit-wm-shaking#s0006	0	claude	2026-12-12T16:38:20+00:00	Thanh treo lồng mòn gây rung, nguyên nhân khác
+q-dev-018	src:ifixit-wm-troubleshooting#s0011	0	claude	2026-12-12T16:38:20+00:00	Máy không cấp nước, khác lỗi
+q-dev-019	card:air_conditioner:water-leaking-indoor#s0002	2	claude	2026-12-12T16:38:20+00:00	Lọc và dàn lạnh bẩn làm nước không thoát; dấu hiệu và cách vệ sinh
+q-dev-019	card:washer:leaking#s0003	0	claude	2026-12-12T16:38:20+00:00	Máy giặt rò nước ống xả, không phải máy lạnh
+q-dev-019	card:washer:noise-vibration#s0005	0	claude	2026-12-12T16:38:20+00:00	Máy giặt rung kêu, sai thiết bị và vấn đề
+q-dev-019	card:washer:noise-vibration#s0006	0	claude	2026-12-12T16:38:20+00:00	Giảm xóc máy giặt, sai thiết bị và vấn đề
+q-dev-019	src:dmc-ac-water-leak#s0001	0	claude	2026-12-12T16:38:20+00:00	Chỉ là đoạn mở bài, không có nguyên nhân hay cách xử lý
+q-dev-019	src:dmc-ac-water-leak#s0002	2	claude	2026-12-12T16:38:20+00:00	Máy bẩn làm tắc thoát nước; vệ sinh, thay lọc, kiểm tra ống
+q-dev-019	src:dmc-ac-water-leak#s0007	2	claude	2026-12-12T16:38:20+00:00	Lắp đặt sai độ nghiêng, ống thoát; gọi thợ chỉnh lại
+q-dev-019	src:dmc-ac-water-leak#s0008	1	claude	2026-12-12T16:38:20+00:00	Chỉ là dấu hiệu nước rỉ từ dàn lạnh, không có cách sửa
+q-dev-019	src:dmc-ac-water-leak#s0010	1	claude	2026-12-12T16:38:20+00:00	Dấu hiệu nước thấm tường do ống thoát tắc, không có cách sửa
+q-dev-019	src:dmc-ac-water-leak#s0012	2	claude	2026-12-12T16:38:20+00:00	Danh sách cách xử lý chảy nước: vệ sinh, thông ống, nạp gas, cân chỉnh
+q-dev-019	src:dmx-ac-water-leak#s0003	2	claude	2026-12-12T16:38:20+00:00	Ống thoát tắc do nấm mốc gây rò nước; kiểm tra ống, bảo dưỡng
+q-dev-019	src:dmx-ac-water-leak#s0004	1	claude	2026-12-12T16:38:20+00:00	Chỉ nêu quạt dàn lạnh hỏng và gọi thợ, giải thích mơ hồ
+q-dev-019	src:dmx-ac-water-leak#s0008	1	claude	2026-12-12T16:38:20+00:00	Dấu hiệu nước rỉ trực tiếp và nguyên nhân, không có cách sửa
+q-dev-019	src:dmx-ac-water-leak#s0010	1	claude	2026-12-12T16:38:20+00:00	Dấu hiệu nước thấm tường do ống thoát tắc, không có cách sửa
+q-dev-019	src:dmx-ac-water-leak#s0012	2	claude	2026-12-12T16:38:20+00:00	Các biện pháp xử lý máy lạnh chảy nước, áp dụng chung
+q-dev-019	src:dmx-washer-no-spin#s0003	0	claude	2026-12-12T16:38:20+00:00	Ống xả máy giặt tắc làm không vắt, sai thiết bị
+q-dev-019	src:fptshop-lg-ac-water-leak#s0003	2	claude	2026-12-12T16:38:20+00:00	Lắp sai độ dốc, nghiêng gây nhỏ giọt; cách xử lý chung mọi hãng
+q-dev-019	src:fptshop-lg-ac-water-leak#s0004	2	claude	2026-12-12T16:38:20+00:00	Lọc bẩn gây chảy nước dàn lạnh; vệ sinh lọc hàng tháng, áp dụng chung
+q-dev-019	src:fptshop-lg-ac-water-leak#s0008	2	claude	2026-12-12T16:38:20+00:00	Ống thoát biến dạng, móp gây chảy nước; gọi thợ thay ống
+q-dev-019	src:ifixit-wm-leaking#s0001	0	claude	2026-12-12T16:38:20+00:00	Bước đầu xử lý máy giặt rò nước, sai thiết bị
+q-dev-019	src:ifixit-wm-leaking#s0008	0	claude	2026-12-12T16:38:20+00:00	Phớt lồng máy giặt rò nước, sai thiết bị
+q-dev-020	card:air_conditioner:noisy#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh kêu do thiếu gas, sai thiết bị
+q-dev-020	card:refrigerator:not-cooling#s0011	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh không lạnh do block hỏng, sai thiết bị
+q-dev-020	card:refrigerator:not-working#s0004	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh không chạy do block quá nhiệt, sai thiết bị
+q-dev-020	card:television:no-power#s0006	1	claude	2026-12-12T16:38:20+00:00	Đèn nền hoặc bo chính hỏng; dấu hiệu hình mờ không khớp đèn chờ tắt
+q-dev-020	card:television:remote-not-working#s0001	0	claude	2026-12-12T16:38:20+00:00	Chỉ xử lý pin remote, trong khi nút trên tivi cũng không phản hồi
+q-dev-020	src:dmc-ref-lower-not-cold#s0002	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh ngăn dưới không mát, sai thiết bị
+q-dev-020	src:dmx-lg-tv-31-faults#s0021	0	claude	2026-12-12T16:38:20+00:00	Tivi LG không nhận remote, chỉ sửa remote
+q-dev-020	src:dmx-ref-water-leak#s0006	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh chảy nước ra sàn, sai thiết bị
+q-dev-020	src:dmx-sony-tv-power-led#s0009	1	claude	2026-12-12T16:38:20+00:00	Đèn nguồn Sony tắt: kiểm tra ổ điện chung; cài đặt LED không khớp
+q-dev-020	src:ifixit-tv-lines#s0009	0	claude	2026-12-12T16:38:20+00:00	Sọc màn hình do cổng vào hỏng, sai vấn đề
+q-dev-020	src:ifixit-tv-no-power#s0009	2	claude	2026-12-12T16:38:20+00:00	Tivi không lên: cách thử bo mạch chính hỏng và thay, ví dụ máy Samsung
+q-dev-020	src:ifixit-wm-no-power#s0006	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không khởi động, sai thiết bị
+q-dev-020	src:ifixit-wm-no-water#s0005	0	claude	2026-12-12T16:38:20+00:00	Van cấp nước máy giặt, sai thiết bị
+q-dev-020	src:ifixit-wm-not-spinning#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không vắt, sai thiết bị
+q-dev-020	src:samsung-vn-wm-clean-drum-seal#s0001	0	claude	2026-12-12T16:38:20+00:00	Vệ sinh lồng máy giặt, sai thiết bị
+q-dev-021	card:air_conditioner:bad-smell#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh có mùi, sai thiết bị
+q-dev-021	card:air_conditioner:not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh không lạnh, sai thiết bị
+q-dev-021	card:washer:leaking#s0004	0	claude	2026-12-12T16:38:20+00:00	Bọt trào gây rò nước, không nói về dừng vắt
+q-dev-021	card:washer:leaking#s0005	0	claude	2026-12-12T16:38:20+00:00	Gioăng cửa rò nước, sai vấn đề
+q-dev-021	card:washer:no-water-fill#s0004	0	claude	2026-12-12T16:38:20+00:00	Máy không lấy nước, trong khi máy giặt bình thường
+q-dev-021	card:washer:noise-vibration#s0005	0	claude	2026-12-12T16:38:20+00:00	Máy chạm tường gây ồn, không liên quan không vắt
+q-dev-021	card:washer:noise-vibration#s0006	1	claude	2026-12-12T16:38:20+00:00	Giảm xóc hỏng làm lồng đập khi vắt; liên quan gián tiếp
+q-dev-021	card:washer:noise-vibration#s0007	0	claude	2026-12-12T16:38:20+00:00	Bạc đạn, curoa mòn gây tiếng kêu; không nói về dừng vắt
+q-dev-021	src:dmc-lg-washer-codes#s0001	0	claude	2026-12-12T16:38:20+00:00	Mở bài bảng mã lỗi LG, không có nội dung
+q-dev-021	src:dmx-lg-washer-codes#s0001	0	claude	2026-12-12T16:38:20+00:00	Mã IE LG không cấp nước, sai vấn đề
+q-dev-021	src:dmx-panasonic-washer-codes#s0005	0	claude	2026-12-12T16:38:20+00:00	Mẹo sử dụng chung, không giải quyết máy dừng vắt
+q-dev-021	src:dmx-washer-no-spin#s0006	2	claude	2026-12-12T16:38:20+00:00	Lỗi chương trình làm không vắt; liên hệ bảo hành khôi phục
+q-dev-021	src:fptshop-panasonic-washer-codes#s0005	1	claude	2026-12-12T16:38:20+00:00	Bảng mã Panasonic có U11, U12, U13 gây dừng vắt; không giải thích triệu chứng
+q-dev-021	src:ifixit-wm-no-power#s0007	0	claude	2026-12-12T16:38:20+00:00	Khóa trẻ em làm máy không khởi động, sai vấn đề
+q-dev-021	src:ifixit-wm-no-power#s0009	1	claude	2026-12-12T16:38:20+00:00	Công tắc nắp hỏng, cách đo; viết cho máy không khởi động
+q-dev-021	src:ifixit-wm-no-power#s0010	0	claude	2026-12-12T16:38:20+00:00	Công tắc khởi động hỏng, máy không chạy, sai vấn đề
+q-dev-021	src:ifixit-wm-not-draining#s0002	1	claude	2026-12-12T16:38:20+00:00	Bơm xả hỏng làm còn nước, gián tiếp làm không vắt
+q-dev-021	src:ifixit-wm-not-spinning#s0001	1	claude	2026-12-12T16:38:20+00:00	Bước đầu hướng dẫn không vắt, chỉ có reset và điều kiện
+q-dev-021	src:ifixit-wm-not-spinning#s0002	2	claude	2026-12-12T16:38:20+00:00	Khóa cửa, công tắc nắp hỏng làm không vắt; cách kiểm tra, thay
+q-dev-021	src:ifixit-wm-not-spinning#s0012	2	claude	2026-12-12T16:38:20+00:00	Tụ motor hỏng làm không vắt; cách đo kiểm tra tụ
+q-dev-021	src:ifixit-wm-not-spinning#s0013	2	claude	2026-12-12T16:38:20+00:00	Thanh treo hỏng gây lệch tải, không vắt; cách thử và thay
+q-dev-021	src:ifixit-wm-not-spinning#s0014	2	claude	2026-12-12T16:38:20+00:00	Giảm xóc mòn ở máy cửa trước làm không vắt xong; cách thử
+q-dev-021	src:ifixit-wm-not-spinning#s0015	1	claude	2026-12-12T16:38:20+00:00	Miếng trượt lồng máy Whirlpool cũ, phạm vi hẹp, không có cách sửa
+q-dev-021	src:ifixit-wm-troubleshooting#s0002	0	claude	2026-12-12T16:38:20+00:00	Vết bẩn trên quần áo, sai vấn đề
+q-dev-021	src:ifixit-wm-troubleshooting#s0008	0	claude	2026-12-12T16:38:20+00:00	Xơ vải bám quần áo, sai vấn đề
+q-dev-022	card:refrigerator:ice-buildup#s0001	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh đóng tuyết, sai thiết bị
+q-dev-022	card:washer:no-water-fill#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không cấp nước, không liên quan mùi hôi
+q-dev-022	card:washer:noise-vibration#s0007	0	claude	2026-12-12T16:38:20+00:00	Bạc đạn, motor gây tiếng kêu, không liên quan mùi
+q-dev-022	src:dmx-panasonic-washer-codes#s0002	0	claude	2026-12-12T16:38:20+00:00	Nguyên nhân báo lỗi chung, không nói về mùi chua
+q-dev-022	src:dmx-panasonic-washer-codes#s0004	0	claude	2026-12-12T16:38:20+00:00	Khi nào gọi thợ; chỉ nhắc mùi khét, không phải mùi chua
+q-dev-022	src:dmx-panasonic-washer-u11#s0005	0	claude	2026-12-12T16:38:20+00:00	Van xả tắc gây lỗi U11, không nói về mùi
+q-dev-022	src:dmx-panasonic-washer-u11#s0006	0	claude	2026-12-12T16:38:20+00:00	Mô tơ kéo xả hỏng, không liên quan mùi
+q-dev-022	src:dmx-washer-no-spin#s0003	0	claude	2026-12-12T16:38:20+00:00	Ống xả tắc làm không vắt, không liên quan mùi
+q-dev-022	src:fptshop-samsung-washer-noise#s0012	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra bạc đạn khi máy kêu, sai vấn đề
+q-dev-022	src:fptshop-samsung-washer-noise#s0014	0	claude	2026-12-12T16:38:20+00:00	Giảm xóc hỏng gây tiếng kêu, sai vấn đề
+q-dev-022	src:fptshop-samsung-washer-noise#s0018	0	claude	2026-12-12T16:38:20+00:00	Tiếng kim loại cọ xát, sai vấn đề
+q-dev-022	src:fptshop-samsung-washer-noise#s0025	0	claude	2026-12-12T16:38:20+00:00	Khi nào thay máy mới, chỉ nhắc mùi khét
+q-dev-022	src:ifixit-ref-door-not-closing#s0008	0	claude	2026-12-12T16:38:20+00:00	Bản lề cửa tủ lạnh, sai thiết bị
+q-dev-022	src:ifixit-wm-leaking#s0007	0	claude	2026-12-12T16:38:20+00:00	Máy cấp quá nhiều nước gây rò, không liên quan mùi
+q-dev-022	src:ifixit-wm-no-power#s0009	0	claude	2026-12-12T16:38:20+00:00	Công tắc nắp hỏng, máy không khởi động, sai vấn đề
+q-dev-022	src:ifixit-wm-not-spinning#s0005	0	claude	2026-12-12T16:38:20+00:00	Khớp nối motor máy Whirlpool, sai vấn đề
+q-dev-022	src:ifixit-wm-shaking#s0006	0	claude	2026-12-12T16:38:20+00:00	Thanh treo hỏng gây rung lắc, sai vấn đề
+q-dev-022	src:ifixit-wm-troubleshooting#s0008	0	claude	2026-12-12T16:38:20+00:00	Xơ vải bám quần áo, không phải mùi hôi
+q-dev-022	src:ifixit-wm-troubleshooting#s0009	0	claude	2026-12-12T16:38:20+00:00	Cách xử lý xơ vải và ống xả, không nói về mùi
+q-dev-023	card:washer:leaking#s0003	0	claude	2026-12-12T16:38:20+00:00	Ống xả nứt gây rò nước, sai vấn đề
+q-dev-023	card:washer:no-spin#s0007	0	claude	2026-12-12T16:38:20+00:00	Curoa, motor hỏng làm không vắt, sai vấn đề
+q-dev-023	card:washer:not-draining#s0004	0	claude	2026-12-12T16:38:20+00:00	Cảm biến mực nước gây lỗi xả, không phải lỗi cấp nước
+q-dev-023	src:dmx-lg-washer-codes#s0001	1	claude	2026-12-12T16:38:20+00:00	Mã IE LG không cấp nước; cách xử lý chung nhưng trang hãng khác
+q-dev-023	src:fptshop-washer-no-spin#s0003	0	claude	2026-12-12T16:38:20+00:00	Ống xả tắc làm không vắt, sai vấn đề
+q-dev-023	src:ifixit-wm-no-water#s0003	2	claude	2026-12-12T16:38:20+00:00	Lưới lọc cấp nước tắc làm không vào nước; cách tháo rửa chi tiết
+q-dev-023	src:ifixit-wm-not-draining#s0001	0	claude	2026-12-12T16:38:20+00:00	Bước đầu xử lý máy không xả, sai vấn đề
+q-dev-023	src:ifixit-wm-not-spinning#s0001	0	claude	2026-12-12T16:38:20+00:00	Bước đầu xử lý không vắt, giả định máy đã lấy nước được
+q-dev-024	card:washer:leaking#s0005	0	claude	2026-12-12T16:38:20+00:00	Rò nước ở gioăng cửa, không phải cửa không mở được
+q-dev-024	src:dmc-lg-washer-codes#s0008	0	claude	2026-12-12T16:38:20+00:00	Lỗi dE nắp chưa đóng, ngược vấn đề cửa không mở
+q-dev-024	src:dmx-panasonic-washer-codes#s0008	0	claude	2026-12-12T16:38:20+00:00	Reset máy sau mã lỗi chung, không nói tới cửa khóa
+q-dev-024	src:dmx-panasonic-washer-u11#s0002	0	claude	2026-12-12T16:38:20+00:00	Chỉ giải thích lỗi thoát nước U11, không nhắc cửa
+q-dev-024	src:dmx-panasonic-washer-u11#s0007	0	claude	2026-12-12T16:38:20+00:00	Bo mạch hỏng gây lỗi U11, không liên quan mở cửa
+q-dev-024	src:dmx-washer-no-spin#s0001	0	claude	2026-12-12T16:38:20+00:00	Đoạn mở đầu bài máy giặt không vắt
+q-dev-024	src:fptshop-lg-washer-top-codes#s0009	1	claude	2026-12-12T16:38:20+00:00	Cách tắt khóa trẻ em LG, nguyên nhân khả dĩ nhưng không nhắc cửa
+q-dev-024	src:fptshop-panasonic-washer-codes#s0005	0	claude	2026-12-12T16:38:20+00:00	Bảng mã Panasonic, không có mục cửa kẹt sau giặt
+q-dev-024	src:fptshop-washer-no-spin#s0003	0	claude	2026-12-12T16:38:20+00:00	Ống xả tắc gây không vắt, không nói cửa khóa
+q-dev-024	src:fptshop-washer-no-spin#s0004	0	claude	2026-12-12T16:38:20+00:00	Cửa chưa đóng kín gây không vắt, ngược vấn đề
+q-dev-024	src:ifixit-ref-door-not-closing#s0001	0	claude	2026-12-12T16:38:20+00:00	Cửa tủ lạnh không đóng, khác thiết bị
+q-dev-024	src:samsung-vn-wm-clean-drum-seal#s0003	0	claude	2026-12-12T16:38:20+00:00	Vệ sinh gioăng và khóa cửa, không phải mở cửa kẹt
+q-dev-025	card:refrigerator:no-ice#s0004	0	claude	2026-12-12T16:38:20+00:00	Máy làm đá tủ lạnh, khác thiết bị
+q-dev-025	card:washer:door-locked#s0005	0	claude	2026-12-12T16:38:20+00:00	Cửa khóa do cảm biến mực nước, không phải lỗi dE
+q-dev-025	card:washer:no-water-fill#s0001	0	claude	2026-12-12T16:38:20+00:00	Không cấp nước, không liên quan dE
+q-dev-025	card:washer:noise-vibration#s0001	0	claude	2026-12-12T16:38:20+00:00	Rung lắc do đồ lệch, không liên quan dE
+q-dev-025	card:washer:noise-vibration#s0004	0	claude	2026-12-12T16:38:20+00:00	Vật lạ trong lồng gây kêu, không liên quan dE
+q-dev-025	card:washer:noise-vibration#s0005	0	claude	2026-12-12T16:38:20+00:00	Máy chạm tường gây ồn, không liên quan dE
+q-dev-025	card:washer:noise-vibration#s0007	0	claude	2026-12-12T16:38:20+00:00	Bạc đạn mòn gây ồn, không liên quan dE
+q-dev-025	card:washer:not-draining#s0001	0	claude	2026-12-12T16:38:20+00:00	Lưới lọc bơm xả tắc, không liên quan dE
+q-dev-025	src:dmx-panasonic-washer-codes#s0002	0	claude	2026-12-12T16:38:20+00:00	Nguyên nhân báo lỗi Panasonic chung chung, không có mã dE
+q-dev-025	src:dmx-washer-no-spin#s0008	0	claude	2026-12-12T16:38:20+00:00	Máy đặt nghiêng không vắt, không liên quan dE
+q-dev-025	src:fptshop-lg-washer-ue#s0007	0	claude	2026-12-12T16:38:20+00:00	Cách sửa lỗi UE LG, mã khác
+q-dev-025	src:fptshop-lg-washer-ue#s0008	0	claude	2026-12-12T16:38:20+00:00	Phòng tránh lỗi UE LG, mã khác
+q-dev-025	src:fptshop-samsung-washer-noise#s0005	0	claude	2026-12-12T16:38:20+00:00	Tiếng kêu do bạc đạn Samsung, không liên quan dE
+q-dev-025	src:fptshop-samsung-washer-noise#s0015	0	claude	2026-12-12T16:38:20+00:00	Gọi thợ khi máy kêu to, không liên quan dE
+q-dev-025	src:fptshop-samsung-washer-noise#s0018	0	claude	2026-12-12T16:38:20+00:00	Tiếng kim loại cọ xát, không liên quan dE
+q-dev-025	src:fptshop-samsung-washer-noise#s0025	0	claude	2026-12-12T16:38:20+00:00	Khi nào thay máy mới, không liên quan dE
+q-dev-025	src:ifixit-wm-leaking#s0010	0	claude	2026-12-12T16:38:20+00:00	Hộc chất tẩy rò nước, không liên quan dE
+q-dev-025	src:ifixit-wm-locked#s0010	0	claude	2026-12-12T16:38:20+00:00	Cảm biến mực nước giữ khóa cửa, không phải dE
+q-dev-025	src:ifixit-wm-no-power#s0010	0	claude	2026-12-12T16:38:20+00:00	Công tắc khởi động hỏng, không liên quan dE
+q-dev-025	src:ifixit-wm-no-water#s0006	0	claude	2026-12-12T16:38:20+00:00	Công tắc áp suất khi không cấp nước, không liên quan dE
+q-dev-025	src:ifixit-wm-not-draining#s0005	0	claude	2026-12-12T16:38:20+00:00	Ống áp suất khi không xả, không liên quan dE
+q-dev-025	src:ifixit-wm-shaking#s0005	0	claude	2026-12-12T16:38:20+00:00	Giảm xóc máy cửa trước, không liên quan dE
+q-dev-025	src:ifixit-wm-shaking#s0012	0	claude	2026-12-12T16:38:20+00:00	Đệm mòn máy cửa trên Whirlpool, không liên quan dE
+q-dev-026	card:air_conditioner:water-leaking-indoor#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh chảy nước, khác thiết bị
+q-dev-026	card:refrigerator:fridge-warm-freezer-ok#s0008	2	claude	2026-12-12T16:38:20+00:00	Cảm biến nhiệt ngăn mát hoặc bo lỗi, cần thợ đo và thay
+q-dev-026	card:refrigerator:fridge-warm-freezer-ok#s0009	2	claude	2026-12-12T16:38:20+00:00	Thiếu hoặc tắc gas, có dấu hiệu, cần thợ xử lý
+q-dev-026	card:refrigerator:ice-buildup#s0003	1	claude	2026-12-12T16:38:20+00:00	Thẻ đóng tuyết; không chắn lỗ gió giúp ngăn mát, dấu hiệu khác
+q-dev-026	card:refrigerator:noisy#s0003	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh kêu do đồ trên nóc, khác vấn đề
+q-dev-026	src:fptshop-panasonic-ref-not-cooling#s0003	1	claude	2026-12-12T16:38:20+00:00	Trang Panasonic về nguồn điện yếu; hãng khác, lời khuyên chung
+q-dev-026	src:ifixit-ref-compressor-running-not-cooling#s0005	1	claude	2026-12-12T16:38:20+00:00	Chỉ bước reset nguồn chung, không riêng ngăn mát
+q-dev-026	src:ifixit-ref-compressor-running-not-cooling#s0006	1	claude	2026-12-12T16:38:20+00:00	Dàn ngưng bẩn làm tủ kém lạnh chung, ít khớp ca này
+q-dev-026	src:ifixit-ref-compressor-running-not-cooling#s0007	2	claude	2026-12-12T16:38:20+00:00	Quạt dàn lạnh hỏng: ngăn đá lạnh, ngăn mát ấm; có cách kiểm tra
+q-dev-026	src:ifixit-ref-compressor-running-not-cooling#s0014	1	claude	2026-12-12T16:38:20+00:00	Thermostat hỏng làm tủ kém lạnh chung, không riêng ngăn mát
+q-dev-026	src:ifixit-ref-fridge-warm-freezer-ok#s0003	2	claude	2026-12-12T16:38:20+00:00	Thực phẩm chắn lỗ gió giữa hai ngăn, có cách xử lý
+q-dev-026	src:ifixit-ref-fridge-warm-freezer-ok#s0008	2	claude	2026-12-12T16:38:20+00:00	Quạt dàn lạnh hỏng làm ngăn mát ấm, có cách kiểm tra thay
+q-dev-026	src:ifixit-ref-fridge-warm-freezer-ok#s0011	1	claude	2026-12-12T16:38:20+00:00	Chỉ nêu bo điều khiển nhiệt có thể hỏng, không cách xử lý
+q-dev-026	src:ifixit-ref-fridge-warm-freezer-ok#s0016	1	claude	2026-12-12T16:38:20+00:00	Chỉ một câu nêu bo mạch chính hỏng, không cách xử lý
+q-dev-026	src:ifixit-ref-not-cooling#s0005	2	claude	2026-12-12T16:38:20+00:00	Thực phẩm chắn lỗ gió giữa ngăn đá và ngăn mát, có cách xử lý
+q-dev-026	src:ifixit-ref-not-cooling#s0010	2	claude	2026-12-12T16:38:20+00:00	Quạt dàn lạnh hỏng: ngăn đá lạnh, ngăn mát ấm; có cách kiểm tra
+q-dev-026	src:ifixit-tv-lines#s0004	0	claude	2026-12-12T16:38:20+00:00	Tivi có sọc, khác thiết bị
+q-dev-026	src:ifixit-tv-lines#s0009	0	claude	2026-12-12T16:38:20+00:00	Cổng vào tivi hỏng, khác thiết bị
+q-dev-026	src:ifixit-wm-locked#s0004	0	claude	2026-12-12T16:38:20+00:00	Máy giặt khóa cửa, khác thiết bị
+q-dev-026	src:ifixit-wm-no-water#s0006	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không cấp nước, khác thiết bị
+q-dev-026	src:ifixit-wm-not-draining#s0005	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không xả, khác thiết bị
+q-dev-026	src:ifixit-wm-shaking#s0006	0	claude	2026-12-12T16:38:20+00:00	Máy giặt rung lắc, khác thiết bị
+q-dev-026	src:ifixit-wm-shaking#s0009	0	claude	2026-12-12T16:38:20+00:00	Lò xo máy giặt, khác thiết bị
+q-dev-026	src:ifixit-wm-shaking#s0010	0	claude	2026-12-12T16:38:20+00:00	Linh kiện treo máy giặt, khác thiết bị
+q-dev-027	card:air_conditioner:not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh bẩn lưới lọc, khác thiết bị
+q-dev-027	card:television:no-sound#s0002	0	claude	2026-12-12T16:38:20+00:00	Tivi mất tiếng, khác thiết bị
+q-dev-027	card:washer:buttons-not-responding#s0001	0	claude	2026-12-12T16:38:20+00:00	Khóa trẻ em máy giặt, khác thiết bị
+q-dev-027	card:washer:leaking#s0004	0	claude	2026-12-12T16:38:20+00:00	Máy giặt trào bọt, khác thiết bị
+q-dev-027	card:washer:noise-vibration#s0002	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không cân bằng, khác thiết bị
+q-dev-027	card:washer:not-draining#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt tắc lưới lọc, khác thiết bị
+q-dev-027	src:dmc-ref-lower-not-cold#s0013	0	claude	2026-12-12T16:38:20+00:00	Lưu ý sử dụng chung, không nói tới đóng tuyết
+q-dev-027	src:fptshop-lg-ref-repair#s0012	1	claude	2026-12-12T16:38:20+00:00	Trang LG: tuyết ngăn đông, rút điện xả đá; hãng khác
+q-dev-027	src:fptshop-panasonic-ref-not-cooling#s0003	0	claude	2026-12-12T16:38:20+00:00	Nguồn điện yếu làm kém lạnh, không phải đóng tuyết
+q-dev-027	src:fptshop-samsung-washer-noise#s0006	0	claude	2026-12-12T16:38:20+00:00	Dây curoa máy giặt, khác thiết bị
+q-dev-027	src:fptshop-samsung-washer-noise#s0025	0	claude	2026-12-12T16:38:20+00:00	Thay máy giặt mới, khác thiết bị
+q-dev-027	src:ifixit-ref-compressor-running-not-cooling#s0015	1	claude	2026-12-12T16:38:20+00:00	Bài kém lạnh; chỉ phụ nhắc cảm biến xả đá gây đóng đá
+q-dev-027	src:ifixit-ref-freezer-ice-buildup#s0003	2	claude	2026-12-12T16:38:20+00:00	Đồ nóng, ẩm gây đóng đá ngăn đông; để nguội trước khi cất
+q-dev-027	src:ifixit-ref-freezer-ice-buildup#s0006	2	claude	2026-12-12T16:38:20+00:00	Nắp máng lấy đá kẹt mở gây đóng đá, lấy vật kẹt ra
+q-dev-027	src:ifixit-ref-freezer-ice-buildup#s0008	1	claude	2026-12-12T16:38:20+00:00	Chỉ nêu dấu hiệu hệ thống xả đá lỗi, chưa có cách xử lý
+q-dev-027	src:ifixit-ref-freezer-ice-buildup#s0009	0	claude	2026-12-12T16:38:20+00:00	Chỉ giải thích các kiểu xả đá, không giúp xử lý
+q-dev-027	src:ifixit-ref-freezer-ice-buildup#s0010	2	claude	2026-12-12T16:38:20+00:00	Kiểm tra hệ thống xả đá: chế độ xả đá cưỡng bức, điện trở
+q-dev-027	src:ifixit-ref-freezer-ice-buildup#s0014	2	claude	2026-12-12T16:38:20+00:00	Bài đóng đá: cảm biến xả đá hỏng gây đóng đá, cách đo
+q-dev-027	src:ifixit-ref-fridge-warm-freezer-ok#s0002	0	claude	2026-12-12T16:38:20+00:00	Nhiệt độ phòng ảnh hưởng làm lạnh, không phải đóng tuyết
+q-dev-027	src:ifixit-ref-fridge-warm-freezer-ok#s0009	0	claude	2026-12-12T16:38:20+00:00	Cửa gió damper kẹt làm ngăn mát ấm, không phải đóng tuyết
+q-dev-027	src:ifixit-ref-fridge-warm-freezer-ok#s0010	1	claude	2026-12-12T16:38:20+00:00	Bài ngăn mát ấm; chỉ phụ nhắc cảm biến xả đá gây đóng đá
+q-dev-027	src:ifixit-ref-ice-maker#s0006	1	claude	2026-12-12T16:38:20+00:00	Bài máy làm đá; nhắc dàn lạnh đóng tuyết thì kiểm tra xả đá
+q-dev-027	src:samsung-vn-tv-remote-led#s0001	0	claude	2026-12-12T16:38:20+00:00	Đèn điều khiển tivi, khác thiết bị
+q-dev-027	src:samsung-vn-wm-fl-noise#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt kêu ồn, khác thiết bị
+q-dev-027	src:samsung-vn-wm-open-door#s0003	0	claude	2026-12-12T16:38:20+00:00	Mở cửa máy giặt, khác thiết bị
+q-dev-028	card:washer:leaking#s0004	0	claude	2026-12-12T16:38:20+00:00	Máy giặt trào bọt, khác thiết bị
+q-dev-028	src:daikin-vn-error-codes#s0057	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi điều hòa Daikin, khác thiết bị
+q-dev-028	src:dmc-ac-water-leak#s0002	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh chảy nước, khác thiết bị
+q-dev-028	src:dmc-ac-water-leak#s0003	0	claude	2026-12-12T16:38:20+00:00	Ống thoát nước máy lạnh, khác thiết bị
+q-dev-028	src:dmx-ac-water-leak#s0008	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh rò nước, khác thiết bị
+q-dev-028	src:dmx-panasonic-ref-15-faults#s0007	2	claude	2026-12-12T16:38:20+00:00	Khay nước sau tủ tràn: nguyên nhân và cách xử lý, áp dụng chung
+q-dev-028	src:dmx-panasonic-ref-15-faults#s0011	1	claude	2026-12-12T16:38:20+00:00	Tủ đổ mồ hôi do ẩm, có cách xử lý; ít khớp nước dưới sàn
+q-dev-028	src:dmx-ref-water-leak#s0002	1	claude	2026-12-12T16:38:20+00:00	Chỉ nguyên nhân chảy nước trong ngăn đá, không phải dưới sàn
+q-dev-028	src:dmx-ref-water-leak#s0004	1	claude	2026-12-12T16:38:20+00:00	Chỉ nguyên nhân chảy nước trong ngăn mát, không phải dưới sàn
+q-dev-028	src:dmx-ref-water-leak#s0008	0	claude	2026-12-12T16:38:20+00:00	Mẹo chung chung chống chảy nước, không giúp tìm nguồn nước
+q-dev-028	src:fptshop-lg-ac-water-leak#s0005	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh LG tắc ống thoát, khác thiết bị
+q-dev-028	src:fptshop-lg-ac-water-leak#s0007	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh LG thiếu gas, khác thiết bị
+q-dev-028	src:fptshop-ref-warm-leaking#s0007	1	claude	2026-12-12T16:38:20+00:00	Chỉ nguyên nhân đọng nước ngăn dưới, không phải nước dưới sàn
+q-dev-028	src:ifixit-ref-compressor-not-running#s0002	0	claude	2026-12-12T16:38:20+00:00	Lưu ý an toàn chung, không về rò nước
+q-dev-028	src:ifixit-ref-compressor-running-not-cooling#s0001	0	claude	2026-12-12T16:38:20+00:00	Giới thiệu block chạy không lạnh, không về rò nước
+q-dev-028	src:ifixit-ref-compressor-running-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Lưu ý an toàn chung, không về rò nước
+q-dev-028	src:ifixit-ref-door-not-closing#s0001	0	claude	2026-12-12T16:38:20+00:00	Cửa tủ không đóng do đồ vướng, không về nước dưới sàn
+q-dev-028	src:ifixit-ref-door-not-closing#s0003	1	claude	2026-12-12T16:38:20+00:00	Gioăng cửa hở gây đọng hơi nước, có cách kiểm tra; không nói sàn
+q-dev-028	src:ifixit-ref-fridge-warm-freezer-ok#s0006	0	claude	2026-12-12T16:38:20+00:00	Dàn ngưng bẩn làm kém lạnh, không về rò nước
+q-dev-028	src:ifixit-ref-fridge-warm-freezer-ok#s0015	0	claude	2026-12-12T16:38:20+00:00	Hệ thống gas rò, không về nước dưới sàn
+q-dev-028	src:ifixit-ref-ice-maker#s0002	0	claude	2026-12-12T16:38:20+00:00	Máy làm đá và lưu ý an toàn, không về rò nước
+q-dev-028	src:ifixit-ref-ice-maker#s0003	0	claude	2026-12-12T16:38:20+00:00	Reset nguồn cho máy làm đá, không về rò nước
+q-dev-028	src:ifixit-ref-light-flicker#s0001	0	claude	2026-12-12T16:38:20+00:00	Đèn tủ lạnh nhấp nháy, khác vấn đề
+q-dev-028	src:ifixit-ref-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Lưu ý bảo dưỡng và an toàn chung, không về rò nước
+q-dev-028	src:ifixit-ref-not-cooling#s0003	0	claude	2026-12-12T16:38:20+00:00	Tủ mất điện, khác vấn đề
+q-dev-028	src:ifixit-ref-not-cooling#s0008	0	claude	2026-12-12T16:38:20+00:00	Dàn ngưng bẩn làm kém lạnh, không về rò nước
+q-dev-028	src:ifixit-tv-lines#s0004	0	claude	2026-12-12T16:38:20+00:00	Tivi có sọc, khác thiết bị
+q-dev-028	src:ifixit-wm-no-water#s0003	0	claude	2026-12-12T16:38:20+00:00	Lưới lọc cấp nước máy giặt, khác thiết bị
+q-dev-028	src:ifixit-wm-not-draining#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không xả, khác thiết bị
+q-dev-028	src:ifixit-wm-not-spinning#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không vắt, khác thiết bị
+q-dev-028	src:panasonic-vn-ref-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Dấu hiệu tủ không lạnh, không về nước dưới sàn
+q-dev-029	card:washer:noise-vibration#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt rung do đồ lệch, khác thiết bị
+q-dev-029	card:washer:noise-vibration#s0002	0	claude	2026-12-12T16:38:20+00:00	Cân bằng máy giặt, không phải tủ lạnh
+q-dev-029	card:washer:noise-vibration#s0004	0	claude	2026-12-12T16:38:20+00:00	Vật lạ trong lồng máy giặt, khác thiết bị
+q-dev-029	card:washer:noise-vibration#s0005	0	claude	2026-12-12T16:38:20+00:00	Máy giặt chạm tường, khác thiết bị
+q-dev-029	card:washer:noise-vibration#s0006	0	claude	2026-12-12T16:38:20+00:00	Giảm xóc máy giặt, khác thiết bị
+q-dev-029	card:washer:noise-vibration#s0007	0	claude	2026-12-12T16:38:20+00:00	Bạc đạn máy giặt, khác thiết bị
+q-dev-029	src:ifixit-ref-door-not-closing#s0002	1	claude	2026-12-12T16:38:20+00:00	Cách cân bằng tủ lạnh, nhưng bài về cửa không đóng, không nói ồn
+q-dev-029	src:ifixit-ref-fridge-warm-freezer-ok#s0001	0	claude	2026-12-12T16:38:20+00:00	Chỉ lưu ý an toàn và bảo dưỡng chung
+q-dev-029	src:ifixit-ref-fridge-warm-freezer-ok#s0008	1	claude	2026-12-12T16:38:20+00:00	Quạt hỏng gây kém lạnh, chỉ thoáng nhắc mô tơ ồn thì thay
+q-dev-029	src:ifixit-ref-ice-maker#s0002	0	claude	2026-12-12T16:38:20+00:00	Máy làm đá và lưu ý an toàn, không về tiếng ồn
+q-dev-029	src:ifixit-ref-light-flicker#s0008	0	claude	2026-12-12T16:38:20+00:00	Đèn nháy do nguồn điện, không liên quan tiếng ồn
+q-dev-029	src:ifixit-ref-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Chỉ lưu ý an toàn chung, không về tiếng ồn
+q-dev-030	card:air_conditioner:not-cooling#s0006	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh, nguồn điện yếu, khác thiết bị
+q-dev-030	card:refrigerator:ice-buildup#s0001	0	claude	2026-12-12T16:38:20+00:00	Gioăng cửa gây đóng tuyết, không về thành tủ nóng
+q-dev-030	card:refrigerator:no-ice#s0006	0	claude	2026-12-12T16:38:20+00:00	Máy làm đá không ra đá, khác vấn đề
+q-dev-030	card:refrigerator:noisy#s0002	0	claude	2026-12-12T16:38:20+00:00	Cân bằng tủ để giảm ồn, khác vấn đề
+q-dev-030	card:refrigerator:noisy#s0005	0	claude	2026-12-12T16:38:20+00:00	Khay nước gây ồn, khác vấn đề
+q-dev-030	card:refrigerator:not-cooling#s0010	0	claude	2026-12-12T16:38:20+00:00	Thiếu gas gây kém lạnh, không nói thành tủ nóng
+q-dev-030	card:refrigerator:water-leak#s0004	0	claude	2026-12-12T16:38:20+00:00	Khay nước tràn gây chảy nước, khác vấn đề
+q-dev-030	card:refrigerator:water-leak#s0006	0	claude	2026-12-12T16:38:20+00:00	Đọng nước trên cửa Samsung, không về thành nóng
+q-dev-030	card:washer:leaking#s0002	0	claude	2026-12-12T16:38:20+00:00	Máy giặt rò nước, khác thiết bị
+q-dev-030	card:washer:noise-vibration#s0003	0	claude	2026-12-12T16:38:20+00:00	Bulông vận chuyển máy giặt, khác thiết bị
+q-dev-030	card:washer:noise-vibration#s0004	0	claude	2026-12-12T16:38:20+00:00	Vật lạ trong máy giặt, khác thiết bị
+q-dev-030	card:washer:noise-vibration#s0006	0	claude	2026-12-12T16:38:20+00:00	Giảm xóc máy giặt, khác thiết bị
+q-dev-030	card:washer:noise-vibration#s0007	0	claude	2026-12-12T16:38:20+00:00	Bạc đạn máy giặt, khác thiết bị
+q-dev-030	src:dmc-ref-lower-not-cold#s0008	0	claude	2026-12-12T16:38:20+00:00	Tắc ống thông gió bên trong, không về thành nóng
+q-dev-030	src:dmx-panasonic-ref-15-faults#s0008	0	claude	2026-12-12T16:38:20+00:00	Không đông đá do tắc ống, rò gas, khác vấn đề
+q-dev-030	src:dmx-panasonic-ref-15-faults#s0011	0	claude	2026-12-12T16:38:20+00:00	Vỏ tủ đọng hơi nước do ẩm, không về thành nóng
+q-dev-030	src:fptshop-lg-ref-repair#s0007	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi LG cửa không kín, khác vấn đề
+q-dev-030	src:fptshop-panasonic-ref-not-cooling#s0011	0	claude	2026-12-12T16:38:20+00:00	Công tắc đèn hỏng gây kém lạnh, khác vấn đề
+q-dev-030	src:ifixit-ref-compressor-not-running#s0004	1	claude	2026-12-12T16:38:20+00:00	Dàn ngưng bẩn giảm tản nhiệt, có cách vệ sinh; bài về block
+q-dev-030	src:ifixit-ref-compressor-not-running#s0006	0	claude	2026-12-12T16:38:20+00:00	Timer xả đá hỏng, không liên quan thành nóng
+q-dev-030	src:ifixit-ref-door-not-closing#s0001	0	claude	2026-12-12T16:38:20+00:00	Cửa tủ không đóng, khác vấn đề
+q-dev-030	src:ifixit-ref-door-not-closing#s0005	0	claude	2026-12-12T16:38:20+00:00	Chỉnh cửa tủ lệch, khác vấn đề
+q-dev-030	src:ifixit-ref-freezer-ice-buildup#s0014	0	claude	2026-12-12T16:38:20+00:00	Cảm biến nhiệt hỏng, không về thành nóng
+q-dev-030	src:ifixit-ref-fridge-warm-freezer-ok#s0006	1	claude	2026-12-12T16:38:20+00:00	Dàn ngưng bẩn giảm tản nhiệt, có cách vệ sinh; bài về kém lạnh
+q-dev-030	src:ifixit-ref-ice-maker#s0003	0	claude	2026-12-12T16:38:20+00:00	Reset nguồn cho máy làm đá, khác vấn đề
+q-dev-030	src:ifixit-ref-light-flicker#s0008	0	claude	2026-12-12T16:38:20+00:00	Đèn nháy do nguồn điện, khác vấn đề
+q-dev-030	src:ifixit-ref-light-flicker#s0009	0	claude	2026-12-12T16:38:20+00:00	Chỉ một câu chung chung về nhiệt độ môi trường
+q-dev-030	src:ifixit-ref-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Lưu ý an toàn chung, không về thành nóng
+q-dev-030	src:ifixit-ref-not-cooling#s0008	1	claude	2026-12-12T16:38:20+00:00	Dàn ngưng bẩn giảm tản nhiệt, có cách vệ sinh; bài về kém lạnh
+q-dev-030	src:ifixit-ref-not-cooling#s0011	0	claude	2026-12-12T16:38:20+00:00	Cảm biến nhiệt hỏng, không về thành nóng
+q-dev-030	src:panasonic-vn-ref-not-cooling#s0006	0	claude	2026-12-12T16:38:20+00:00	Gioăng cửa hở gây kém lạnh, khác vấn đề
+q-dev-031	card:refrigerator:ice-buildup#s0001	0	claude	2026-12-12T16:38:20+00:00	Gioăng cửa và đóng tuyết, không về rò điện
+q-dev-031	card:refrigerator:noisy#s0001	0	claude	2026-12-12T16:38:20+00:00	Tiếng ồn bình thường, không về điện giật
+q-dev-031	card:refrigerator:noisy#s0003	0	claude	2026-12-12T16:38:20+00:00	Đồ trên nóc gây ồn, không về điện giật
+q-dev-031	card:refrigerator:noisy#s0005	0	claude	2026-12-12T16:38:20+00:00	Khay nước gây ồn, không về điện giật
+q-dev-031	card:refrigerator:noisy#s0007	0	claude	2026-12-12T16:38:20+00:00	Ghim block lỏng gây ồn, không về điện giật
+q-dev-031	src:fptshop-lg-ref-repair#s0004	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi LG máy làm đá, không về rò điện
+q-dev-031	src:fptshop-ref-loud#s0002	0	claude	2026-12-12T16:38:20+00:00	Tiếng ồn bình thường, không về điện giật
+q-dev-031	src:fptshop-ref-loud#s0006	0	claude	2026-12-12T16:38:20+00:00	Nam châm gây ồn, không về điện giật
+q-dev-031	src:ifixit-ref-freezer-ice-buildup#s0005	0	claude	2026-12-12T16:38:20+00:00	Mở cửa lâu gây đóng đá, không về điện giật
+q-dev-031	src:ifixit-ref-freezer-ice-buildup#s0006	0	claude	2026-12-12T16:38:20+00:00	Nắp máng đá kẹt, không về điện giật
+q-dev-031	src:ifixit-ref-fridge-warm-freezer-ok#s0014	0	claude	2026-12-12T16:38:20+00:00	Rơ-le khởi động hỏng, không về rò điện vỏ tủ
+q-dev-031	src:panasonic-vn-ref-common-problems#s0001	0	claude	2026-12-12T16:38:20+00:00	Bài không đông đá; dây nguồn lỏng, không nói rò điện hay an toàn
+q-dev-031	src:samsung-vn-ref-frost-leak#s0003	0	claude	2026-12-12T16:38:20+00:00	Chế độ tiết kiệm điện gây đọng nước cửa, khác vấn đề
+q-dev-032	card:refrigerator:fridge-warm-freezer-ok#s0006	0	claude	2026-12-12T16:38:20+00:00	Quạt dàn lạnh hỏng làm ngăn mát ấm, không về đá
+q-dev-032	card:refrigerator:hot-sides#s0001	0	claude	2026-12-12T16:38:20+00:00	Thành tủ nóng, khác vấn đề
+q-dev-032	card:refrigerator:hot-sides#s0004	0	claude	2026-12-12T16:38:20+00:00	Thành tủ nóng do bụi, khác vấn đề
+q-dev-032	card:refrigerator:no-ice#s0007	2	claude	2026-12-12T16:38:20+00:00	Bộ phận máy làm đá hỏng gồm công tắc cửa; reset và gọi thợ
+q-dev-032	card:refrigerator:noisy#s0006	0	claude	2026-12-12T16:38:20+00:00	Quạt ngăn đá gây ồn, không về ra đá
+q-dev-032	card:refrigerator:not-cooling#s0008	0	claude	2026-12-12T16:38:20+00:00	Dàn lạnh đóng tuyết gây kém lạnh, không về ra đá
+q-dev-032	card:refrigerator:not-cooling#s0009	0	claude	2026-12-12T16:38:20+00:00	Quạt gió hỏng gây kém lạnh, không về ra đá
+q-dev-032	src:dmx-panasonic-ref-15-faults#s0009	0	claude	2026-12-12T16:38:20+00:00	Tủ đọng sương do cách nhiệt hỏng, khác vấn đề
+q-dev-032	src:ifixit-ref-compressor-running-not-cooling#s0006	0	claude	2026-12-12T16:38:20+00:00	Dàn ngưng bẩn gây kém lạnh, không về ra đá
+q-dev-032	src:ifixit-ref-ice-maker#s0012	2	claude	2026-12-12T16:38:20+00:00	Van cấp nước hỏng làm không ra đá; cách đo áp, đo điện trở, thay
+q-dev-033	card:refrigerator:not-working#s0004	2	claude	2026-12-12T16:38:20+00:00	Block quá nóng tự ngắt; vệ sinh dàn ngưng, chừa khoảng cách, gọi thợ
+q-dev-033	src:dmx-panasonic-ref-15-faults#s0001	1	claude	2026-12-12T16:38:20+00:00	Panasonic không lạnh; có kiểm tra phích cắm nhưng không nói block
+q-dev-033	src:dmx-panasonic-ref-15-faults#s0006	0	claude	2026-12-12T16:38:20+00:00	Đèn tủ không sáng, khác vấn đề
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0001	0	claude	2026-12-12T16:38:20+00:00	Chỉ là đoạn giới thiệu bài viết
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Chỉ là câu dẫn, không có nội dung
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0003	1	claude	2026-12-12T16:38:20+00:00	Panasonic nguồn điện chập chờn, có cách kiểm tra; không nói block
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0004	0	claude	2026-12-12T16:38:20+00:00	Thiếu gas khi tủ vẫn chạy, không giải thích block không chạy
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0005	1	claude	2026-12-12T16:38:20+00:00	Cài đặt nhiệt độ Panasonic, một bước kiểm tra hẹp
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0006	0	claude	2026-12-12T16:38:20+00:00	Để quá nhiều đồ, giả định block vẫn chạy
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0007	0	claude	2026-12-12T16:38:20+00:00	Ngăn đá đóng tuyết chặn gió, giả định block chạy
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0011	0	claude	2026-12-12T16:38:20+00:00	Công tắc đèn hỏng, không liên quan block không chạy
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0012	0	claude	2026-12-12T16:38:20+00:00	Chỉ lưu ý chung khi sửa, không chẩn đoán
+q-dev-033	src:ifixit-ref-compressor-not-running#s0009	2	claude	2026-12-12T16:38:20+00:00	Bo điều khiển hỏng làm block không chạy; kiểm tra dây, thay bo
+q-dev-033	src:ifixit-ref-compressor-not-running#s0012	2	claude	2026-12-12T16:38:20+00:00	Rơ-le khởi động hỏng làm block không chạy; cách đo và thay
+q-dev-033	src:ifixit-ref-compressor-running-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Chỉ lưu ý an toàn, bảo dưỡng chung
+q-dev-033	src:ifixit-ref-compressor-running-not-cooling#s0010	0	claude	2026-12-12T16:38:20+00:00	Hệ thống xả đá, giả định block vẫn chạy
+q-dev-033	src:ifixit-ref-compressor-running-not-cooling#s0016	1	claude	2026-12-12T16:38:20+00:00	Bo cấp điện cho block nhưng nói về xả đá, không cách kiểm tra
+q-dev-033	src:ifixit-ref-compressor-running-not-cooling#s0019	1	claude	2026-12-12T16:38:20+00:00	Bo mạch chính hỏng, chỉ khuyên loại trừ rồi thay, chung chung
+q-dev-033	src:ifixit-ref-compressor-running-not-cooling#s0020	2	claude	2026-12-12T16:38:20+00:00	Máy nén hỏng, cách đo thông mạch và thay; giống đoạn đã chấm 2
+q-dev-033	src:ifixit-ref-fridge-warm-freezer-ok#s0005	0	claude	2026-12-12T16:38:20+00:00	Dàn lạnh đóng băng, giả định block vẫn chạy
+q-dev-033	src:ifixit-ref-fridge-warm-freezer-ok#s0011	1	claude	2026-12-12T16:38:20+00:00	Bo cấp điện cho block, chỉ nêu nguyên nhân, không cách xử lý
+q-dev-033	src:ifixit-ref-fridge-warm-freezer-ok#s0013	2	claude	2026-12-12T16:38:20+00:00	Rơ-le quá tải: quạt chạy mà block không khởi động; cách đo, thay
+q-dev-033	src:ifixit-ref-fridge-warm-freezer-ok#s0014	2	claude	2026-12-12T16:38:20+00:00	Rơ-le khởi động hỏng làm block không chạy; cách đo và thay
+q-dev-033	src:ifixit-ref-not-cooling#s0010	0	claude	2026-12-12T16:38:20+00:00	Quạt dàn ngưng, dàn lạnh hỏng; giả định block vẫn chạy
+q-dev-033	src:ifixit-ref-not-cooling#s0013	2	claude	2026-12-12T16:38:20+00:00	Tụ khởi động hỏng làm block khó khởi động; cách xả, đo, thay
+q-dev-033	src:ifixit-ref-not-cooling#s0014	2	claude	2026-12-12T16:38:20+00:00	Rơ-le quá tải làm block không khởi động; cách đo, thay
+q-dev-033	src:ifixit-ref-not-cooling#s0015	2	claude	2026-12-12T16:38:20+00:00	Rơ-le khởi động hỏng làm block không chạy; cách đo và thay
+q-dev-034	card:air_conditioner:bad-smell#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh có mùi hôi, khác thiết bị và vấn đề
+q-dev-034	card:air_conditioner:noisy#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh kêu do thiếu gas, không liên quan cửa tủ
+q-dev-034	card:air_conditioner:noisy#s0002	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh chạy quá tải gây ồn, khác thiết bị
+q-dev-034	card:air_conditioner:water-leaking-indoor#s0001	0	claude	2026-12-12T16:38:20+00:00	Dàn lạnh chảy nước do tắc ống, khác thiết bị
+q-dev-034	card:refrigerator:bad-smell#s0002	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh có mùi do ngăn bẩn, không phải lỗi cửa
+q-dev-034	card:refrigerator:ice-buildup#s0002	0	claude	2026-12-12T16:38:20+00:00	Đóng tuyết do cho đồ nóng, không nói về cửa
+q-dev-034	card:refrigerator:noisy#s0006	0	claude	2026-12-12T16:38:20+00:00	Quạt ngăn đá kêu, không liên quan cửa bật ra
+q-dev-034	card:washer:leaking#s0006	0	claude	2026-12-12T16:38:20+00:00	Máy giặt rò nước bên trong, khác thiết bị
+q-dev-034	card:washer:noise-vibration#s0004	0	claude	2026-12-12T16:38:20+00:00	Vật lạ trong lồng máy giặt, khác thiết bị
+q-dev-034	src:dmc-lg-washer-codes#s0001	0	claude	2026-12-12T16:38:20+00:00	Mở đầu bảng mã lỗi máy giặt LG, không hữu ích
+q-dev-034	src:dmc-ref-lower-not-cold#s0004	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh thiếu gas làm ngăn mát yếu, khác vấn đề
+q-dev-034	src:dmx-ref-water-leak#s0003	1	claude	2026-12-12T16:38:20+00:00	Nhắc đóng cửa và kiểm tra gioăng hết hít, rất sơ sài
+q-dev-034	src:fptshop-lg-ac-water-leak#s0007	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh LG chảy nước do thiếu gas, khác thiết bị
+q-dev-034	src:fptshop-lg-ref-repair#s0001	0	claude	2026-12-12T16:38:20+00:00	Phần mở đầu bài sửa tủ lạnh LG, không có nội dung
+q-dev-034	src:fptshop-lg-ref-repair#s0004	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi Er 15 máy làm đá, không liên quan cửa
+q-dev-034	src:fptshop-lg-ref-repair#s0006	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi ER 22 máy nén, không liên quan cửa
+q-dev-034	src:fptshop-lg-ref-repair#s0010	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi Er dH rã đông, không liên quan cửa
+q-dev-034	src:fptshop-panasonic-ref-not-cooling#s0010	0	claude	2026-12-12T16:38:20+00:00	Dàn ngưng bám bụi gây kém lạnh, khác vấn đề
+q-dev-034	src:fptshop-ref-loud#s0011	0	claude	2026-12-12T16:38:20+00:00	Rơ le và máy nén hỏng gây kêu to, khác vấn đề
+q-dev-034	src:fptshop-ref-warm-leaking#s0010	0	claude	2026-12-12T16:38:20+00:00	Thông ống thoát nước tủ lạnh, không liên quan cửa
+q-dev-034	src:fptshop-ref-warm-leaking#s0013	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra block và quạt gió, không liên quan cửa
+q-dev-034	src:ifixit-ref-compressor-not-running#s0002	0	claude	2026-12-12T16:38:20+00:00	Hướng dẫn ngắt điện chung, không nói về cửa
+q-dev-034	src:ifixit-ref-compressor-not-running#s0003	0	claude	2026-12-12T16:38:20+00:00	Reset nguồn khi máy nén không chạy, khác vấn đề
+q-dev-034	src:ifixit-ref-freezer-ice-buildup#s0006	0	claude	2026-12-12T16:38:20+00:00	Nắp máng ra đá kẹt, không phải cửa tủ bật ra
+q-dev-034	src:ifixit-ref-not-cooling#s0009	2	claude	2026-12-12T16:38:20+00:00	Tủ lệch: chỉnh chân, ngả sau để cửa tự đóng
+q-dev-034	src:ifixit-wm-not-draining#s0005	0	claude	2026-12-12T16:38:20+00:00	Ống áp suất máy giặt, khác thiết bị
+q-dev-034	src:ifixit-wm-shaking#s0010	0	claude	2026-12-12T16:38:20+00:00	Giảm chấn máy giặt cửa trên, khác thiết bị
+q-dev-034	src:panasonic-vn-ac-not-cooling#s0003	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh không lạnh do bẩn, khác thiết bị
+q-dev-034	src:panasonic-vn-ref-not-cooling#s0009	0	claude	2026-12-12T16:38:20+00:00	Chỉnh nhiệt độ tủ lạnh, không liên quan cửa
+q-dev-035	card:television:no-sound#s0003	0	claude	2026-12-12T16:38:20+00:00	Mất tiếng do cáp, ngược với triệu chứng mất hình
+q-dev-035	card:television:red-light-blinking#s0003	0	claude	2026-12-12T16:38:20+00:00	Đèn đỏ nháy do bí nóng, khác triệu chứng
+q-dev-035	card:television:screen-flicker#s0001	0	claude	2026-12-12T16:38:20+00:00	Màn hình nhấp nháy do tín hiệu yếu, khác triệu chứng
+q-dev-035	card:television:screen-flicker#s0002	0	claude	2026-12-12T16:38:20+00:00	Màn hình nhấp nháy do cáp HDMI, khác triệu chứng
+q-dev-035	src:dmx-lg-tv-31-faults#s0004	1	claude	2026-12-12T16:38:20+00:00	Màn tối không tín hiệu: kiểm tra nguồn vào, không nói có tiếng
+q-dev-035	src:dmx-lg-tv-31-faults#s0014	0	claude	2026-12-12T16:38:20+00:00	Màn hình giật nháy sáng tối, khác triệu chứng
+q-dev-035	src:dmx-lg-tv-31-faults#s0017	0	claude	2026-12-12T16:38:20+00:00	Màn hình trắng xóa, không phải màn đen có tiếng
+q-dev-035	src:dmx-lg-tv-31-faults#s0032	0	claude	2026-12-12T16:38:20+00:00	Hình bị nhiễu mờ, khác triệu chứng
+q-dev-035	src:dmx-tv-sound-no-picture#s0007	1	claude	2026-12-12T16:38:20+00:00	Chỉ khuyên liên hệ bảo hành khi hỏng bo, thiếu kiểm tra
+q-dev-035	src:fptshop-lg-tv-no-sound#s0003	0	claude	2026-12-12T16:38:20+00:00	Nguyên nhân mất tiếng, ngược triệu chứng
+q-dev-035	src:ifixit-tv-lines#s0002	0	claude	2026-12-12T16:38:20+00:00	Điện áp gây sọc màn hình, khác triệu chứng
+q-dev-035	src:ifixit-tv-no-power#s0008	0	claude	2026-12-12T16:38:20+00:00	Bo nguồn khi tivi không lên, đèn chờ nháy; khác triệu chứng
+q-dev-035	src:ifixit-tv-no-sound#s0002	0	claude	2026-12-12T16:38:20+00:00	Chỉnh đầu ra loa khi mất tiếng, khác triệu chứng
+q-dev-035	src:ifixit-tv-no-sound#s0006	0	claude	2026-12-12T16:38:20+00:00	Khởi động lại khi mất tiếng, khác triệu chứng
+q-dev-035	src:ifixit-tv-sound-no-picture#s0003	1	claude	2026-12-12T16:38:20+00:00	Chỉ một bước rút điện khởi động lại
+q-dev-035	src:ifixit-tv-sound-no-picture#s0006	2	claude	2026-12-12T16:38:20+00:00	Cáp và cổng HDMI làm mất hình còn tiếng, các bước kiểm tra
+q-dev-035	src:ifixit-tv-sound-no-picture#s0014	2	claude	2026-12-12T16:38:20+00:00	Tấm nền hỏng: dấu hiệu nhận biết và phải thay tấm nền
+q-dev-036	card:television:no-sound#s0003	2	claude	2026-12-12T16:38:20+00:00	Cáp HDMI, quang lỏng gây mất tiếng; có dấu hiệu và cách xử lý
+q-dev-036	card:television:sound-no-picture#s0002	0	claude	2026-12-12T16:38:20+00:00	Có tiếng mất hình, ngược triệu chứng
+q-dev-036	src:dmx-lg-tv-31-faults#s0010	0	claude	2026-12-12T16:38:20+00:00	Cả hình và tiếng không hoạt động, kiểm tra dây nguồn
+q-dev-036	src:dmx-lg-tv-31-faults#s0014	0	claude	2026-12-12T16:38:20+00:00	Màn hình giật nháy, không liên quan mất tiếng
+q-dev-036	src:dmx-lg-tv-31-faults#s0016	0	claude	2026-12-12T16:38:20+00:00	Sọc màn hình, không liên quan mất tiếng
+q-dev-036	src:fptshop-lg-tv-black-screen#s0005	0	claude	2026-12-12T16:38:20+00:00	Dây kết nối khi đen màn hình, khác triệu chứng
+q-dev-036	src:fptshop-lg-tv-no-sound#s0016	1	claude	2026-12-12T16:38:20+00:00	Tivi LG mất tiếng: chỉ bước thay loa ngoài, gọi bảo hành
+q-dev-036	src:ifixit-tv-lines#s0003	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra hình mẫu cho lỗi sọc, khác triệu chứng
+q-dev-036	src:ifixit-tv-no-sound#s0009	1	claude	2026-12-12T16:38:20+00:00	Mất tiếng do phần mềm: chỉ một bước cập nhật
+q-dev-036	src:ifixit-tv-sound-no-picture#s0007	0	claude	2026-12-12T16:38:20+00:00	Cập nhật phần mềm khi mất hình, khác triệu chứng
+q-dev-036	src:ifixit-tv-sound-no-picture#s0010	0	claude	2026-12-12T16:38:20+00:00	Cắm lại cáp bo mạch khi mất hình, khác triệu chứng
+q-dev-036	src:ifixit-tv-sound-no-picture#s0013	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra bo T-con khi mất hình, khác triệu chứng
+q-dev-036	src:ifixit-tv-sound-no-picture#s0014	0	claude	2026-12-12T16:38:20+00:00	Tấm nền hỏng khi mất hình, khác triệu chứng
+q-dev-037	src:dmx-lg-tv-31-faults#s0009	0	claude	2026-12-12T16:38:20+00:00	Tai nghe và loa cùng phát, không liên quan sọc
+q-dev-037	src:dmx-lg-tv-31-faults#s0017	0	claude	2026-12-12T16:38:20+00:00	Màn hình trắng xóa, không phải sọc ngang
+q-dev-037	src:dmx-sony-tv-power-led#s0007	0	claude	2026-12-12T16:38:20+00:00	Đèn nguồn Sony trắng xanh nháy, không liên quan sọc
+q-dev-037	src:fptshop-lg-tv-black-screen#s0003	0	claude	2026-12-12T16:38:20+00:00	Nguyên nhân đen màn hình có tiếng, khác triệu chứng
+q-dev-037	src:fptshop-lg-tv-black-screen#s0008	0	claude	2026-12-12T16:38:20+00:00	Để xa thiết bị phát sóng khi đen màn, khác triệu chứng
+q-dev-037	src:fptshop-lg-tv-black-screen#s0009	0	claude	2026-12-12T16:38:20+00:00	Gọi thợ khi đen màn hình, không nói về sọc
+q-dev-037	src:fptshop-lg-tv-no-sound#s0003	0	claude	2026-12-12T16:38:20+00:00	Nguyên nhân mất tiếng, không liên quan sọc
+q-dev-037	src:ifixit-tv-lines#s0001	1	claude	2026-12-12T16:38:20+00:00	Bài sọc màn hình: chỉ một bước rút điện khởi động lại
+q-dev-037	src:ifixit-tv-lines#s0006	2	claude	2026-12-12T16:38:20+00:00	Cáp HDMI lỗi gây sọc, các bước cắm lại và thay cáp
+q-dev-037	src:ifixit-tv-lines#s0008	1	claude	2026-12-12T16:38:20+00:00	Bài sọc: chỉ bước reset gốc rồi bảo hành
+q-dev-037	src:ifixit-tv-lines#s0010	2	claude	2026-12-12T16:38:20+00:00	Cổng vào hỏng gây sọc, cách thử đổi cổng và thay bo
+q-dev-037	src:ifixit-tv-lines#s0012	2	claude	2026-12-12T16:38:20+00:00	Cáp dẹt T-con, tấm nền lỏng gây sọc; cắm lại, lau tiếp điểm
+q-dev-037	src:ifixit-tv-sound-no-picture#s0003	0	claude	2026-12-12T16:38:20+00:00	Khởi động lại trong bài mất hình, không nói về sọc
+q-dev-037	src:ifixit-tv-sound-no-picture#s0006	1	claude	2026-12-12T16:38:20+00:00	Kiểm tra HDMI trong bài mất hình, cách áp dụng được cho sọc
+q-dev-037	src:ifixit-tv-sound-no-picture#s0010	1	claude	2026-12-12T16:38:20+00:00	Cắm lại cáp dẹt trong bài mất hình, gần nguyên nhân sọc
+q-dev-037	src:ifixit-tv-sound-no-picture#s0011	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra bo nguồn và đèn nền khi mất hình, không liên quan sọc
+q-dev-037	src:ifixit-tv-sound-no-picture#s0012	0	claude	2026-12-12T16:38:20+00:00	Đo điện áp đèn nền ở bo chính, không nói về sọc
+q-dev-038	card:television:red-light-blinking#s0004	0	claude	2026-12-12T16:38:20+00:00	Đèn đỏ nháy do hỏng bo nguồn, không phải chớp hình
+q-dev-038	card:television:sound-no-picture#s0004	0	claude	2026-12-12T16:38:20+00:00	Đèn nền hỏng gây mất hình, không phải chớp hình
+q-dev-038	src:fptshop-lg-tv-black-screen#s0001	0	claude	2026-12-12T16:38:20+00:00	Mở đầu bài đen màn hình LG, khác triệu chứng
+q-dev-038	src:ifixit-tv-lines#s0001	0	claude	2026-12-12T16:38:20+00:00	Khởi động lại trong bài sọc màn hình, khác triệu chứng
+q-dev-038	src:ifixit-tv-lines#s0006	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra HDMI trong bài sọc, không nói về nhấp nháy
+q-dev-038	src:ifixit-tv-no-power#s0001	0	claude	2026-12-12T16:38:20+00:00	Đèn chờ khi tivi không lên nguồn, khác triệu chứng
+q-dev-038	src:ifixit-tv-no-power#s0008	0	claude	2026-12-12T16:38:20+00:00	Bo nguồn khi tivi không lên, khác triệu chứng
+q-dev-038	src:ifixit-tv-sound-no-picture#s0002	0	claude	2026-12-12T16:38:20+00:00	Giới thiệu cài đặt trong bài mất hình, không hữu ích
+q-dev-038	src:ifixit-tv-sound-no-picture#s0003	0	claude	2026-12-12T16:38:20+00:00	Khởi động lại trong bài mất hình, khác triệu chứng
+q-dev-038	src:ifixit-tv-sound-no-picture#s0006	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra HDMI khi mất hình còn tiếng, khác triệu chứng
+q-dev-038	src:ifixit-tv-sound-no-picture#s0007	0	claude	2026-12-12T16:38:20+00:00	Cập nhật phần mềm khi mất hình, không nói nhấp nháy
+q-dev-038	src:ifixit-tv-sound-no-picture#s0008	0	claude	2026-12-12T16:38:20+00:00	Reset gốc khi mất hình, khác triệu chứng
+q-dev-038	src:ifixit-tv-sound-no-picture#s0010	0	claude	2026-12-12T16:38:20+00:00	Cắm lại cáp bo mạch khi mất hình, khác triệu chứng
+q-dev-038	src:ifixit-tv-sound-no-picture#s0012	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra bo chính khi mất hình, khác triệu chứng
+q-dev-038	src:samsung-vn-tv-internet#s0001	0	claude	2026-12-12T16:38:20+00:00	Kết nối mạng tivi Samsung, không liên quan chớp hình
+q-dev-039	card:air_conditioner:not-cooling#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh không lạnh, khác thiết bị
+q-dev-039	card:television:no-power#s0004	0	claude	2026-12-12T16:38:20+00:00	Sai nguồn vào HDMI, không liên quan remote kém tầm
+q-dev-039	card:television:no-sound#s0001	0	claude	2026-12-12T16:38:20+00:00	Tắt tiếng, âm lượng nhỏ; không phải remote
+q-dev-039	src:dmx-lg-tv-31-faults#s0006	0	claude	2026-12-12T16:38:20+00:00	Hình nhiễu do cáp, khác vấn đề
+q-dev-039	src:fptshop-lg-tv-no-sound#s0008	0	claude	2026-12-12T16:38:20+00:00	Khởi động lại khi mất tiếng, không nói remote
+q-dev-039	src:ifixit-tv-lines#s0009	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra bo mạch cho sọc màn hình
+q-dev-039	src:ifixit-tv-no-power#s0005	0	claude	2026-12-12T16:38:20+00:00	Sai nguồn vào gây màn đen, khác vấn đề
+q-dev-039	src:ifixit-tv-no-power#s0009	0	claude	2026-12-12T16:38:20+00:00	Hỏng bo mạch chính khi không lên nguồn
+q-dev-039	src:ifixit-tv-no-sound#s0002	0	claude	2026-12-12T16:38:20+00:00	Chỉnh đầu ra loa khi mất tiếng
+q-dev-039	src:ifixit-tv-sound-no-picture#s0002	0	claude	2026-12-12T16:38:20+00:00	Mở đầu mục cài đặt, không có nội dung remote
+q-dev-040	card:television:no-sound#s0004	0	claude	2026-12-12T16:38:20+00:00	Pin remote khi mất tiếng, không phải trễ tiếng
+q-dev-040	src:dmx-lg-tv-31-faults#s0005	0	claude	2026-12-12T16:38:20+00:00	Wi-Fi chập chờn, khác vấn đề
+q-dev-040	src:dmx-lg-tv-31-faults#s0012	0	claude	2026-12-12T16:38:20+00:00	Điện thoại không bắt Wi-Fi tivi phát, khác vấn đề
+q-dev-040	src:dmx-lg-tv-31-faults#s0032	0	claude	2026-12-12T16:38:20+00:00	Hình ảnh nhiễu, không liên quan trễ tiếng
+q-dev-040	src:dmx-tv-sound-no-picture#s0006	0	claude	2026-12-12T16:38:20+00:00	Có tiếng không hình, kiểm tra USB DVD
+q-dev-040	src:fptshop-lg-tv-black-screen#s0001	0	claude	2026-12-12T16:38:20+00:00	Mở đầu bài đen màn hình, khác vấn đề
+q-dev-040	src:fptshop-lg-tv-black-screen#s0006	0	claude	2026-12-12T16:38:20+00:00	Vỗ sau tivi khi đen màn hình
+q-dev-040	src:fptshop-lg-tv-black-screen#s0007	0	claude	2026-12-12T16:38:20+00:00	Nguồn điện chập chờn gây đen màn hình
+q-dev-040	src:fptshop-lg-tv-no-sound#s0006	0	claude	2026-12-12T16:38:20+00:00	Đổi đầu vào gây mất tiếng, không phải trễ tiếng
+q-dev-040	src:fptshop-samsung-tv-sound-no-picture#s0005	0	claude	2026-12-12T16:38:20+00:00	Dây cáp khi có tiếng không hình
+q-dev-040	src:ifixit-tv-no-sound#s0007	0	claude	2026-12-12T16:38:20+00:00	Cắm sai cổng âm thanh gây mất tiếng
+q-dev-040	src:ifixit-tv-no-sound#s0009	0	claude	2026-12-12T16:38:20+00:00	Cập nhật phần mềm cho mất tiếng, không nói độ trễ
+q-dev-040	src:ifixit-tv-sound-no-picture#s0002	0	claude	2026-12-12T16:38:20+00:00	Mở đầu mục cài đặt, không có nội dung
+q-dev-040	src:ifixit-tv-sound-no-picture#s0007	0	claude	2026-12-12T16:38:20+00:00	Cập nhật phần mềm cho lỗi không hình
+q-dev-040	src:ifixit-tv-sound-no-picture#s0008	0	claude	2026-12-12T16:38:20+00:00	Khôi phục gốc cho lỗi không hình
+q-dev-040	src:ifixit-tv-sound-no-picture#s0010	0	claude	2026-12-12T16:38:20+00:00	Cắm lại cáp bo mạch khi không hình
+q-dev-040	src:ifixit-tv-sound-no-picture#s0014	0	claude	2026-12-12T16:38:20+00:00	Hỏng tấm nền LCD, khác vấn đề
+q-dev-041	card:television:sound-no-picture#s0003	0	claude	2026-12-12T16:38:20+00:00	Có tiếng không hình, không nói mất Wi-Fi
+q-dev-041	src:dmx-lg-tv-31-faults#s0023	0	claude	2026-12-12T16:38:20+00:00	Lỗi YouTube LG, mạng yếu chỉ nhắc qua
+q-dev-042	src:dmx-lg-tv-31-faults#s0023	1	claude	2026-12-12T16:38:20+00:00	Lỗi ứng dụng YouTube trên LG: ngày giờ, mạng, cài lại; hãng khác
+q-dev-042	src:ifixit-tv-lines#s0009	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra bo mạch cho sọc màn hình
+q-dev-042	src:ifixit-tv-lines#s0011	0	claude	2026-12-12T16:38:20+00:00	Vệ sinh bụi bên trong tivi, khác vấn đề
+q-dev-042	src:ifixit-tv-lines#s0012	0	claude	2026-12-12T16:38:20+00:00	Cắm lại cáp T-Con cho sọc màn hình
+q-dev-042	src:ifixit-tv-lines#s0014	0	claude	2026-12-12T16:38:20+00:00	Bo mạch chính hoặc tấm nền, khác vấn đề
+q-dev-042	src:ifixit-tv-no-power#s0001	0	claude	2026-12-12T16:38:20+00:00	Đèn chờ khi không lên nguồn, khác vấn đề
+q-dev-042	src:ifixit-tv-no-power#s0004	0	claude	2026-12-12T16:38:20+00:00	Reset remote, không liên quan lỗi Netflix
+q-dev-042	src:ifixit-tv-no-power#s0008	0	claude	2026-12-12T16:38:20+00:00	Hỏng bo nguồn, khác vấn đề
+q-dev-042	src:ifixit-tv-no-sound#s0010	0	claude	2026-12-12T16:38:20+00:00	Khôi phục gốc trong bối cảnh mất tiếng
+q-dev-042	src:ifixit-tv-sound-no-picture#s0003	0	claude	2026-12-12T16:38:20+00:00	Rút điện khởi động lại cho lỗi không hình
+q-dev-042	src:ifixit-tv-sound-no-picture#s0009	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra đèn nền, khác vấn đề
+q-dev-042	src:ifixit-tv-sound-no-picture#s0012	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra bo mạch chính, khác vấn đề
+q-dev-042	src:ifixit-tv-sound-no-picture#s0013	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra bo T-Con, khác vấn đề
+q-dev-042	src:samsung-vn-tv-audio-delay#s0002	0	claude	2026-12-12T16:38:20+00:00	Trễ âm thanh Samsung, không liên quan ứng dụng
+q-dev-042	src:samsung-vn-tv-turns-off#s0004	0	claude	2026-12-12T16:38:20+00:00	Kết nối thiết bị ngoài khi tivi tự tắt
+q-dev-042	src:samsung-vn-tv-update#s0001	1	claude	2026-12-12T16:38:20+00:00	Mở đầu trang cập nhật Samsung, nêu giúp lỗi ứng dụng, chưa có bước
+q-dev-043	card:air_conditioner:not-cooling#s0002	2	claude	2026-12-12T16:38:20+00:00	Lưới lọc, dàn bẩn: dấu hiệu và các bước vệ sinh
+q-dev-043	card:air_conditioner:not-cooling#s0005	2	claude	2026-12-12T16:38:20+00:00	Dàn nóng không chạy: dấu hiệu, gọi thợ kiểm tra quạt tụ
+q-dev-043	card:refrigerator:fridge-warm-freezer-ok#s0006	0	claude	2026-12-12T16:38:20+00:00	Quạt tủ lạnh, khác thiết bị
+q-dev-043	card:refrigerator:fridge-warm-freezer-ok#s0007	0	claude	2026-12-12T16:38:20+00:00	Cửa gió tủ lạnh, khác thiết bị
+q-dev-043	card:refrigerator:not-cooling#s0009	0	claude	2026-12-12T16:38:20+00:00	Quạt tủ lạnh hỏng, khác thiết bị
+q-dev-043	card:washer:no-power#s0002	0	claude	2026-12-12T16:38:20+00:00	Khóa trẻ em máy giặt, khác thiết bị
+q-dev-043	card:washer:no-spin#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không vắt, khác thiết bị
+q-dev-043	card:washer:noise-vibration#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt rung lắc, khác thiết bị
+q-dev-043	card:washer:noise-vibration#s0003	0	claude	2026-12-12T16:38:20+00:00	Bu lông vận chuyển máy giặt, khác thiết bị
+q-dev-043	card:washer:noise-vibration#s0004	0	claude	2026-12-12T16:38:20+00:00	Vật lạ trong lồng giặt, khác thiết bị
+q-dev-043	card:washer:noise-vibration#s0005	0	claude	2026-12-12T16:38:20+00:00	Máy giặt chạm tường, khác thiết bị
+q-dev-043	src:fptshop-lg-ac-not-cooling#s0007	2	claude	2026-12-12T16:38:20+00:00	Không vệ sinh định kỳ: cách và tần suất vệ sinh dàn
+q-dev-043	src:fptshop-lg-ac-not-cooling#s0009	2	claude	2026-12-12T16:38:20+00:00	Thiếu gas: dấu hiệu nhận biết và gọi thợ nạp gas
+q-dev-043	src:fptshop-lg-ac-water-leak#s0004	1	claude	2026-12-12T16:38:20+00:00	Lọc bẩn giảm làm mát, nhưng bối cảnh chảy nước
+q-dev-043	src:fptshop-lg-ac-water-leak#s0007	1	claude	2026-12-12T16:38:20+00:00	Thiếu gas làm lạnh yếu, bối cảnh chảy nước; gọi thợ
+q-dev-043	src:fptshop-panasonic-ac-not-cooling#s0009	2	claude	2026-12-12T16:38:20+00:00	Thiếu gas: nạp gas, liên hệ trung tâm sửa chữa
+q-dev-043	src:ifixit-ref-compressor-running-not-cooling#s0015	0	claude	2026-12-12T16:38:20+00:00	Cảm biến nhiệt tủ lạnh, khác thiết bị
+q-dev-043	src:ifixit-ref-compressor-running-not-cooling#s0016	0	claude	2026-12-12T16:38:20+00:00	Bo điều khiển tủ lạnh, khác thiết bị
+q-dev-043	src:ifixit-ref-compressor-running-not-cooling#s0021	0	claude	2026-12-12T16:38:20+00:00	Bo biến tần máy nén tủ lạnh, khác thiết bị
+q-dev-043	src:ifixit-ref-freezer-ice-buildup#s0015	0	claude	2026-12-12T16:38:20+00:00	Thermostat tủ lạnh, khác thiết bị
+q-dev-043	src:ifixit-ref-fridge-warm-freezer-ok#s0005	0	claude	2026-12-12T16:38:20+00:00	Đóng băng dàn lạnh tủ lạnh, khác thiết bị
+q-dev-043	src:ifixit-ref-fridge-warm-freezer-ok#s0016	0	claude	2026-12-12T16:38:20+00:00	Bo mạch tủ lạnh, khác thiết bị
+q-dev-043	src:ifixit-ref-not-cooling#s0011	0	claude	2026-12-12T16:38:20+00:00	Cảm biến nhiệt tủ lạnh, khác thiết bị
+q-dev-043	src:ifixit-ref-not-cooling#s0013	0	claude	2026-12-12T16:38:20+00:00	Tụ khởi động tủ lạnh, khác thiết bị
+q-dev-043	src:ifixit-ref-not-cooling#s0015	0	claude	2026-12-12T16:38:20+00:00	Rơ le khởi động tủ lạnh, khác thiết bị
+q-dev-043	src:panasonic-vn-ac-not-cold-enough#s0009	2	claude	2026-12-12T16:38:20+00:00	Tủ điện, bảng mạch hỏng: nguyên nhân và gọi bảo hành
+q-dev-043	src:samsung-vn-wm-cl-icon#s0001	0	claude	2026-12-12T16:38:20+00:00	Khóa trẻ em máy giặt Samsung, khác thiết bị
+q-dev-044	card:air_conditioner:bad-smell#s0001	0	claude	2026-12-12T16:38:20+00:00	Mùi hôi máy lạnh, không nói chảy nước
+q-dev-044	src:dmx-lg-tv-31-faults#s0032	0	claude	2026-12-12T16:38:20+00:00	Tivi nhiễu hình, khác thiết bị
+q-dev-044	src:dmx-lg-washer-codes#s0005	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi FE máy giặt LG, khác thiết bị
+q-dev-044	src:fptshop-lg-washer-top-codes#s0003	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi 0E máy giặt LG, khác thiết bị
+q-dev-044	src:ifixit-ref-light-flicker#s0004	0	claude	2026-12-12T16:38:20+00:00	Đèn bảng điều khiển tủ lạnh LG, khác thiết bị
+q-dev-044	src:ifixit-wm-locked#s0010	0	claude	2026-12-12T16:38:20+00:00	Cảm biến mực nước máy giặt, khác thiết bị
+q-dev-044	src:ifixit-wm-no-water#s0002	0	claude	2026-12-12T16:38:20+00:00	Van cấp nước máy giặt, khác thiết bị
+q-dev-044	src:ifixit-wm-not-spinning#s0011	0	claude	2026-12-12T16:38:20+00:00	Hệ thống mực nước máy giặt, khác thiết bị
+q-dev-044	src:panasonic-vn-ref-common-problems#s0001	0	claude	2026-12-12T16:38:20+00:00	Sự cố tủ lạnh Panasonic, khác thiết bị
+q-dev-045	card:air_conditioner:noisy#s0002	2	claude	2026-12-12T16:38:20+00:00	Cài quá lạnh, công suất nhỏ, phòng không mát: chỉnh 25-28 độ
+q-dev-045	card:air_conditioner:not-cooling#s0006	2	claude	2026-12-12T16:38:20+00:00	Nguồn điện yếu làm lạnh yếu: dấu hiệu và cách xử lý
+q-dev-045	card:air_conditioner:not-cooling#s0008	2	claude	2026-12-12T16:38:20+00:00	Ống gas nghẹt: gọi thợ kiểm tra xử lý
+q-dev-045	card:refrigerator:not-cooling#s0001	0	claude	2026-12-12T16:38:20+00:00	Nhiệt độ tủ lạnh, khác thiết bị
+q-dev-045	src:dmc-panasonic-ac-not-cooling#s0001	1	claude	2026-12-12T16:38:20+00:00	Panasonic chọn sai chế độ, chỉ nêu nguyên nhân
+q-dev-045	src:dmc-panasonic-ac-not-cooling#s0005	2	claude	2026-12-12T16:38:20+00:00	Panasonic sai chế độ: bấm Mode chuyển về Cool
+q-dev-045	src:dmx-panasonic-ref-15-faults#s0006	0	claude	2026-12-12T16:38:20+00:00	Đèn tủ lạnh không sáng, khác thiết bị
+q-dev-045	src:dmx-panasonic-ref-15-faults#s0008	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh không đông đá, khác thiết bị
+q-dev-045	src:fptshop-panasonic-ref-not-cooling#s0007	0	claude	2026-12-12T16:38:20+00:00	Ngăn đá tủ lạnh đóng tuyết, khác thiết bị
+q-dev-045	src:ifixit-ref-freezer-ice-buildup#s0015	0	claude	2026-12-12T16:38:20+00:00	Thermostat tủ lạnh, khác thiết bị
+q-dev-045	src:ifixit-ref-fridge-warm-freezer-ok#s0004	0	claude	2026-12-12T16:38:20+00:00	Cài nhiệt độ tủ lạnh, khác thiết bị
+q-dev-045	src:ifixit-ref-fridge-warm-freezer-ok#s0005	0	claude	2026-12-12T16:38:20+00:00	Đóng băng dàn lạnh tủ lạnh, khác thiết bị
+q-dev-045	src:ifixit-ref-ice-maker#s0006	0	claude	2026-12-12T16:38:20+00:00	Nhiệt độ ngăn đá cho máy làm đá, khác thiết bị
+q-dev-046	card:air_conditioner:bad-smell#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh có mùi hôi, không liên quan chế độ ECONO
+q-dev-046	card:air_conditioner:not-cooling#s0004	0	claude	2026-12-12T16:38:20+00:00	Lạnh yếu do công suất nhỏ, không nói ECONO giới hạn công suất
+q-dev-046	card:air_conditioner:not-cooling#s0006	0	claude	2026-12-12T16:38:20+00:00	Lạnh yếu do nguồn điện yếu, không liên quan ECONO
+q-dev-046	card:air_conditioner:not-cooling#s0007	0	claude	2026-12-12T16:38:20+00:00	Hỏng máy nén, bo mạch; không phải do bật ECONO
+q-dev-046	card:air_conditioner:not-cooling#s0008	0	claude	2026-12-12T16:38:20+00:00	Nghẹt ống gas, không liên quan chế độ ECONO
+q-dev-046	src:daikin-vn-error-codes#s0006	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi AH bộ thu bụi, không liên quan ECONO
+q-dev-046	src:daikin-vn-error-codes#s0013	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi CJ cảm biến remote, không liên quan ECONO
+q-dev-046	src:daikin-vn-error-codes#s0020	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi EA van đảo chiều, không liên quan ECONO
+q-dev-046	src:daikin-vn-error-codes#s0031	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi J2 cảm biến dòng, không liên quan ECONO
+q-dev-046	src:daikin-vn-error-codes#s0044	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi PA bộ gia nhiệt, không liên quan ECONO
+q-dev-046	src:daikin-vn-error-codes#s0048	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi MA điều khiển trung tâm, không liên quan ECONO
+q-dev-046	src:daikin-vn-error-codes#s0057	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi UA nguồn cấp, không liên quan ECONO
+q-dev-046	src:dmc-daikin-ac-u4#s0001	0	claude	2026-12-12T16:38:20+00:00	Giới thiệu lỗi U4 Daikin, không nói về ECONO
+q-dev-046	src:dmc-daikin-ac-u4#s0003	0	claude	2026-12-12T16:38:20+00:00	Cách dò mã lỗi U4 bằng remote, không liên quan ECONO
+q-dev-046	src:fptshop-daikin-ac-codes#s0002	0	claude	2026-12-12T16:38:20+00:00	Cách xem mã lỗi Daikin, không giải thích ECONO lạnh chậm
+q-dev-046	src:fptshop-daikin-ac-e5#s0008	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra dây cắm cho lỗi E5, không liên quan ECONO
+q-dev-046	src:ifixit-tv-lines#s0009	0	claude	2026-12-12T16:38:20+00:00	Tivi sọc màn hình, khác thiết bị
+q-dev-046	src:ifixit-wm-not-draining#s0002	0	claude	2026-12-12T16:38:20+00:00	Máy giặt hỏng bơm xả, khác thiết bị
+q-dev-046	src:ifixit-wm-not-spinning#s0006	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không vắt, khác thiết bị
+q-dev-047	src:dmc-panasonic-ac-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Lưới lọc bẩn làm máy lạnh không lạnh, không nói tiếng lạch cạch
+q-dev-047	src:fptshop-ref-loud#s0003	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh kêu do chảo nước thải lệch, khác thiết bị
+q-dev-047	src:fptshop-ref-loud#s0005	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh kêu do ghim lốc tuột, khác thiết bị
+q-dev-047	src:fptshop-ref-loud#s0008	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh không đóng tuyết kêu khi xả băng, khác thiết bị
+q-dev-047	src:ifixit-ref-compressor-not-running#s0008	0	claude	2026-12-12T16:38:20+00:00	Cảm biến nhiệt tủ lạnh, khác thiết bị và vấn đề
+q-dev-047	src:ifixit-ref-compressor-running-not-cooling#s0015	0	claude	2026-12-12T16:38:20+00:00	Cảm biến nhiệt tủ lạnh, khác thiết bị và vấn đề
+q-dev-047	src:ifixit-ref-compressor-running-not-cooling#s0017	0	claude	2026-12-12T16:38:20+00:00	Tụ điện máy nén tủ lạnh, khác thiết bị và vấn đề
+q-dev-047	src:ifixit-ref-fridge-warm-freezer-ok#s0012	0	claude	2026-12-12T16:38:20+00:00	Tụ điện máy nén tủ lạnh, khác thiết bị và vấn đề
+q-dev-047	src:ifixit-tv-sound-no-picture#s0003	0	claude	2026-12-12T16:38:20+00:00	Khởi động lại tivi, khác thiết bị
+q-dev-048	card:air_conditioner:noisy#s0002	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh ồn do quá tải, không phải mùi khét
+q-dev-048	card:refrigerator:bad-smell#s0002	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh có mùi do ngăn bẩn, khác thiết bị
+q-dev-048	card:refrigerator:not-working#s0005	0	claude	2026-12-12T16:38:20+00:00	Rơ-le, tụ tủ lạnh hỏng, khác thiết bị
+q-dev-048	card:washer:door-locked#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt khóa cửa, khác thiết bị
+q-dev-048	card:washer:door-locked#s0005	0	claude	2026-12-12T16:38:20+00:00	Máy giặt khóa cửa do cảm biến, khác thiết bị
+q-dev-048	card:washer:no-power#s0003	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không lên nguồn, khác thiết bị
+q-dev-048	card:washer:noise-vibration#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt rung do đồ lệch, khác thiết bị
+q-dev-048	card:washer:noise-vibration#s0003	0	claude	2026-12-12T16:38:20+00:00	Máy giặt chưa tháo ốc vận chuyển, khác thiết bị
+q-dev-048	card:washer:noise-vibration#s0007	0	claude	2026-12-12T16:38:20+00:00	Máy giặt mòn bạc đạn, khác thiết bị
+q-dev-048	card:washer:not-draining#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt tắc lưới lọc xả, khác thiết bị
+q-dev-048	src:dmc-ac-water-leak#s0001	0	claude	2026-12-12T16:38:20+00:00	Giới thiệu máy lạnh chảy nước, không nói mùi khét
+q-dev-048	src:dmx-ac-water-leak#s0001	0	claude	2026-12-12T16:38:20+00:00	Giới thiệu máy lạnh chảy nước, không nói mùi khét
+q-dev-048	src:dmx-ac-water-leak#s0009	0	claude	2026-12-12T16:38:20+00:00	Ống thoát nước máy lạnh, không liên quan mùi khét
+q-dev-048	src:dmx-ref-water-leak#s0001	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh chảy nước, khác thiết bị
+q-dev-048	src:fptshop-lg-ac-water-leak#s0003	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh LG chảy nước do lắp sai, không liên quan mùi khét
+q-dev-048	src:fptshop-lg-ac-water-leak#s0004	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh LG chảy nước do lọc bẩn, không có an toàn điện
+q-dev-048	src:ifixit-ref-compressor-not-running#s0002	0	claude	2026-12-12T16:38:20+00:00	Ngắt điện trước khi sửa tủ lạnh, khác thiết bị
+q-dev-048	src:ifixit-ref-compressor-not-running#s0008	0	claude	2026-12-12T16:38:20+00:00	Cảm biến nhiệt tủ lạnh, khác thiết bị
+q-dev-048	src:ifixit-ref-compressor-not-running#s0011	0	claude	2026-12-12T16:38:20+00:00	Rơ-le quá tải tủ lạnh cháy, khác thiết bị
+q-dev-048	src:ifixit-ref-compressor-not-running#s0012	0	claude	2026-12-12T16:38:20+00:00	Rơ-le khởi động tủ lạnh có mùi cháy, khác thiết bị
+q-dev-048	src:ifixit-ref-compressor-running-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Ngắt điện trước khi sửa tủ lạnh, khác thiết bị
+q-dev-048	src:ifixit-ref-compressor-running-not-cooling#s0006	0	claude	2026-12-12T16:38:20+00:00	Vệ sinh dàn nóng tủ lạnh, khác thiết bị
+q-dev-048	src:ifixit-ref-compressor-running-not-cooling#s0021	0	claude	2026-12-12T16:38:20+00:00	Bo inverter máy nén tủ lạnh, khác thiết bị
+q-dev-048	src:ifixit-ref-fridge-warm-freezer-ok#s0014	0	claude	2026-12-12T16:38:20+00:00	Rơ-le khởi động tủ lạnh có mùi cháy, khác thiết bị
+q-dev-048	src:ifixit-ref-light-flicker#s0007	0	claude	2026-12-12T16:38:20+00:00	Đèn tủ lạnh LG nháy do quá nhiệt, khác thiết bị
+q-dev-048	src:ifixit-ref-not-cooling#s0015	0	claude	2026-12-12T16:38:20+00:00	Rơ-le khởi động tủ lạnh có mùi cháy, khác thiết bị
+q-dev-048	src:ifixit-wm-not-draining#s0002	0	claude	2026-12-12T16:38:20+00:00	Máy giặt hỏng bơm xả, khác thiết bị
+q-dev-048	src:samsung-vn-wm-clean-drum-seal#s0002	0	claude	2026-12-12T16:38:20+00:00	Vệ sinh lồng giặt Samsung, khác thiết bị
+q-dev-048	src:samsung-vn-wm-open-door#s0003	0	claude	2026-12-12T16:38:20+00:00	Mở cửa máy giặt Samsung, khác thiết bị
+q-dev-049	card:air_conditioner:daikin-e5#s0001	0	claude	2026-12-12T16:38:20+00:00	Lỗi E5 Daikin áp suất gas, không phải mùi chua
+q-dev-049	card:air_conditioner:noisy#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh ồn do thiếu gas, không phải mùi chua
+q-dev-049	card:air_conditioner:not-cooling#s0001	0	claude	2026-12-12T16:38:20+00:00	Bật sai chế độ, ECONO; không liên quan mùi chua
+q-dev-049	card:air_conditioner:not-cooling#s0002	1	claude	2026-12-12T16:38:20+00:00	Vệ sinh lọc, dàn lạnh giúp hết mốc; thẻ viết cho lạnh yếu
+q-dev-049	card:air_conditioner:not-cooling#s0003	0	claude	2026-12-12T16:38:20+00:00	Thiếu gas làm lạnh yếu, không phải mùi chua
+q-dev-049	card:refrigerator:noisy#s0004	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh kêu do bụi, khác thiết bị
+q-dev-049	card:refrigerator:noisy#s0007	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh kêu do block lỏng, khác thiết bị
+q-dev-049	src:daikin-vn-error-codes#s0053	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi U3 Daikin, không liên quan mùi chua
+q-dev-049	src:dmc-ac-water-leak#s0012	1	claude	2026-12-12T16:38:20+00:00	Bảo dưỡng loại nấm mốc dàn lạnh, ống thoát; bối cảnh chảy nước
+q-dev-049	src:dmc-panasonic-ac-not-cooling#s0008	0	claude	2026-12-12T16:38:20+00:00	Hỏng block, bo mạch máy lạnh Panasonic, không phải mùi chua
+q-dev-049	src:dmc-ref-lower-not-cold#s0011	0	claude	2026-12-12T16:38:20+00:00	Cảm biến nhiệt, không liên quan mùi chua
+q-dev-049	src:dmc-sony-tv-codes#s0004	0	claude	2026-12-12T16:38:20+00:00	Tivi Sony nháy đèn đỏ, khác thiết bị
+q-dev-049	src:dmx-panasonic-ref-15-faults#s0007	0	claude	2026-12-12T16:38:20+00:00	Khay nước tủ lạnh tràn, khác thiết bị
+q-dev-049	src:dmx-panasonic-ref-15-faults#s0014	0	claude	2026-12-12T16:38:20+00:00	Tủ lạnh xì gas có mùi, khác thiết bị
+q-dev-049	src:fptshop-daikin-ac-e5#s0006	0	claude	2026-12-12T16:38:20+00:00	Lỗi E5 Daikin do van chặn, không liên quan mùi
+q-dev-049	src:fptshop-lg-ac-not-cooling#s0004	0	claude	2026-12-12T16:38:20+00:00	Máy lạnh LG thiếu công suất, không phải mùi chua
+q-dev-049	src:fptshop-lg-ac-not-cooling#s0005	0	claude	2026-12-12T16:38:20+00:00	Chọn công suất máy lạnh LG, không phải mùi chua
+q-dev-049	src:fptshop-lg-ac-not-cooling#s0010	0	claude	2026-12-12T16:38:20+00:00	Nguồn điện không ổn định, không phải mùi chua
+q-dev-049	src:fptshop-lg-ref-repair#s0006	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi ER-22 tủ lạnh LG, khác thiết bị
+q-dev-049	src:fptshop-lg-washer-top-codes#s0009	0	claude	2026-12-12T16:38:20+00:00	Mã lỗi CL máy giặt LG, khác thiết bị
+q-dev-049	src:fptshop-lg-washer-ue#s0001	0	claude	2026-12-12T16:38:20+00:00	Lỗi UE máy giặt LG, khác thiết bị
+q-dev-049	src:fptshop-panasonic-ac-not-cooling#s0010	0	claude	2026-12-12T16:38:20+00:00	Hỏng block, bo mạch máy lạnh, không phải mùi chua
+q-dev-049	src:ifixit-ref-compressor-not-running#s0002	0	claude	2026-12-12T16:38:20+00:00	Ngắt điện trước khi sửa tủ lạnh, khác thiết bị
+q-dev-049	src:ifixit-ref-compressor-running-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Ngắt điện trước khi sửa tủ lạnh, khác thiết bị
+q-dev-049	src:ifixit-ref-not-cooling#s0013	0	claude	2026-12-12T16:38:20+00:00	Tụ khởi động tủ lạnh có mùi cháy, khác thiết bị
+q-dev-049	src:ifixit-ref-not-cooling#s0015	0	claude	2026-12-12T16:38:20+00:00	Rơ-le khởi động tủ lạnh, khác thiết bị
+q-dev-049	src:ifixit-tv-lines#s0001	0	claude	2026-12-12T16:38:20+00:00	Khởi động lại tivi bị sọc, khác thiết bị
+q-dev-049	src:ifixit-tv-no-power#s0009	0	claude	2026-12-12T16:38:20+00:00	Bo mạch chính tivi không lên, khác thiết bị
+q-dev-049	src:ifixit-tv-sound-no-picture#s0003	0	claude	2026-12-12T16:38:20+00:00	Khởi động lại tivi mất hình, khác thiết bị
+q-dev-049	src:ifixit-wm-no-power#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không khởi động, khác thiết bị
+q-dev-049	src:ifixit-wm-no-power#s0005	0	claude	2026-12-12T16:38:20+00:00	Kiểm tra ổ điện máy giặt, khác thiết bị
+q-dev-049	src:ifixit-wm-no-power#s0007	0	claude	2026-12-12T16:38:20+00:00	Khóa trẻ em máy giặt, khác thiết bị
+q-dev-049	src:ifixit-wm-no-power#s0010	0	claude	2026-12-12T16:38:20+00:00	Công tắc khởi động máy giặt, khác thiết bị
+q-dev-049	src:ifixit-wm-no-power#s0011	0	claude	2026-12-12T16:38:20+00:00	Tụ điện máy giặt hỏng, khác thiết bị
+q-dev-049	src:ifixit-wm-no-power#s0013	0	claude	2026-12-12T16:38:20+00:00	Bo điều khiển motor máy giặt, khác thiết bị
+q-dev-049	src:ifixit-wm-no-water#s0002	0	claude	2026-12-12T16:38:20+00:00	Van cấp nước máy giặt, khác thiết bị
+q-dev-049	src:ifixit-wm-no-water#s0003	0	claude	2026-12-12T16:38:20+00:00	Lưới lọc cấp nước máy giặt, khác thiết bị
+q-dev-049	src:ifixit-wm-not-spinning#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt không vắt, khác thiết bị
+q-dev-049	src:panasonic-vn-ac-not-cold-enough#s0006	0	claude	2026-12-12T16:38:20+00:00	Nghẹt ống gas máy lạnh, không phải mùi chua
+q-dev-049	src:panasonic-vn-ac-not-cooling#s0002	0	claude	2026-12-12T16:38:20+00:00	Bật sai chế độ máy lạnh, không phải mùi chua
+q-dev-049	src:panasonic-vn-ref-not-cooling#s0007	0	claude	2026-12-12T16:38:20+00:00	Block tủ lạnh hỏng, khác thiết bị
+q-dev-049	src:samsung-vn-wm-fl-noise#s0001	0	claude	2026-12-12T16:38:20+00:00	Máy giặt Samsung kêu ồn, khác thiết bị
+q-dev-001	src:fptshop-panasonic-washer-h01#s0003	0	claude	2026-12-12T17:03:25+00:00	Mã H01 Panasonic về phao áp suất, khác hãng khác mã
+q-dev-001	src:fptshop-panasonic-washer-h01#s0005	0	claude	2026-12-12T17:03:25+00:00	Kiểm tra phao áp lực cho H01 Panasonic, không phải lỗi xả 5C
+q-dev-005	src:daikin-vn-error-codes#s0010	0	claude	2026-12-12T17:03:25+00:00	Dòng mã C9 cảm biến gió hồi, không phải A3
+q-dev-005	src:daikin-vn-error-codes#s0052	0	claude	2026-12-12T17:03:25+00:00	Dòng mã U2 nguồn điện, không phải A3
+q-dev-006	card:refrigerator:no-ice#s0006	0	claude	2026-12-12T17:03:25+00:00	Ống cấp nước máy làm đá đóng băng, không liên quan quạt FF
+q-dev-008	card:refrigerator:fridge-warm-freezer-ok#s0002	0	claude	2026-12-12T17:03:25+00:00	Đồ chắn lỗ gió, không liên quan chế độ trưng bày OF OF
+q-dev-009	src:ifixit-wm-locked#s0002	0	claude	2026-12-12T17:03:25+00:00	Cách mở chốt cửa kẹt, không phải lưới lọc cấp nước
+q-dev-009	src:ifixit-wm-troubleshooting#s0005	0	claude	2026-12-12T17:03:25+00:00	Xử lý quần áo ố vàng, không liên quan lưới lọc
+q-dev-011	card:refrigerator:not-working#s0004	0	claude	2026-12-12T17:03:25+00:00	Vệ sinh dàn ngưng tủ lạnh, khác thiết bị
+q-dev-011	src:ifixit-wm-not-spinning#s0018	0	claude	2026-12-12T17:03:25+00:00	Tháo máy giặt thay bạc đạn, khác thiết bị
+q-dev-011	src:ifixit-wm-troubleshooting#s0005	0	claude	2026-12-12T17:03:25+00:00	Quần áo ố vàng ở máy giặt, khác thiết bị
+q-dev-012	src:ifixit-ref-not-cooling#s0009	0	claude	2026-12-12T17:03:25+00:00	Cân chỉnh chân tủ, không nêu nhiệt độ ngăn đá
+q-dev-015	card:washer:leaking#s0002	0	claude	2026-12-12T17:03:25+00:00	Nắp lọc bơm đóng không kín gây rò nước, không phải SUD
+q-dev-015	src:ifixit-ref-freezer-ice-buildup#s0004	0	claude	2026-12-12T17:03:25+00:00	Tủ lạnh chất đồ chắn gió, khác thiết bị
+q-dev-015	src:ifixit-ref-not-cooling#s0005	0	claude	2026-12-12T17:03:25+00:00	Tủ lạnh chất đồ chắn gió, khác thiết bị
+q-dev-015	src:ifixit-wm-not-draining#s0004	0	claude	2026-12-12T17:03:25+00:00	Mở đầu mục cảm biến mực nước, không nói bọt SUD
+q-dev-015	src:ifixit-wm-not-draining#s0005	0	claude	2026-12-12T17:03:25+00:00	Ống áp lực cảm biến mực nước, không liên quan bọt SUD
+q-dev-015	src:ifixit-wm-not-draining#s0006	0	claude	2026-12-12T17:03:25+00:00	Đo cảm biến áp lực, không liên quan bọt SUD
+q-dev-016	card:television:red-light-blinking#s0005	1	claude	2026-12-12T17:03:25+00:00	Sáng vài giây rồi tắt do đèn nền, bo cao áp; thẻ đèn đỏ
+q-dev-017	card:air_conditioner:water-leaking-indoor#s0007	0	claude	2026-12-12T17:03:25+00:00	Bơm nước xả máy lạnh, khác thiết bị
+q-dev-018	src:ifixit-ref-door-not-closing#s0008	0	claude	2026-12-12T17:03:25+00:00	Bản lề cửa tủ lạnh, khác thiết bị
+q-dev-018	src:ifixit-wm-locked#s0002	0	claude	2026-12-12T17:03:25+00:00	Mở chốt cửa kẹt, không phải dừng vắt do đồ dồn
+q-dev-018	src:ifixit-wm-locked#s0007	0	claude	2026-12-12T17:03:25+00:00	Móc cửa cong làm kẹt cửa, không phải đồ dồn lệch
+q-dev-018	src:ifixit-wm-no-power#s0012	0	claude	2026-12-12T17:03:25+00:00	Đo cuộn dây motor, không khớp đồ dồn một bên
+q-dev-018	src:ifixit-wm-not-draining#s0006	0	claude	2026-12-12T17:03:25+00:00	Cảm biến áp lực có báo mã, máy không hiện mã lỗi
+q-dev-018	src:ifixit-wm-not-spinning#s0002	0	claude	2026-12-12T17:03:25+00:00	Công tắc nắp, khóa cửa; không khớp đồ dồn lệch
+q-dev-018	src:ifixit-wm-not-spinning#s0018	0	claude	2026-12-12T17:03:25+00:00	Bạc đạn máy cửa trước, không khớp máy cửa trên
+q-dev-018	src:ifixit-wm-not-spinning#s0019	0	claude	2026-12-12T17:03:25+00:00	Chân nhện máy cửa trước, không khớp tình huống
+q-dev-018	src:ifixit-wm-shaking#s0010	0	claude	2026-12-12T17:03:25+00:00	Bộ phận treo máy cửa trên gây rung, không phải đồ dồn
+q-dev-018	src:ifixit-wm-shaking#s0014	0	claude	2026-12-12T17:03:25+00:00	Tấm trượt hệ treo gây ồn, không phải đồ dồn
+q-dev-018	src:ifixit-wm-shaking#s0016	0	claude	2026-12-12T17:03:25+00:00	Vòng cân bằng mất chất lỏng gây rung, không phải đồ dồn
+q-dev-018	src:samsung-vn-wm-ai-no-drain#s0002	0	claude	2026-12-12T17:03:25+00:00	Phân phối nước xả vải theo chu trình, không liên quan
+q-dev-021	card:washer:no-spin#s0004	2	claude	2026-12-12T17:03:25+00:00	Nắp chưa đóng kín làm không vắt: dấu hiệu và cách xử lý
+q-dev-022	card:air_conditioner:burning-smell#s0002	0	claude	2026-12-12T17:03:25+00:00	Mùi khét máy lạnh, khác thiết bị và khác mùi
+q-dev-024	card:washer:no-power#s0002	1	claude	2026-12-12T17:03:25+00:00	Cách tắt khóa trẻ em, không nói khóa trẻ em giữ cửa
+q-dev-025	src:ifixit-wm-leaking#s0001	0	claude	2026-12-12T17:03:25+00:00	Bước đầu xử lý rò nước, không liên quan dE
+q-dev-025	src:ifixit-wm-locked#s0007	0	claude	2026-12-12T17:03:25+00:00	Móc cửa cong làm cửa không nhả, không phải lỗi nắp dE
+q-dev-025	src:ifixit-wm-no-power#s0012	0	claude	2026-12-12T17:03:25+00:00	Đo cuộn dây motor, không liên quan dE
+q-dev-025	src:ifixit-wm-troubleshooting#s0001	0	claude	2026-12-12T17:03:25+00:00	Phần giới thiệu chung, không có nội dung hữu ích
+q-dev-025	src:samsung-vn-wm-clean-drum-seal#s0001	0	claude	2026-12-12T17:03:25+00:00	Giới thiệu vệ sinh lồng giặt, không liên quan dE
+q-dev-028	src:ifixit-ref-door-not-closing#s0002	0	claude	2026-12-12T17:03:25+00:00	Cân chỉnh chân để cửa đóng, không nói nước dưới sàn
+q-dev-028	src:ifixit-ref-not-cooling#s0009	0	claude	2026-12-12T17:03:25+00:00	Cân chỉnh chân cho tủ lạnh tốt, không nói nước dưới sàn
+q-dev-030	card:refrigerator:not-cooling#s0003	0	claude	2026-12-12T17:03:25+00:00	Gioăng cửa hở làm kém lạnh, không nói thành tủ nóng
+q-dev-030	src:ifixit-ref-compressor-not-running#s0005	1	claude	2026-12-12T17:03:25+00:00	Quạt dàn ngưng hỏng làm block quá nóng, liên quan tản nhiệt
+q-dev-030	src:ifixit-ref-compressor-running-not-cooling#s0007	0	claude	2026-12-12T17:03:25+00:00	Quạt dàn ngưng, dàn lạnh hỏng làm kém lạnh; không nói nóng
+q-dev-030	src:ifixit-ref-door-not-closing#s0004	0	claude	2026-12-12T17:03:25+00:00	Gioăng từ yếu làm cửa bật mở, không liên quan thành nóng
+q-dev-030	src:ifixit-ref-fridge-warm-freezer-ok#s0008	0	claude	2026-12-12T17:03:25+00:00	Quạt dàn ngưng, dàn lạnh hỏng làm kém lạnh; không nói nóng
+q-dev-030	src:ifixit-ref-not-cooling#s0006	0	claude	2026-12-12T17:03:25+00:00	Kiểm tra cài nhiệt độ ngăn mát, không nói thành nóng
+q-dev-030	src:ifixit-ref-not-cooling#s0010	0	claude	2026-12-12T17:03:25+00:00	Quạt dàn ngưng, dàn lạnh hỏng làm kém lạnh; không nói nóng
+q-dev-030	src:ifixit-wm-shaking#s0015	0	claude	2026-12-12T17:03:25+00:00	Chân nhện máy giặt, khác thiết bị
+q-dev-034	src:ifixit-ref-compressor-not-running#s0006	0	claude	2026-12-12T17:03:25+00:00	Bộ hẹn giờ xả đá, không liên quan cửa không đóng
+q-dev-034	src:ifixit-ref-compressor-running-not-cooling#s0010	0	claude	2026-12-12T17:03:25+00:00	Kiểm tra hệ thống xả đá, không liên quan cửa bật ra
+q-dev-034	src:ifixit-ref-compressor-running-not-cooling#s0013	0	claude	2026-12-12T17:03:25+00:00	Bộ hẹn giờ xả đá, không liên quan cửa không đóng
+q-dev-034	src:ifixit-ref-fridge-warm-freezer-ok#s0008	0	claude	2026-12-12T17:03:25+00:00	Quạt dàn ngưng, dàn lạnh hỏng; không liên quan cửa
+q-dev-034	src:ifixit-ref-light-flicker#s0003	0	claude	2026-12-12T17:03:25+00:00	Sửa đèn LED tủ lạnh, không liên quan cửa
+q-dev-034	src:ifixit-wm-locked#s0007	0	claude	2026-12-12T17:03:25+00:00	Móc cửa máy giặt, khác thiết bị
+q-dev-034	src:ifixit-wm-not-draining#s0002	0	claude	2026-12-12T17:03:25+00:00	Bơm xả máy giặt, khác thiết bị
+q-dev-034	src:ifixit-wm-shaking#s0006	0	claude	2026-12-12T17:03:25+00:00	Thanh treo máy giặt, khác thiết bị
+q-dev-034	src:samsung-vn-wm-buttons#s0002	0	claude	2026-12-12T17:03:25+00:00	Nút bấm máy giặt Samsung, khác thiết bị
+q-dev-040	src:fptshop-lg-tv-no-sound#s0002	0	claude	2026-12-12T17:03:25+00:00	Mở đầu bài LG mất tiếng, không phải trễ tiếng
+q-dev-041	src:samsung-vn-tv-no-power#s0001	0	claude	2026-12-12T17:03:25+00:00	TV Samsung không bật, không liên quan mất Wi-Fi
+q-dev-042	src:fptshop-sony-tv-red-light#s0005	0	claude	2026-12-12T17:03:25+00:00	Rút điện khởi động lại cho Sony nháy đỏ, không nói ứng dụng
+q-dev-044	src:ifixit-wm-leaking#s0006	0	claude	2026-12-12T17:03:25+00:00	Ống xả máy giặt tắc, khác thiết bị
+q-dev-044	src:ifixit-wm-troubleshooting#s0005	0	claude	2026-12-12T17:03:25+00:00	Quần áo ố vàng ở máy giặt, khác thiết bị
+q-dev-045	src:fptshop-panasonic-ac-not-cooling#s0003	1	claude	2026-12-12T17:03:25+00:00	Panasonic chọn sai chế độ làm không lạnh; chỉ nêu nguyên nhân
+q-dev-045	src:ifixit-wm-no-water#s0005	0	claude	2026-12-12T17:03:25+00:00	Van cấp nước máy giặt, khác thiết bị
+q-dev-048	src:ifixit-ref-compressor-not-running#s0010	0	claude	2026-12-12T17:03:25+00:00	Tụ điện block tủ lạnh, khác thiết bị, không nói mùi khét
+q-dev-048	src:ifixit-ref-compressor-running-not-cooling#s0017	0	claude	2026-12-12T17:03:25+00:00	Tụ điện block tủ lạnh, khác thiết bị, không nói mùi khét
+q-dev-048	src:ifixit-ref-fridge-warm-freezer-ok#s0012	0	claude	2026-12-12T17:03:25+00:00	Tụ điện block tủ lạnh, khác thiết bị, không nói mùi khét
+q-dev-048	src:ifixit-ref-not-cooling#s0003	0	claude	2026-12-12T17:03:25+00:00	Tủ lạnh mất điện, khác thiết bị và khác vấn đề
+q-dev-049	src:ifixit-wm-locked#s0011	0	claude	2026-12-12T17:03:25+00:00	Bo mạch máy giặt giữ khóa cửa, khác thiết bị
+q-dev-050	src:ifixit-ref-compressor-running-not-cooling#s0013	0	claude	2026-12-12T17:03:25+00:00	Bộ hẹn giờ xả đá tủ lạnh, khác thiết bị

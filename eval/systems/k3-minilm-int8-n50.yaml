@@ -1,0 +1,7 @@
+# K3: as k3-minilm-n50 with the int8 ONNX build for arm64 (onnxruntime, CPU). On x86 use onnx/model_quint8_avx2.onnx.
+name: k3-minilm-int8-n50
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}
+rerank: {model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, revision: 1427fd652930e4ba29e8149678df786c240d8825, top_n: 50, max_length: 256, onnx_file: onnx/model_qint8_arm64.onnx}

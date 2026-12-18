@@ -1,0 +1,6 @@
+# Q2: current-best whose dense index also holds a copy without diacritics of every Vietnamese chunk (MaxP).
+name: q2-folded
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3, folded: true}
+fusion: {method: rrf, k: 60, depth: 100}

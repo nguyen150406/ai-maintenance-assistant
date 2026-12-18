@@ -1,0 +1,8 @@
+# K4: k3-minilm-n50-bigram whose BM25 also reads the Vietnamese translation of each English chunk (C3).
+name: k4-tr-minilm-n50-bigram
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold, translate: {model: VietAI/envit5-translation, revision: 840bc88104d5a4277af740eaedb024df8c3093e7, only: en}}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}
+query: {restore: {model: kb-bigram, mode: fuse}}
+rerank: {model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, revision: 1427fd652930e4ba29e8149678df786c240d8825, top_n: 50, max_length: 256}
