@@ -4671,3 +4671,219 @@ q-dev-043	src:ifixit-ref-fridge-warm-freezer-ok#s0014	0	claude	2026-12-18T13:00:
 q-dev-048	src:ifixit-ref-compressor-not-running#s0014	0	claude	2026-12-18T13:00:00+00:00	Khác thiết bị (tủ lạnh)
 q-dev-049	src:ifixit-wm-leaking#s0007	0	claude	2026-12-18T13:00:00+00:00	Khác thiết bị
 q-dev-049	src:ifixit-tv-no-power#s0002	0	claude	2026-12-18T13:00:00+00:00	Khác thiết bị
+q-dev-001	card:washer:noise-vibration#s0001	0	claude	2026-12-18T15:00:00+00:00	Rung do đồ lệch, không liên quan lỗi xả 5C
+q-dev-001	src:samsung-vn-wm-clean-drum-seal#s0002	0	claude	2026-12-18T15:00:00+00:00	Vệ sinh lồng giặt, không liên quan lỗi xả
+q-dev-001	src:samsung-vn-wm-calibration#s0001	0	claude	2026-12-18T15:00:00+00:00	Chế độ hiệu chỉnh, không liên quan lỗi 5C
+q-dev-001	src:samsung-vn-wm-clean-drum-seal#s0003	0	claude	2026-12-18T15:00:00+00:00	Vệ sinh gioăng cửa, không liên quan lỗi xả
+q-dev-002	src:samsung-vn-wm-no-power#s0001	0	claude	2026-12-18T15:00:00+00:00	Máy giặt không nguồn, không liên quan OE
+q-dev-003	src:samsung-vn-wm-cl-icon#s0001	0	claude	2026-12-18T15:00:00+00:00	Khóa trẻ em Samsung, không liên quan H01
+q-dev-003	src:samsung-vn-wm-emergency-drain#s0001	0	claude	2026-12-18T15:00:00+00:00	Xả khẩn cấp Samsung, không liên quan cảm biến H01
+q-dev-004	src:daikin-vn-error-codes#s0050	0	claude	2026-12-18T15:00:00+00:00	Mã U0 khác U4
+q-dev-004	src:daikin-vn-error-codes#s0020	0	claude	2026-12-18T15:00:00+00:00	Mã EA khác U4
+q-dev-005	src:fptshop-daikin-ac-e5#s0003	0	claude	2026-12-18T15:00:00+00:00	Nguyên nhân E5, không phải A3
+q-dev-005	src:fptshop-daikin-ac-codes#s0002	0	claude	2026-12-18T15:00:00+00:00	Cách xem mã lỗi bằng remote, không có A3
+q-dev-005	src:dmc-daikin-ac-u4#s0001	0	claude	2026-12-18T15:00:00+00:00	Giới thiệu lỗi U4, không phải A3
+q-dev-006	src:panasonic-vn-ref-not-cooling#s0005	1	claude	2026-12-18T15:00:00+00:00	Hãng khác, đóng tuyết tắc gió, xả đá; khớp nguyên nhân FF
+q-dev-006	src:panasonic-vn-ref-not-cooling#s0013	0	claude	2026-12-18T15:00:00+00:00	Cảm biến nhiệt hỏng, không phải nguyên nhân FF
+q-dev-007	src:samsung-vn-tv-turns-on#s0002	0	claude	2026-12-18T15:00:00+00:00	TV Samsung tự bật, khác vấn đề
+q-dev-007	src:samsung-vn-tv-turns-on#s0003	0	claude	2026-12-18T15:00:00+00:00	Khôi phục gốc TV tự bật, không liên quan nháy đỏ
+q-dev-007	src:samsung-vn-tv-apps#s0002	0	claude	2026-12-18T15:00:00+00:00	Reset Samsung cho ứng dụng lỗi, khác vấn đề
+q-dev-007	src:samsung-vn-tv-buzzing#s0001	0	claude	2026-12-18T15:00:00+00:00	Tiếng rè Samsung, khác vấn đề
+q-dev-008	src:samsung-vn-ref-not-working#s0005	0	claude	2026-12-18T15:00:00+00:00	Lỗ thông khí, không liên quan OF OF
+q-dev-008	src:panasonic-vn-ref-not-cooling#s0002	0	claude	2026-12-18T15:00:00+00:00	Dấu hiệu tủ không lạnh, không giải thích OF OF
+q-dev-008	src:ifixit-ref-not-cooling#s0010	0	claude	2026-12-18T15:00:00+00:00	Quạt dàn ngưng hỏng, không giải thích OF OF
+q-dev-008	src:samsung-vn-ref-demo-mode#s0002	1	claude	2026-12-18T15:00:00+00:00	Bước tắt chế độ trưng bày Samsung, không nêu mã OF OF
+q-dev-008	src:samsung-vn-wm-buttons#s0002	0	claude	2026-12-18T15:00:00+00:00	Nút máy giặt, sai thiết bị
+q-dev-008	src:panasonic-vn-ref-not-cooling#s0005	0	claude	2026-12-18T15:00:00+00:00	Lỗ thông gió tắc, không liên quan OF OF
+q-dev-008	src:ifixit-ref-not-cooling#s0012	0	claude	2026-12-18T15:00:00+00:00	Bo điều khiển nhiệt, không giải thích OF OF
+q-dev-009	src:samsung-vn-wm-calibration#s0002	0	claude	2026-12-18T15:00:00+00:00	Chế độ hiệu chỉnh, không phải lưới lọc cấp nước
+q-dev-009	src:samsung-vn-wm-clean-drum-seal#s0001	0	claude	2026-12-18T15:00:00+00:00	Giới thiệu vệ sinh lồng, không phải lưới lọc
+q-dev-010	src:samsung-vn-tv-apps#s0002	2	claude	2026-12-18T15:00:00+00:00	Hai cách reset TV Samsung: giữ nút nguồn, rút điện 30 giây
+q-dev-010	card:television:no-sound#s0002	1	claude	2026-12-18T15:00:00+00:00	Đặt lại âm thanh Samsung, chỉ reset một phần
+q-dev-010	src:samsung-vn-tv-buzzing#s0001	1	claude	2026-12-18T15:00:00+00:00	Đặt lại âm thanh, nhắc reset TV không có bước
+q-dev-011	src:panasonic-vn-ac-not-cooling#s0003	0	claude	2026-12-18T15:00:00+00:00	Chỉ nêu lưới lọc bẩn gây kém lạnh, không cách tháo rửa
+q-dev-011	src:dmc-panasonic-ac-not-cooling#s0006	1	claude	2026-12-18T15:00:00+00:00	Khuyên vệ sinh lưới lọc định kỳ, không có bước
+q-dev-011	src:samsung-vn-ref-not-working#s0004	0	claude	2026-12-18T15:00:00+00:00	Tủ lạnh, sai thiết bị
+q-dev-011	src:fptshop-lg-ac-water-leak#s0005	0	claude	2026-12-18T15:00:00+00:00	Ống thoát nước tắc, không phải tháo rửa lưới lọc
+q-dev-011	src:dmx-ac-water-leak#s0002	0	claude	2026-12-18T15:00:00+00:00	Máy bẩn gây chảy nước, không có cách tháo rửa lọc
+q-dev-012	src:panasonic-vn-ac-not-cold-enough#s0009	0	claude	2026-12-18T15:00:00+00:00	Máy lạnh, sai thiết bị
+q-dev-012	src:panasonic-vn-ac-not-cold-enough#s0013	0	claude	2026-12-18T15:00:00+00:00	Nhiệt độ máy lạnh, sai thiết bị
+q-dev-013	src:samsung-vn-tv-turns-off#s0004	0	claude	2026-12-18T15:00:00+00:00	Kiểm tra kết nối ngoài, không phải cập nhật
+q-dev-013	src:samsung-vn-tv-buzzing#s0001	0	claude	2026-12-18T15:00:00+00:00	Chỉ nhắc cập nhật phần mềm, không có bước
+q-dev-014	src:samsung-vn-wm-clean-drum-seal#s0002	0	claude	2026-12-18T15:00:00+00:00	Vệ sinh lồng giặt, không liên quan tiếng kêu
+q-dev-014	src:samsung-vn-wm-ai-no-drain#s0003	0	claude	2026-12-18T15:00:00+00:00	Nước xả vải, không liên quan tiếng kêu
+q-dev-014	src:samsung-vn-wm-emergency-drain#s0001	0	claude	2026-12-18T15:00:00+00:00	Xả nước khẩn cấp, không liên quan tiếng kêu
+q-dev-015	card:washer:not-draining#s0002	0	claude	2026-12-18T15:00:00+00:00	Ống xả gập tắc, không giải thích SUD
+q-dev-015	card:washer:no-spin#s0001	0	claude	2026-12-18T15:00:00+00:00	Đồ lệch không vắt, không phải SUD
+q-dev-015	card:washer:no-water-fill#s0002	0	claude	2026-12-18T15:00:00+00:00	Lưới lọc cấp nước, không liên quan SUD
+q-dev-015	src:samsung-vn-tv-remote#s0002	0	claude	2026-12-18T15:00:00+00:00	Remote tivi, sai thiết bị
+q-dev-015	src:samsung-vn-wm-calibration#s0002	0	claude	2026-12-18T15:00:00+00:00	Chế độ hiệu chỉnh, không liên quan SUD
+q-dev-015	card:washer:noise-vibration#s0004	0	claude	2026-12-18T15:00:00+00:00	Vật lạ gây ồn, không liên quan SUD
+q-dev-015	card:washer:no-spin#s0004	0	claude	2026-12-18T15:00:00+00:00	Cửa chưa đóng, không phải SUD
+q-dev-015	src:dmc-lg-washer-codes#s0009	0	claude	2026-12-18T15:00:00+00:00	Mã FE LG, mã khác
+q-dev-015	src:panasonic-vn-ref-common-problems#s0001	0	claude	2026-12-18T15:00:00+00:00	Tủ lạnh, sai thiết bị
+q-dev-015	src:daikin-vn-error-codes#s0029	0	claude	2026-12-18T15:00:00+00:00	Mã lỗi máy lạnh Daikin, sai thiết bị
+q-dev-015	card:washer:no-power#s0001	0	claude	2026-12-18T15:00:00+00:00	Máy giặt không nguồn, không liên quan SUD
+q-dev-015	src:samsung-vn-wm-emergency-drain#s0001	1	claude	2026-12-18T15:00:00+00:00	Xả khẩn cấp, vệ sinh lọc Samsung: một bước xử lý SUD, không nêu mã
+q-dev-015	src:daikin-vn-error-codes#s0010	0	claude	2026-12-18T15:00:00+00:00	Mã lỗi máy lạnh Daikin, sai thiết bị
+q-dev-016	card:television:apps-no-internet#s0003	0	claude	2026-12-18T15:00:00+00:00	Ứng dụng lỗi, khác vấn đề tự tắt
+q-dev-016	src:samsung-vn-tv-reset-power-button#s0001	0	claude	2026-12-18T15:00:00+00:00	Reset bằng nút nguồn cho lỗi remote, không phải tự tắt
+q-dev-017	src:samsung-vn-wm-ai-no-drain#s0001	0	claude	2026-12-18T15:00:00+00:00	Bẫy: bài nước xả vải, không phải thoát nước
+q-dev-017	src:ifixit-wm-not-draining#s0006	1	claude	2026-12-18T15:00:00+00:00	Đo cảm biến áp lực mực nước, liên quan một phần
+q-dev-017	src:samsung-vn-wm-sud-5ud#s0001	0	claude	2026-12-18T15:00:00+00:00	Mã SUD bọt xà phòng, máy cửa trước, khác vấn đề
+q-dev-017	src:panasonic-vn-ac-not-cold-enough#s0012	0	claude	2026-12-18T15:00:00+00:00	Máy lạnh, sai thiết bị
+q-dev-017	src:ifixit-wm-not-spinning#s0005	0	claude	2026-12-18T15:00:00+00:00	Khớp nối động cơ gây không vắt, không nói việc xả
+q-dev-017	src:samsung-vn-wm-ai-no-drain#s0003	0	claude	2026-12-18T15:00:00+00:00	Bẫy: nước xả vải, không phải thoát nước
+q-dev-017	src:samsung-vn-wm-emergency-drain#s0001	1	claude	2026-12-18T15:00:00+00:00	Xả khẩn cấp, vệ sinh lọc bơm; thao tác máy cửa trước
+q-dev-017	src:samsung-vn-wm-clean-drum-seal#s0003	0	claude	2026-12-18T15:00:00+00:00	Vệ sinh gioăng cửa, không phải lỗi không xả
+q-dev-018	src:samsung-vn-wm-ai-no-drain#s0001	0	claude	2026-12-18T15:00:00+00:00	Bài nước xả vải, không liên quan dừng giữa chừng
+q-dev-018	src:samsung-vn-ref-display#s0002	0	claude	2026-12-18T15:00:00+00:00	Màn hình tủ lạnh, sai thiết bị
+q-dev-018	src:dmc-lg-washer-codes#s0007	1	claude	2026-12-18T15:00:00+00:00	Cách xử lý UE LG: kê cân, dàn đều đồ; khác hãng
+q-dev-018	src:samsung-vn-wm-cl-icon#s0001	0	claude	2026-12-18T15:00:00+00:00	Khóa trẻ em, khác vấn đề
+q-dev-018	card:washer:buttons-not-responding#s0003	0	claude	2026-12-18T15:00:00+00:00	Nút bấm ẩm bẩn, khác vấn đề
+q-dev-019	src:samsung-vn-wm-inlet-filter#s0001	0	claude	2026-12-18T15:00:00+00:00	Lưới lọc máy giặt, sai thiết bị
+q-dev-019	src:dmx-ac-water-leak#s0011	0	claude	2026-12-18T15:00:00+00:00	Máy lạnh chảy nước có tốn điện, không có cách xử lý
+q-dev-019	src:panasonic-vn-ac-not-cold-enough#s0002	0	claude	2026-12-18T15:00:00+00:00	Dấu hiệu máy lạnh kém lạnh, khác vấn đề
+q-dev-019	src:dmx-ac-water-leak#s0007	2	claude	2026-12-18T15:00:00+00:00	Lắp sai độ nghiêng, ống thoát gây chảy nước; gọi thợ chỉnh
+q-dev-019	src:samsung-vn-wm-open-door#s0003	0	claude	2026-12-18T15:00:00+00:00	Mở cửa máy giặt, sai thiết bị
+q-dev-019	src:samsung-vn-ref-frost-leak#s0003	0	claude	2026-12-18T15:00:00+00:00	Đọng nước cửa tủ lạnh, sai thiết bị
+q-dev-020	src:samsung-vn-tv-turns-on#s0001	0	claude	2026-12-18T15:00:00+00:00	TV tự bật, khác triệu chứng
+q-dev-020	src:samsung-vn-tv-remote#s0002	0	claude	2026-12-18T15:00:00+00:00	Chỉ sửa pin remote, nút tivi cũng không ăn
+q-dev-020	src:fptshop-samsung-tv-sound-no-picture#s0004	0	claude	2026-12-18T15:00:00+00:00	Có tiếng không hình do cáp, khác triệu chứng
+q-dev-020	src:samsung-vn-tv-turns-off#s0003	0	claude	2026-12-18T15:00:00+00:00	Cài đặt tự tắt, khác triệu chứng
+q-dev-020	src:samsung-vn-tv-apps#s0002	1	claude	2026-12-18T15:00:00+00:00	Reset mềm rút điện 30 giây, một bước chung
+q-dev-020	src:dmx-lg-tv-31-faults#s0010	2	claude	2026-12-18T15:00:00+00:00	Tivi không bật: kiểm tra dây nguồn, ổ cắm; lời khuyên chung
+q-dev-020	src:samsung-vn-tv-smart-remote#s0001	0	claude	2026-12-18T15:00:00+00:00	Chỉ sửa Smart Remote, không khớp triệu chứng
+q-dev-021	src:samsung-vn-wm-cl-icon#s0001	0	claude	2026-12-18T15:00:00+00:00	Khóa trẻ em, không liên quan không vắt
+q-dev-021	src:samsung-vn-wm-emergency-drain#s0001	1	claude	2026-12-18T15:00:00+00:00	Xả khẩn cấp, vệ sinh lọc bơm; gián tiếp liên quan không vắt
+q-dev-021	src:samsung-vn-wm-clean-drum-seal#s0003	0	claude	2026-12-18T15:00:00+00:00	Vệ sinh gioăng cửa, không phải không vắt
+q-dev-022	src:samsung-vn-wm-clean-drum-seal#s0001	1	claude	2026-12-18T15:00:00+00:00	Khuyên vệ sinh lồng hàng tháng diệt khuẩn, không có cách làm
+q-dev-023	src:samsung-vn-wm-open-door#s0002	0	claude	2026-12-18T15:00:00+00:00	Cửa không mở, khác vấn đề
+q-dev-023	src:samsung-vn-wm-no-power#s0001	0	claude	2026-12-18T15:00:00+00:00	Máy không nguồn, khác vấn đề
+q-dev-024	src:samsung-vn-wm-cl-icon#s0001	1	claude	2026-12-18T15:00:00+00:00	Cách tắt khóa trẻ em Samsung, không nói giữ cửa
+q-dev-024	src:samsung-vn-wm-sud-5ud#s0001	0	claude	2026-12-18T15:00:00+00:00	Mã SUD bọt xà phòng, không phải cửa kẹt
+q-dev-024	src:panasonic-vn-ref-common-problems#s0001	0	claude	2026-12-18T15:00:00+00:00	Tủ lạnh, sai thiết bị
+q-dev-024	src:samsung-vn-wm-fl-noise#s0001	0	claude	2026-12-18T15:00:00+00:00	Tiếng ồn máy giặt, khác vấn đề
+q-dev-025	card:washer:door-locked#s0001	0	claude	2026-12-18T15:00:00+00:00	Cửa không mở do khóa an toàn, không phải lỗi dE
+q-dev-025	src:dmx-washer-no-spin#s0006	0	claude	2026-12-18T15:00:00+00:00	Lỗi chương trình, không liên quan dE
+q-dev-025	src:fptshop-samsung-washer-noise#s0010	0	claude	2026-12-18T15:00:00+00:00	Sắp xếp đồ giảm ồn, không liên quan dE
+q-dev-025	src:samsung-vn-wm-emergency-drain#s0001	0	claude	2026-12-18T15:00:00+00:00	Xả khẩn cấp, không liên quan dE
+q-dev-026	src:fptshop-ref-warm-leaking#s0003	0	claude	2026-12-18T15:00:00+00:00	Tắc ống thoát nước gây chảy nước, không phải ngăn mát hết lạnh
+q-dev-026	src:fptshop-ref-warm-leaking#s0026	1	claude	2026-12-18T15:00:00+00:00	Mẹo chỉnh nhiệt độ ngăn mát 2–5°C, chỉ một bước chung
+q-dev-026	src:samsung-vn-ref-demo-mode#s0003	0	claude	2026-12-18T15:00:00+00:00	Tắt chế độ trưng bày Family Hub, vấn đề khác
+q-dev-026	src:panasonic-vn-ref-not-cooling#s0013	1	claude	2026-12-18T15:00:00+00:00	Trang Panasonic: cảm biến nhiệt hỏng, gọi bảo hành; hãng khác
+q-dev-027	src:samsung-vn-ref-not-working#s0005	2	claude	2026-12-18T15:00:00+00:00	Trang Samsung: không chắn lỗ thông khí để tránh đóng đá
+q-dev-027	src:panasonic-vn-ac-not-cooling#s0007	0	claude	2026-12-18T15:00:00+00:00	Máy lạnh, khác thiết bị
+q-dev-028	src:fptshop-ref-warm-leaking#s0019	0	claude	2026-12-18T15:00:00+00:00	Chỉ nói chảy nước có nguy hiểm không, không nguyên nhân
+q-dev-028	src:samsung-vn-ref-demo-mode#s0001	0	claude	2026-12-18T15:00:00+00:00	Chế độ trưng bày, vấn đề khác
+q-dev-028	src:samsung-vn-ref-not-working#s0003	0	claude	2026-12-18T15:00:00+00:00	Cân bằng tủ để cửa tự đóng, không về nước dưới sàn
+q-dev-028	src:samsung-vn-ref-frost-leak#s0005	2	claude	2026-12-18T15:00:00+00:00	Ống xả tuyết tắc làm nước rò ra ngoài, cách làm sạch
+q-dev-028	src:panasonic-vn-ref-not-cooling#s0006	0	claude	2026-12-18T15:00:00+00:00	Gioăng hở làm tủ kém lạnh, không nói về nước
+q-dev-028	src:samsung-vn-ref-side-heat#s0001	0	claude	2026-12-18T15:00:00+00:00	Thành bên nóng là bình thường, vấn đề khác
+q-dev-028	src:samsung-vn-ref-frost-leak#s0003	1	claude	2026-12-18T15:00:00+00:00	Nước đọng trên cửa, tắt tiết kiệm năng lượng; không nói sàn
+q-dev-029	src:panasonic-vn-ref-not-cooling#s0002	0	claude	2026-12-18T15:00:00+00:00	Dấu hiệu tủ không lạnh, không về tiếng ồn
+q-dev-029	src:panasonic-vn-ac-not-cold-enough#s0002	0	claude	2026-12-18T15:00:00+00:00	Máy lạnh, khác thiết bị
+q-dev-029	src:samsung-vn-ref-demo-mode#s0002	0	claude	2026-12-18T15:00:00+00:00	Tắt chế độ trưng bày, vấn đề khác
+q-dev-029	src:panasonic-vn-ac-not-cold-enough#s0012	0	claude	2026-12-18T15:00:00+00:00	Máy lạnh chảy nước, khác thiết bị
+q-dev-029	src:samsung-vn-wm-wa10j5710-noise#s0001	0	claude	2026-12-18T15:00:00+00:00	Máy giặt kêu to, khác thiết bị
+q-dev-029	src:panasonic-vn-ref-not-cooling#s0010	0	claude	2026-12-18T15:00:00+00:00	Nguồn điện chập chờn gây kém lạnh, không về tiếng ồn
+q-dev-029	src:samsung-vn-ref-side-heat#s0001	0	claude	2026-12-18T15:00:00+00:00	Thành bên nóng, không về tiếng ồn
+q-dev-029	src:panasonic-vn-ref-not-cooling#s0004	1	claude	2026-12-18T15:00:00+00:00	Quạt gió bụi bẩn gây ồn, vệ sinh quạt; bài kém lạnh
+q-dev-030	src:panasonic-vn-ref-not-cooling#s0007	0	claude	2026-12-18T15:00:00+00:00	Block, bo mạch hỏng gây kém lạnh, không nói thành nóng
+q-dev-030	src:panasonic-vn-ref-not-cooling#s0003	0	claude	2026-12-18T15:00:00+00:00	Quá tải thực phẩm, vấn đề khác
+q-dev-030	src:panasonic-vn-ref-not-cooling#s0011	1	claude	2026-12-18T15:00:00+00:00	Dàn ngưng bẩn, vệ sinh để tỏa nhiệt; bài kém lạnh
+q-dev-031	src:samsung-vn-ref-demo-mode#s0002	0	claude	2026-12-18T15:00:00+00:00	Tắt chế độ trưng bày, vấn đề khác
+q-dev-031	src:samsung-vn-ref-not-working#s0001	0	claude	2026-12-18T15:00:00+00:00	Mở bài chung, không nói rò điện
+q-dev-031	src:panasonic-vn-ref-not-cooling#s0005	0	claude	2026-12-18T15:00:00+00:00	Tắc lỗ thông gió, vấn đề khác
+q-dev-032	src:panasonic-vn-ref-not-cooling#s0008	0	claude	2026-12-18T15:00:00+00:00	Thiếu gas gây kém lạnh, không về máy làm đá
+q-dev-032	src:samsung-vn-ref-side-heat#s0002	0	claude	2026-12-18T15:00:00+00:00	Phòng tủ quá nóng, vấn đề khác
+q-dev-032	src:panasonic-vn-ref-not-cooling#s0006	0	claude	2026-12-18T15:00:00+00:00	Gioăng hở gây kém lạnh, không về máy làm đá
+q-dev-032	src:panasonic-vn-ref-not-cooling#s0011	0	claude	2026-12-18T15:00:00+00:00	Dàn ngưng bẩn, vấn đề khác
+q-dev-032	src:samsung-vn-ref-frost-leak#s0003	0	claude	2026-12-18T15:00:00+00:00	Đọng nước trên cửa, vấn đề khác
+q-dev-033	src:panasonic-vn-ac-not-cold-enough#s0004	0	claude	2026-12-18T15:00:00+00:00	Máy lạnh, khác thiết bị
+q-dev-033	src:panasonic-vn-ac-not-cold-enough#s0006	0	claude	2026-12-18T15:00:00+00:00	Máy lạnh, khác thiết bị
+q-dev-033	card:refrigerator:not-cooling#s0010	0	claude	2026-12-18T15:00:00+00:00	Thiếu gas khi block chạy liên tục, trái triệu chứng
+q-dev-033	src:panasonic-vn-ref-not-cooling#s0010	1	claude	2026-12-18T15:00:00+00:00	Panasonic: nguồn điện chập chờn, kiểm tra ổ cắm; một phần
+q-dev-033	src:panasonic-vn-ac-not-cold-enough#s0005	0	claude	2026-12-18T15:00:00+00:00	Máy lạnh, khác thiết bị
+q-dev-033	src:panasonic-vn-ref-not-cooling#s0004	0	claude	2026-12-18T15:00:00+00:00	Quạt gió hỏng, không giải thích block không chạy
+q-dev-034	src:fptshop-panasonic-ref-not-cooling#s0011	0	claude	2026-12-18T15:00:00+00:00	Công tắc đèn hỏng, vấn đề khác
+q-dev-034	src:samsung-vn-ref-frost-leak#s0001	0	claude	2026-12-18T15:00:00+00:00	Mở bài đóng tuyết, không có nội dung
+q-dev-034	src:fptshop-ref-warm-leaking#s0022	1	claude	2026-12-18T15:00:00+00:00	Kiểm tra gioăng khi cửa đóng không khít; mẹo ngắn
+q-dev-034	card:refrigerator:no-ice#s0006	2	claude	2026-12-18T15:00:00+00:00	Cửa không tự khép: chỉnh chân cho tủ ngả sau, kiểm tra gioăng
+q-dev-035	src:samsung-vn-tv-turns-on#s0001	0	claude	2026-12-18T15:00:00+00:00	Tivi tự bật, vấn đề khác
+q-dev-035	src:samsung-vn-tv-flicker#s0001	0	claude	2026-12-18T15:00:00+00:00	Màn hình nhấp nháy, vấn đề khác
+q-dev-035	src:fptshop-samsung-tv-sound-no-picture#s0007	1	claude	2026-12-18T15:00:00+00:00	Chỉ cách xử lý lỗi nguồn: gọi bảo hành; thiếu nguyên nhân
+q-dev-035	src:samsung-vn-tv-reset-power-button#s0001	0	claude	2026-12-18T15:00:00+00:00	Reset bằng nút nguồn cho lỗi remote, vấn đề khác
+q-dev-035	src:samsung-vn-tv-reset#s0003	1	claude	2026-12-18T15:00:00+00:00	Chỉ một mẹo rút điện 30 giây khởi động lại
+q-dev-035	src:samsung-vn-tv-pc-dark#s0003	0	claude	2026-12-18T15:00:00+00:00	Chỉnh độ sáng khi nối PC, vấn đề khác
+q-dev-036	src:samsung-vn-tv-audio-delay#s0001	0	claude	2026-12-18T15:00:00+00:00	Mở bài trễ âm thanh Samsung, vấn đề khác
+q-dev-036	src:samsung-vn-tv-apps#s0003	0	claude	2026-12-18T15:00:00+00:00	Cập nhật phần mềm, cài lại ứng dụng; không về mất tiếng
+q-dev-037	src:samsung-vn-tv-turns-on#s0002	0	claude	2026-12-18T15:00:00+00:00	Tivi tự bật, vấn đề khác
+q-dev-037	src:samsung-vn-tv-flicker#s0001	0	claude	2026-12-18T15:00:00+00:00	Màn hình nhấp nháy, không nói vạch ngang
+q-dev-037	src:fptshop-samsung-tv-sound-no-picture#s0002	0	claude	2026-12-18T15:00:00+00:00	Có tiếng không hình do tín hiệu, khác vấn đề
+q-dev-037	src:samsung-vn-tv-no-power#s0001	0	claude	2026-12-18T15:00:00+00:00	Tivi không lên nguồn, vấn đề khác
+q-dev-037	src:samsung-vn-tv-pc-dark#s0002	0	claude	2026-12-18T15:00:00+00:00	Màn tối khi nối PC do HDR, vấn đề khác
+q-dev-037	src:samsung-vn-tv-buzzing#s0001	0	claude	2026-12-18T15:00:00+00:00	Tivi rè tiếng, vấn đề khác
+q-dev-037	src:samsung-vn-tv-smart-hub#s0001	0	claude	2026-12-18T15:00:00+00:00	Lỗi Smart Hub, vấn đề khác
+q-dev-038	src:samsung-vn-tv-turns-on#s0003	0	claude	2026-12-18T15:00:00+00:00	Đặt lại cài đặt gốc cho tivi tự bật, vấn đề khác
+q-dev-038	src:samsung-vn-tv-device-care#s0001	0	claude	2026-12-18T15:00:00+00:00	Giới thiệu Device Care, không nhắm lỗi chớp hình
+q-dev-038	src:fptshop-lg-tv-black-screen#s0007	0	claude	2026-12-18T15:00:00+00:00	Đen màn hình có tiếng do điện, vấn đề khác
+q-dev-038	src:samsung-vn-tv-buzzing#s0001	0	claude	2026-12-18T15:00:00+00:00	Tivi rè tiếng, vấn đề khác
+q-dev-038	src:samsung-vn-tv-smart-hub#s0001	0	claude	2026-12-18T15:00:00+00:00	Lỗi Smart Hub, vấn đề khác
+q-dev-039	src:fptshop-lg-tv-no-sound#s0014	0	claude	2026-12-18T15:00:00+00:00	Reset tivi LG về gốc trong bài mất tiếng, không về remote
+q-dev-039	src:samsung-vn-tv-reset#s0003	0	claude	2026-12-18T15:00:00+00:00	Rút điện khởi động lại tivi, không về tầm remote
+q-dev-040	src:samsung-vn-tv-turns-on#s0002	0	claude	2026-12-18T15:00:00+00:00	Tivi tự bật, vấn đề khác
+q-dev-040	src:samsung-vn-tv-internet#s0001	0	claude	2026-12-18T15:00:00+00:00	Kết nối Internet, vấn đề khác
+q-dev-040	src:samsung-vn-tv-turns-off#s0004	0	claude	2026-12-18T15:00:00+00:00	Kiểm tra thiết bị ngoài khi tivi tự tắt, vấn đề khác
+q-dev-040	src:samsung-vn-wm-fl-noise#s0001	0	claude	2026-12-18T15:00:00+00:00	Máy giặt kêu, khác thiết bị
+q-dev-040	src:samsung-vn-tv-reset#s0003	0	claude	2026-12-18T15:00:00+00:00	Rút điện khởi động lại, không về trễ tiếng
+q-dev-041	src:samsung-vn-tv-turns-on#s0002	0	claude	2026-12-18T15:00:00+00:00	Tivi tự bật, vấn đề khác
+q-dev-041	src:samsung-vn-tv-reset-power-button#s0001	0	claude	2026-12-18T15:00:00+00:00	Reset bằng nút nguồn cho lỗi remote, không về wifi
+q-dev-042	src:samsung-vn-tv-remote#s0002	0	claude	2026-12-18T15:00:00+00:00	Pin remote, không về lỗi Netflix
+q-dev-042	src:dmx-lg-tv-31-faults#s0010	0	claude	2026-12-18T15:00:00+00:00	Tivi LG không lên hình tiếng, kiểm tra nguồn; vấn đề khác
+q-dev-043	src:panasonic-vn-ac-not-cold-enough#s0007	2	claude	2026-12-18T15:00:00+00:00	Tụ quạt hỏng hoặc dàn lạnh đặt sai chỗ, thay tụ, di dời
+q-dev-044	src:daikin-vn-error-codes#s0052	0	claude	2026-12-18T15:00:00+00:00	Mã U2 Daikin lỗi nguồn, khác vấn đề
+q-dev-044	src:daikin-vn-error-codes#s0053	0	claude	2026-12-18T15:00:00+00:00	Mã U3 Daikin, khác vấn đề
+q-dev-044	src:daikin-vn-error-codes#s0040	0	claude	2026-12-18T15:00:00+00:00	Mã LC Daikin, khác vấn đề
+q-dev-044	src:panasonic-vn-ac-not-cold-enough#s0012	1	claude	2026-12-18T15:00:00+00:00	Hãng khác: rêu tắc ống thoát nước, gọi thợ vệ sinh
+q-dev-044	src:daikin-vn-error-codes#s0005	0	claude	2026-12-18T15:00:00+00:00	Mã A6 Daikin động cơ quạt, khác vấn đề
+q-dev-045	src:panasonic-vn-ac-not-cooling#s0003	1	claude	2026-12-18T15:00:00+00:00	Panasonic: lưới lọc bẩn giảm lạnh, chỉ nêu nguyên nhân
+q-dev-045	src:panasonic-vn-ac-not-cooling#s0006	1	claude	2026-12-18T15:00:00+00:00	Panasonic: rêu tắc ống thoát giảm lạnh, chỉ nêu nguyên nhân
+q-dev-045	card:refrigerator:hot-sides#s0006	0	claude	2026-12-18T15:00:00+00:00	Tủ lạnh, khác thiết bị
+q-dev-045	src:dmc-panasonic-ac-not-cooling#s0004	1	claude	2026-12-18T15:00:00+00:00	Panasonic: block, bo mạch hỏng, chỉ nêu nguyên nhân
+q-dev-045	src:panasonic-vn-ac-not-cold-enough#s0006	2	claude	2026-12-18T15:00:00+00:00	Panasonic: ống gas nghẹt, kiểm tra và gọi bảo hành
+q-dev-045	src:dmc-panasonic-ac-not-cooling#s0002	1	claude	2026-12-18T15:00:00+00:00	Panasonic: lưới lọc bẩn, chỉ nêu nguyên nhân
+q-dev-045	src:panasonic-vn-ref-not-cooling#s0006	0	claude	2026-12-18T15:00:00+00:00	Tủ lạnh Panasonic, khác thiết bị
+q-dev-045	src:panasonic-vn-ac-not-cold-enough#s0013	2	claude	2026-12-18T15:00:00+00:00	Panasonic: đặt dưới 20 độ gây quá tải, nên để 24–28
+q-dev-045	src:panasonic-vn-ac-not-cold-enough#s0005	2	claude	2026-12-18T15:00:00+00:00	Panasonic: thiếu gas, gọi bảo hành nạp gas, kiểm tra rò
+q-dev-046	src:daikin-vn-error-codes#s0052	0	claude	2026-12-18T15:00:00+00:00	Mã U2 lỗi nguồn, không liên quan ECONO
+q-dev-046	src:daikin-vn-error-codes#s0008	0	claude	2026-12-18T15:00:00+00:00	Mã C5 cảm biến ống gas, không liên quan ECONO
+q-dev-046	src:panasonic-vn-ac-not-cold-enough#s0012	0	claude	2026-12-18T15:00:00+00:00	Máy lạnh chảy nước giảm lạnh, không liên quan ECONO
+q-dev-046	src:dmc-panasonic-ac-not-cooling#s0005	0	claude	2026-12-18T15:00:00+00:00	Panasonic chuyển chế độ Cool, không liên quan ECONO
+q-dev-046	src:fptshop-daikin-ac-e5#s0006	0	claude	2026-12-18T15:00:00+00:00	Van chặn gây lỗi E5, không liên quan ECONO
+q-dev-047	src:samsung-vn-ref-demo-mode#s0002	0	claude	2026-12-18T15:00:00+00:00	Tủ lạnh chế độ trưng bày, khác thiết bị
+q-dev-047	src:ifixit-tv-sound-no-picture#s0011	0	claude	2026-12-18T15:00:00+00:00	Tivi, thiết bị khác
+q-dev-047	src:ifixit-wm-no-power#s0003	0	claude	2026-12-18T15:00:00+00:00	Máy giặt, thiết bị khác
+q-dev-047	src:samsung-vn-wm-fl-noise#s0001	0	claude	2026-12-18T15:00:00+00:00	Máy giặt ồn, thiết bị khác
+q-dev-047	src:daikin-vn-remote-ftkf-ftkb#s0003	0	claude	2026-12-18T15:00:00+00:00	Chức năng remote Daikin, không có chế độ giảm ồn
+q-dev-047	src:panasonic-vn-ref-not-cooling#s0005	0	claude	2026-12-18T15:00:00+00:00	Tủ lạnh, thiết bị khác
+q-dev-047	src:ifixit-tv-no-power#s0004	0	claude	2026-12-18T15:00:00+00:00	Remote tivi, thiết bị khác
+q-dev-047	src:samsung-vn-wm-wa10j5710-noise#s0001	0	claude	2026-12-18T15:00:00+00:00	Máy giặt kêu to, thiết bị khác
+q-dev-047	src:ifixit-wm-not-draining#s0009	0	claude	2026-12-18T15:00:00+00:00	Máy giặt, thiết bị khác
+q-dev-047	src:daikin-vn-error-codes#s0015	0	claude	2026-12-18T15:00:00+00:00	Mã E3 Daikin áp suất cao, không về tiếng lạch cạch
+q-dev-047	src:ifixit-ref-fridge-warm-freezer-ok#s0013	0	claude	2026-12-18T15:00:00+00:00	Rơ-le tủ lạnh, thiết bị khác
+q-dev-047	src:samsung-vn-tv-buzzing#s0001	0	claude	2026-12-18T15:00:00+00:00	Tivi rè, thiết bị khác
+q-dev-048	src:daikin-vn-remote-ftkf-ftkb#s0004	0	claude	2026-12-18T15:00:00+00:00	Chức năng ECONO, QUIET, STREAMER; không về mùi khét
+q-dev-048	card:air_conditioner:daikin-e5#s0001	0	claude	2026-12-18T15:00:00+00:00	Lỗi E5 áp suất gas, không về mùi khét
+q-dev-048	src:panasonic-vn-ac-not-cold-enough#s0013	0	claude	2026-12-18T15:00:00+00:00	Quá tải do cài quá lạnh, không về mùi cháy
+q-dev-048	src:panasonic-vn-ref-not-cooling#s0010	0	claude	2026-12-18T15:00:00+00:00	Tủ lạnh nguồn chập chờn, khác thiết bị
+q-dev-049	src:daikin-vn-remote-ftkf-ftkb#s0004	1	claude	2026-12-18T15:00:00+00:00	STREAMER giảm mùi hôi, vi khuẩn; một chức năng, không nguyên nhân
+q-dev-049	src:panasonic-vn-ac-not-cooling#s0003	0	claude	2026-12-18T15:00:00+00:00	Không vệ sinh gây kém lạnh, không nói về mùi
+q-dev-049	src:panasonic-vn-ac-not-cooling#s0006	0	claude	2026-12-18T15:00:00+00:00	Rêu tắc ống thoát gây kém lạnh, không nói về mùi
+q-dev-049	card:air_conditioner:water-leaking-indoor#s0002	1	claude	2026-12-18T15:00:00+00:00	Vệ sinh lưới lọc, dàn lạnh định kỳ; bài chảy nước, không nói mùi
+q-dev-050	src:daikin-vn-error-codes#s0009	0	claude	2026-12-18T15:00:00+00:00	Mã C7 Daikin, không phải lỗi E5 của triệu chứng
+q-dev-050	src:daikin-vn-error-codes#s0011	0	claude	2026-12-18T15:00:00+00:00	Mã CA Daikin, không phải lỗi E5 của triệu chứng
+q-dev-050	src:daikin-vn-error-codes#s0020	0	claude	2026-12-18T15:00:00+00:00	Mã EA Daikin van đảo chiều, mã khác
+q-dev-050	src:daikin-vn-error-codes#s0006	0	claude	2026-12-18T15:00:00+00:00	Mã AH Daikin bộ thu bụi, mã khác
+q-dev-050	src:daikin-vn-error-codes#s0005	0	claude	2026-12-18T15:00:00+00:00	Mã A6 Daikin động cơ quạt, mã khác
+q-dev-050	src:daikin-vn-error-codes#s0010	0	claude	2026-12-18T15:00:00+00:00	Mã C9 Daikin cảm biến gió hồi, mã khác

@@ -1,0 +1,9 @@
+# C1/C2 (AMA-69): current-best (k5-cascade-bge-n20) unchanged, run on the index built with this chunking: --version kb-2026-12-10-53593f+c2-noprefix
+name: c2-noprefix
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}
+query: {restore: {model: kb-bigram, mode: fuse}}
+rerank: {model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, revision: 1427fd652930e4ba29e8149678df786c240d8825, top_n: 50, max_length: 256}
+rerank2: {model: BAAI/bge-reranker-v2-m3, revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e, top_n: 20, max_length: 256}
