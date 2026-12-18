@@ -34,3 +34,51 @@ def test_fails_clearly(tmp_path, monkeypatch):
     bad = LLM("m", key_name="AMA_TEST_KEY", cache=tmp_path, transport=lambda u, b, k: (400, {}, "bad model"))
     with pytest.raises(RuntimeError, match="HTTP 400"):
         bad.chat([{"role": "user", "content": "x"}])
+
+
+class FakeClaude:
+    """Stands in for anthropic.Anthropic: records the request, returns one response object."""
+
+    def __init__(self, stop_reason="end_turn", category=None):
+        self.requests, self.stop_reason, self.category = [], stop_reason, category
+        self.messages = self
+        self.with_raw_response = self
+
+    def create(self, **body):
+        self.requests.append(body)
+        return self
+
+    def parse(self):
+        block = lambda kind, **kw: type("Block", (), {"type": kind, **kw})()
+        usage = type("Usage", (), {"input_tokens": 120, "output_tokens": 30})()
+        details = type("Details", (), {"category": self.category})() if self.category else None
+        return type("Message", (), {"model": "claude-haiku-5-5", "stop_reason": self.stop_reason,
+                                    "stop_details": details, "usage": usage,
+                                    "content": [block("thinking", thinking=""), block("text", text="Rút điện [1]")]})()
+
+    @property
+    def headers(self):
+        return {"anthropic-ratelimit-requests-remaining": "49", "request-id": "req_1"}
+
+
+def test_claude_request_and_usage(tmp_path):
+    fake = FakeClaude()
+    llm = LLM("claude-haiku-5-5", cache=tmp_path, client=fake)
+    out = llm.chat([{"role": "system", "content": "Bạn là trợ lý."}, {"role": "user", "content": "lỗi 5C"}],
+                   max_tokens=700)
+    body = fake.requests[0]
+    assert body == {"model": "claude-haiku-5-5", "max_tokens": 700, "system": "Bạn là trợ lý.",
+                    "messages": [{"role": "user", "content": "lỗi 5C"}], "output_config": {"effort": "low"}}
+    assert "temperature" not in body  # Haiku 5.5 returns 400 on sampling parameters
+    assert (out["content"], out["usage"], out["stop_reason"]) == (
+        "Rút điện [1]", {"prompt_tokens": 120, "completion_tokens": 30}, "end_turn")
+    assert llm.chat([{"role": "system", "content": "Bạn là trợ lý."}, {"role": "user", "content": "lỗi 5C"}],
+                    max_tokens=700)["cached"] and len(fake.requests) == 1
+    log = json.loads((tmp_path / "usage.jsonl").read_text())
+    assert log["limits"] == {"anthropic-ratelimit-requests-remaining": "49"} and "latency_ms" in log
+
+
+def test_claude_refusal_is_recorded():
+    out = LLM("claude-haiku-5-5", cache=None, client=FakeClaude("refusal", "cyber")).chat(
+        [{"role": "user", "content": "x"}])
+    assert (out["content"], out["stop_reason"], out["refusal_category"]) == ("", "refusal", "cyber")
