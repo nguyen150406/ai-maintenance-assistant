@@ -141,3 +141,5 @@ Latency from Colab is not the laptop budget: measure it on a laptop with `--devi
 - `eval/systems/`: baselines (`bm25-v1`, `bm25-syllable-fold`, `dense-e5-small`, `hybrid-e5-small`, matching the pooled runs), R3 embedders (`dense-bge-m3`, `dense-qwen3-0.6b`, `dense-e5-large-instruct`, `dense-gte-multilingual-base`), hybrids with bge-m3, and K1 rerankers on the top 20 (`-rerank20`: bge-reranker-v2-m3, `-vi`: AITeamVN/Vietnamese_Reranker, `-qwen3`: Qwen3-Reranker-0.6B).
 - `eval/results/pool-extension-dev/`: the runs added to the dev pool (pooling, not an experiment).
 - `eval/results/e0-noise/`: E0, the noise floor. With 50 dev queries the MDE is 0.09–0.10 nDCG@10; `eval/systems/current-best.yaml` = `hybrid-e5-small`.
+- `eval/results/r1-analyzers/`: R1, BM25 analyzers. No analyzer beats `bm25-v1` on dev nDCG@10; accent folding gains +0.21 on the `nodiac` variant and +0.13 recall@100.
+- `eval/results/r2-bm25/`: R2, BM25 k1 and b with 5-fold cross-validation (`pipeline cv`). `syllable+fold` alone gains +0.025 with k1 0.9, b 0.4, a borderline pass that depends on the fold seed; inside the hybrid it changes nothing, so `current-best` keeps the defaults.
