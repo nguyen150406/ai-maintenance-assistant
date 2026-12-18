@@ -88,13 +88,19 @@ def split_long(line: str, max_chars: int) -> list[str]:
 STRATEGIES = {"section": section_parts, "fixed": fixed_parts, "table_rows": table_rows_parts}
 
 
-def chunk_section(meta: dict, text: str, strategy: str, **params) -> list[dict]:
+def chunk_section(meta: dict, text: str, strategy: str, prefix: str = "heading", tags: str = "",
+                  **params) -> list[dict]:
+    """prefix (C2): heading = the heading path before every chunk; none = the bare text; meta = a line of device and
+    brand names (`tags`, both languages) before the heading path."""
     if strategy not in STRATEGIES:
         raise ValueError(f"unknown chunking strategy {strategy!r}; use one of {sorted(STRATEGIES)}")
-    context = " > ".join(meta["heading_path"])
+    if prefix not in ("heading", "none", "meta"):
+        raise ValueError(f"unknown chunk prefix {prefix!r}; use heading, none or meta")
+    context = {"heading": " > ".join(meta["heading_path"]) + "\n", "none": "",
+               "meta": (f"{tags}\n" if tags else "") + " > ".join(meta["heading_path"]) + "\n"}[prefix]
     parts = [p for p in STRATEGIES[strategy](text, **params) if p.strip()]
     return [{"chunk_id": f"{meta['section_id']}@{strategy}-{n:03d}", "section_id": meta["section_id"],
-             "strategy": strategy, "order": n, "text": f"{context}\n{p}"} for n, p in enumerate(parts, 1)]
+             "strategy": strategy, "order": n, "text": f"{context}{p}"} for n, p in enumerate(parts, 1)]
 
 
 def run(config_path) -> int:

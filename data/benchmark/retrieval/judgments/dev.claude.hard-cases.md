@@ -1,6 +1,6 @@
 # Dev LLM labels: decisions and hard cases
 
-Labels in `dev.claude.tsv`: 4,672 pairs, 405 grade 2, 476 grade 1, 3,791 grade 0 (3,003 from the first pool, 552 added on 2026-12-11 from the R1 and R2 runs, 875 added on 2026-12-12 from the L1, C3, Q2 and K3 runs, 72 added on 2026-12-13 from the K4 runs, 145 added on 2026-12-18 from the T1 runs, 25 added on 2026-12-18 from the K5 runs, all labelled with the same rules; for the 2026-12-11 batch: 7 grade 2 and 18 grade 1 among them). They are the dev qrels
+Labels in `dev.claude.tsv`: 4,888 pairs, 415 grade 2, 505 grade 1, 3,968 grade 0 (3,003 from the first pool, 552 added on 2026-12-11 from the R1 and R2 runs, 875 added on 2026-12-12 from the L1, C3, Q2 and K3 runs, 72 added on 2026-12-13 from the K4 runs, 145 added on 2026-12-18 from the T1 runs, 25 added on 2026-12-18 from the K5 runs, 216 added on 2026-12-18 from the C1/C2/Q1/S1 runs, all labelled with the same rules; for the 2026-12-11 batch: 7 grade 2 and 18 grade 1 among them). They are the dev qrels
 (evaluation plan 4.4); a member can go through them with
 `uv run python -m pipeline judge --split dev --annotator M1 --review claude --version kb-2026-12-10-53593f`.
 
@@ -158,3 +158,14 @@ Ten batches, each graded with the guideline, the notes above and the sections al
 - q-dev-024 (door locked): card:washer:no-power#s0002 (turn off child lock, door not named) → 1, like fptshop-lg-washer-top-codes#s0009.
 - q-dev-021: card:washer:no-spin#s0004 (lid not closed or latch not detected, with fixes) → 2. q-dev-045: fptshop-panasonic-ac-not-cooling#s0003 (wrong mode, cause only) → 1.
 - q-dev-018: ifixit-wm-shaking#s0016 (balance-ring leak) → 0. q-dev-028: ifixit-ref-door-not-closing#s0002 (levelling, icemaker leaks in passing) → 0. q-dev-025: ifixit-wm-locked#s0007 → 0.
+
+### Pool extension 2026-12-18 (C1/C2 chunking, Q1/S1 filter runs; 216 pairs)
+- q-dev-020: dmx-lg-tv-31-faults#s0010 (LG, generic "check cord and outlet", no brand in query) → 2; 1 defensible.
+- q-dev-008: samsung-vn-ref-demo-mode#s0002 (steps to leave demo mode; OF OF only in the heading) → 1; 2 arguable.
+- q-dev-015 and q-dev-017: samsung-vn-wm-emergency-drain#s0001 → 1 (drain and filter steps; never names SUD or a top loader).
+- q-dev-027: samsung-vn-ref-not-working#s0005 (keep vents clear or ice forms) → 2; 1 defensible.
+- q-dev-028: samsung-vn-ref-frost-leak#s0005 (blocked defrost drain, water leaks out, cleaning fix) → 2; 1 defensible.
+- q-dev-029: panasonic-vn-ref-not-cooling#s0004 (dusty fan is noisy, clean it) → 1, like the iFixit noisy-fan section; 2 arguable.
+- q-dev-035: fptshop-samsung-tv-sound-no-picture#s0007 (fix only: call service) → 1; 2 arguable under rule 1.
+- q-dev-044: panasonic-vn-ac-not-cold-enough#s0012 (moss in the drain pipe) → 1 because LG is named (2 for the brand-less q-dev-019).
+- q-dev-050: Daikin rows for other codes (C7, CA, EA, AH, A6, C9) → 0 under the other-code rule.

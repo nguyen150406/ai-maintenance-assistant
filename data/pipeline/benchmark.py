@@ -131,7 +131,7 @@ def read_pool(path: Path) -> tuple[list[str], dict[tuple, set]]:
     return header, rows
 
 
-RUN_FILE = re.compile(r"(kb-\d{4}-\d{2}-\d{2}-[0-9a-f]{6})\.run$")
+RUN_FILE = re.compile(r"(kb-\d{4}-\d{2}-\d{2}-[0-9a-f]{6}(?:\+[a-z0-9-]+)?)\.run$")  # +name: eval-only variant
 
 
 def read_run(path: Path, depth: int = DEPTH) -> tuple[str, str, dict[str, list[str]]]:

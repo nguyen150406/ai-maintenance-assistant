@@ -51,3 +51,13 @@ def test_table_rows_balances_parts_instead_of_leaving_a_short_tail():
     text = "\n".join(["x" * 40] * 7)  # 287 chars: greedy packing at 250 would leave a 41-char tail
     parts = table_rows_parts(text, max_chars=250)
     assert len(parts) == 2 and min(map(len, parts)) >= 100
+
+
+def test_prefix_options():
+    heading = " > ".join(META["heading_path"])
+    assert chunk_section(META, TEXT, "section")[0]["text"] == f"{heading}\n{TEXT}"
+    assert chunk_section(META, TEXT, "section", prefix="none")[0]["text"] == TEXT
+    assert chunk_section(META, TEXT, "section", prefix="meta", tags="Máy giặt / Washing machine · Samsung")[0][
+        "text"] == f"Máy giặt / Washing machine · Samsung\n{heading}\n{TEXT}"
+    with pytest.raises(ValueError):
+        chunk_section(META, TEXT, "section", prefix="title")

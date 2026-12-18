@@ -48,3 +48,17 @@ def test_versions_are_immutable(kb_root, tmp_path):
     other["chunking"]["strategy"] = "section"
     with pytest.raises(SystemExit):
         build(other, kb_root, tmp_path, version="kb-test", encoder=fake_encoder())
+
+
+def test_add_context_prepends_the_llm_sentence():
+    from pipeline.build import add_context
+
+    class Fake:
+        def chat(self, messages, **_):
+            assert "<document>" in messages[0]["content"] and "Bước 1" in messages[0]["content"]
+            return {"content": "  Đoạn này nói về lỗi 5C\nmáy giặt Samsung. "}
+
+    meta = {"document_id": "d", "heading_path": ["Máy giặt", "5C"]}
+    chunks = [{"document_id": "d", "text": "Máy giặt > 5C\nBước 1: vệ sinh lưới lọc"}]
+    add_context(chunks, [(meta, "Bước 1: vệ sinh lưới lọc")], {"model": "x"}, llm=Fake())
+    assert chunks[0]["text"] == "Đoạn này nói về lỗi 5C máy giặt Samsung.\nMáy giặt > 5C\nBước 1: vệ sinh lưới lọc"

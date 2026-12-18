@@ -16,7 +16,7 @@ from .lexical import BM25, TfIdf, allowed
 
 
 def latest(out: Path = INDEXES) -> Path:
-    built = sorted((p for p in out.glob("kb-*") if (p / "manifest.json").exists()),
+    built = sorted((p for p in out.glob("kb-*") if "+" not in p.name and (p / "manifest.json").exists()),  # +: eval-only
                    key=lambda p: json.loads((p / "manifest.json").read_text())["created_at"])
     if not built:
         raise SystemExit("no index built yet; run `pipeline build`")

@@ -9,6 +9,7 @@ import datetime as dt
 import hashlib
 import json
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 from importlib.metadata import PackageNotFoundError, version as pkg_version
 from pathlib import Path
 
@@ -101,19 +102,60 @@ def default_encoder(dense: dict):
     return encode, revision
 
 
+CONTEXT_PROMPT = """<document>
+{document}
+</document>
+Here is a chunk of that document:
+<chunk>
+{chunk}
+</chunk>
+Write one short sentence, in the chunk's language, that situates this chunk within the document (device, brand, problem) to improve search retrieval of the chunk. Answer with the sentence only."""
+
+
+def add_context(chunks: list[dict], sections: list[tuple[dict, str]], cx: dict, llm=None) -> None:
+    """Anthropic's contextual retrieval: the sentence goes before the chunk text (heading path and all), for BM25, the
+    embedder and the rerankers alike. Calls are cached, so a rebuild costs nothing. The document is cut at
+    cx["doc_chars"] characters."""
+    from .llm import LLM
+
+    llm = llm or LLM(cx["model"], effort=cx.get("effort", "low"), thinking=cx.get("thinking"))
+    docs: dict[str, list[str]] = {}
+    for meta, text in sections:
+        docs.setdefault(meta["document_id"], []).append(" > ".join(meta["heading_path"]) + "\n" + text)
+    def ask(c):
+        doc = "\n\n".join(docs[c["document_id"]])[: cx.get("doc_chars", 8000)]
+        return llm.chat([{"role": "user", "content": CONTEXT_PROMPT.format(document=doc, chunk=c["text"])}],
+                        max_tokens=cx.get("max_tokens", 1024))["content"]
+
+    with ThreadPoolExecutor(cx.get("workers", 8)) as pool:  # network-bound: parallel calls
+        sentences = list(pool.map(ask, chunks))
+    for c, s in zip(chunks, sentences):
+        if s := " ".join(s.split()):
+            c["text"] = f"{s}\n{c['text']}"
+
+
 def build(config: dict, root: Path = DATA, out: Path = INDEXES, version: str | None = None, encoder=None) -> Path:
     sources, sections, cards = collect_inputs(root)
     ch = config["chunking"]
     params = {k: v for k, v in ch.items() if k != "strategy"}
+    names = {}  # C2 meta prefix: device names in both languages and brand names
+    if params.get("prefix") == "meta":
+        for kind, key in (("categories", "category_id"), ("brands", "brand_id")):
+            for line in (root / "vocab" / f"{kind}.jsonl").read_text(encoding="utf-8").splitlines():
+                v = json.loads(line)
+                names[v[key]] = " / ".join(v["name"].values()) if isinstance(v["name"], dict) else v["name"]
     chunks = []
     for meta, text in sections:
         src = sources[meta["document_id"]]
-        for c in chunk_section(meta, text, ch["strategy"], **params):
+        tags = " · ".join(names[i] for i in src.get("category_ids", []) + src.get("brand_ids", []) if i in names)
+        for c in chunk_section(meta, text, ch["strategy"], tags=tags, **params):
             c.update({k: src[k] for k in CHUNK_META if k in src}, document_id=meta["document_id"], language=meta["language"],
                      heading_path=meta["heading_path"], section_type=meta["section_type"])
             c.update({k: meta[k] for k in ("page_start", "page_end") if k in meta})
             chunks.append(c)
 
+    if cx := params.get("context"):  # C2 contextual chunks: an LLM sentence that places the chunk in its document
+        add_context(chunks, sections, cx)
     lines = "".join(json.dumps(c, ensure_ascii=False, sort_keys=True) + "\n" for c in chunks)
     inputs = {"registry": sha256_file(root / "registry" / "sources.csv"),
               "vocab": sha256_text("".join(sha256_file(p) for p in sorted((root / "vocab").glob("*.jsonl")))),
