@@ -1,0 +1,10 @@
+{
+ "tag": "oracle-qrels",
+ "system": "oracle-qrels",
+ "split": "dev",
+ "index": {
+  "index_version": "kb-2026-12-10-53593f"
+ },
+ "run_file": "runs/dev/oracle-qrels-kb-2026-12-10-53593f.run",
+ "note": "O1: not a retrieval system. Per query the judged sections with grade >= 1, grade 2 first, fixed hash order, from qrels 9e90df70."
+}
