@@ -34,7 +34,7 @@ import yaml
 from . import benchmark
 from .analyze import fold, unaccented_vietnamese
 from .common import DATA, INDEXES, sha256_file
-from .detect import Vocab, detect
+from .detect import Vocab, detect, slot_filters
 from .lexical import allowed
 from .models import BigramRestorer, Embedder, Reranker, Restorer, Translator, sha
 from .search import Index, latest
@@ -187,7 +187,7 @@ class System:
             self.models[f"query-translate:{self.query_translator.model}"] = self.query_translator.revision
         self.fusion = {"method": "rrf", "k": 60, "depth": 100, **cfg.get("fusion", {})}
         self.vocab = None
-        if cfg.get("adaptive") or cfg.get("boost"):  # R6: codes and models named in the query (pipeline/detect.py)
+        if cfg.get("adaptive") or cfg.get("boost") or cfg.get("filters") == "detected":  # R6: codes and models named in the query (pipeline/detect.py)
             self.vocab = Vocab(index.path / "vocab")
             self.exact = defaultdict(set)  # error_code_id or model_id -> sections that state it
             for entries in self.vocab.codes.values():
@@ -222,7 +222,7 @@ class System:
         return rankings
 
     def run(self, q: dict) -> list[tuple[str, float]]:
-        filters = filters_for(self.cfg, q)
+        filters = slot_filters(q["text"], self.vocab) if self.cfg.get("filters") == "detected" else filters_for(self.cfg, q)
         depth = max(self.fusion["depth"], self.cfg["depth"])
         texts = [q["text"]]
         restored = self.restorer.restore(q["text"]) if self.restorer else None
