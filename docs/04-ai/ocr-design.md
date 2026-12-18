@@ -100,21 +100,24 @@ A smoke test, not an evaluation: 15 CC-licensed web photos, one run, no tuning. 
 |---|---|---|---|---|
 | PaddleOCR 3.8 (PP-OCRv6 medium det/rec, `lang="en"`) | **26/31 (84%)** | **12/15** | 9.2 s | CPU, oneDNN off |
 | EasyOCR 1.7.2 (`en`) | 15/31 (48%) | 6/15 | 7.2 s | CPU |
-| Groq VLM | pending | pending | — | needs `GROQ_API_KEY` |
+| Qwen2-VL-2B-Instruct (local VLM, Apache-2.0) | 19/31 (61%) | 7/15 | 33.8 s | CPU, fp32, `max_pixels` 1024×28×28, load 140 s |
 
-Hardware: laptop CPU (Windows 11); both engines on CPU. Times are slow because PaddlePaddle 3.3 on Windows crashes with oneDNN on and runs without it; they are not representative of a Linux server.
+A hosted VLM (Groq) was not run: we kept to free, local options for now; `run.py groq` stays available.
+
+Hardware: laptop CPU (Windows 11); all engines on CPU. Times are slow because PaddlePaddle 3.3 on Windows crashes with oneDNN on and runs without it; they are not representative of a Linux server.
 
 **What we saw**
 
 - PaddleOCR read the washing-machine LCD (`40 End 1000`), the seven-segment clock (`7:32`), mixed Japanese/digit panels (`3:36`) and the worn embossed nameplate. EasyOCR failed on most seven-segment text (`40 End 1000` → `Koeociioo`, `CLOCK` → `ELQEK`).
 - PaddleOCR's misses are the seven-segment risk named in the backlog: yellow LED digits on a fridge (`38`, `21` not read), the segmented `K` in `CLOCK` read as `1`, and the boiler's `68` skipped. Its brand reading also dropped a letter (`VIESMANN`).
-- Both engines add noise lines (button labels, symbols); entity extraction (stage 3) has to pick the code by brand pattern, not by position.
+- The local VLM read three things PaddleOCR missed (fridge `38`/`21`, `VIESSMANN`, `CLOCK`) and gave clean text on labels and nameplates. But it failed on four seven-segment displays (`60`, `72`, `3:36`, `3:30`): on three of them it returned box coordinates instead of text, and elsewhere it often skipped the digits and kept only words (`22.5`, `12:21`, `62`, `68`, `1400` missed). It is also about 4× slower on CPU.
+- Both OCR engines add noise lines (button labels, symbols); entity extraction (stage 3) has to pick the code by brand pattern, not by position.
 
 **Decision**
 
 - **PaddleOCR is the stage-2 engine for the MVP** (decided 2026-12-17): best accuracy here, runs locally, Apache-2.0, no per-image cost, no image leaves the server.
 - Drop EasyOCR as a candidate (same Apache-2.0 licence, clearly lower accuracy).
-- Open: a **VLM as a fallback** for `uncertain` results on seven-segment displays, only if the Groq run shows it reads them better; it must not replace the ambiguity rules (a VLM can also invent characters).
+- **No VLM in the MVP.** The small local VLM is weakest exactly where a fallback was wanted (seven-segment digits), and it is slow on CPU. Revisit in AMA-53 if PaddleOCR's seven-segment accuracy is too low (a larger or hosted VLM, or fine-tuning); any VLM must still go through the ambiguity rules (it can invent characters).
 
 **Risks**
 
@@ -126,6 +129,5 @@ Hardware: laptop CPU (Windows 11); both engines on CPU. Times are slow because P
 ## 8. Open points
 
 - Confidence thresholds: AMA-36 (M03.3).
-- VLM row of the comparison above: run `run.py groq` once a Groq key is available.
 - Nameplate models with regional variants: AMA-41 (M03.4) returns several `model_id` candidates; no contract change expected.
 - The unsupported-device fixture uses a made-up brand (`ACME`); real out-of-scope brands come from the MVP coverage list (AMA-10).
