@@ -61,6 +61,16 @@ PROMPTS = {
         "user": "Passages:\n{context}\n\nQuestion: {query}", "bare": "Question: {query}",
     },
 }
+# AMA-166: `vi` with a narrower abstention rule (G1/O1: Haiku refused with a grade-2 passage in front of it, 7 of 8
+# times on oracle context). General passages count, a partial answer says what is missing, [NO_ANSWER] only when
+# no passage is about the problem asked.
+PROMPTS["vi-partial"] = {**PROMPTS["vi"], "rag": (
+    "- Chỉ dùng thông tin trong các đoạn tài liệu được đánh số. Không dùng kiến thức bên ngoài, không suy đoán.\n"
+    "- Sau mỗi ý lấy từ tài liệu, ghi số của đoạn trong ngoặc vuông, ví dụ [1] hoặc [2][3].\n"
+    "- Đoạn viết chung cho mọi hãng hoặc cho cùng loại thiết bị vẫn dùng được; khi đó nói rõ đây là hướng dẫn chung.\n"
+    "- Nếu tài liệu chỉ trả lời được một phần, trả lời phần đó rồi nói ngắn gọn phần còn thiếu.\n"
+    f"- Chỉ khi không đoạn nào nói về vấn đề được hỏi, dòng đầu tiên mới là {NO_ANSWER}, "
+    "sau đó nói ngắn gọn còn thiếu thông tin gì.")}
 
 
 def context(index: Index, sids: list[str], limit: int = 2000) -> str:

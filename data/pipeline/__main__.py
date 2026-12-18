@@ -100,8 +100,9 @@ def main() -> int:
     ge.add_argument("--effort", default="low", choices=["low", "medium", "high"], help="Claude only: output effort")
     ge.add_argument("--thinking", choices=["disabled"], help="Claude only: turn thinking off (default adaptive)")
     ge.add_argument("--live", action="store_true", help="skip the LLM cache: every call is made and timed")
-    ge.add_argument("--prompt", default="vi", choices=["vi", "en", "judge"],
-                    help="language of the system prompt; judge = G5 sufficient-context judge")
+    ge.add_argument("--prompt", default="vi", choices=["vi", "vi-partial", "en", "judge"],
+                    help="language of the system prompt; vi-partial = vi with a narrower abstention rule (AMA-166); "
+                    "judge = G5 sufficient-context judge")
     ge.add_argument("-k", type=int, default=5, help="sections in the context; 0 = LLM only")
     ge.add_argument("--split", default="dev", choices=["dev", "test"])
     ge.add_argument("--variant", choices=["nodiac", "xl"])
