@@ -30,6 +30,20 @@ Scopes: `ocr`, `kb`, `retrieval`, `rag`, `agent`, `safety`, `llm`, `api`, `web`,
 
 The Jira key must appear in the branch name **and** the PR title so GitHub activity shows up in the Jira issue's Development panel.
 
+## Jira ↔ GitHub automation
+
+The repository is connected to Jira through the *GitHub for Atlassian* app. Jira workflow: **To Do → In Progress → In Review → Done**. Active Jira automation rules (project AMA, enabled 2026-11-25):
+
+| Rule | GitHub event | Jira condition | Jira action |
+|---|---|---|---|
+| AMA: Branch created → In Progress | Branch created with `AMA-<n>` in its name | Issue is **To Do** | Move to **In Progress** |
+| AMA: PR opened → In Review | Pull request opened referencing `AMA-<n>` | Issue is not **Done** and not already **In Review** | Move to **In Review** |
+| AMA: PR merged → comment (Done stays manual) | Pull request merged | Issue is not **Done** | Add a comment linking the PR; status unchanged |
+
+Rules only fire for events that happen after they were enabled. Branches created earlier (e.g. the Sprint 0 `docs/AMA-*` branches) need a manual move to In Progress.
+
+Merging does **not** move an issue to Done. The Task owner moves it to **Done** after checking the Definition of Done (integration tests, evaluation results, docs).
+
 ## Rules
 
 - Never push directly to `main`.
