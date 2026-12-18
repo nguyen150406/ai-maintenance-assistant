@@ -85,4 +85,4 @@ Comparison tables: `compare-hybrid-e5-small-*.md`, `compare-k3-minilm-n50-bigram
 - **They give part of it back on `vi-`** (−0.029 and −0.070): `q-dev-011` 0.91 → 0.67 and 0.56; `q-dev-028` 0.57 → 0.36 with the translated field. With 8 English queries on dev the net gain is inside the noise. On a query mix with more English it could be real: that needs the test set or more English dev queries, not another run here.
 - **The better reranker is still worth more than any first stage tried.** The same restorer under bge-reranker scores 0.666, 0.115 above K3's pick, at about 8 times the latency on the M4.
 
-**Open:** the timing on the reference laptop (see K3), and the team's choice of that laptop.
+**Update 2026-12-18:** the team chose the M4 class of laptop, so `k3-minilm-n50-bigram` (top 50) became `current-best`; top 20 stays the fallback for a slower machine.

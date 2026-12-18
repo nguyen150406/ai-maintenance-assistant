@@ -69,6 +69,7 @@ By query type:
 - **Quality.** One candidate passes: `k3-minilm-n50-bigram` (Holm p 0.0005, CI [+0.067, +0.162]). mMiniLM alone does not pass at top 20 or top 50: both CIs include 0.
 - **Budget.** It takes 822–905 ms p95 on the M4, inside 2 s. On the Ryzen the estimate is about 4.4 s, outside. The rule asks for 2 s on the reference laptop, so this card cannot close it.
 - **`current-best` stays `hybrid-e5-small`** until the timing on the reference laptop exists. Proposal: `k3-minilm-n50-bigram` replaces it if the reference laptop is in the M4's class. K4 measures the top 20 version for the slower laptop.
+- **Update 2026-12-18.** The team set the latency budget on the M4 class of laptop and dropped the Ryzen timing, so the proposal applies: `current-best.yaml` = `k3-minilm-n50-bigram`.
 - For scale: the pick keeps about three quarters of the reference reranker's gain (+0.113 of +0.152) at about one eighth of its time. The difference between the two was not tested.
 
 **What the per-query differences show.**
