@@ -248,7 +248,7 @@ def git_info() -> dict:
 
     try:
         # an uncommitted system file is dirty too: the run could not be reproduced from the commit
-        dirty = git("status", "--porcelain", "--untracked-files=no") or git("ls-files", "--others", "--", "eval/systems")
+        dirty = git("status", "--porcelain", "--untracked-files=no") or git("ls-files", "--others", "--exclude-standard", "--", "eval/systems")
         return {"commit": git("rev-parse", "HEAD"), "dirty": bool(dirty)}
     except OSError:
         return {"commit": None, "dirty": None}
