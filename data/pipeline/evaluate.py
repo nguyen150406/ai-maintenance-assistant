@@ -344,7 +344,7 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
                            "p95": round(float(np.percentile(times, 95)), 1),
                            "mode": "measured" if latency else "cached",
                            "rerank_cache_hits": (system.reranker.hits - hits0) if system.reranker else None},
-            "run_file": str(run_path.relative_to(folder)),
+            "run_file": run_path.relative_to(folder).as_posix(),
             "metrics": aggregate(per_query, qs), "per_query": per_query,
         }
         out.parent.mkdir(parents=True, exist_ok=True)

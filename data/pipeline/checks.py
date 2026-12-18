@@ -69,11 +69,13 @@ def results(folder: Path = RESULTS, root: Path = benchmark.BENCH, versions: Path
         except ValueError as e:
             errors.append(f"{where}: not valid JSON ({e})")
             continue
+        if not isinstance(r, dict) or not {"run_file", "per_query", "config"} & r.keys():
+            continue  # not a run record: answers (`.gen.`), OCR summaries and other tables are not checked here
         if (r.get("git") or {}).get("dirty") is not False:
             errors.append(f"{where}: produced from uncommitted code (git.dirty); commit the code and rerun")
         if (version := (r.get("index") or {}).get("version")) not in known:
             errors.append(f"{where}: index version {version!r} is not listed in eval/index-versions.txt")
-        if not r.get("run_file") or not (path.parent / r["run_file"]).is_file():
+        if not r.get("run_file") or not (path.parent / str(r["run_file"]).replace("\\", "/")).is_file():  # Windows
             errors.append(f"{where}: run file {r.get('run_file')!r} is missing")
         if r.get("qrels_sha256") and r["qrels_sha256"] != qrels.get(r.get("split")):
             warnings.append(f"{where}: scored on older {r.get('split')} qrels; rerun `pipeline eval` before comparing")

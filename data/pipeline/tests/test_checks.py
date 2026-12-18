@@ -66,3 +66,20 @@ def test_result_checks(tmp_path):
     assert "run file 'runs/dev/missing.run' is missing" in text
     assert "e0/c.dev.json: not valid JSON" in text
     assert warnings == ["results/e0/b.dev.json: scored on older dev qrels; rerun `pipeline eval` before comparing"]
+
+
+def test_result_checks_skip_other_json_and_accept_windows_paths(tmp_path):
+    root = bench(tmp_path)
+    (root / "qrels").mkdir()
+    (root / "qrels" / "dev.qrels").write_text("q-1 0 s:a 2\n")
+    versions = tmp_path / "versions.txt"
+    versions.write_text("kb-2026-12-10-53593f\n")
+    exp = tmp_path / "results" / "e0"
+    (exp / "runs" / "dev").mkdir(parents=True)
+    (exp / "runs" / "dev" / "a-kb-2026-12-10-53593f.run").write_text("q-1 Q0 s:a 1 1.0 a\n")
+    rec = {"split": "dev", "git": {"dirty": False}, "index": {"version": "kb-2026-12-10-53593f"},
+           "run_file": "runs\\dev\\a-kb-2026-12-10-53593f.run", "qrels_sha256": sha256_file(root / "qrels" / "dev.qrels")}
+    (exp / "a.dev.json").write_text(json.dumps(rec))
+    (exp / "summary.json").write_text(json.dumps([1, 2]))
+    (exp / "a.model.gen.dev.json").write_text(json.dumps({"counts": {}, "prompt": "vi"}))
+    assert checks.results(exp.parent, root, versions) == ([], [])
