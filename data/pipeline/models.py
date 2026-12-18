@@ -340,7 +340,12 @@ class BigramRestorer:
             return None
         tokens = [SHORTHAND.get(t.lower(), t) for t in text.split()]
         cores = [m.group(0) if (m := WORD.search(t)) else "" for t in tokens]
-        options = [list(self.forms[c.lower()]) if c.isalpha() and c.lower() in self.forms else [c] for c in cores]
+        shouting = text == text.upper()
+        # a short word with a capital after its first letter is a code (dE, OE, SUD): it keeps its letters, but its
+        # lowercase form still scores the words around it (the KB is lowercased: "báo sud")
+        code = lambda c: not shouting and len(c) <= 4 and c[1:] != c[1:].lower()
+        options = [[c.lower()] if code(c) else list(self.forms[c.lower()]) if c.isalpha() and c.lower() in self.forms
+                   else [c] for c in cores]
         best = {w: (self.step(None, w), [w]) for w in options[0]}  # Viterbi: best path ending in each candidate
         for words in options[1:]:
             best = {w: max(((s + self.step(p, w), path + [w]) for p, (s, path) in best.items()), key=lambda x: x[0])

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import re
 from pathlib import Path
 
@@ -71,6 +72,14 @@ def messages(prompt: str, query: str, block: str) -> list[dict]:
              else p["bare"].format(query=query)}]
 
 
+def percentile(values: list[int], q: float) -> int | None:
+    """Nearest-rank percentile; None when nothing was timed."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[max(0, math.ceil(len(ordered) * q / 100) - 1)]
+
+
 def read(answer: str, n: int) -> dict:
     """What can be read from an answer without judging it: the abstention marker and the passage numbers it cites."""
     cited = sorted({int(c) for c in CITE.findall(answer)})
@@ -79,16 +88,19 @@ def read(answer: str, n: int) -> dict:
 
 
 def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: int = 5, split: str = "dev",
-             variant: str | None = None, version: str | None = None, max_tokens: int = 700,
+             variant: str | None = None, version: str | None = None, max_tokens: int | None = None,
              results: Path = RESULTS, root: Path = benchmark.BENCH, index_path: Path | None = None,
-             answers: Path = CACHE / "answers", llm: LLM | None = None) -> Path:
+             answers: Path = CACHE / "answers", llm: LLM | None = None, effort: str = "low") -> Path:
     folder, suffix = results / experiment, f".{variant}" if variant else ""
     index = Index(index_path or (INDEXES / version if version else latest()))
     qrels = read_qrels(root / "qrels" / f"{split}.qrels")
     run = run_of(folder, system + suffix, split)
-    llm = llm or LLM(model)
-    tag = f"{system}{suffix}.{model.replace('/', '--')}.{prompt}-k{k}"
-    rows, tokens = [], {"prompt_tokens": 0, "completion_tokens": 0}
+    llm = llm or LLM(model, effort=effort)
+    # Claude thinks before it answers (adaptive, even at effort low): 700 cut 45 of 50 answers short in the first run
+    max_tokens = max_tokens or (4096 if getattr(llm, "claude", False) else 700)
+    setting = f"{prompt}-k{k}" + (f"-{llm.effort}" if llm.effort else "")  # Claude: effort is part of the setting
+    tag = f"{system}{suffix}.{model.replace('/', '--')}.{setting}"
+    rows, tokens, latency, stops = [], {"prompt_tokens": 0, "completion_tokens": 0}, [], {}
     for q in benchmark.queries(split, root, variant):
         sids = [s for s, _ in run.get(q["query_id"], [])[:k]]
         out = llm.chat(messages(prompt, q["text"], context(index, sids)), max_tokens=max_tokens)
@@ -97,6 +109,10 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
                      "answer": out["content"], **read(out["content"], len(sids))})
         for key in tokens:
             tokens[key] += out["usage"].get(key, 0)
+        if out.get("latency_ms") is not None:
+            latency.append(out["latency_ms"])
+        stop = out.get("stop_reason") or "n/a"
+        stops[stop] = stops.get(stop, 0) + 1
     out_dir = answers / experiment
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"{tag}.{split}.jsonl").write_text(
@@ -113,7 +129,10 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
     answered = [r for r in rows if not r["abstained"]]
     record = {
         "system": system, "variant": variant, "split": split, "model": model, "prompt": prompt, "k": k,
-        "max_tokens": max_tokens, "index_version": index.manifest["index_version"], "queries": len(rows), "tokens": tokens,
+        "max_tokens": max_tokens, "effort": llm.effort, "index_version": index.manifest["index_version"],
+        "queries": len(rows), "tokens": tokens, "stop_reasons": stops,
+        # wall time of each call when it was made (the cache keeps it); network to the provider included
+        "latency_ms": {"p50": percentile(latency, 50), "p95": percentile(latency, 95), "n": len(latency)},
         "counts": {
             "abstained": len(rows) - len(answered),
             "abstained_with_grade2_in_context": sum(r["abstained"] and has(r, 2) for r in rows),
