@@ -189,6 +189,14 @@ def test_language_and_diacritics_options(setup):
     translated = system({"retrievers": [lexical]}, make_translator=lambda **k: mt)
     assert translated.run({"query_id": "q2", "text": "bơm xả tắc", "language": "vi"})[0][0] == "src:t-ifixit-wm#s0001"
     assert translated.models == {"translate:fake-mt": "test"}
+    # query translate: the query in the other language is searched too, so plain BM25 reaches the English guide
+    qmt = Translator("fake-mt", revision="test", cache=None,
+                     generator=lambda texts: ["drain pump" if "bơm" in t else "x" for t in texts])
+    crossed = system({"retrievers": [{"mode": "bm25", "analyzer": "syllable+fold"}],
+                      "query": {"translate": {"model": "fake-mt", "only": "vi"}}}, make_translator=lambda **k: qmt)
+    assert crossed.run({"query_id": "q2", "text": "bơm xả tắc", "language": "vi"})[0][0] == "src:t-ifixit-wm#s0001"
+    assert crossed.translations == {"q2": "drain pump"}
+    assert crossed.run({"query_id": "q3", "text": "drain pump", "language": "en"}) and "q3" not in crossed.translations
     # restore: the query gets its diacritics back; both wordings are searched (fuse) or only the restored one
     text = "đồ giặt dồn một phía làm máy không vắt"
     rs = Restorer("fake-vit5", revision="test", cache=None, generator=lambda texts: [text for _ in texts])
@@ -246,6 +254,10 @@ def test_errors_and_gate_read_the_runs(setup):
     assert analysis.classify({"a": None, "b": None}, "a", "b", 50) == "not retrieved"
     assert analysis.auroc(np.array([0.9, 0.8, 0.3, 0.1]), np.array([True, True, False, True])) == pytest.approx(2 / 3)
     assert "AUROC" in analysis.gate("exp", "hybrid", k=1, n=100, **common).read_text()
+    answers = kw["results"] / "answers.jsonl"  # the LLM abstains on every query: nothing is answered
+    answers.write_text('{"query_id": "q-dev-001", "abstained": true}\n{"query_id": "q-dev-002", "abstained": true}\n')
+    text = analysis.gate("exp", "hybrid", k=1, n=100, answers=answers, **common).read_text()
+    assert "LLM's abstention" in text and text.rstrip().endswith("| 0% | nan% | 0/0 | 2/2 |")
 
 
 def test_generate_answers_from_the_run_and_counts_citations(setup, tmp_path, monkeypatch):

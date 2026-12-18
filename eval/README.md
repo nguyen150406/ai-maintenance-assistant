@@ -42,10 +42,12 @@ retrievers:
   - {mode: bm25, analyzer: syllable+fold,          # BM25 also reads a machine translation of the chunks
      translate: {model: VietAI/envit5-translation, revision: <commit>, only: en}}   # only: translate these chunk languages
 query: {restore: {model: nrl-ai/vn-diacritic-vit5-base, revision: <commit>, mode: fuse}}  # fuse | replace; model: kb-bigram needs no download
+#      translate: {model: VietAI/envit5-translation, revision: <commit>, only: en}  # T1: also search the query in the other language
 rerank: {model: ..., onnx_file: onnx/model_qint8_arm64.onnx}   # score with onnxruntime on CPU instead of torch
 ```
 
 - `query.restore` runs only on queries that `analyze.unaccented_vietnamese` detects (no diacritics, mostly Vietnamese syllables). `fuse` searches both wordings and fuses all rankings; `replace` searches the restored wording only. The reranker reads the restored wording. A restorer may change diacritics only: any other change is dropped word by word. The rewrites are saved in the result file (`rewrites`).
+- `query.translate` (T1) translates the (restored) query into the other language, read from the text, and fuses the rankings of both wordings; `only: en` translates English queries only. The reranker reads the query, not the translation. The translations are saved in the result file (`translations`).
 - `kb-bigram` restores diacritics from unigram and bigram counts of the index's own chunks (Viterbi, no model, under 1 ms). It only knows words the KB contains.
 - `center` changes the chunk vectors only (the query is not moved) and needs no parallel text. `alpha` scales the offset.
 - With `split` or `fuse`, `cc` fusion needs one weight per ranking; the run stops with the count when they differ.
@@ -190,4 +192,5 @@ Latency from Colab is not the laptop budget: measure it on a laptop with `--devi
   - `eval/results/k3-small-reranker/`: K3, mMiniLM-L12 as the reranker. Alone it does not pass (+0.052 at top 50). With the `kb-bigram` restorer, `k3-minilm-n50-bigram` gains +0.113 (Holm p 0.0005) at 0.8–0.9 s p95 on an Apple M4 CPU; about 4.4 s is estimated on the Ryzen laptop of K1 and K2, which has to be measured.
   - `eval/results/k4-combined/`: K4. Top 20 (`k4-minilm-n20-bigram`) gains +0.075 at 0.39 s p95 on the M4 and is 0.038 below top 50 (CI excludes 0). bge-m3 or the translated field under the small reranker add +0.020 and +0.005, not significant.
   - `eval/results/g5-score-signal/`: G5 groundwork, the top score as a signal that retrieval failed. AUROC 0.53 for the RRF score, 0.81 for the bge-reranker score, 0.66 for the mMiniLM score with the restorer in front. No threshold is chosen.
-  - `eval/results/g1-answers/`: G1, answer generation (prompt language, LLM, context size). The harness is built (`pipeline generate`); not run.
+  - `eval/results/g1-answers/`: G1, answer generation with Claude Haiku 5.5 on the `current-best` top k: prompt `vi`/`en` × k 3/5/8 and LLM-only, 7 × 50 answers (2026-12-18). Counts only: 11–15 abstentions per setting, 4–7 of them with a grade-2 section in context; the members' judgments are pending.
+- `eval/results/t1-query-translation/`: T1 (2026-12-18, qrels `9e90df70`, 4,647 pairs), the query also searched in the other language. English-only translation +0.022 (Holm p 0.81; +0.144 on the 8 English queries), all queries −0.021: `current-best` stays.

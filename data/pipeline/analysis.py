@@ -113,10 +113,12 @@ def auroc(scores: np.ndarray, labels: np.ndarray) -> float:
 
 
 def gate(experiment: str, system: str, k: int = 5, split: str = "dev", variants: tuple[str, ...] = (),
-         results: Path = RESULTS, root: Path = benchmark.BENCH, n: int = 10000, seed: int = 0) -> Path:
+         results: Path = RESULTS, root: Path = benchmark.BENCH, n: int = 10000, seed: int = 0,
+         answers: Path | None = None) -> Path:
     """Signal: the system's top score (for a reranked run, the cross-encoder score of its best section). Label:
     sufficient = a grade-2 section in the top k. The query variants add instances of the same queries, so the
-    bootstrap resamples queries, not instances."""
+    bootstrap resamples queries, not instances. With `answers` (a `pipeline generate` jsonl on the same run), also
+    the gate that answers only when the LLM did not write [NO_ANSWER] and the top score passes the threshold."""
     folder = results / experiment
     qrels = read_qrels(root / "qrels" / f"{split}.qrels")
     items = []  # (query_id, variant, top score, sufficient, share of the top k that is judged)
@@ -149,11 +151,21 @@ def gate(experiment: str, system: str, k: int = 5, split: str = "dev", variants:
              "Answer only when the top score is at least the threshold:", "",
              ("| Threshold (quantile of the score) | Answered | Sufficient among answered | Insufficient refused | "
               "Sufficient refused |"), "|---|---|---|---|---|"]
-    for quantile in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5):
-        t = float(np.quantile(scores, quantile))
-        answered = scores >= t
-        lines.append(f"| {t:.4f} ({quantile:.0%}) | {answered.mean():.0%} | {labels[answered].mean():.0%} | "
-                     f"{(~labels & ~answered).sum()}/{(~labels).sum()} | {(labels & ~answered).sum()}/{labels.sum()} |")
+    def row(t: float, quantile: float, answered: np.ndarray, labels: np.ndarray) -> str:
+        return (f"| {t:.4f} ({quantile:.0%}) | {answered.mean():.0%} | {labels[answered].mean():.0%} | "
+                f"{(~labels & ~answered).sum()}/{(~labels).sum()} | {(labels & ~answered).sum()}/{labels.sum()} |")
+
+    quantiles = (0.0, 0.1, 0.2, 0.3, 0.4, 0.5)
+    lines += [row(float(np.quantile(scores, q)), q, scores >= np.quantile(scores, q), labels) for q in quantiles]
+    if answers:
+        llm = {r["query_id"]: not r["abstained"] for r in map(json.loads, answers.read_text("utf-8").splitlines())}
+        base = [j for j, i in enumerate(items) if not i[1] and i[0] in llm]  # the split's own queries
+        s, lab = scores[base], labels[base]
+        said = np.array([llm[items[j][0]] for j in base])
+        lines += ["", (f"With the LLM's abstention (`{answers.name}`, {len(base)} queries): answer only when the LLM "
+                       "answered and the top score is at least the threshold. 0% = the LLM alone."), "",
+                  lines[-len(quantiles) - 2], lines[-len(quantiles) - 1]]
+        lines += [row(float(np.quantile(s, q)), q, said & (s >= np.quantile(s, q)), lab) for q in quantiles]
     path = folder / f"gate-{system}-top{k}-{split}{''.join('+' + v for v in variants)}.md"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
