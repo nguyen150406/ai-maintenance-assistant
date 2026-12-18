@@ -93,3 +93,32 @@ uv run --extra llm python -m pipeline generate --experiment g1-answers --system 
 - **Reading: the judge almost never refuses a sufficient context (0–1 against 4–7), and refuses 1–2 fewer insufficient ones.** It agrees with O1: the answer prompt is over-cautious, and a question that asks only about sufficiency is answered more like the labels.
 - Cost: one more call per question, p50 1.3–1.5 s, p95 2.8–3.2 s, about 70–160 k prompt tokens per 50 questions. Run before the answer, it adds that time; run in parallel with it, it only decides whether to show the answer.
 - Descriptive, n = 50, labels from retrieval grades (not answer quality). Next: the members' sheets for the 4–7 sufficient questions the answer prompt refuses; then choose between rewording the `[NO_ANSWER]` rule (AMA-166) and the judge.
+
+## G1 on current-best, thinking off, and the AMA-166 prompt (dev, 2026-12-19, qrels d92a3874)
+
+- Why: current-best is now `k6-haiku-n20` (nDCG@10 0.774), and G1/O1 left two open points: Haiku refuses with a grade-2 section in front of it (7 of 8 oracle abstentions), and the answer call is over the latency budget with thinking on.
+- Settings, all Claude Haiku 5.5, effort low, k = 5, the same 50 dev queries:
+  - context: the top 5 of `k6-haiku-n20` (run in `../k6-llm-rerank/`), and the O1 oracle context;
+  - thinking: adaptive (default) or `--thinking disabled`;
+  - prompt: `vi`, and `vi-partial` (new, AMA-166): the same as `vi` except the abstention rule. Passages written for all brands or for the device type may be used, saying so; a partial answer says what is missing; `[NO_ANSWER]` only when no passage is about the problem asked.
+- Result files: `../k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.{vi,vi-partial}-k5-low[-nothink].gen.dev.json`, `oracle-qrels.claude-haiku-5-5.{vi,vi-partial}-k5-low[-nothink].gen.dev.json`. Answers and sheets in `eval/cache/answers/` (git-ignored).
+- Label (as in G5): under current-best, 45 of 50 contexts hold a grade-2 section. Of the other 5, three are all grade 0 (`q-dev-018`, `020`, `031`) and two have grade-1 sections only (`q-dev-022`, `047`; the KB has no grade-2 section for them).
+
+| Context | Prompt | Thinking | Abstained | … with a grade-2 section in context | Answered with all sections grade 0 | Cited grade 2 / 1 / 0 | Latency p50 / p95 |
+|---|---|---|---|---|---|---|---|
+| `k6-haiku-n20` | `vi` | adaptive | 9 | 7 | 2 (`018`, `020`) | 135 / 46 / 21 | 5.7 / 8.8 s |
+| `k6-haiku-n20` | `vi` | off | 3 (`018`, `020`, `031`) | 0 | 0 | 137 / 45 / 21 | 3.3 / 5.2 s |
+| `k6-haiku-n20` | `vi-partial` | adaptive | 0 | 0 | 3 | 144 / 46 / 26 | – |
+| `k6-haiku-n20` | `vi-partial` | off | 2 | 0 | 2 | 144 / 45 / 28 | – |
+| oracle | `vi` | adaptive (O1) | 8 | 7 | 0 | 173 / 29 / 0 | 6.5 / 9.4 s |
+| oracle | `vi` | off | 5 | 4 | 0 | 173 / 29 / 0 | – |
+| oracle | `vi-partial` | adaptive | 0 | 0 | 0 | 186 / 33 / 0 | – |
+| oracle | `vi-partial` | off | 0 | 0 | 0 | 183 / 31 / 0 | – |
+
+- Every answer ended normally (`end_turn`); no invalid citation; one answer without a citation (`vi`, thinking off). Latency is not `--live` and several settings ran at once: an upper bound. "–": runs made four at a time, not comparable. Cost of the eight new settings, from `eval/cache/llm/usage.jsonl`: about 0.26 USD (0.90 M tokens in, 0.34 M out).
+- **Reading (counts, not quality; n = 50, no test):**
+  - **With thinking off, `vi` on current-best refuses exactly the three contexts with no relevant section and nothing else.** With thinking on it refuses 7 contexts that hold a grade-2 section (`019`, `023`, `026`, `027`, `033`, `040`, `041`: largely the same set it refuses on oracle context) and answers two all-grade-0 contexts. On these counts, thinking off is better as well as faster.
+  - **`vi-partial` overshoots.** It removes the wrong refusals but also the right ones: it answers 2–3 all-grade-0 contexts. It is not proposed. The over-caution of `vi` looks like a thinking effect more than a prompt effect.
+  - On oracle context, thinking off still refuses 4 contexts with a grade-2 section (`019`, `032`, `033`, `047`; `018` has no grade-2 section). These, and the 7 refusals above, are what the members' sheets should check first.
+- Proposal for the app (team decision, like K6): answer call = `vi` prompt, k = 5, thinking off. It also brings the turn closer to the budget: retrieval p95 4.66 s + answer p95 ≈ 5 s here (4.9 s measured `--live` in G1 latency).
+- Gate on top (`pipeline gate --signal g5-score-signal/g5-minilm-stage --answers …`, reports `../k6-llm-rerank/gate-k6-haiku-n20-top5-dev-signal-g5-minilm-stage-answers-*.md`): with thinking off the LLM alone answers 94 %, 96 % of them sufficient, refusing 3 of 5 insufficient and 0 of 45 sufficient. A score threshold at the 10 % quantile adds 1 insufficient and 3 sufficient refusals. No threshold is chosen on dev.

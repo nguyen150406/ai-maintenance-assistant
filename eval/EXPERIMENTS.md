@@ -50,6 +50,7 @@ The qrels grew as pools were extended, so compare scores only within one card. T
 | O1 | Abstentions with oracle context | Still 8/50, all among G1's 15; 7 had a grade-2 section in context | About half the abstentions come from the prompt (AMA-166) | `g1-answers` |
 | G1 latency | Answer time, live | Thinking adaptive p50/p95 5.5/7.7 s, 13 abstentions; thinking off 3.4/4.9 s, 8 abstentions, 4 answers on irrelevant context | Not decided | `g1-latency` |
 | G5 judge | Haiku as a "is the context sufficient?" gate | Refuses 0–1 of 38–40 sufficient contexts, catches 6–8 of 10–12 insufficient ones; p95 2.8–3.2 s. The `[NO_ANSWER]` prompt: 4–7 wrong refusals, 7–10 caught | Not used before ≥ 50 human labels with kappa ≥ 0.6 | `g1-answers` |
+| G1 on current-best + AMA-166 (2026-12-19) | Answers on k6-haiku-n20's top 5: thinking on/off, a narrower abstention prompt (`vi-partial`) | `vi`, thinking off: refuses exactly the 3 all-grade-0 contexts, 0 of 45 sufficient; thinking on: 7 wrong refusals, answers 2 all-grade-0 contexts. `vi-partial` answers 2–3 all-grade-0 contexts | Propose `vi` + thinking off for the app (team decision); `vi-partial` not proposed; quality left to the members' sheets | `g1-answers` |
 
 ## OCR (not in `eval/results/`)
 

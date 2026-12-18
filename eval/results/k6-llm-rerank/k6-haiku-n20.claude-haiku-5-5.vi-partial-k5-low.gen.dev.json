@@ -1,0 +1,38 @@
+{
+ "system": "k6-haiku-n20",
+ "variant": null,
+ "split": "dev",
+ "model": "claude-haiku-5-5",
+ "prompt": "vi-partial",
+ "k": 5,
+ "max_tokens": 4096,
+ "effort": "low",
+ "thinking": "adaptive",
+ "live": false,
+ "index_version": "kb-2026-12-10-53593f",
+ "queries": 50,
+ "tokens": {
+  "prompt_tokens": 131852,
+  "completion_tokens": 60764
+ },
+ "stop_reasons": {
+  "end_turn": 50
+ },
+ "latency_ms": {
+  "p50": 5732,
+  "p95": 8115,
+  "n": 50
+ },
+ "counts": {
+  "abstained": 0,
+  "abstained_with_grade2_in_context": 0,
+  "answered_without_relevant_context": 3,
+  "answered_without_citation": 0,
+  "invalid_citations": 0,
+  "citations": 216,
+  "citations_grade2": 144,
+  "citations_grade1": 46,
+  "citations_grade0": 26,
+  "citations_unjudged": 0
+ }
+}
