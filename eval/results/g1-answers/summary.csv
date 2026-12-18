@@ -1,0 +1,2 @@
+tag,split,variant,index,ndcg@10,recall@10,strict_recall@10,mrr@10,p@5,judged@10,recall@20,recall@50,recall@100,map@100,xl_recall@10,xl_recall@50,n,latency_p50_ms,latency_p95_ms,latency_mode,config_hash,commit
+k3-minilm-n50-bigram,dev,,kb-2026-12-10-53593f,0.5513,0.3501,0.506,0.7862,0.556,1.0,0.4973,0.674,0.7806,0.4475,0.0408,0.0713,50,10.7,23.6,cached,ea07acda53eb,7e20eb18d6c8

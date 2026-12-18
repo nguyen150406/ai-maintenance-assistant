@@ -88,7 +88,7 @@ def read(answer: str, n: int) -> dict:
 
 
 def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: int = 5, split: str = "dev",
-             variant: str | None = None, version: str | None = None, max_tokens: int = 700,
+             variant: str | None = None, version: str | None = None, max_tokens: int | None = None,
              results: Path = RESULTS, root: Path = benchmark.BENCH, index_path: Path | None = None,
              answers: Path = CACHE / "answers", llm: LLM | None = None, effort: str = "low") -> Path:
     folder, suffix = results / experiment, f".{variant}" if variant else ""
@@ -96,6 +96,8 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
     qrels = read_qrels(root / "qrels" / f"{split}.qrels")
     run = run_of(folder, system + suffix, split)
     llm = llm or LLM(model, effort=effort)
+    # Claude thinks before it answers (adaptive, even at effort low): 700 cut 45 of 50 answers short in the first run
+    max_tokens = max_tokens or (4096 if getattr(llm, "claude", False) else 700)
     setting = f"{prompt}-k{k}" + (f"-{llm.effort}" if llm.effort else "")  # Claude: effort is part of the setting
     tag = f"{system}{suffix}.{model.replace('/', '--')}.{setting}"
     rows, tokens, latency, stops = [], {"prompt_tokens": 0, "completion_tokens": 0}, [], {}
