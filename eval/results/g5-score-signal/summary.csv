@@ -1,4 +1,6 @@
 tag,split,variant,index,ndcg@10,recall@10,strict_recall@10,mrr@10,p@5,judged@10,recall@20,recall@50,recall@100,map@100,xl_recall@10,xl_recall@50,n,latency_p50_ms,latency_p95_ms,latency_mode,config_hash,commit
+g5-minilm-stage,dev,,kb-2026-12-10-53593f,0.5991,0.3677,0.549,0.8333,0.608,1.0,0.5288,0.6881,0.774,0.4778,0.0834,0.1139,50,7.5,16.4,cached,9d098d9905d9,981e7016724f
+g5-minilm-stage.nodiac,dev,nodiac,kb-2026-12-10-53593f,0.5774,0.349,0.549,0.8178,0.5793,1.0,0.5037,0.6696,0.7668,0.4607,0.0,0.0,29,14.3,17.1,cached,9d098d9905d9,981e7016724f
 hybrid-e5-small-k2-n50-l256,dev,,kb-2026-12-10-53593f,0.5896,0.3788,0.4863,0.7835,0.588,1.0,0.491,0.6361,0.7689,0.4719,0.0408,0.0713,50,7.4,8.6,cached,ed9972205add,9ab20cd5b425
 hybrid-e5-small-k2-n50-l256.nodiac,dev,nodiac,kb-2026-12-10-53593f,0.4674,0.3061,0.4126,0.7303,0.4621,1.0,0.4381,0.5705,0.7097,0.3615,0.0,0.0263,29,9.6,26.7,cached,ed9972205add,9ab20cd5b425
 hybrid-e5-small,dev,,kb-2026-12-10-53593f,0.4379,0.2906,0.3786,0.7226,0.432,1.0,0.4111,0.6361,0.7689,0.3531,0.0134,0.0713,50,7.0,8.7,cached,cdcc329cf8f0,9ab20cd5b425

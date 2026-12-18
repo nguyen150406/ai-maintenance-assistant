@@ -45,6 +45,7 @@ The qrels grew as pools were extended, so compare scores only within one card. T
 | ID | Question | Result | Decision | Card |
 |---|---|---|---|---|
 | G5 | Is the top score a signal that retrieval failed? | AUROC: RRF 0.53, bge 0.81, mMiniLM with the restorer 0.66 | The gate needs a reranker score; no threshold yet | `g5-score-signal` |
+| G5 for current-best (2026-12-19) | Haiku gives no score: is the mMiniLM score before it a signal for k6-haiku-n20's top 5? | AUROC mMiniLM 0.889 [0.775, 0.977], bge (q1-rules) 0.818 [0.651, 0.955]; only 5 of 50 dev queries insufficient | Both worth a threshold experiment; the mMiniLM score is free. No threshold on dev | `g5-score-signal` (addendum) |
 | G1 | Haiku 5.5 answers on the top k: prompt vi/en × k 3/5/8, LLM-only | 11–15 abstentions per setting, 4–7 of them with a grade-2 section in context | Quality waits for members' judgments | `g1-answers` |
 | O1 | Abstentions with oracle context | Still 8/50, all among G1's 15; 7 had a grade-2 section in context | About half the abstentions come from the prompt (AMA-166) | `g1-answers` |
 | G1 latency | Answer time, live | Thinking adaptive p50/p95 5.5/7.7 s, 13 abstentions; thinking off 3.4/4.9 s, 8 abstentions, 4 answers on irrelevant context | Not decided | `g1-latency` |
