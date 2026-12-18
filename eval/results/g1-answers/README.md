@@ -43,3 +43,20 @@ uv run --extra llm python -m pipeline generate --experiment g1-answers --system 
 - What the counts suggest (not tested, not quality): with context the model abstains on 11–15 of 50 questions, and in 4–7 of them a section graded 2 was in the context, so some abstentions look too cautious; the members' sheets decide. Without context (k = 0) it answers every question and cites nothing, the risk the evaluation plan names for LLM-only.
 - Latency is the whole call, thinking included, measured from this laptop with the six settings running at the same time, so it is an upper bound. It is above the app's budget; a setting with thinking off is worth timing before the app uses this model.
 - Next: the members fill `eval/cache/answers/g1-answers/*.sheet.tsv` (groundedness, citations, abstention), then the decision rule above picks the prompt and k.
+
+## Gate: the LLM's [NO_ANSWER] and the reranker score (dev, 2026-12-18, qrels 9e90df70)
+
+- Question: should the app refuse on a low mMiniLM top score as well as on the LLM's own `[NO_ANSWER]`? G5 found the score alone weak with the restorer in front (AUROC 0.66, lower bound 0.49).
+- Label per query, as in G5: sufficient = a grade-2 section in the top k given to the LLM (Claude's dev labels). Not answer quality.
+- How: `pipeline gate --answers <G1 jsonl>` answers only when the LLM answered and the top score is at least a threshold (score quantiles 0–50 %; 0 % = the LLM alone). Reports: `gate-k3-minilm-n50-bigram-top{3,5,8}-dev.md` (prompt `vi`); the `en` prompt gives the same picture.
+
+| Gate (prompt `vi`) | k = 3: answered / sufficient among answered / insufficient refused / sufficient refused | k = 5 | k = 8 |
+|---|---|---|---|
+| none | 100 % / 76 % / 0 of 12 / 0 of 38 | 100 % / 78 % / 0 of 11 / 0 of 39 | 100 % / 80 % / 0 of 10 / 0 of 40 |
+| score only, 30 % refused | 70 % / 83 % / 6 of 12 / 9 of 38 | 70 % / 86 % / 6 of 11 / 9 of 39 | 70 % / 89 % / 6 of 10 / 9 of 40 |
+| LLM `[NO_ANSWER]` only | 70 % / 94 % / 10 of 12 / 5 of 38 | 70 % / 91 % / 8 of 11 / 7 of 39 | 78 % / 92 % / 7 of 10 / 4 of 40 |
+| LLM, then score ≥ 30 % quantile | 54 % / 96 % / 11 of 12 / 12 of 38 | 58 % / 90 % / 8 of 11 / 13 of 39 | 62 % / 90 % / 7 of 10 / 12 of 40 |
+
+- **Reading: the LLM's own abstention is the better gate, and a score threshold on top adds little.** At the same 70 % coverage the LLM refuses more of the insufficient queries than the score does (8–10 against 6) and fewer of the sufficient ones (5–7 against 9). Adding the threshold refuses about one more insufficient query and 5–8 more sufficient ones.
+- So the app should keep `[NO_ANSWER]` as the gate and not add a score threshold now (descriptive, n = 50, no test; no threshold chosen on dev).
+- Open: the 4–7 sufficient queries the LLM refuses. They may be right refusals (a grade-2 section that does not cover the whole question) or over-caution; the members' sheets decide. The 1–3 insufficient queries it still answers are the ones to read for invented answers.
