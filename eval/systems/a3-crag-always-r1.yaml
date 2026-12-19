@@ -1,0 +1,10 @@
+# A3 (AMA-159): g5-minilm-stage with one corrective round on every query (threshold .inf = the "always" end of the sweep)
+name: a3-crag-always-r1
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}
+query: {restore: {model: kb-bigram, mode: fuse}}
+rerank: {model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, revision: 1427fd652930e4ba29e8149678df786c240d8825, top_n: 50, max_length: 256}
+filters: detected
+crag: {threshold: .inf, rounds: 1, model: claude-haiku-5-5, titles: 5}
