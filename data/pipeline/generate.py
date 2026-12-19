@@ -21,6 +21,7 @@ from .common import INDEXES
 from .evaluate import RESULTS, read_qrels
 from .llm import LLM
 from .models import CACHE
+from .passages import select
 from .search import Index, latest
 
 NO_ANSWER = "[NO_ANSWER]"
@@ -84,6 +85,15 @@ def context(index: Index, sids: list[str], limit: int = 2000) -> str:
     return "\n\n".join(blocks)
 
 
+def build(index: Index, sids: list[str], query: str, context_mode: str = "full",
+          order: str = "best") -> tuple[list[str], str, list]:
+    """G2 (passages.py): (sids in the asked order, the context, what was kept of each section). A full section is cut
+    at 2000 characters as before; the chunk modes are bounded by their window and are not cut."""
+    sids, source = select(index, sids, query, context_mode, order)  # full and best = the index itself
+    block = context(source, sids) if source is index else context(source, sids, limit=None)
+    return sids, block, [source.sections[s].get("kept") for s in sids]
+
+
 def messages(prompt: str, query: str, block: str) -> list[dict]:
     p = PROMPTS[prompt]
     system = "\n".join(x for x in ([p["role"], p["rag"], p["always"]] if block else [p["role"], p["always"]]) if x)
@@ -111,8 +121,10 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
              variant: str | None = None, version: str | None = None, max_tokens: int | None = None,
              results: Path = RESULTS, root: Path = benchmark.BENCH, index_path: Path | None = None,
              answers: Path = CACHE / "answers", llm: LLM | None = None, effort: str = "low",
-             thinking: str | None = None, live: bool = False) -> Path:
-    """live: no LLM cache, so every call is made and timed (latency runs)."""
+             thinking: str | None = None, live: bool = False, context_mode: str = "full",
+             order: str = "best") -> Path:
+    """live: no LLM cache, so every call is made and timed (latency runs).
+    context_mode, order (G2, passages.py): which part of each section goes in the context, and in which order."""
     folder, suffix = results / experiment, f".{variant}" if variant else ""
     index = Index(index_path or (INDEXES / version if version else latest()))
     qrels = read_qrels(root / "qrels" / f"{split}.qrels")
@@ -122,14 +134,17 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
     max_tokens = max_tokens or (4096 if getattr(llm, "claude", False) else 700)
     setting = f"{prompt}-k{k}" + (f"-{llm.effort}" if llm.effort else "")  # Claude: effort is part of the setting
     setting += "-nothink" if getattr(llm, "thinking", None) == "disabled" else ""
+    setting += ("" if context_mode == "full" else f"-{context_mode}") + ("-docorder" if order == "document" else "")
     tag = f"{system}{suffix}.{model.replace('/', '--')}.{setting}"
     rows, tokens, latency, stops = [], {"prompt_tokens": 0, "completion_tokens": 0}, [], {}
     for q in benchmark.queries(split, root, variant):
         sids = [s for s, _ in run.get(q["query_id"], [])[:k]]
-        out = llm.chat(messages(prompt, q["text"], context(index, sids)), max_tokens=max_tokens)
+        sids, block, kept = build(index, sids, q["text"], context_mode, order)  # G2
+        out = llm.chat(messages(prompt, q["text"], block), max_tokens=max_tokens)
         grades = [qrels.get(q["query_id"], {}).get(s) for s in sids]  # None = not judged
         rows.append({"query_id": q["query_id"], "query": q["text"], "context": sids, "grades": grades,
-                     "answer": out["content"], **read(out["content"], len(sids))})
+                     "answer": out["content"], **read(out["content"], len(sids)), "context_chars": len(block),
+                     "prompt_tokens": out["usage"].get("prompt_tokens", 0), "kept": kept})
         for key in tokens:
             tokens[key] += out["usage"].get(key, 0)
         if out.get("latency_ms") is not None:
@@ -153,7 +168,7 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
     record = {
         "system": system, "variant": variant, "split": split, "model": model, "prompt": prompt, "k": k,
         "max_tokens": max_tokens, "effort": llm.effort, "thinking": getattr(llm, "thinking", None) or "adaptive",
-        "live": live, "index_version": index.manifest["index_version"],
+        "live": live, "index_version": index.manifest["index_version"], "context": context_mode, "order": order,
         "queries": len(rows), "tokens": tokens, "stop_reasons": stops,
         # wall time of each call when it was made (the cache keeps it); network to the provider included
         "latency_ms": {"p50": percentile(latency, 50), "p95": percentile(latency, 95), "n": len(latency)},
