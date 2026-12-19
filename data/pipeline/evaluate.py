@@ -29,7 +29,7 @@ import yaml
 
 from . import benchmark
 from .common import DATA, INDEXES, sha256_file
-from .detect import Vocab, detect
+from .detect import Vocab, crossing, detect
 from .lexical import allowed
 from .models import Embedder, Reranker, sha
 from .search import Index, latest
@@ -126,7 +126,8 @@ class System:
                 raise SystemExit(f"unknown retriever mode {mode!r}: bm25, tfidf or dense")
         self.fusion = {"method": "rrf", "k": 60, "depth": 100, **cfg.get("fusion", {})}
         self.vocab = None
-        if cfg.get("adaptive") or cfg.get("boost"):  # R6: codes and models named in the query (pipeline/detect.py)
+        self.lang = np.array([c.get("language") for c in index.chunks])  # Q3: chunk language (vi, en)
+        if cfg.get("adaptive") or cfg.get("boost") or cfg.get("langfusion"):  # R6, Q3: pipeline/detect.py
             self.vocab = Vocab(index.path / "vocab")
             self.exact = defaultdict(set)  # error_code_id or model_id -> sections that state it
             for entries in self.vocab.codes.values():
@@ -153,6 +154,10 @@ class System:
                 scores = vectors @ spec.encode_queries([q["text"]])[0]
             else:
                 scores = self.index.scores(q["text"], mode, **spec)
+                if lf := self.cfg.get("langfusion"):  # Q3: BM25 on other-language chunks sees only crossing words
+                    cross = crossing(q["text"], self.vocab) if lf == "tokens" else ""
+                    alt = self.index.scores(cross, mode, **spec) if cross else 0.0
+                    scores = np.where(self.lang != q["language"], alt, scores)
             rankings.append(by_section(self.index, scores, depth, filters, positive=mode != "dense"))
         found = detect(q["text"], self.vocab) if self.vocab else None
         weights = self.fusion.get("weights")
