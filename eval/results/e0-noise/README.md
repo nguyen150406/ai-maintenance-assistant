@@ -36,7 +36,7 @@ Full tables: `compare-bm25-v1-ndcg@10-dev-by-language.md`, `summary.csv` (recall
 
 Folding gains a lot on queries typed without diacritics and loses some on accented ones: the dual-field analyzer in R1 targets exactly this.
 
-**Decision.** `eval/systems/current-best.yaml` = `hybrid-e5-small`, the best baseline that passes the rule against `bm25-v1` (rule fixed in this card before the run). Hybrid against dense alone was not tested here; R5 (fusion) does that with the R3 embedder. Latency is in cached mode (p50 ≈ 6.6 ms), not a measurement, and far from the 2 s budget.
+**Decision.** `eval/systems/current-best.yaml` = `hybrid-e5-small`, the best baseline that passes the rule against `bm25-v1` (rule fixed in this card before the run). Hybrid against dense alone was not tested here; R5 (fusion) does that with the R3 embedder. Latency here is in cached mode (p50 ≈ 6.6 ms), not a measurement; K1 measured the same system uncached at 39 ms p50 and 44 ms p95 on a laptop CPU.
 
 **Queries current-best misses** (nDCG@10 = 0 for the hybrid): `q-dev-008` (Samsung fridge OF OF, English), `q-dev-031` (fridge door gives a small shock, English), `q-dev-040` (TV sound delay, no diacritics), `q-dev-047` (air conditioner clanks at night, English). Dense alone finds a relevant section for `q-dev-008` and `q-dev-040` (rank 9 and 8); `q-dev-031` and `q-dev-047` score 0 in all four runs. They go to the KB audit (D1) with the other low scorers, to separate missing content from retrieval failures.
 
