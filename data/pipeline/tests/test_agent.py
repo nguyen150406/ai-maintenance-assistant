@@ -41,3 +41,15 @@ def test_the_device_is_asked_for_even_when_the_score_is_high():
     retrieve, _ = retriever([0.9])
     out = run("it leaks", "en", retrieve, slots_of, SimUser({"category_id": "washer"}, "en"), threshold=0.5)
     assert out["asked"] == ["category_id"] and out["text"] == "it leaks washer"
+
+
+def test_wording_counts_repeated_words_and_register_changes():
+    from pipeline.agent import wording
+
+    convs = [{"q": {"text": t, "language": "vi"}, "facts": {"lookup": {"category_id": w}}}
+             for t, w in [("bị chớp hình", "tivi"), ("aqua ko vao nuoc", "may giat"), ("ngăn đá", "tủ lạnh")]]
+    rows = [{"asked": ["category_id"], "replies": [r]} for r in ["Là tivi.", "Máy giặt.", "không biết"]]
+    assert wording(convs, rows) == ("LLM user, replies to the device question (ask-always, every set): 2; they "
+                                    "repeat the lookup user's words (case and diacritics ignored) in 2. Of the 2 "
+                                    "Vietnamese ones, 0 drop the diacritics of an accented first turn and 1 add "
+                                    "diacritics to an unaccented one.\n")

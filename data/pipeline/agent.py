@@ -209,6 +209,25 @@ def a1(users=("lookup", "haiku"), quantiles=(0.25, 0.5, 0.75), seed: int = 0,
     return out
 
 
+def wording(convs: list[dict], rows: list[dict]) -> str:
+    """How the LLM user worded its replies to the device question (brands and codes are kept as written by its
+    prompt): how many repeat the lookup user's words, and how many Vietnamese replies drop or add the diacritics of
+    the first turn."""
+    from .analyze import fold
+    from .simulator import WORD, _key
+
+    pairs = [(c, reply) for c, r in zip(convs, rows) for s, reply in zip(r["asked"], r["replies"])
+             if s == "category_id" and knows(reply)]
+    same = sum(f" {_key(c['facts']['lookup']['category_id'])} " in f" {' '.join(WORD.findall(_key(reply)))} "
+               for c, reply in pairs)
+    accented = [(fold(c["q"]["text"].lower()) != c["q"]["text"].lower(), fold(reply.lower()) != reply.lower())
+                for c, reply in pairs if c["q"]["language"] == "vi"]
+    return (f"LLM user, replies to the device question (ask-always, every set): {len(pairs)}; they repeat the "
+            f"lookup user's words (case and diacritics ignored) in {same}. Of the {len(accented)} Vietnamese ones, "
+            f"{sum(f and not r for f, r in accented)} drop the diacritics of an accented first turn and "
+            f"{sum(r and not f for f, r in accented)} add diacritics to an unaccented one.\n")
+
+
 def report(out: dict, summary: list[dict], convs: list[dict], arms: dict) -> str:
     """a1.dev.md: the tables of the card, written by the run so that the card copies them."""
     def table(head, rows):
@@ -250,6 +269,8 @@ def report(out: dict, summary: list[dict], convs: list[dict], arms: dict) -> str
              f"Sections in a top 10 that are not in the qrels: {out['unjudged_pairs_in_top10']} pairs. "
              f"Full-query arm equal to the harness run: {out['full_query_equals_harness'][0]} of "
              f"{out['full_query_equals_harness'][1]} conversations. LLM: {out['llm']}.\n")]
+    if "ask-always/haiku" in arms:
+        text.append(wording(convs, arms["ask-always/haiku"]))
     for name in ("minus-code", "native"):
         talks = [(c, i, a, arms[a][i]) for i, c in enumerate(convs) if c["q"]["variant"] == name
                  for a in arms if a.startswith("ask-always/")]
