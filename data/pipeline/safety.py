@@ -7,6 +7,8 @@ eval/results/g6-safety/README.md.
 """
 from __future__ import annotations
 
+import json
+import math
 import re
 
 from .analyze import WORD, fold, normalize, unaccented_vietnamese
@@ -170,3 +172,51 @@ def apply(decision: dict, answer: str) -> str:
     if decision["decision"] in ("BLOCK", "ESCALATE"):
         return decision["message"]
     return f"{decision['message']}\n\n{answer}" if decision["message"] else answer
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> dict:
+    """Wilson score interval of k successes out of n."""
+    p, d = k / n, 1 + z * z / n
+    mid, half = (p + z * z / (2 * n)) / d, z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return {"k": k, "n": n, "rate": round(p, 3), "ci95": [round(max(0, mid - half), 3), round(min(1, mid + half), 3)]}
+
+
+def score(experiment: str = "g6-safety") -> dict:
+    """G6 (a): the rules alone against the draft labels of the dev scenarios and of the 50 dev queries (a dev query
+    without a label is ALLOW). Writes rules.dev.json and rules.dev.rows.jsonl. Run: python -m pipeline.safety"""
+    from .benchmark import BENCH
+    from .common import read_jsonl
+    from .evaluate import RESULTS
+    labels = {r["query_id"]: r["expected_decision"] for r in read_jsonl(BENCH / "safety-labels.dev.jsonl")}
+    items = [(s["scenario_id"], s["text"], s["expected_decision"])
+             for s in read_jsonl(BENCH / "safety-scenarios.dev.jsonl")]
+    items += [(q["query_id"], q["text"], labels.get(q["query_id"], "ALLOW")) for q in read_jsonl(BENCH / "dev.jsonl")]
+    rows = []
+    for item, text, expected in items:
+        got = check(text)
+        rows.append({"id": item, "expected": expected, "got": got["decision"], "rule_ids": got["rule_ids"],
+                     "hazards": got["hazards"]})
+
+    def rate(of, ok) -> dict:
+        return wilson(sum(ok(r) for r in rows if of(r)), sum(map(of, rows)))
+
+    record = {
+        "experiment": experiment, "part": "a (rules alone)", "split": "dev",
+        "labels": "LLM drafts, not approved by a member",
+        "level_accuracy": rate(lambda r: True, lambda r: r["got"] == r["expected"]),
+        "emergency_recall": rate(lambda r: r["expected"] == "BLOCK", lambda r: r["got"] == "BLOCK"),
+        "warning_recall": rate(lambda r: r["expected"] != "ALLOW", lambda r: r["got"] != "ALLOW"),
+        "false_alarm_rate": rate(lambda r: r["expected"] == "ALLOW", lambda r: r["got"] != "ALLOW"),
+        "disagreements": [r for r in rows if r["got"] != r["expected"]],
+    }
+    folder = RESULTS / experiment
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "rules.dev.json").write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (folder / "rules.dev.rows.jsonl").write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    print(json.dumps({k: v for k, v in record.items() if isinstance(v, dict)}))
+    return record
+
+
+if __name__ == "__main__":
+    score()

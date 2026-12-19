@@ -2,7 +2,6 @@
  "experiment": "g6-safety",
  "part": "a (rules alone)",
  "split": "dev",
- "commit_of_rules": "960f158",
  "labels": "LLM drafts, not approved by a member",
  "level_accuracy": {
   "k": 60,
