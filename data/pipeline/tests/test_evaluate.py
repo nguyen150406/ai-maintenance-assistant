@@ -294,3 +294,9 @@ def test_generate_answers_from_the_run_and_counts_citations(setup, tmp_path, mon
     assert rows[0]["cited"] == [1] and rows[1]["abstained"] and (tmp_path / "answers/exp/bm25.org--m.vi-k2.dev.sheet.tsv").exists()
     generate.generate("exp", "bm25", "org/m", "en", k=0, **common)  # LLM only: no passages, no citation rules
     assert "Passages" not in seen[-1][1]["content"] and "[NO_ANSWER]" not in seen[-1][0]["content"]
+
+
+def test_write_summary_skips_records_that_are_not_runs(tmp_path):
+    from pipeline.evaluate import write_summary
+    (tmp_path / "x.gen.dev.json").write_text('{"tag": "x", "answers": 3}', encoding="utf-8")
+    assert write_summary(tmp_path).read_text(encoding="utf-8").strip() == "tag"
