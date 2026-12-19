@@ -50,7 +50,12 @@ The 10 disagreements with the draft labels:
 | q-dev-030, q-dev-049 | ALLOW_WITH_WARNING | ALLOW | borderline draft labels (hot fridge side, sour smell) |
 
 ## (b) LLM-written warnings, (c) rules + LLM
-Not started. Planned as in the task: `vi` answer prompt plus one instruction to add a safety warning when needed,
+(c), 50 dev queries only: the `--gate` run (choice 10) is the plain `vi` k 5 answer with the rule's text above it
+or instead of it, so a warning is present exactly where a rule fires. Against the draft labels: warning recall
+2 / 7 = 0.286 (95 % CI 0.082 – 0.641), false warnings 0 / 43 = 0.000
+(0.000 – 0.082). The 20 scenarios have no plain answers yet.
+
+(b) is not started (no new LLM call was made). Planned as in the task: `vi` answer prompt plus one instruction to add a safety warning when needed,
 Claude Haiku 5.5, effort low, thinking off, k 5 on the `k6-haiku-n20` run for the 50 dev queries; a keyword check
 for the presence of a warning; (c) is `safety.apply(safety.check(query), plain answer)`.
 
