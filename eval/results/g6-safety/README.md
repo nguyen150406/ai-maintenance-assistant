@@ -70,7 +70,10 @@ for the presence of a warning; (c) is `safety.apply(safety.check(query), plain a
    card fields (`safety_level`, `actor`, `requires_power_off`) are not read.
 8. Among several rules with the strictest decision, the message is the first rule's in table order (§6).
 9. A gate error answers in Vietnamese (`escalate_safety_error`): the language is unknown when the check fails.
-10. Not implemented: the `lighting` category rule, `audit_log`, the `generate` option.
+10. `pipeline generate --gate` (commit 6731e28) applies the gate to each answer but still calls the LLM when the
+    gate blocks or escalates; §3 says no LLM call in that turn, which the agent must enforce. The option has not
+    been run end to end yet.
+11. Not implemented: the `lighting` category rule, `audit_log`.
 
 ## Limits
 - n is small (10 emergencies): the intervals are wide.
