@@ -1,7 +1,7 @@
 import json
 
 from pipeline.detect import Vocab
-from pipeline.slots_llm import categories, prompt, validate
+from pipeline.slots_llm import categories, changed, prompt, validate
 
 
 def vocab(tmp_path):
@@ -42,3 +42,11 @@ def test_prompt_lists_the_vocabulary(tmp_path):
     v, cats = vocab(tmp_path)
     p = prompt("may giat lg bao OE", v, cats)
     assert "lg, washer: 0E, RED-BLINK-2" in p and "washer: Máy giặt / Washing machine" in p and "may giat lg bao OE" in p
+
+
+def test_changed_lists_queries_whose_ndcg_differs(tmp_path):
+    rec = lambda scores: json.dumps({"per_query": {q: {"ndcg@10": v} for q, v in scores.items()}})
+    (tmp_path / "g5-minilm-stage.xl.dev.json").write_text(rec({"a": 0.5, "b": 0.7}))
+    (tmp_path / "q1-llm.xl.dev.json").write_text(rec({"a": 0.5, "b": 0.9}))
+    (tmp_path / "g5-minilm-stage.dev.json").write_text(rec({"a": 0.5}))  # dev without the system: left out
+    assert changed(tmp_path) == {"xl": ["b"]}

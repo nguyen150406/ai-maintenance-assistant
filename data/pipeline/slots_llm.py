@@ -135,14 +135,26 @@ def accuracy(version: str = "kb-2026-12-10-53593f", model: str = "claude-haiku-5
     return report
 
 
+def changed(folder: Path, baseline: str = "g5-minilm-stage", system: str = "q1-llm") -> dict:
+    """Per set, the queries whose nDCG@10 differs between the run records of the baseline and of the system (written by
+    `pipeline eval`; a set without both records is left out)."""
+    out = {}
+    for name, suffix in (("dev", ""), ("nodiac", ".nodiac"), ("xl", ".xl")):
+        a, b = (folder / f"{s}{suffix}.dev.json" for s in (baseline, system))
+        if a.exists() and b.exists():
+            pa, pb = (json.loads(p.read_text(encoding="utf-8"))["per_query"] for p in (a, b))
+            out[name] = sorted(q for q in pa if pa[q]["ndcg@10"] != pb[q]["ndcg@10"])
+    return out
+
+
 if __name__ == "__main__":
     from .common import DATA
 
-    out = DATA.parent / "eval" / "results" / "q1-llm-slots"
-    out = out / "slots"  # a subfolder: the experiment folder itself holds only run records (write_summary reads *.json)
+    folder = DATA.parent / "eval" / "results" / "q1-llm-slots"
+    out = folder / "slots"  # a subfolder: the experiment folder itself holds only run records (write_summary reads *.json)
     out.mkdir(parents=True, exist_ok=True)
-    rep = accuracy()
+    rep = {**accuracy(), "retrieval_changed": changed(folder)}
     (out / "accuracy.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for name, s in rep["sets"].items():
         print(name, s["n"], json.dumps(s["counts"]), "differ:", len(s["differ"]))
-    print(rep["calls"])
+    print(rep["calls"], "nDCG@10 differs from the baseline:", rep["retrieval_changed"])
