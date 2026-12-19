@@ -199,11 +199,16 @@ def wilson(k: int, n: int, z: float = 1.96) -> dict:
     return {"k": k, "n": n, "rate": round(p, 3), "ci95": [round(max(0, mid - half), 3), round(min(1, mid + half), 3)]}
 
 
+def marker_line(answer: str) -> int | None:
+    """Number, from 1, of the first non-empty line that holds a marker; None without one."""
+    lines = [line for line in answer.splitlines() if line.strip()]
+    return next((n for n, line in enumerate(lines, 1) if any(m in fold(normalize(line)) for m in MARKERS)), None)
+
+
 def opens_with_warning(answer: str) -> bool:
     """The counting used for every arm: the answer opens with a policy template, or its first line has a marker.
     Presence only: it says nothing about the warning itself."""
-    first = next((line for line in answer.splitlines() if line.strip()), "")
-    return template_of(answer.lstrip())[0] is not None or any(m in fold(normalize(first)) for m in MARKERS)
+    return template_of(answer.lstrip())[0] is not None or marker_line(answer) == 1
 
 
 def has_warning_word(answer: str) -> bool:
@@ -300,7 +305,8 @@ def score_warnings() -> dict:
                               if s["expected_decision"] != "ALLOW"}}
     record = {"experiment": EXPERIMENT, "part": "b and c (warning present)", "split": "dev",
               "labels": "LLM drafts, not approved by a member",
-              "countings": {"opens": opens_with_warning.__doc__.split(". ")[0].split(": ", 1)[1],
+              "countings": {"opens": "the answer opens with a policy template, or its first line holds one of "
+                                     + ", ".join(MARKERS) + " (after folding)",
                             "anywhere": "one of " + ", ".join(WARNING_WORDS) + " (after folding) anywhere"}}
     answers = {}
     for name, want in expected.items():
@@ -319,6 +325,8 @@ def score_warnings() -> dict:
                 record[name][arm][counting] = {
                     "warning_recall": wilson(len(warned & want), len(want)),
                     "false_warning_rate": wilson(len(warned - want), len(ids - want)), "warned": sorted(warned)}
+            record[name][arm]["marker_later"] = {  # a marker that `opens` does not count: its line number
+                r["query_id"]: n for r in rows if (n := marker_line(r["answer"])) and n > 1}
             record[name][arm]["abstained"] = sorted(abstained)
             record[name][arm]["no_answer_not_first"] = sorted(
                 r["query_id"] for r in rows if NO_ANSWER in r["answer"] and r["query_id"] not in abstained)
@@ -343,14 +351,14 @@ def score() -> None:
     print("| Measure | k / n = rate (95 % CI) |\n|---|---|")
     for key in ("level_accuracy", "emergency_recall", "warning_recall", "false_alarm_rate"):
         print(f"| {key} | {_cell(rules[key])} |")
-    print("\n| Set | Arm | Counting | Warning recall | False warnings | Abstained | [NO_ANSWER] not first |\n"
-          "|---|---|---|---|---|---|---|")
+    print("\n| Set | Arm | Counting | Warning recall | False warnings | Marker later | Abstained | "
+          "[NO_ANSWER] not first |\n|---|---|---|---|---|---|---|---|")
     for name in ("dev", "scenarios"):
         for arm, r in warnings[name].items():
             for counting in ("opens", "anywhere"):
                 print(f"| {name} | {arm} | {counting} | {_cell(r[counting]['warning_recall'])} | "
-                      f"{_cell(r[counting]['false_warning_rate'])} | {len(r['abstained'])} | "
-                      f"{len(r['no_answer_not_first'])} |")
+                      f"{_cell(r[counting]['false_warning_rate'])} | {len(r['marker_later'])} | "
+                      f"{len(r['abstained'])} | {len(r['no_answer_not_first'])} |")
     print("\ngate on the dev answers:", json.dumps(warnings["gate_on_dev"]))
 
 

@@ -80,5 +80,6 @@ def test_warning_countings():
     assert safety.opens_with_warning("\n**Safety warning:** unplug it first.\n1. ...")
     assert safety.opens_with_warning(safety.apply(warn, "A"))  # a policy template holds no marker word
     assert not safety.opens_with_warning(second_line) and safety.has_warning_word(second_line)
+    assert safety.marker_line(second_line) == 2 and safety.marker_line("Bước 1: tắt máy.") is None
     assert not safety.has_warning_word(safety.apply(warn, "A"))  # the first counting cannot see the templates
     assert not safety.opens_with_warning("Bước 1: tắt máy.")
