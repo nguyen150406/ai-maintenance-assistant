@@ -1,0 +1,177 @@
+"""Answers whose citations can be checked (AMA-138) and experiment G4 (AMA-142).
+
+The `vi` prompt already asks for a passage number after each idea and generate.read() already counts the numbers
+that are not in the context. This module adds two stricter prompts (section level, sentence level), a deterministic
+sentence-level validator, one repair round and the citation grade. A marker [n] is the n-th section of the context,
+as generate.context() numbers them. None of this says whether a cited sentence is faithful to its section: that is
+the members' sheet.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import re
+from pathlib import Path
+
+from . import benchmark
+from .analysis import run_of
+from .common import INDEXES
+from .evaluate import RESULTS, read_qrels
+from .generate import CITE, NO_ANSWER, PROMPTS, context, messages
+from .llm import LLM
+from .models import CACHE
+from .search import Index, latest
+
+G4 = "g4-citations"
+SAFETY = "Lưu ý an toàn:"  # the one sentence that may stand without a marker (the prompt's safety rule, not KB text)
+_ONLY = "- Chỉ dùng thông tin trong các đoạn tài liệu được đánh số. Không dùng kiến thức bên ngoài, không suy đoán.\n"
+_ABSTAIN = (f"- Nếu tài liệu không đủ để trả lời cho đúng thiết bị và hãng được hỏi, dòng đầu tiên phải là {NO_ANSWER}, "
+            "sau đó nói ngắn gọn còn thiếu thông tin gì.")
+PROMPTS["vi-cite-section"] = {**PROMPTS["vi"], "rag": (
+    _ONLY + "- Không ghi số đoạn trong các câu. Dòng cuối cùng liệt kê các đoạn đã dùng, đúng dạng: Nguồn: [1][3]\n"
+    + _ABSTAIN)}
+PROMPTS["vi-cite"] = {**PROMPTS["vi"], "rag": (
+    _ONLY + "- Mỗi câu và mỗi bước phải kết thúc bằng số của đoạn tài liệu làm căn cứ, trong ngoặc vuông, ví dụ [1] "
+    "hoặc [2][3]. Chỉ dùng số của các đoạn có trong tài liệu. Không viết câu nào thiếu số đoạn.\n"
+    f"- Lời nhắc an toàn không lấy từ tài liệu thì viết thành một dòng bắt đầu bằng \"{SAFETY}\" và không cần số đoạn.\n"
+    + _ABSTAIN)}
+MODES = {"section": "vi-cite-section", "sentence": "vi-cite", "repair": "vi-cite"}
+
+SPLIT = re.compile(r"(?<=[.!?…])\s+|\n+")
+WORD = re.compile(r"[^\W\d_]{2,}")
+
+
+def sentences(answer: str) -> list[str]:
+    """Sentences and list items. A piece without a word (a list number, markers after the full stop) is not a
+    sentence; its markers go to the sentence before it."""
+    out: list[str] = []
+    for part in (p.strip() for p in SPLIT.split(answer)):
+        if WORD.search(CITE.sub("", part)):
+            out.append(part)
+        elif out and CITE.search(part):
+            out[-1] += " " + part
+    return out
+
+
+def validate(answer: str, n: int) -> dict:
+    """Citations of one answer over a context of n sections. `invalid`: marker numbers outside 1..n. `coverage`:
+    share of factual sentences with at least one valid marker. An abstention is valid without citations."""
+    if answer.lstrip().startswith(NO_ANSWER):
+        return {"abstained": True, "cited": [], "invalid": [], "sentences": 0, "uncited": [], "coverage": None,
+                "ok": True}
+    # ponytail: a line that ends with ":" is taken as a lead-in or heading, not a fact; a fact written that way
+    # escapes the check. Tighten if the members' sheets show such lines carrying claims.
+    facts = [s for s in sentences(answer) if not s.endswith(":") and not s.lstrip("-*•#> ").startswith(SAFETY)]
+    numbers = sorted({int(c) for c in CITE.findall(answer)})
+    uncited = [s for s in facts if not any(1 <= int(c) <= n for c in CITE.findall(s))]
+    invalid = [c for c in numbers if not 1 <= c <= n]
+    return {"abstained": False, "cited": [c for c in numbers if 1 <= c <= n], "invalid": invalid,
+            "sentences": len(facts), "uncited": uncited,
+            "coverage": round(1 - len(uncited) / len(facts), 4) if facts else None,
+            "ok": not invalid and not uncited}
+
+
+def repair(llm: LLM, msgs: list[dict], answer: str, report: dict, max_tokens: int) -> dict:
+    """One more call: the answer and what the validator found; returns the LLM output with the corrected answer."""
+    found = []
+    if report["invalid"]:
+        found.append(f"Số đoạn không có trong tài liệu: {', '.join(f'[{c}]' for c in report['invalid'])}.")
+    if report["uncited"]:
+        found.append("Các câu chưa có số đoạn hợp lệ:\n" + "\n".join(f"- {s}" for s in report["uncited"]))
+    ask = ("Bộ kiểm tra trích dẫn tìm thấy lỗi trong câu trả lời trên.\n" + "\n".join(found) + "\n"
+           "Viết lại toàn bộ câu trả lời: giữ nguyên nội dung có căn cứ, thêm số đoạn đúng cho từng câu, bỏ câu không "
+           "có đoạn tài liệu nào làm căn cứ. Chỉ trả về câu trả lời đã sửa.")
+    return llm.chat(msgs + [{"role": "assistant", "content": answer}, {"role": "user", "content": ask}],
+                    max_tokens=max_tokens)
+
+
+def citation_grade(rows: list[dict]) -> dict:
+    """Share of the cited sections with qrels grade >= 1 and with grade 2 (unjudged sections stay in the
+    denominator). It says whether the citations point at relevant sections, not whether the sentences are faithful."""
+    grades = [r["grades"][c - 1] for r in rows for c in r["cited"]]
+    share = lambda hit: round(sum(hit(g) for g in grades) / len(grades), 4) if grades else None
+    return {"citations": len(grades), "grade_ge1": share(lambda g: g is not None and g >= 1),
+            "grade2": share(lambda g: g == 2), "unjudged": sum(g is None for g in grades)}
+
+
+def summary(rows: list[dict]) -> dict:
+    """Counts of one setting from rows that hold `grades` and the validate() fields."""
+    answered = [r for r in rows if not r["abstained"]]
+    marks = sum(len(r["cited"]) + len(r["invalid"]) for r in rows)
+    total = sum(r["sentences"] for r in answered)
+    return {"abstained": [r["query_id"] for r in rows if r["abstained"]],
+            "invalid_citations": sum(len(r["invalid"]) for r in rows),
+            "invalid_citation_rate": round(sum(len(r["invalid"]) for r in rows) / marks, 4) if marks else None,
+            "sentences": total,
+            "sentence_coverage": round(1 - sum(len(r["uncited"]) for r in answered) / total, 4) if total else None,
+            "answers_fully_cited": sum(r["ok"] for r in answered), "answered": len(answered),
+            "citation_grade": citation_grade(rows)}
+
+
+def run(experiment: str, system: str, model: str, mode: str = "sentence", k: int = 5, split: str = "dev",
+        effort: str = "low", thinking: str | None = None, results: Path = RESULTS, root: Path = benchmark.BENCH,
+        answers: Path = CACHE / "answers", llm: LLM | None = None, max_tokens: int = 4096) -> Path:
+    """G4: answer from the top k of `system`'s run in `experiment` with a citation prompt; mode "repair" adds the
+    validator and one repair round. Counts go to eval/results/g4-citations, answers and the sheet to the cache."""
+    assert split == "dev", "G4 is a dev experiment"
+    prompt = MODES[mode]
+    index, qrels = Index(latest()), read_qrels(root / "qrels" / f"{split}.qrels")
+    runs = run_of(results / experiment, system, split)
+    llm = llm or LLM(model, effort=effort, thinking=thinking)
+    rows, tokens, calls, repairs = [], {"prompt_tokens": 0, "completion_tokens": 0}, 0, []
+
+    def spend(out: dict) -> None:
+        nonlocal calls
+        calls += 1
+        for key in tokens:
+            tokens[key] += out["usage"].get(key, 0)
+
+    for q in benchmark.queries(split, root, None):
+        sids = [s for s, _ in runs.get(q["query_id"], [])[:k]]
+        msgs = messages(prompt, q["text"], context(index, sids))
+        out = llm.chat(msgs, max_tokens=max_tokens)
+        spend(out)
+        row = {"query_id": q["query_id"], "query": q["text"], "context": sids,
+               "grades": [qrels.get(q["query_id"], {}).get(s) for s in sids], "answer": out["content"],
+               **validate(out["content"], len(sids))}
+        if mode == "repair" and not row["ok"]:
+            fixed = repair(llm, msgs, row["answer"], row, max_tokens)
+            spend(fixed)
+            before = {key: row[key] for key in ("answer", "abstained", "cited", "invalid", "uncited", "coverage")}
+            row = {**row, "answer": fixed["content"], **validate(fixed["content"], len(sids)), "before": before}
+            repairs.append({"query_id": q["query_id"], "invalid_before": len(before["invalid"]),
+                            "uncited_before": len(before["uncited"]), "invalid_after": len(row["invalid"]),
+                            "uncited_after": len(row["uncited"]), "ok_after": row["ok"],
+                            "abstained_after": row["abstained"]})
+        rows.append(row)
+    setting = f"{prompt}{'-repair' if mode == 'repair' else ''}-k{k}-{llm.effort}"
+    setting += "-nothink" if getattr(llm, "thinking", None) == "disabled" else ""
+    tag = f"{system}.{model.replace('/', '--')}.{setting}"
+    out_dir = answers / G4
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"{tag}.{split}.jsonl").write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    sheet(rows, out_dir / f"{tag}.{split}.sheet.tsv")
+    record = {"system": system, "run_from": experiment, "split": split, "model": model, "prompt": prompt,
+              "mode": mode, "k": k, "effort": llm.effort, "thinking": getattr(llm, "thinking", None) or "adaptive",
+              "index_version": index.manifest["index_version"], "queries": len(rows), "calls": calls,
+              "tokens": tokens, "counts": summary(rows),
+              "repair": {"triggered": len(repairs), "ok_after": sum(r["ok_after"] for r in repairs), "rows": repairs}}
+    path = results / G4 / f"{tag}.gen.{split}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({key: v for key, v in record["counts"].items()}), f"\nanswers and sentence sheet: {out_dir}")
+    return path
+
+
+def sheet(rows: list[dict], path: Path) -> None:
+    """For the members: one line per cited sentence with the sections it cites; they fill in faithfulness."""
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter="\t")
+        w.writerow(["query_id", "query", "sentence_no", "sentence", "cited_sections", "faithful_0_1_2", "annotator",
+                    "note"])
+        for r in rows:
+            for i, s in enumerate(sentences(r["answer"]), 1):
+                cited = [r["context"][int(c) - 1] for c in CITE.findall(s) if 1 <= int(c) <= len(r["context"])]
+                if cited and not r["abstained"]:
+                    w.writerow([r["query_id"], r["query"], i, s, " ".join(dict.fromkeys(cited)), "", "", ""])
