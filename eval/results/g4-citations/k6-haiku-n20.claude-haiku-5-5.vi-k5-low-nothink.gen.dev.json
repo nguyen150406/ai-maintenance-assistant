@@ -1,0 +1,36 @@
+{
+ "system": "k6-haiku-n20",
+ "run_from": "k6-llm-rerank",
+ "split": "dev",
+ "model": "claude-haiku-5-5",
+ "prompt": "vi",
+ "mode": "baseline (answers of G1, validated only, no new call)",
+ "k": 5,
+ "effort": "low",
+ "thinking": "disabled",
+ "queries": 50,
+ "calls": 50,
+ "tokens": {
+  "prompt_tokens": 126352,
+  "completion_tokens": 34969
+ },
+ "counts": {
+  "abstained": [
+   "q-dev-018",
+   "q-dev-020",
+   "q-dev-031"
+  ],
+  "invalid_citations": 0,
+  "invalid_citation_rate": 0.0,
+  "sentences": 639,
+  "sentence_coverage": 0.5383,
+  "answers_fully_cited": 1,
+  "answered": 47,
+  "citation_grade": {
+   "citations": 200,
+   "grade_ge1": 0.91,
+   "grade2": 0.685,
+   "unjudged": 0
+  }
+ }
+}
