@@ -3,8 +3,8 @@
 **Question.** Does the answer change, and does the prompt get cheaper, when the context holds the matched chunk(s) of
 each section instead of the whole section (AMA-140), or the same sections in document order (AMA-141)?
 
-**Status: draft, written at the 23:55 pause on 2026-12-19. Numbers are final for the three variants run; the
-combined variant and a noise rerun are not done. Which variant answers better is pending the members' sheets.**
+**Status (2026-12-19): the four variants are run and the numbers below were recomputed from the answer files. A
+noise rerun of the baseline is not done. Which variant answers better is pending the members' sheets.**
 
 ## Setup
 
@@ -29,20 +29,29 @@ combined variant and a noise rerun are not done. Which variant answers better is
 | chunks | best | 2,237 | 3,103 | −11.5% | 018, 031 | 17 | 17 | 0.43 (0.28) | 1,178 |
 | chunks+neighbours | best | 2,498 | 3,967 | −1.1% | 018, 020, 031 | 10 | 10 | 0.42 (0.12) | 1,179 |
 | full | document | 2,527 | 4,042 | 0% | 018, 028, 031, 032, 047 | 34 | 34 | 0.49 (0.28) | 1,194 |
+| chunks+neighbours | document | 2,498 | 3,967 | −1.1% | 018, 020, 028, 031, 032, 047 | 38 | 38 | 0.48 (0.12) | 1,193 |
 
-- Input cost follows the prompt tokens (sum 126,352 → 111,854 / 124,901 / 126,352). Output tokens are in the
+- Input cost follows the prompt tokens (sum 126,352 → 111,854 / 124,901 / 126,352 / 124,901). Output tokens are in the
   `*.gen.dev.json` files.
 - Jaccard = word-set overlap with the baseline answer, lower-cased, split on white space. An answer changes only
-  when its context changes (the cache replays the rest), and every changed context gave a different answer.
+  when its context changes (the cache replays the rest), and every changed context gave a different answer: the
+sets of query ids are equal for the first three variants (checked), and the counts are equal for the fourth.
 - Only 27 of the 250 context slots are sections with more than one chunk, and 16 are longer than 2000 characters.
   That is why `chunks+neighbours` changes 10 contexts and saves 1.1% of the input.
+- The 2000-character cut of the baseline: in 3 of those 16 slots the matched chunk starts after the cut, so the
+  baseline shows none of it (018, 022, 041; sections of grade 0, 1, 0). In 2 more it starts just before the cut
+  (characters 1,931 and 1,984; grade-2 sections of 017 and 024), so the baseline shows its first 69 and 16
+  characters. The chunk modes show these chunks whole.
 - Grade-2 text in the context: 45 of 50 queries have a grade-2 section in the top 5 in every variant (same
   sections). The matched (BM25) chunk of a section is always kept. Grade-2 sections that lost other chunks: 16 with
-  `chunks`, 7 with `chunks+neighbours`. Whether the dropped chunks held the answer is not measured.
+  `chunks`, 7 with `chunks+neighbours` (either order). Whether the dropped chunks held the answer is not measured.
 - Abstention changes against the baseline:
   - `chunks`: answers 020 (all five sections grade 0; the baseline abstains).
   - `chunks+neighbours`: none.
   - `document`: answers 020; abstains on 028 and 032 (grade-2 sections in the context) and on 047 (grades 1, 1, 1, 0, 0).
+  - `chunks+neighbours` in document order: abstains on 028, 032 and 047 as well, and still on 020. This is not a
+    second observation for 028, 032 and 047: their sections are single chunks, so the context equals that of
+    `document` and the cache replayed the same answers.
 
 ## Conclusion
 
@@ -59,4 +68,5 @@ combined variant and a noise rerun are not done. Which variant answers better is
   sampling noise of the model is unknown. An abstention flip on one run is not evidence of an effect.
 - n = 50, dev only. No bootstrap CI: the per-query differences are in 10 to 34 queries.
 - The matched chunk is a BM25 recomputation (see Setup).
-- `chunks+neighbours` with `--order document` was not run (38 contexts differ).
+- The chunk modes are not cut at 2000 characters, so they differ from the baseline in two ways at once for the 16
+  long slots: less of the section, and a part of it that the baseline cut off.
