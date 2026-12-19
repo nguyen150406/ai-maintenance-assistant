@@ -38,3 +38,11 @@ def test_threshold_separates_and_wilson_brackets_the_rate():
     assert 1.0 < threshold([0.0, 1.0, 2.0, 3.0], [False, False, True, True]) < 2.0
     lo, hi = wilson(3, 5)
     assert 0.2 < lo < 0.6 < hi < 0.9
+
+
+def test_threshold_under_a_cap_refuses_no_more_sufficient_than_allowed():
+    from pipeline.leaveout import threshold
+
+    scores, ok = [0.0, 1.0, 1.5, 2.0, 3.0], [False, True, False, True, True]
+    assert threshold(scores, ok, cap=0.0) == 0.5  # the highest cut that refuses no sufficient one
+    assert 1.5 < threshold(scores, ok, cap=0.34) < 2.0
