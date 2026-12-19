@@ -26,7 +26,7 @@ import numpy as np
 from . import benchmark
 from .analysis import auroc, read_scored_run, run_of
 from .common import sha256_file
-from .evaluate import RESULTS, git_info, read_qrels, write_run
+from .evaluate import RESULTS, git_info, holm, read_qrels, write_run
 from .models import CACHE
 
 Run = dict[str, list[tuple[str, float]]]
@@ -296,17 +296,21 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", variant: s
         if rerun:
             pairs += [(label, label + ", second run") for label in (llm, f"(c) judge, {adaptive}",
                                                                    f"(g) LLM OR judge, {adaptive}")]
-        lines += ["", ("Exact McNemar over queries, two-sided, not corrected (a query counts for the gate that refuses "
-                       "more of its instances). \"Changed\" = instances with a different decision."), "",
-                  "| A against B | Instances | Changed | Queries where A refuses more | Where B refuses more | p |",
-                  "|---|---|---|---|---|---|"]
+        lines += ["", ("Exact McNemar over queries, two-sided (a query counts for the gate that refuses more of its "
+                       "instances); Holm over the tests of this table. \"Changed\" = instances with a different "
+                       "decision."), "",
+                  "| A against B | Instances | Changed | Queries where A refuses more | Where B refuses more | p | p, Holm |",
+                  "|---|---|---|---|---|---|---|"]
+        tests = []
         for one, two in pairs:
             for kind, keep in (("insufficient", False), ("sufficient", True)):
                 sel = [j for j, i in enumerate(rows) if i["ok"] == keep]
                 x, y = [decided[one][j] for j in sel], [decided[two][j] for j in sel]
-                more, less, pv = mcnemar(x, y, [rows[j]["q"] for j in sel])
-                lines.append(f"| {one} against {two} | {kind}, {len(sel)} | {sum(a != b for a, b in zip(x, y))} | "
-                             f"{more} | {less} | {f'{pv:.4f}' if pv >= 0.0001 else '< 0.0001'} |")
+                tests.append((f"| {one} against {two} | {kind}, {len(sel)} | {sum(a != b for a, b in zip(x, y))}",
+                              *mcnemar(x, y, [rows[j]["q"] for j in sel])))
+        small = lambda p: f"{p:.4f}" if p >= 0.0001 else "< 0.0001"
+        lines += [f"{head} | {more} | {less} | {small(pv)} | {small(adj)} |"
+                  for (head, more, less, pv), adj in zip(tests, holm([t[3] for t in tests]))]
         lines.append("")
         if not any(i["lro"] for i in rows):  # the real insufficient queries, one by one
             names = list(decisions[name + suffix])

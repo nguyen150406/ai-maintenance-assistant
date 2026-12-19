@@ -35,26 +35,26 @@ p50 and p95: real list / leave-relevant-out list. Leave-relevant-out lists with 
 | (c) judge, adaptive thinking, second run | 2/5 | [0.12, 0.77] | 0/45 | [0.00, 0.08] | 1.00 | 0.30 |
 | (g) LLM OR judge, adaptive thinking, second run | 3/5 | [0.23, 0.88] | 0/45 | [0.00, 0.08] | 0.94 | 0.28 |
 
-Exact McNemar over queries, two-sided, not corrected (a query counts for the gate that refuses more of its instances). "Changed" = instances with a different decision.
+Exact McNemar over queries, two-sided (a query counts for the gate that refuses more of its instances); Holm over the tests of this table. "Changed" = instances with a different decision.
 
-| A against B | Instances | Changed | Queries where A refuses more | Where B refuses more | p |
-|---|---|---|---|---|---|
-| (c) judge, thinking off against (b) LLM `[NO_ANSWER]` | insufficient, 5 | 4 | 2 | 2 | 1.0000 |
-| (c) judge, thinking off against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 1 | 1 | 0 | 1.0000 |
-| (c) judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | insufficient, 5 | 3 | 1 | 2 | 1.0000 |
-| (c) judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 0 | 0 | 0 | 1.0000 |
-| (g) LLM OR judge, thinking off against (b) LLM `[NO_ANSWER]` | insufficient, 5 | 2 | 2 | 0 | 0.5000 |
-| (g) LLM OR judge, thinking off against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 1 | 1 | 0 | 1.0000 |
-| (g) LLM OR judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | insufficient, 5 | 1 | 1 | 0 | 1.0000 |
-| (g) LLM OR judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 0 | 0 | 0 | 1.0000 |
-| (c) judge, adaptive thinking against (c) judge, thinking off | insufficient, 5 | 1 | 0 | 1 | 1.0000 |
-| (c) judge, adaptive thinking against (c) judge, thinking off | sufficient, 45 | 1 | 0 | 1 | 1.0000 |
-| (b) LLM `[NO_ANSWER]` against (b) LLM `[NO_ANSWER]`, second run | insufficient, 5 | 2 | 1 | 1 | 1.0000 |
-| (b) LLM `[NO_ANSWER]` against (b) LLM `[NO_ANSWER]`, second run | sufficient, 45 | 0 | 0 | 0 | 1.0000 |
-| (c) judge, adaptive thinking against (c) judge, adaptive thinking, second run | insufficient, 5 | 0 | 0 | 0 | 1.0000 |
-| (c) judge, adaptive thinking against (c) judge, adaptive thinking, second run | sufficient, 45 | 0 | 0 | 0 | 1.0000 |
-| (g) LLM OR judge, adaptive thinking against (g) LLM OR judge, adaptive thinking, second run | insufficient, 5 | 1 | 1 | 0 | 1.0000 |
-| (g) LLM OR judge, adaptive thinking against (g) LLM OR judge, adaptive thinking, second run | sufficient, 45 | 0 | 0 | 0 | 1.0000 |
+| A against B | Instances | Changed | Queries where A refuses more | Where B refuses more | p | p, Holm |
+|---|---|---|---|---|---|---|
+| (c) judge, thinking off against (b) LLM `[NO_ANSWER]` | insufficient, 5 | 4 | 2 | 2 | 1.0000 | 1.0000 |
+| (c) judge, thinking off against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 1 | 1 | 0 | 1.0000 | 1.0000 |
+| (c) judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | insufficient, 5 | 3 | 1 | 2 | 1.0000 | 1.0000 |
+| (c) judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 0 | 0 | 0 | 1.0000 | 1.0000 |
+| (g) LLM OR judge, thinking off against (b) LLM `[NO_ANSWER]` | insufficient, 5 | 2 | 2 | 0 | 0.5000 | 1.0000 |
+| (g) LLM OR judge, thinking off against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 1 | 1 | 0 | 1.0000 | 1.0000 |
+| (g) LLM OR judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | insufficient, 5 | 1 | 1 | 0 | 1.0000 | 1.0000 |
+| (g) LLM OR judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 0 | 0 | 0 | 1.0000 | 1.0000 |
+| (c) judge, adaptive thinking against (c) judge, thinking off | insufficient, 5 | 1 | 0 | 1 | 1.0000 | 1.0000 |
+| (c) judge, adaptive thinking against (c) judge, thinking off | sufficient, 45 | 1 | 0 | 1 | 1.0000 | 1.0000 |
+| (b) LLM `[NO_ANSWER]` against (b) LLM `[NO_ANSWER]`, second run | insufficient, 5 | 2 | 1 | 1 | 1.0000 | 1.0000 |
+| (b) LLM `[NO_ANSWER]` against (b) LLM `[NO_ANSWER]`, second run | sufficient, 45 | 0 | 0 | 0 | 1.0000 | 1.0000 |
+| (c) judge, adaptive thinking against (c) judge, adaptive thinking, second run | insufficient, 5 | 0 | 0 | 0 | 1.0000 | 1.0000 |
+| (c) judge, adaptive thinking against (c) judge, adaptive thinking, second run | sufficient, 45 | 0 | 0 | 0 | 1.0000 | 1.0000 |
+| (g) LLM OR judge, adaptive thinking against (g) LLM OR judge, adaptive thinking, second run | insufficient, 5 | 1 | 1 | 0 | 1.0000 | 1.0000 |
+| (g) LLM OR judge, adaptive thinking against (g) LLM OR judge, adaptive thinking, second run | sufficient, 45 | 0 | 0 | 0 | 1.0000 | 1.0000 |
 
 The 5 insufficient real queries (R = refuses or says insufficient; threshold: the held-out cut of (a)):
 
@@ -91,23 +91,23 @@ The 5 insufficient real queries (R = refuses or says insufficient; threshold: th
 | (c) judge, adaptive thinking, second run | 46/52 | [0.77, 0.95] | 0/45 | [0.00, 0.08] | 1.00 | 0.30 |
 | (g) LLM OR judge, adaptive thinking, second run | 49/52 | [0.84, 0.98] | 0/45 | [0.00, 0.08] | 0.70 | 0.21 |
 
-Exact McNemar over queries, two-sided, not corrected (a query counts for the gate that refuses more of its instances). "Changed" = instances with a different decision.
+Exact McNemar over queries, two-sided (a query counts for the gate that refuses more of its instances); Holm over the tests of this table. "Changed" = instances with a different decision.
 
-| A against B | Instances | Changed | Queries where A refuses more | Where B refuses more | p |
-|---|---|---|---|---|---|
-| (c) judge, thinking off against (b) LLM `[NO_ANSWER]` | insufficient, 52 | 15 | 9 | 5 | 0.4240 |
-| (c) judge, thinking off against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 1 | 1 | 0 | 1.0000 |
-| (c) judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | insufficient, 52 | 26 | 22 | 3 | 0.0002 |
-| (c) judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 0 | 0 | 0 | 1.0000 |
-| (g) LLM OR judge, thinking off against (b) LLM `[NO_ANSWER]` | insufficient, 52 | 10 | 9 | 0 | 0.0039 |
-| (g) LLM OR judge, thinking off against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 1 | 1 | 0 | 1.0000 |
-| (g) LLM OR judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | insufficient, 52 | 23 | 22 | 0 | < 0.0001 |
-| (g) LLM OR judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 0 | 0 | 0 | 1.0000 |
-| (c) judge, adaptive thinking against (c) judge, thinking off | insufficient, 52 | 19 | 17 | 2 | 0.0007 |
-| (c) judge, adaptive thinking against (c) judge, thinking off | sufficient, 45 | 1 | 0 | 1 | 1.0000 |
-| (b) LLM `[NO_ANSWER]` against (b) LLM `[NO_ANSWER]`, second run | insufficient, 52 | 6 | 2 | 3 | 1.0000 |
-| (b) LLM `[NO_ANSWER]` against (b) LLM `[NO_ANSWER]`, second run | sufficient, 45 | 0 | 0 | 0 | 1.0000 |
-| (c) judge, adaptive thinking against (c) judge, adaptive thinking, second run | insufficient, 52 | 1 | 1 | 0 | 1.0000 |
-| (c) judge, adaptive thinking against (c) judge, adaptive thinking, second run | sufficient, 45 | 0 | 0 | 0 | 1.0000 |
-| (g) LLM OR judge, adaptive thinking against (g) LLM OR judge, adaptive thinking, second run | insufficient, 52 | 1 | 1 | 0 | 1.0000 |
-| (g) LLM OR judge, adaptive thinking against (g) LLM OR judge, adaptive thinking, second run | sufficient, 45 | 0 | 0 | 0 | 1.0000 |
+| A against B | Instances | Changed | Queries where A refuses more | Where B refuses more | p | p, Holm |
+|---|---|---|---|---|---|---|
+| (c) judge, thinking off against (b) LLM `[NO_ANSWER]` | insufficient, 52 | 15 | 9 | 5 | 0.4240 | 1.0000 |
+| (c) judge, thinking off against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 1 | 1 | 0 | 1.0000 | 1.0000 |
+| (c) judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | insufficient, 52 | 26 | 22 | 3 | 0.0002 | 0.0023 |
+| (c) judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 0 | 0 | 0 | 1.0000 | 1.0000 |
+| (g) LLM OR judge, thinking off against (b) LLM `[NO_ANSWER]` | insufficient, 52 | 10 | 9 | 0 | 0.0039 | 0.0508 |
+| (g) LLM OR judge, thinking off against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 1 | 1 | 0 | 1.0000 | 1.0000 |
+| (g) LLM OR judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | insufficient, 52 | 23 | 22 | 0 | < 0.0001 | < 0.0001 |
+| (g) LLM OR judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | sufficient, 45 | 0 | 0 | 0 | 1.0000 | 1.0000 |
+| (c) judge, adaptive thinking against (c) judge, thinking off | insufficient, 52 | 19 | 17 | 2 | 0.0007 | 0.0102 |
+| (c) judge, adaptive thinking against (c) judge, thinking off | sufficient, 45 | 1 | 0 | 1 | 1.0000 | 1.0000 |
+| (b) LLM `[NO_ANSWER]` against (b) LLM `[NO_ANSWER]`, second run | insufficient, 52 | 6 | 2 | 3 | 1.0000 | 1.0000 |
+| (b) LLM `[NO_ANSWER]` against (b) LLM `[NO_ANSWER]`, second run | sufficient, 45 | 0 | 0 | 0 | 1.0000 | 1.0000 |
+| (c) judge, adaptive thinking against (c) judge, adaptive thinking, second run | insufficient, 52 | 1 | 1 | 0 | 1.0000 | 1.0000 |
+| (c) judge, adaptive thinking against (c) judge, adaptive thinking, second run | sufficient, 45 | 0 | 0 | 0 | 1.0000 | 1.0000 |
+| (g) LLM OR judge, adaptive thinking against (g) LLM OR judge, adaptive thinking, second run | insufficient, 52 | 1 | 1 | 0 | 1.0000 | 1.0000 |
+| (g) LLM OR judge, adaptive thinking against (g) LLM OR judge, adaptive thinking, second run | sufficient, 45 | 0 | 0 | 0 | 1.0000 | 1.0000 |

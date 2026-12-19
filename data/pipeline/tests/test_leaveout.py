@@ -152,6 +152,6 @@ def test_compare_counts_refusals_judge_calls_cost_and_discordant_queries_end_to_
     assert "| (b) LLM `[NO_ANSWER]` | 1/4 | [0.05, 0.70] | 0/1 | [0.00, 0.79] | 0.00 | 0.00 |" in both
     assert "| (c) judge, adaptive thinking | 4/4 | [0.51, 1.00] | 0/1 | [0.00, 0.79] | 1.00 | 0.20 |" in both
     assert "| (g) LLM OR judge, adaptive thinking | 4/4 | [0.51, 1.00] | 0/1 | [0.00, 0.79] | 0.80 | 0.16 |" in both
-    assert ("| (c) judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | insufficient, 4 | 3 | 2 | 0 | 0.5000 |"
-            in both)
+    assert ("| (c) judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | insufficient, 4 | 3 | 2 | 0 | 0.5000 | "
+            "1.0000 |" in both)  # Holm over the 16 tests of the table
     assert "| (b) LLM `[NO_ANSWER]` against (b) LLM `[NO_ANSWER]`, second run | insufficient, 4 | 0 | 0 | 0 |" in both
