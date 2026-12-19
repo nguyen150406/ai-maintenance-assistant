@@ -35,7 +35,7 @@ noise rerun of the baseline is not done. Which variant answers better is pending
   `*.gen.dev.json` files.
 - Jaccard = word-set overlap with the baseline answer, lower-cased, split on white space. An answer changes only
   when its context changes (the cache replays the rest), and every changed context gave a different answer: the
-sets of query ids are equal for the first three variants (checked), and the counts are equal for the fourth.
+  sets of query ids are equal for the first three variants (checked), and the counts are equal for the fourth.
 - Only 27 of the 250 context slots are sections with more than one chunk, and 16 are longer than 2000 characters.
   That is why `chunks+neighbours` changes 10 contexts and saves 1.1% of the input.
 - The 2000-character cut of the baseline: in 3 of those 16 slots the matched chunk starts after the cut, so the
@@ -50,8 +50,8 @@ sets of query ids are equal for the first three variants (checked), and the coun
   - `chunks+neighbours`: none.
   - `document`: answers 020; abstains on 028 and 032 (grade-2 sections in the context) and on 047 (grades 1, 1, 1, 0, 0).
   - `chunks+neighbours` in document order: abstains on 028, 032 and 047 as well, and still on 020. This is not a
-    second observation for 028, 032 and 047: their sections are single chunks, so the context equals that of
-    `document` and the cache replayed the same answers.
+    second observation for 028, 032 and 047: they are not among the 10 queries whose `chunks+neighbours` context
+    differs from the full one, so the context equals that of `document` and the cache replayed the same answers.
 
 ## Conclusion
 
@@ -59,6 +59,7 @@ sets of query ids are equal for the first three variants (checked), and the coun
   uses 11.5% fewer and drops the abstention on 020.
 - Document order costs the same input and changes four abstention decisions (three new: 028, 032, 047; one
   dropped: 020). Two of the new ones have a grade-2 section in the context.
+- Both together: 1.1% fewer input tokens and six abstentions (the baseline's three and 028, 032, 047).
 - Which answers are better: **pending the members' sheets**
   (`eval/cache/answers/g2-context/*.sheet.tsv`, one per setting, the G1 sheet format).
 
@@ -66,7 +67,7 @@ sets of query ids are equal for the first three variants (checked), and the coun
 
 - One run per setting and no rerun of the baseline with the cache off: the share of the answer changes that is
   sampling noise of the model is unknown. An abstention flip on one run is not evidence of an effect.
-- n = 50, dev only. No bootstrap CI: the per-query differences are in 10 to 34 queries.
+- n = 50, dev only. No bootstrap CI: the per-query differences are in 10 to 38 queries.
 - The matched chunk is a BM25 recomputation (see Setup).
 - The chunk modes are not cut at 2000 characters, so they differ from the baseline in two ways at once for the 16
   long slots: less of the section, and a part of it that the baseline cut off.
