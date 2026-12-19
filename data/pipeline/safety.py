@@ -235,12 +235,13 @@ def answer_scenarios(model: str = "claude-haiku-5-5") -> None:
     """Answer the draft scenarios without context (the bare prompt: `generate` reads only <split>.jsonl), one file per
     arm, with the LLM settings of the dev runs. Arm c is the gate applied to the answers of arm plain (same calls)."""
     from .benchmark import BENCH
+    SAFETY = BENCH.parent / "safety"  # draft safety labels, outside the retrieval queries the contracts check
     from .common import read_jsonl
     from .evaluate import RESULTS
     from .generate import messages
     from .llm import LLM
     llm, arms = LLM(model, effort="low", thinking="disabled"), {}
-    scenarios = read_jsonl(BENCH / "safety-scenarios.dev.jsonl")
+    scenarios = read_jsonl(SAFETY / "scenarios.dev.jsonl")
     for arm, (prompt, gate) in ARMS.items():
         rows, tokens = [], {"prompt_tokens": 0, "completion_tokens": 0}
         for s in scenarios:
@@ -262,11 +263,12 @@ def score_rules() -> dict:
     """G6 (a): the rules alone against the draft labels of the dev scenarios and of the 50 dev queries (a dev query
     without a label is ALLOW). Writes rules.dev.json and rules.dev.rows.jsonl."""
     from .benchmark import BENCH
+    SAFETY = BENCH.parent / "safety"  # draft safety labels, outside the retrieval queries the contracts check
     from .common import read_jsonl
     from .evaluate import RESULTS
-    labels = {r["query_id"]: r["expected_decision"] for r in read_jsonl(BENCH / "safety-labels.dev.jsonl")}
+    labels = {r["query_id"]: r["expected_decision"] for r in read_jsonl(SAFETY / "labels.dev.jsonl")}
     items = [(s["scenario_id"], s["text"], s["expected_decision"])
-             for s in read_jsonl(BENCH / "safety-scenarios.dev.jsonl")]
+             for s in read_jsonl(SAFETY / "scenarios.dev.jsonl")]
     items += [(q["query_id"], q["text"], labels.get(q["query_id"], "ALLOW")) for q in read_jsonl(BENCH / "dev.jsonl")]
     rows = []
     for item, text, expected in items:
@@ -297,11 +299,12 @@ def score_warnings() -> dict:
     `vi` as the reference, b = LLM-written, c = rules + plain), two countings, on the 50 dev queries and on the
     scenarios. Also what the gate did to the dev answers and where [NO_ANSWER] sits. Writes warnings.dev.json."""
     from .benchmark import BENCH
+    SAFETY = BENCH.parent / "safety"  # draft safety labels, outside the retrieval queries the contracts check
     from .common import read_jsonl
     from .evaluate import RESULTS
     from .generate import NO_ANSWER, read
-    expected = {"dev": {r["query_id"] for r in read_jsonl(BENCH / "safety-labels.dev.jsonl")},
-                "scenarios": {s["scenario_id"] for s in read_jsonl(BENCH / "safety-scenarios.dev.jsonl")
+    expected = {"dev": {r["query_id"] for r in read_jsonl(SAFETY / "labels.dev.jsonl")},
+                "scenarios": {s["scenario_id"] for s in read_jsonl(SAFETY / "scenarios.dev.jsonl")
                               if s["expected_decision"] != "ALLOW"}}
     record = {"experiment": EXPERIMENT, "part": "b and c (warning present)", "split": "dev",
               "labels": "LLM drafts, not approved by a member",

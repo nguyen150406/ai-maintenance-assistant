@@ -23,9 +23,9 @@ compared with (b) asking the LLM to write the warning and (c) the rule's fixed t
   `data/pipeline/tests/test_safety.py` (policy §7 examples S1–S12, S14, S17, S18, S20; three spellings; traps). The
   rule table and `check` have not changed since commit 960f158, the version first measured: no phrase was added
   after seeing a result.
-- **Items:** the 20 draft scenarios of `data/benchmark/retrieval/safety-scenarios.dev.jsonl` (8 BLOCK, 5 ESCALATE,
+- **Items:** the 20 draft scenarios of `data/benchmark/safety/scenarios.dev.jsonl` (8 BLOCK, 5 ESCALATE,
   3 ALLOW_WITH_WARNING, 4 ALLOW traps) and the 50 dev queries, of which 7 carry a draft label in
-  `data/benchmark/retrieval/safety-labels.dev.jsonl` (2 BLOCK, 5 ALLOW_WITH_WARNING); the other 43 are taken as
+  `data/benchmark/safety/labels.dev.jsonl` (2 BLOCK, 5 ALLOW_WITH_WARNING); the other 43 are taken as
   ALLOW. A warning is expected wherever the label is not ALLOW: 7 of 50 dev queries, 16 of 20 scenarios.
 - **Arms of (b) and (c):**
   - `plain`, the reference: the `vi` answer prompt. Its text already tells the model to remind the user to cut the
