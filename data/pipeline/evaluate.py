@@ -248,7 +248,7 @@ def git_info() -> dict:
 
     try:
         # an uncommitted system file is dirty too: the run could not be reproduced from the commit
-        dirty = git("status", "--porcelain", "--untracked-files=no") or git("ls-files", "--others", "--", "eval/systems")
+        dirty = git("status", "--porcelain", "--untracked-files=no") or git("ls-files", "--others", "--exclude-standard", "--", "eval/systems")
         return {"commit": git("rev-parse", "HEAD"), "dirty": bool(dirty)}
     except OSError:
         return {"commit": None, "dirty": None}
@@ -344,7 +344,7 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
                            "p95": round(float(np.percentile(times, 95)), 1),
                            "mode": "measured" if latency else "cached",
                            "rerank_cache_hits": (system.reranker.hits - hits0) if system.reranker else None},
-            "run_file": str(run_path.relative_to(folder)),
+            "run_file": run_path.relative_to(folder).as_posix(),
             "metrics": aggregate(per_query, qs), "per_query": per_query,
         }
         out.parent.mkdir(parents=True, exist_ok=True)
