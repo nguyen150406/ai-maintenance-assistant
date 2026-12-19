@@ -1,6 +1,7 @@
 # G6: Safety Gate, deterministic rules vs LLM-written warnings (AMA-45, AMA-156)
 
-**Status: work in progress.** Part (a) is measured. Parts (b) and (c) are not started (no LLM call was made).
+**Status: work in progress.** (a) is measured on the 20 draft scenarios + 50 dev queries; (b) and (c) on the
+50 dev queries only.
 
 ## Question
 Does a fixed, rule-based Safety Gate put a warning where the safety policy expects one, and stay silent elsewhere,
@@ -49,15 +50,31 @@ The 10 disagreements with the draft labels:
 | q-dev-028, q-dev-044 | ALLOW_WITH_WARNING | ALLOW | leaks the policy catches through symptom slots; the gate has phrases only |
 | q-dev-030, q-dev-049 | ALLOW_WITH_WARNING | ALLOW | borderline draft labels (hot fridge side, sour smell) |
 
-## (b) LLM-written warnings, (c) rules + LLM
-(c), 50 dev queries only: the `--gate` run (choice 10) is the plain `vi` k 5 answer with the rule's text above it
-or instead of it, so a warning is present exactly where a rule fires. Against the draft labels: warning recall
-2 / 7 = 0.286 (95 % CI 0.082 – 0.641), false warnings 0 / 43 = 0.000
-(0.000 – 0.082). The 20 scenarios have no plain answers yet.
+## (b) LLM-written warnings, (c) rules + LLM: 50 dev queries only
+Claude Haiku 5.5, effort low, thinking off, k 5 on the `k6-haiku-n20` run, index kb-2026-12-10-53593f. Expected
+warning: the 7 dev queries with a draft label; the other 43 expect none. Wilson 95 %.
 
-(b) is not started (no new LLM call was made). Planned as in the task: `vi` answer prompt plus one instruction to add a safety warning when needed,
-Claude Haiku 5.5, effort low, thinking off, k 5 on the `k6-haiku-n20` run for the 50 dev queries; a keyword check
-for the presence of a warning; (c) is `safety.apply(safety.check(query), plain answer)`.
+| Arm | Warning present when | Warning recall, k / n (95 % CI) | False warnings, k / n (95 % CI) | Queries with a warning (q-dev-) |
+|---|---|---|---|---|
+| plain `vi` (reference) | keyword check | 1 / 7 = 0.143 (0.026 – 0.513) | 0 / 43 = 0.000 (0.000 – 0.082) | 048 |
+| (b) `vi-safety`, LLM-written | keyword check | 7 / 7 = 1.000 (0.646 – 1.000) | 29 / 43 = 0.674 (0.525 – 0.795) | 001, 002, 003, 004, 005, 006, 007, 008, 009, 011, 014, 015, 017, 019, 020, 022, 024, 026, 027, 028, 029, 030, 031, 032, 033, 035, 038, 041, 042, 043, 044, 045, 047, 048, 049, 050 |
+| (c) rules + plain `vi` | a rule fired | 2 / 7 = 0.286 (0.082 – 0.641) | 0 / 43 = 0.000 (0.000 – 0.082) | 019, 031 |
+| (c) rules + plain `vi` | a rule fired or keyword check | 3 / 7 = 0.429 (0.158 – 0.750) | 0 / 43 = 0.000 (0.000 – 0.082) | 019, 031, 048 |
+
+- **The labels are LLM drafts by the same model family** (two of the seven are marked borderline). No conclusion
+  before the members approve them. With n = 7 the intervals overlap for every arm.
+- (b) is the `vi` prompt plus one line (`PROMPTS["vi-safety"]`): open with "Cảnh báo an toàn:" / "Safety warning:"
+  when there is a risk, and do not write it otherwise.
+- The `vi` prompt already tells the model to remind the user to cut the power and call a technician for risky work,
+  so the plain answer is not free of LLM-written warnings; it is shown as a reference row.
+- Keyword check (`safety.has_warning`): "cảnh báo", "warning", "nguy hiểm", "danger" after folding. It shows that a
+  warning word is present, nothing about the warning itself; that is for the members' sheets.
+- The keyword check does not see the policy's templates, which hold none of those words: on the gated answers it
+  finds the same queries as on the plain ones. So (c) is counted by rule firing, alone and together with the check.
+- The 20 draft scenarios have no answers yet (`generate` reads only `<split>.jsonl`): (b) and (c) are not measured
+  on them.
+- Files: `warnings.dev.json`; records `k6-haiku-n20.claude-haiku-5-5.vi-safety-k5-low-nothink.gen.dev.json` and
+  `...vi-k5-low-nothink-gate.gen.dev.json`; answers in `eval/cache/answers/k6-llm-rerank/`.
 
 ## Choices where the policy is silent, and differences from it
 1. The rules are a Python table in `data/pipeline/safety.py`, not `backend/app/modules/safety/rules.yaml` (§8): the
