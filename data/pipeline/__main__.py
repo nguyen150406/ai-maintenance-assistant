@@ -107,6 +107,10 @@ def main() -> int:
     ge.add_argument("--split", default="dev", choices=["dev", "test"])
     ge.add_argument("--variant", choices=["nodiac", "xl"])
     ge.add_argument("--version", help="index version (default: latest build)")
+    ge.add_argument("--context", default="full", choices=["full", "chunks", "chunks+neighbours"],
+                    help="G2 (AMA-140): the whole section, its best BM25 chunk, or that chunk and its neighbours (±1)")
+    ge.add_argument("--order", default="best", choices=["best", "document"],
+                    help="G2 (AMA-141): passages best first, or grouped by document and in its order")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -167,7 +171,8 @@ def main() -> int:
     if args.cmd == "generate":
         from . import generate
         generate.generate(args.experiment, args.system, args.model, args.prompt, args.k, args.split, args.variant,
-                          args.version, effort=args.effort, thinking=args.thinking, live=args.live)
+                          args.version, effort=args.effort, thinking=args.thinking, live=args.live,
+                          context_mode=args.context, order=args.order)
         return 0
     if args.cmd == "validate":
         from . import validate_kb
