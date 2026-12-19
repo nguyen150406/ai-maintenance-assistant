@@ -25,7 +25,7 @@ def test_corrective_round_triggers_under_the_threshold_and_merges():
     assert "alternatives" not in q
 
 
-def test_crag_system_fuses_the_alternative_query(setup):
+def test_crag_system_fuses_the_alternative_query(setup):  # noqa: F811
     _, kw = setup
     index = Index(kw["index_path"])
 
@@ -42,7 +42,7 @@ def test_crag_system_fuses_the_alternative_query(setup):
     assert "src:t-ifixit-wm#s0001" not in [s for s, _ in base]
     system = crag.CragSystem({**cfg, "crag": {"threshold": float("inf")}}, index, rewriter=Stub())
     merged = [s for s, _ in system.run(q)]
-    assert "src:t-ifixit-wm#s0001" in merged and set(s for s, _ in base) <= set(merged)
+    assert "src:t-ifixit-wm#s0001" in merged and {s for s, _ in base} <= set(merged)
     assert system.crag["q1"][0]["alternatives"] == ["clogged drain pump filter"]
     never = crag.CragSystem({**cfg, "crag": {"threshold": float("-inf")}}, index, rewriter=Stub())
     assert never.run(q) == base and not never.crag
