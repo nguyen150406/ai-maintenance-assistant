@@ -54,7 +54,8 @@ def main() -> int:
     ev = sub.add_parser("eval", help="run systems (eval/systems/*.yaml) on a split, write runs and metrics (AMA-30)")
     ev.add_argument("--system", nargs="+", required=True, help="system YAML files")
     ev.add_argument("--split", default="dev", choices=["dev", "test"])
-    ev.add_argument("--variant", choices=["nodiac", "xl"], help="score a query variant (same qrels)")
+    ev.add_argument("--variant", choices=["nodiac", "xl", "minus-brand", "minus-category", "minus-code"],
+                    help="score a query variant (same qrels)")
     ev.add_argument("--experiment", default="scratch", help="folder under eval/results/")
     ev.add_argument("--version", help="index version (default: latest build)")
     ev.add_argument("--device", default="auto", help="auto, cpu, mps or cuda")
@@ -107,6 +108,10 @@ def main() -> int:
     ge.add_argument("--split", default="dev", choices=["dev", "test"])
     ge.add_argument("--variant", choices=["nodiac", "xl"])
     ge.add_argument("--version", help="index version (default: latest build)")
+    a1 = sub.add_parser("a1", help="clarifying-question agent against single-shot retrieval, simulated user (A1)")
+    a1.add_argument("--users", nargs="+", default=["lookup", "haiku"], choices=["lookup", "haiku"],
+                    help="simulated users; haiku phrases its replies with Claude Haiku 5.5 (cached)")
+    a1.add_argument("--seed", type=int, default=0, help="seed of the haiku user (part of its cache key)")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -168,6 +173,10 @@ def main() -> int:
         from . import generate
         generate.generate(args.experiment, args.system, args.model, args.prompt, args.k, args.split, args.variant,
                           args.version, effort=args.effort, thinking=args.thinking, live=args.live)
+        return 0
+    if args.cmd == "a1":
+        from . import agent
+        agent.a1(tuple(args.users), seed=args.seed)
         return 0
     if args.cmd == "validate":
         from . import validate_kb
