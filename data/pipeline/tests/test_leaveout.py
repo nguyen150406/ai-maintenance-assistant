@@ -146,7 +146,7 @@ def test_compare_counts_refusals_judge_calls_cost_and_discordant_queries_end_to_
     report = leaveout.compare("mine", k=1, n=50, results=results, root=root).read_text()
     real, both = report.split("## Real dev + leave-relevant-out")
     assert "## Real dev: 3 instances of 3 queries, 2 insufficient (0 synthetic)" in real
-    assert "1 leave-relevant-out lists have the real top 1" in real
+    assert "counted once, as real: 1." in real
     assert "| (b) LLM `[NO_ANSWER]` | 1/2 |" in real and "| q2 | 1 | 0.50 |" in real
     assert ": 5 instances of 3 queries, 4 insufficient (2 synthetic)" in both
     assert "| (b) LLM `[NO_ANSWER]` | 1/4 | [0.05, 0.70] | 0/1 | [0.00, 0.79] | 0.00 | 0.00 |" in both

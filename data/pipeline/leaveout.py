@@ -250,8 +250,8 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", variant: s
         lat = [records[kind, gate]["latency_ms"] for kind in (False, True)]
         lines.append(f"| {gate} | {tin:.0f} | {tout:.0f} | {usd:.5f} | {'/'.join(str(x['p50']) for x in lat)} | "
                      f"{'/'.join(str(x['p95']) for x in lat)} |")
-    lines += ["", (f"p50 and p95: real list / leave-relevant-out list. {same} leave-relevant-out lists have the real "
-                   f"top {k} (it holds no section graded 1 or 2): the same instance, counted once, as real."), ""]
+    lines += ["", (f"p50 and p95: real list / leave-relevant-out list. Leave-relevant-out lists with the real top {k} "
+                   f"(it holds no section graded 1 or 2), counted once, as real: {same}."), ""]
     rng = np.random.default_rng(seed)
     for what, rows in ((f"Real {title}", [i for i in items if not i["lro"]]),
                        (f"Real {title} + leave-relevant-out", items)):
