@@ -61,10 +61,10 @@
  "queries_sha256": "05787e5c53694b6860a803bf21540fc6eb41d7548e99cd2aab65eb53591def27",
  "qrels_sha256": "d92a3874b4b6a25f1dee43ecdcbd1251fbb7fa2b70072b700dbe761502259cfa",
  "git": {
-  "commit": "091720e90b99a1b81297c0452135b0ad53540d0b",
+  "commit": "0388f6fa227602f51fe6c6451a1eb63924db296a",
   "dirty": true
  },
- "created_at": "2026-12-19T17:17:25+00:00",
+ "created_at": "2026-12-19T17:57:27+00:00",
  "environment": {
   "python": "3.13.5",
   "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
@@ -84,8 +84,8 @@
   }
  },
  "latency_ms": {
-  "p50": 57.3,
-  "p95": 77.3,
+  "p50": 54.0,
+  "p95": 57.7,
   "mode": "cached",
   "rerank_cache_hits": 3163
  },

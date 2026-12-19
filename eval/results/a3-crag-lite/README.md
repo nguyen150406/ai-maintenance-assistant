@@ -1,8 +1,9 @@
 # A3: CRAG-lite corrective retrieval (AMA-159 one round, AMA-160 two rounds)
 
-**Status: work in progress, paused 2026-12-19 23:50.** Done: the module, the eval hook, the `always` one-round run on
-dev and `xl`, an offline threshold sweep. Not done: `nodiac`, two rounds, the cross-validated threshold, the Haiku
-reranker on top, the per-query list of rewrites in this card, token counts.
+**Decision: keep current-best (`k6-haiku-n20`).** No corrective setting is significantly better on dev, at the
+mMiniLM stage or with the Haiku reranker on top; a cross-validated threshold gives no gain. The only significant
+effect is on the cross-language `xl` variant (+0.061 nDCG@10 with Haiku on top, p 0.001): a noted effect, not a reason
+to change current-best. Two rounds are not better than one and are worse on `nodiac`: dropped, kept as a row.
 
 ## Question
 
@@ -11,109 +12,154 @@ fused, the same reranker scores the merged candidates) improve retrieval over th
 
 ## Setup
 
-- Baseline `g5-minilm-stage` (current-best without the Haiku rerank stage). System `a3-crag-always-r1`: the same
-  plus `crag: {threshold: .inf, rounds: 1}` (`data/pipeline/crag.py`).
-- Trigger: top score of the mMiniLM stage under the threshold (the G5 signal). `.inf` = every query.
-- Rewrite: Claude Haiku 5.5, effort low, thinking off, one call per corrected query: the query and the heading paths
-  of the top 5 sections in, up to 3 alternative queries out (other language, manual vocabulary, more general).
+- Code: `data/pipeline/crag.py` (`CragSystem`, a `System` with a `crag:` key; hook in `evaluate.py`), test
+  `data/pipeline/tests/test_crag.py`. Systems `eval/systems/a3-crag-*.yaml`.
+- Trigger: the top score of the mMiniLM stage under a threshold (the G5 signal: AUROC 0.889 for current-best's top 5).
+  With the Haiku reranker on top the trigger still reads the mMiniLM score, never Haiku's ranks; Haiku then reads the
+  final candidates once. Checked: the 15 / 20 / 12 queries corrected on dev / `xl` / `nodiac` and their trigger scores
+  and rewrites are identical in `a3-crag-q30-r1` and `a3-crag-q30-haiku`, and every query not corrected keeps the
+  baseline's top 20 exactly.
+- Rewrite: Claude Haiku 5.5, effort low, thinking off, one call per corrected query: the query and the heading paths of
+  the top 5 sections in, up to 3 alternative queries out (other language, manual vocabulary, more general).
 - Merge: the alternatives are searched like the restored query; all rankings join one RRF (k 60, depth 100); mMiniLM
-  rescores the top 50 against the query as typed.
-- Dev 50 queries and its `xl` variant (50), index `kb-2026-12-10-53593f`. Unjudged sections
-  count as not relevant, so a run with a lower judged@10 is scored from below.
+  rescores the top 50 against the query as typed. Two rounds (`r2`): the second rewrite sees the merged top 5; a round
+  that brings no new wording ends the loop.
+- Thresholds: `q10`…`q90` = the 10…90% quantiles of the baseline's mMiniLM top score on dev (−1.07, 0.82, 3.22, 5.10,
+  6.89), `always` = every query, `never` = none (equal to the baseline, checked). The same absolute values are used on
+  `xl` and `nodiac`, where they correct more queries (q30: 40% and 41%).
+- Data: dev 50 queries, `xl` 50 (cross-language rewordings), `nodiac` 29; index `kb-2026-12-10-53593f`, qrels
+  `d92a3874`. Unjudged sections count as not relevant, so a corrected run (judged@10 0.97–0.98 against 0.986–1.00 for
+  the baselines) is scored from below. Paired randomization test, 95% bootstrap CI, Holm across the systems of one
+  compare file.
 
-## Results (`always`, one round, against `g5-minilm-stage`, paired, n 50 each)
+## Results
 
-| Split | Metric | Baseline | CRAG always | Δ | 95% CI | p | W/T/L |
-|---|---|---|---|---|---|---|---|
-| dev | nDCG@10 | 0.5991 | 0.6101 | +0.0111 | [−0.0098, +0.0339] | 0.337 | 14/24/12 |
-| dev | MRR@10 | 0.8333 | 0.8200 | −0.0133 | [−0.0367, +0.0000] | 0.513 | 0/48/2 |
-| dev | recall@10 | 0.3677 | 0.3716 | +0.0039 | [−0.0188, +0.0261] | 0.753 | 9/33/8 |
-| xl | nDCG@10 | 0.5503 | 0.5975 | +0.0472 | [+0.0079, +0.0908] | 0.031 | 19/14/17 |
-| xl | MRR@10 | 0.7925 | 0.8367 | +0.0442 | [+0.0050, +0.0958] | 0.077 | 5/43/2 |
-| xl | recall@10 | 0.3386 | 0.3608 | +0.0222 | [−0.0047, +0.0525] | 0.160 | 14/25/11 |
+### 1. Threshold sweep at the mMiniLM stage (baseline `g5-minilm-stage`, current-best without Haiku)
 
-judged@10: baseline 1.000 on dev; CRAG always 0.982 on dev (9 unjudged pairs) and 0.966 on `xl` (17). The 26
-unjudged (query, section) pairs are in `unjudged.tsv` for a later labelling round; none was labelled here.
+nDCG@10, Δ against the baseline [95% CI], p (Holm across the 7 systems); W/T/L.
 
-Files: `compare-g5-minilm-stage*-{ndcg,mrr,recall}@10-dev.md`, `sweep-ndcg@10-dev.md`, `*.dev.json` (the `crag` key
-holds, per query, the score that triggered the round and the alternative queries), `runs/dev/`.
+| System | Corrected (dev) | dev (n 50, base 0.5991) | `xl` (n 50, base 0.5503) | `nodiac` (n 29, base 0.5774) |
+|---|---|---|---|---|
+| q10, 1 round | 5 | +0.004 [−0.000, +0.011] p 0.51 (1.00) 2/47/1 | +0.021 [−0.001, +0.049] p 0.13 (0.16) | +0.024 [−0.009, +0.061] p 0.15 (1.00) |
+| q30, 1 round | 15 | +0.016 [+0.000, +0.035] p 0.082 (0.58) 7/40/3 | **+0.038 [+0.007, +0.076] p 0.031 (0.16)** 9/33/8 | +0.024 [−0.013, +0.066] p 0.27 (1.00) 6/19/4 |
+| q50, 1 round | 25 | +0.015 [−0.001, +0.035] p 0.11 (0.66) | +0.041 [+0.005, +0.082] p 0.041 (0.16) | +0.030 [−0.008, +0.071] p 0.17 (1.00) |
+| q70, 1 round | 35 | +0.013 [−0.005, +0.033] p 0.21 (1.00) | +0.052 [+0.015, +0.094] p 0.011 (0.067) | +0.029 [−0.009, +0.070] p 0.19 (1.00) |
+| q90, 1 round | 45 | +0.014 [−0.006, +0.036] p 0.21 (1.00) | +0.047 [+0.008, +0.090] p 0.031 (0.16) | +0.028 [−0.010, +0.070] p 0.20 (1.00) |
+| always, 1 round | 50 | +0.011 [−0.010, +0.034] p 0.34 (1.00) 14/24/12 | +0.047 [+0.008, +0.091] p 0.031 (0.16) 19/14/17 | +0.028 [−0.010, +0.070] p 0.20 (1.00) 8/15/6 |
+| always, 2 rounds | 50 | +0.009 [−0.015, +0.034] p 0.47 (1.00) 13/26/11 | +0.059 [+0.018, +0.103] p 0.009 (0.064) 22/14/14 | −0.021 [−0.093, +0.038] p 0.61 (1.00) 5/15/9 |
 
-Threshold sweep (`sweep-ndcg@10-dev.md`): composed offline from the two runs (a query takes the `always` result when
-the baseline top score is under the threshold). The thresholds are quantiles of the scores of the same queries, so the
-table is descriptive: it is not a tuned choice and no threshold is selected from it.
+MRR@10 and recall@10 (same files): no significant difference on dev for any system (dev MRR@10 ties on 48–50 of 50
+queries; the corrected runs lose it on 0–2); on `xl` recall@10 is significant only for two rounds (+0.032, p 0.040,
+Holm 0.28).
 
-Corrective retrieval also hurts: on dev 12 queries lose nDCG@10 (largest: q-dev-010 −0.142, q-dev-018 −0.140,
-q-dev-038 −0.115, q-dev-015 −0.114, q-dev-041 −0.103) and 14 gain (largest: q-dev-034 +0.295, q-dev-025 +0.245,
-q-dev-009 +0.191); on `xl` 17 lose and 19 gain. Both dev MRR changes are losses.
+### 2. Cross-validated threshold
 
-Cost: one Haiku call per corrected query, 100 live calls in total (50 dev, 50 `xl`); tokens not yet read from the
-usage log. Latency (unofficial, shared laptop, includes the live API call): p50 1262 ms on dev and 1277 ms on `xl` for
-the corrected run, against 13 ms and 8 ms for the baseline with cached reranker scores.
+5-fold cross-validation over the `*-r1` family (never, q10…q90, always) on dev: each fold takes the setting with the
+best mean on the other four. The folds choose q30, q90, q10, q30, q90. Cross-validated nDCG@10 **0.5943 against 0.5991,
+Δ −0.005 [−0.017, +0.007], p 0.46**, 6/36/8, n 50. No threshold is supported by dev. q30 (chosen most often, 2 of 5
+folds) is used below as the representative setting, not as a tuned one.
 
-## Conclusion so far
+### 3. Current-best with the corrective round (`a3-crag-q30-haiku` against `k6-haiku-n20`), threshold q30
 
-- Dev: no significant difference on any of the three metrics. Keep current-best.
-- `xl`: nDCG@10 is higher with a CI that excludes zero (p 0.031, one test, not corrected for the six comparisons in
-  the table; the difference is under the minimum detectable effect 0.060 of this sample). MRR@10 and recall@10: no
-  significant difference. This is not enough to change current-best: the threshold is not cross-validated, the Haiku
-  reranker was not on top, and `nodiac` and two rounds were not run.
-
-## Limits
-
-- Power: n 50 per split, and on dev the baseline MRR@10 is 0.833 and does not move for 48 of 50 queries (48
-  MRR ties), so few queries can improve at the top.
-- The sweep reuses one `always` run and the script that composed it is not in the repository yet.
-- `xl` queries are machine-made cross-language variants of the dev queries; a rewrite "in the other language" may
-  simply restore the original wording.
-
-## Two rounds (AMA-160), added at 23:50: supersedes "two rounds were not run" above
-
-`a3-crag-always-r2`: a second corrective round on every query (the second rewrite sees the titles of the merged top
-5; alternatives accumulate). Against `g5-minilm-stage`, paired, n 50 each (Holm across the two CRAG systems in the
-compare files):
-
-| Split | Metric | Baseline | CRAG always, 2 rounds | Δ | 95% CI | p | W/T/L |
-|---|---|---|---|---|---|---|---|
-| dev | nDCG@10 | 0.5991 | 0.6081 | +0.0091 | [−0.0145, +0.0344] | 0.474 | 13/26/11 |
-| dev | MRR@10 | 0.8333 | 0.8200 | −0.0133 | [−0.0367, +0.0000] | 0.513 | 0/48/2 |
-| dev | recall@10 | 0.3677 | 0.3693 | +0.0016 | [−0.0203, +0.0225] | 0.894 | 9/34/7 |
-| xl | nDCG@10 | 0.5503 | 0.6091 | +0.0588 | [+0.0180, +0.1033] | 0.009 (Holm 0.018) | 22/14/14 |
-| xl | MRR@10 | 0.7925 | 0.8139 | +0.0214 | [−0.0306, +0.0797] | 0.510 | 5/40/5 |
-| xl | recall@10 | 0.3386 | 0.3711 | +0.0324 | [+0.0041, +0.0639] | 0.040 (Holm 0.079) | 16/27/7 |
-
-Dev: no significant difference, keep current-best. `xl`: nDCG@10 is significantly higher than the baseline; whether
-two rounds differ from one round was not tested (no paired comparison of r2 against r1 yet). Not yet done for the
-two-round runs: judged@10 and their unjudged pairs (`unjudged.tsv` covers the one-round runs only), the list of
-queries that lose, call counts (up to 2 calls per query). Unofficial latency p50 on `xl`: 1141 ms with the first
-round's rewrites already cached, so one live call per query.
-
-## Round of 23:52–23:56: `nodiac`, two rounds against one, unjudged pairs, spend (supersedes the open items above)
-
-`nodiac` (n 29), against `g5-minilm-stage.nodiac` (nDCG@10 0.5774), paired:
-
-| System | nDCG@10 | Δ | 95% CI | p | W/T/L | MRR@10 Δ [CI] | recall@10 Δ [CI] | judged@10 |
+| Split | n | Baseline | Δ nDCG@10 [95% CI] | p | W/T/L | Δ MRR@10 (p) | Δ recall@10 (p) | judged@10 |
 |---|---|---|---|---|---|---|---|---|
-| always, 1 round | 0.6052 | +0.0278 | [−0.0101, +0.0698] | 0.204 | 8/15/6 | +0.0101 [−0.0577, +0.0756] | +0.0139 [−0.0153, +0.0419] | 0.979 |
-| always, 2 rounds | 0.5567 | −0.0207 | [−0.0925, +0.0382] | 0.605 | 5/15/9 | −0.0533 [−0.1483, +0.0268] | −0.0111 [−0.0532, +0.0273] | 0.948 |
+| dev | 50 | 0.7737 | −0.011 [−0.054, +0.021] | 0.72 | 5/39/6 | −0.023 (0.50) | −0.013 (0.56) | 0.98 |
+| `xl` | 50 | 0.6624 | **+0.061 [+0.026, +0.103]** | **0.0013** | 14/33/3 | +0.016 (0.50) | +0.032 (0.019) | 0.97 |
+| `nodiac` | 29 | 0.7401 | +0.025 [−0.022, +0.077] | 0.36 | 7/18/4 | +0.020 (1.00) | +0.005 (0.88) | 0.976 |
 
-No significant difference from the baseline on `nodiac` for either: keep current-best.
+Dev: no significant difference (the largest loss is q-dev-022, −0.832, below). `xl`: significantly higher; one test per
+metric, the threshold was not tuned on `xl`.
 
-Two rounds against one round (`compare-a3-crag-always-r1*-dev.md`), nDCG@10, paired:
+### 4. Two rounds against one (`always`, nDCG@10, paired)
 
 | Split | Δ (r2 − r1) | 95% CI | p | W/T/L | n |
 |---|---|---|---|---|---|
-| dev | −0.0020 | [−0.0123, +0.0082] | 0.735 | 2/41/7 | 50 |
-| xl | +0.0116 | [−0.0048, +0.0292] | 0.195 | 13/30/7 | 50 |
-| nodiac | −0.0485 | [−0.1107, −0.0075] | 0.015 | 0/22/7 | 29 |
+| dev | −0.002 | [−0.012, +0.008] | 0.74 | 2/41/7 | 50 |
+| `xl` | +0.012 | [−0.005, +0.029] | 0.19 | 13/30/7 | 50 |
+| `nodiac` | −0.049 | [−0.111, −0.008] | 0.015 | 0/22/7 | 29 |
 
-The second round is not better than the first on any split and is significantly lower on `nodiac` (largest loss
-q-dev-030 −0.746 against the baseline). When the top 5 titles do not change after the first merge, the second prompt
-is identical to the first, returns the same alternatives and the round ends: only 24 of 50 (dev), 35 of 50 (`xl`)
-and 14 of 29 (`nodiac`) second rounds searched anything new.
+The second round is not better on any split and is lower on `nodiac` (q-dev-030 −0.746 against the baseline). Only 24
+of 50 (dev), 35 of 50 (`xl`) and 14 of 29 (`nodiac`) second rounds brought a new wording.
 
-`changed-queries.md`: better / same / worse counts and every losing query with its nDCG@10 change, for the six runs.
-`unjudged.tsv`: regenerated for the six runs, 73 rows, 51 distinct (query, section) pairs, none labelled.
+### 5. The five queries current-best still fails (`error-analysis/`, addendum 2026-12-19)
 
-Calls and spend, read from the usage log: 202 live Haiku 5.5 rewrite calls (one round: 50 dev, 50 `xl`, 29 `nodiac`;
-second rounds with a new prompt: 24, 35, 14), 108,262 prompt and 19,704 completion tokens, 0.021 USD at 0.10 / 0.50
-USD per million tokens: about 536 prompt and 98 completion tokens, 0.0001 USD, per call.
+All five are under the q30 threshold, so all five are rewritten. None is fixed:
+
+| Query | Cause (error analysis) | Rewrites (q30) | First grade-2 rank, current-best → with CRAG | Δ nDCG@10 |
+|---|---|---|---|---|
+| q-dev-018 "máy giặt cứ dừng giữa chừng" | ambiguous | "stops midway, unknown cause" / "dừng giữa chu trình, không vắt …" / "does not spin or drain, error code" | 7 → 36 | −0.285 |
+| q-dev-020 "nó không lên nguồn nữa" | ambiguous, no device | "appliance not powering on" / "Máy không khởi động … khóa trẻ em" | 10 → 10 | 0 |
+| q-dev-022 washer smells after the wash | KB gap | three faithful rewordings (EN, VI, manual terms) | none → none | −0.832 (grade-1 sections displaced) |
+| q-dev-031 fridge door gives a shock | cross-language | includes the Vietnamese "tủ lạnh bị giật khi chạm vào cửa" | beyond 100 → 81 | 0 |
+| q-dev-047 AC clanks at night | KB gap | "máy lạnh kêu lộc cộc lớn vào ban đêm" and an English variant | none → none | 0 |
+
+The rewriter guesses the missing facts of the ambiguous queries (018 becomes "does not spin or drain"), which moves
+the unbalanced-load sections down: these need a clarifying question, not more retrieval. For q-dev-031 the Vietnamese
+rewrite brings the grade-2 section into the pool, but mMiniLM scores it against the English query as typed
+(rank 81, outside Haiku's top 20); the same query asked in Vietnamese (`xl`) has it at rank 1. KB gaps stay gaps.
+
+### Cost and latency
+
+- Calls: one Haiku call per corrected query (two rounds: up to two), about 560 tokens in and 105 out, 0.0001 USD; with
+  Haiku on top, the corrected queries also need a new Haiku rerank call (new candidates).
+- Latency, **not official** (shared laptop, several agents running), dev, `--latency` (reranker cache off, live
+  rewrite calls), `eval/results/a3-crag-lite-latency/`: `g5-minilm-stage` p50 250 ms, p95 292 ms; `a3-crag-q30-r1`
+  p50 265 ms, p95 1974 ms. The 30% of corrected queries pay the rewrite call (API p50 1238 ms) and a second search and
+  rerank. The live run's nDCG@10 is 0.612 against 0.6148 cached: Haiku's live rewrites differ from the cached ones.
+
+## Conclusion
+
+- Keep current-best. Dev shows no significant gain at any threshold, with one or two rounds, at the mMiniLM stage
+  (best +0.016, Holm 0.58) or with Haiku on top (−0.011, p 0.72); the cross-validated threshold is −0.005 (p 0.46).
+- Noted effect: on `xl` (questions in the other language from their answers) the corrective round raises nDCG@10 by
+  0.038–0.061 with CIs above zero. The rewrite "in the other language" may simply restore the original dev wording of
+  these machine-made variants, so this is a lead for a language-mismatch trigger or query translation, measured on
+  test, not a result on real cross-language users.
+- Two rounds: dropped (no gain over one, −0.049 on `nodiac`).
+
+## Limits
+
+- n 50 (dev, `xl`) and 29 (`nodiac`); MDE of the dev comparisons 0.009–0.054. On dev current-best already has 45 of
+  50 queries `ok` (error analysis): there is little room for a retrieval change.
+- Unjudged sections in the corrected top 10 are scored as not relevant: 56 distinct (query, section) pairs at the
+  mMiniLM stage and 32 with Haiku on top (`unjudged-*-dev.tsv`), none labelled here.
+- Dev labels are Claude's; the rewriter is Claude too.
+- The quantile thresholds come from the dev scores of the same queries (no labels used); on `xl` and `nodiac` the dev
+  values are reused.
+
+## Files
+
+- `compare-g5-minilm-stage*-{ndcg,mrr,recall}@10-dev.md` (table 1), `cv-a3-crag--r1-ndcg@10-dev.md` (2),
+  `compare-k6-haiku-n20*-dev.md` (3), `compare-a3-crag-always-r1*-ndcg@10-dev.md` (4).
+- `crag-g5-minilm-stage-dev.md`, `crag-k6-haiku-n20-dev.md`: per run, queries corrected, better / same / worse,
+  every losing query, the corrected queries of the q30 systems with their rewrites (table 5), tokens, real spend.
+- `*.dev.json` (the `crag` key: per query the trigger score and the rewrites; every LLM request with its cache key),
+  `runs/dev/`, `summary.csv`, `unjudged-*-dev.tsv`; latency records in `../a3-crag-lite-latency/`.
+
+## Reproduce
+
+From `data/`, with the project Python. Every LLM call is cached (`pipeline crag --count` prints 0 new for every
+system on the three splits), so the first block sends nothing; the latency run makes 15 live rewrite calls.
+
+```bash
+S="../eval/systems/g5-minilm-stage.yaml ../eval/systems/k6-haiku-n20.yaml $(ls ../eval/systems/a3-crag-*.yaml)"
+R1="a3-crag-q10-r1 a3-crag-q30-r1 a3-crag-q50-r1 a3-crag-q70-r1 a3-crag-q90-r1 a3-crag-always-r1 a3-crag-always-r2"
+for V in "" "--variant xl" "--variant nodiac"; do
+  python -m pipeline crag --count $S $V
+  python -m pipeline eval --experiment a3-crag-lite --system $S $V
+  for M in ndcg@10 mrr@10 recall@10; do
+    python -m pipeline compare --experiment a3-crag-lite --baseline g5-minilm-stage --systems $R1 --metric $M $V
+    python -m pipeline compare --experiment a3-crag-lite --baseline k6-haiku-n20 --systems a3-crag-q30-haiku --metric $M $V
+  done
+  python -m pipeline compare --experiment a3-crag-lite --baseline a3-crag-always-r1 --systems a3-crag-always-r2 $V
+done
+python -m pipeline cv --experiment a3-crag-lite --family 'a3-crag-*-r1' --baseline g5-minilm-stage
+python -m pipeline crag --experiment a3-crag-lite --baseline g5-minilm-stage --detail a3-crag-q30-r1 --since 2026-12-19T16:41
+python -m pipeline crag --experiment a3-crag-lite --baseline k6-haiku-n20 --detail a3-crag-q30-haiku --since 2026-12-19T16:41
+# latency, not official; needs the API key (live calls)
+python -m pipeline eval --experiment a3-crag-lite-latency --latency --system ../eval/systems/g5-minilm-stage.yaml ../eval/systems/a3-crag-q30-r1.yaml
+```
+
+Spend (usage log of the LLM cache, the requests of every run in this folder): 202 rewrite calls, 108,262 tokens in,
+19,704 out, 0.0207 USD; 46 Haiku rerank calls, 302,327 in, 28,858 out, 0.0447 USD; total 0.0653 USD. The latency
+run's 15 live calls (cache off, so not in the log; tokens in its record): 8,431 in, 1,629 out, 0.0017 USD.
