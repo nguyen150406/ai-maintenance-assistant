@@ -109,7 +109,8 @@ def accuracy(version: str = "kb-2026-12-10-53593f", model: str = "claude-haiku-5
     gold = {q["query_id"]: q for q in read_jsonl(bench / "dev.jsonl")}
     report: dict = {"version": version, "model": model, "sets": {}, "calls": {"live": 0, "cached": 0, "prompt_tokens": 0,
                                                                          "completion_tokens": 0, "latency_ms": []}}
-    for name, path in (("dev", bench / "dev.jsonl"), ("nodiac", bench / "variants" / "dev.nodiac.jsonl")):
+    for name, path in (("dev", bench / "dev.jsonl"), ("nodiac", bench / "variants" / "dev.nodiac.jsonl"),
+                       ("xl", bench / "variants" / "dev.xl.jsonl")):
         counts = {m: {s: {"predicted": 0, "gold": 0, "hit": 0} for s in SLOTS} for m in ("rules", "llm")}
         rows = []
         for q in read_jsonl(path):
@@ -139,9 +140,10 @@ if __name__ == "__main__":
     from .common import DATA
 
     out = DATA.parent / "eval" / "results" / "q1-llm-slots"
+    out = out / "slots"  # a subfolder: the experiment folder itself holds only run records (write_summary reads *.json)
     out.mkdir(parents=True, exist_ok=True)
     rep = accuracy()
-    (out / "slots.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (out / "accuracy.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for name, s in rep["sets"].items():
         print(name, s["n"], json.dumps(s["counts"]), "differ:", len(s["differ"]))
     print({k: v for k, v in rep["calls"].items() if k != "latency_ms"})
