@@ -1,6 +1,6 @@
 import json
 
-from pipeline.cite import citation_grade, paired, repair, summary, validate
+from pipeline.cite import citation_grade, paired, repair, spread, summary, validate
 
 
 def test_validate_valid_invalid_uncited_abstention():
@@ -11,6 +11,9 @@ def test_validate_valid_invalid_uncited_abstention():
     form = validate("**Bước 1: Tháo lưới lọc**\nBước 2. Rửa lưới lọc dưới vòi nước [1].\n**Lưu ý:**\n"
                     "- Không dùng xà phòng.", 3)
     assert form["sentences"] == 2 and form["uncited"] == ["- Không dùng xà phòng."]  # titles and "Bước 2." are no facts
+
+    section = validate("Vệ sinh lưới lọc bơm xả.\n\nNguồn: [1][3]", 3)  # section level: markers on the source line
+    assert section["cited"] == [1, 3] and section["sentences"] == 1 and section["coverage"] == 0.0
 
     bad = validate("Kiểm tra ống xả [7]. Vệ sinh lưới lọc [1]. Máy sẽ tự chạy lại.", 3)
     assert bad["invalid"] == [7] and bad["cited"] == [1] and not bad["ok"]
@@ -70,3 +73,13 @@ def test_paired_and_summary_on_two_answer_files(tmp_path):
     assert out["coverage"] == {"n": 1, "a": 0.5, "b": 1.0, "diff": 0.5, "ci95": [0.5, 0.5]}
     assert out["grade_ge1"]["diff"] == -0.5 and out["grade2"] == {"n": 1, "a": 1.0, "b": 0.5, "diff": -0.5,
                                                                    "ci95": [-0.5, -0.5]}
+
+
+def test_spread_counts_baseline_runs_and_marks_settings():
+    row = lambda q, answer: {"query_id": q, "grades": [2, None], **validate(answer, 2)}
+    fix = row("q3", "Vệ sinh lưới lọc [1].")
+    runs = [[row("q1", "[NO_ANSWER]"), row("q2", "Vệ sinh lưới lọc [1]."), fix],
+            [row("q1", "Không đủ.\n[NO_ANSWER]"), row("q2", "[NO_ANSWER]"), fix]]  # q1: the marker after a reason
+    rows, line = spread(runs, {"(c)": [row("q1", "Vệ sinh lưới lọc [1]."), row("q3", "[NO_ANSWER]")]})
+    assert rows == ["| q1 | 2 – | 2 | 1 |  |", "| q2 | 2 – | 1 | 1 |  |", "| q3 | 2 – | 0 | 0 | x |"]
+    assert "anywhere per baseline run: 1, 2; at the start: 1, 1" in line and "anywhere: [1]; at the start: [2]" in line

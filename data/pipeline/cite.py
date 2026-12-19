@@ -23,12 +23,13 @@ from .search import Index, latest
 
 G4 = "g4-citations"
 SAFETY = "Lưu ý an toàn:"  # the one sentence that may stand without a marker (the prompt's safety rule, not KB text)
+SOURCES = "Nguồn:"  # section level: the one line that lists the passages used
 _ONLY = "- Chỉ dùng thông tin trong các đoạn tài liệu được đánh số. Không dùng kiến thức bên ngoài, không suy đoán.\n"
 # An abstention is the marker alone: `vi` asks for a note after it, and that note came back as uncheckable guidance
 _ABSTAIN = (f"- Nếu tài liệu không đủ để trả lời cho đúng thiết bị và hãng được hỏi, chỉ trả lời đúng một dòng {NO_ANSWER} "
             "và không viết gì thêm: không giải thích, không hướng dẫn, không ghi số đoạn.")
 PROMPTS["vi-cite-section"] = {**PROMPTS["vi"], "rag": (
-    _ONLY + "- Không ghi số đoạn trong các câu. Dòng cuối cùng liệt kê các đoạn đã dùng, đúng dạng: Nguồn: [1][3]\n"
+    _ONLY + f"- Không ghi số đoạn trong các câu. Dòng cuối cùng liệt kê các đoạn đã dùng, đúng dạng: {SOURCES} [1][3]\n"
     + _ABSTAIN)}
 PROMPTS["vi-cite"] = {**PROMPTS["vi"], "rag": (
     _ONLY + "- Mỗi câu và mỗi bước phải kết thúc bằng số của đoạn tài liệu làm căn cứ, trong ngoặc vuông, ví dụ [1] "
@@ -44,9 +45,12 @@ WORD = re.compile(r"[^\W\d_]{2,}")
 
 def sentences(answer: str) -> list[str]:
     """Sentences and list items. A piece with fewer than two words (a list number, "Bước 1.", markers after the
-    full stop) is not a sentence; its markers go to the sentence before it."""
+    full stop) is not a sentence; its markers go to the sentence before it. The source line of a section-level
+    answer is no sentence either, and its markers belong to the whole answer."""
     out: list[str] = []
     for part in (p.strip() for p in SPLIT.split(answer)):
+        if part.lstrip("*_ ").startswith(SOURCES):
+            continue
         if len(WORD.findall(CITE.sub("", part))) >= 2:
             out.append(part)
         elif out and CITE.search(part):
@@ -180,7 +184,7 @@ def run(experiment: str, system: str, model: str, mode: str = "sentence", k: int
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"{tag}.{split}.jsonl").write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    sheet(rows, out_dir / f"{tag}.{split}.sheet.tsv")
+    sheet(rows, out_dir / f"{tag}.{split}.sheet.tsv", whole=mode == "section")
     record = {"system": system, "run_from": experiment, "split": split, "model": model, "prompt": prompt,
               "mode": mode, "live": live, "k": k, "effort": llm.effort, "thinking": getattr(llm, "thinking", None) or "adaptive",
               "index_version": index.manifest["index_version"], "queries": len(rows), "calls": calls,
@@ -193,14 +197,18 @@ def run(experiment: str, system: str, model: str, mode: str = "sentence", k: int
     return path
 
 
-def sheet(rows: list[dict], path: Path) -> None:
-    """For the members: one line per cited sentence with the sections it cites; they fill in faithfulness."""
+def sheet(rows: list[dict], path: Path, whole: bool = False) -> None:
+    """For the members: one line per cited sentence with the sections it cites; they fill in faithfulness.
+    whole (section-level citations): one line per answer with all the sections it cites."""
     with path.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter="\t")
         w.writerow(["query_id", "query", "sentence_no", "sentence", "cited_sections", "faithful_0_1_2", "annotator",
                     "note"])
         for r in rows:
-            for i, s in enumerate(sentences(r["answer"]), 1):
+            if whole and r["cited"]:
+                w.writerow([r["query_id"], r["query"], "all", " ".join(r["answer"].split()),
+                            " ".join(r["context"][c - 1] for c in r["cited"]), "", "", ""])
+            for i, s in enumerate([] if whole else sentences(r["answer"]), 1):
                 cited = [r["context"][int(c) - 1] for c in CITE.findall(s) if 1 <= int(c) <= len(r["context"])]
                 if cited and not r["abstained"]:
                     w.writerow([r["query_id"], r["query"], i, s, " ".join(dict.fromkeys(cited)), "", "", ""])
@@ -246,18 +254,39 @@ SETTINGS = {"(a) `vi`": "vi-k5-low-nothink", "(b) `vi-cite-section`": "vi-cite-s
             "(c) `vi-cite`": "vi-cite-k5-low-nothink", "(c2) `vi-cite`, second run": "vi-cite-k5-low-nothink-rerun",
             "(d) `vi-cite` + repair": "vi-cite-repair-k5-low-nothink"}
 PAIRS = [("(a)", "(b)"), ("(a)", "(c)"), ("(c)", "(c2)"), ("(a)", "(d)"), ("(c)", "(d)")]
+# The 4 runs of the identical (a) of eval/results/g1-noise (branch feat/AMA-140-g2-context): run 1 is G1's, 3 live
+NOISE = ["k6-llm-rerank", "g1-noise/live-1", "g1-noise/live-2", "g1-noise/live-3"]
+
+
+def spread(runs: list[list[dict]], settings: dict[str, list[dict]]) -> tuple[list[str], str]:
+    """Rows of the abstention table (every query with `[NO_ANSWER]` in some run or setting: grades, in how many
+    runs of the baseline the marker is anywhere and at the start, and which settings have it) and a line with
+    the differences between every two runs of the baseline."""
+    by = [{r["query_id"]: r for r in rows} for rows in runs]
+    marks = {key: {r["query_id"] for r in rows if r["abstained"]} for key, rows in settings.items()}
+    qs = sorted({q for b in by for q in b if b[q]["abstained"]} | set().union(*marks.values()))
+    rows = [f"| {q[-3:]} | {' '.join('–' if g is None else str(g) for g in by[0][q]['grades'])} | "
+            f"{sum(b[q]['abstained'] for b in by)} | {sum(b[q]['marker_first'] for b in by)} | "
+            + " | ".join("x" if q in m else "" for m in marks.values()) + " |" for q in qs]
+    diff = lambda rule: sorted(sum(b[q][rule] != c[q][rule] for q in b) for i, b in enumerate(by) for c in by[i + 1:])
+    line = (f"`[NO_ANSWER]` anywhere per baseline run: {', '.join(str(sum(r['abstained'] for r in b.values())) for b in by)}; "
+            f"at the start: {', '.join(str(sum(r['marker_first'] for r in b.values())) for b in by)}. Decisions that "
+            f"differ between two runs (all {len(diff('abstained'))} pairs), anywhere: {diff('abstained')}; at the start: "
+            f"{diff('marker_first')}.")
+    return rows, line
 
 
 def tables(stem: str = "k6-haiku-n20.claude-haiku-5-5", split: str = "dev", results: Path = RESULTS,
            answers: Path = CACHE / "answers") -> str:
-    """The tables of eval/results/g4-citations/README.md, from the four result files and their answers files."""
+    """The tables of eval/results/g4-citations/README.md, from the result files of SETTINGS, their answers files
+    and the answers of the NOISE runs."""
     ids = lambda qs: f"{len(qs)}" + (f" ({', '.join(q[-3:] for q in qs)})" if qs else "")
     name = lambda key: f"{stem}.{SETTINGS[key]}"
     recs = {key: json.loads((results / G4 / f"{name(key)}.gen.{split}.json").read_text(encoding="utf-8"))
             for key in SETTINGS}
     head = lambda *cols: ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     one = head("Setting", "Invalid markers / markers", "Sentence coverage (sentences)", "Answers fully cited",
-               "Cited sections", "Grade ≥ 1", "Grade 2", "Calls", "Tokens in / out", "Cost (USD)")
+               "Answers without a citation", "Cited sections", "Grade ≥ 1", "Grade 2", "Calls", "Tokens in / out", "Cost (USD)")
     two = head("Setting", "`[NO_ANSWER]` anywhere", "… that differ from (a)", "… at the start", "… alone",
                "… with a grade-2 section in context", "Answered with all sections grade 0")
     base = set(recs["(a) `vi`"]["counts"]["abstained"])
@@ -265,8 +294,11 @@ def tables(stem: str = "k6-haiku-n20.claude-haiku-5-5", split: str = "dev", resu
     for key, r in recs.items():
         c, g, t = r["counts"], r["counts"]["citation_grade"], r["tokens"]
         cost = sum(t[kind] * RATE[kind] for kind in RATE) / 1e6
-        one.append(f"| {key} | {c['invalid_citations']} / {g['citations'] + c['invalid_citations']} | "
-                   f"{c['sentence_coverage']:.3f} ({c['sentences']}) | {c['answers_fully_cited']} / {c['answered']} | "
+        by_sentence = (f"{c['sentence_coverage']:.3f} ({c['sentences']}) | {c['answers_fully_cited']} / {c['answered']}"
+                       if r["mode"] != "section" else f"– | – / {c['answered']}")  # markers on the source line only
+        bare = sum(not x["abstained"] and not x["cited"] for x in load(answers / G4 / f"{name(key)}.{split}.jsonl"))
+        one.append(f"| {key} | {c['invalid_citations']} / {g['citations'] + c['invalid_citations']} | {by_sentence} | "
+                   f"{bare} | "
                    f"{g['citations']} | {g['grade_ge1']:.3f} | {g['grade2']:.3f} | {r['calls']} | "
                    f"{t['prompt_tokens']:,} / {t['completion_tokens']:,} | {cost:.3f} |")
         alone = [q for q in c["abstained"] if q not in c["abstained_with_other_text"]]
@@ -286,6 +318,10 @@ def tables(stem: str = "k6-haiku-n20.claude-haiku-5-5", split: str = "dev", resu
                 f"{ids([x['query_id'] for x in fixes if x['abstained_after'] and not x['abstained_before']])}. "
                 f"Uncited sentences in these answers: {sum(x['uncited_before'] for x in fixes)} before, "
                 f"{sum(x['uncited_after'] for x in fixes)} after.")
+    rows, line = spread([load(answers / src / f"{name('(a) `vi`')}.{split}.jsonl") for src in NOISE],
+                        {key: load(answers / G4 / f"{name(key)}.{split}.jsonl") for key in SETTINGS})
+    five = head("Query", "Grades of the context", "`vi` runs with `[NO_ANSWER]` anywhere (of 4)", "… at the start",
+                *(key.split()[0] for key in SETTINGS)) + rows
     three = head("Comparison", "Measure", "n", "First", "Second", "Difference", "95 % interval")
     four = head("Comparison", "`[NO_ANSWER]` anywhere: only in the first", "… only in the second",
                 "`[NO_ANSWER]` at the start: only in the first", "… only in the second")
@@ -300,7 +336,8 @@ def tables(stem: str = "k6-haiku-n20.claude-haiku-5-5", split: str = "dev", resu
                 continue  # (b) has its markers on the last line only: its sentence coverage is low by design
             three.append(f"| {second} vs {first} | {label} | {x['n']} | {x['a']:.3f} | {x['b']:.3f} | "
                          f"{x['diff']:+.3f} | {x['ci95'][0]:+.3f} to {x['ci95'][1]:+.3f} |")
-    return "\n\n".join(["\n".join(one), "\n".join(two), "\n".join(four), *notes, "\n".join(three)])
+    return "\n\n".join(["\n".join(one), "\n".join(two), "\n".join(four), "\n".join(five), line, *notes,
+                        "\n".join(three)])
 
 
 if __name__ == "__main__":  # python -m pipeline.cite tables | paired <a.jsonl> <b.jsonl>
