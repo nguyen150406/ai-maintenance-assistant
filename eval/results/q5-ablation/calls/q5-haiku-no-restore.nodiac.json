@@ -1,0 +1,33 @@
+{
+ "system": "q5-haiku-no-restore",
+ "split": "dev",
+ "variant": "nodiac",
+ "index": "kb-2026-12-10-53593f",
+ "calls": 29,
+ "new": 0,
+ "usage": {
+  "calls": 29,
+  "logged": 29,
+  "prompt_tokens": 216780,
+  "completion_tokens": 18495,
+  "usd": 0.0309,
+  "latency_ms": {
+   "p50": 3556,
+   "p95": 4623,
+   "max": 4866
+  }
+ },
+ "since": {
+  "from": "2026-12-19T17:15",
+  "calls": 29,
+  "logged": 29,
+  "prompt_tokens": 216780,
+  "completion_tokens": 18495,
+  "usd": 0.0309,
+  "latency_ms": {
+   "p50": 3556,
+   "p95": 4623,
+   "max": 4866
+  }
+ }
+}

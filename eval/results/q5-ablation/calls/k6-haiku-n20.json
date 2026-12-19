@@ -1,0 +1,29 @@
+{
+ "system": "k6-haiku-n20",
+ "split": "dev",
+ "variant": null,
+ "index": "kb-2026-12-10-53593f",
+ "calls": 50,
+ "new": 0,
+ "usage": {
+  "calls": 50,
+  "logged": 50,
+  "prompt_tokens": 349875,
+  "completion_tokens": 29008,
+  "usd": 0.0495,
+  "latency_ms": {
+   "p50": 3216,
+   "p95": 4441,
+   "max": 5194
+  }
+ },
+ "since": {
+  "from": "2026-12-19T17:15",
+  "calls": 50,
+  "logged": 0,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "usd": 0.0,
+  "latency_ms": null
+ }
+}
