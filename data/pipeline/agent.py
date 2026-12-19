@@ -51,7 +51,14 @@ def a1(quantiles=(0.25, 0.5, 0.75), experiment: str = "a1-clarifying-agent") -> 
     from . import benchmark
     from .common import DATA, read_jsonl
     from .detect import slot_filters
-    from .evaluate import RESULTS, System, bootstrap, load_system, query_metrics, read_qrels
+    from .evaluate import (
+        RESULTS,
+        System,
+        bootstrap,
+        load_system,
+        query_metrics,
+        read_qrels,
+    )
     from .search import Index, latest
     from .simulator import SLOTS, SimUser
 
