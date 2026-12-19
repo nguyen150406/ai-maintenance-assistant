@@ -2,7 +2,7 @@
 
 Derived data, not written scenarios: a first turn is a dev query with one slot removed by rules on the surface form
 that detect.py matches (no LLM rewriting). The removed surface form is the hidden fact the simulated user holds.
-Write the variant files with `python -m pipeline.simulator`.
+Write the variant files with `python -m pipeline.simulator <vocab directory>`.
 """
 from __future__ import annotations
 
@@ -77,9 +77,12 @@ class SimUser:
 
 
 if __name__ == "__main__":
-    fixtures = DATA.parent / "contracts" / "fixtures" / "vocab"
-    vocab = Vocab(fixtures)
-    symptoms = {s["symptom_id"]: s for s in read_jsonl(fixtures / "symptoms.jsonl")}
+    import sys
+    from pathlib import Path
+
+    source = Path(sys.argv[1])  # the vocab directory of the index the systems search, so the rules agree with them
+    vocab = Vocab(source)
+    symptoms = {s["symptom_id"]: s for s in read_jsonl(source / "symptoms.jsonl")}
     queries = read_jsonl(DATA / "benchmark" / "retrieval" / "dev.jsonl")
     for slot, name in SLOTS.items():
         rows = [r for q in queries if (r := remove_slot(q, slot, vocab, symptoms))]

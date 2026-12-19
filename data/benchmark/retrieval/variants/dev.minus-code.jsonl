@@ -1,1 +1,4 @@
 {"query_id": "q-dev-001", "variant": "minus-code", "text": "máy giặt samsung báo máy giặt không xả nước, giặt xong mở ra đồ vẫn ngập nước", "language": "vi", "hidden": {"error_code_id": "5C"}, "status": "approved", "origin": "derived"}
+{"query_id": "q-dev-004", "variant": "minus-code", "text": "điều hòa daikin hiện mã máy lạnh nháy đèn báo lỗi, cục nóng ngoài ban công không chạy", "language": "vi", "hidden": {"error_code_id": "U4"}, "status": "approved", "origin": "derived"}
+{"query_id": "q-dev-005", "variant": "minus-code", "text": "loi máy lạnh nháy đèn báo lỗi dieu hoa daikin", "language": "vi", "hidden": {"error_code_id": "A3"}, "status": "approved", "origin": "derived"}
+{"query_id": "q-dev-006", "variant": "minus-code", "text": "tủ lạnh LG màn hình hiện chữ tủ lạnh đóng tuyết, ngăn đá không đông", "language": "vi", "hidden": {"error_code_id": "FF"}, "status": "approved", "origin": "derived"}

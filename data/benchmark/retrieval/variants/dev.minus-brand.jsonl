@@ -4,11 +4,10 @@
 {"query_id": "q-dev-004", "variant": "minus-brand", "text": "điều hòa hiện mã U4, cục nóng ngoài ban công không chạy", "language": "vi", "hidden": {"brand_id": "daikin"}, "status": "approved", "origin": "derived"}
 {"query_id": "q-dev-005", "variant": "minus-brand", "text": "loi A3 dieu hoa", "language": "vi", "hidden": {"brand_id": "daikin"}, "status": "approved", "origin": "derived"}
 {"query_id": "q-dev-006", "variant": "minus-brand", "text": "tủ lạnh màn hình hiện chữ FF, ngăn đá không đông", "language": "vi", "hidden": {"brand_id": "LG"}, "status": "approved", "origin": "derived"}
+{"query_id": "q-dev-007", "variant": "minus-brand", "text": "tivi bật không được, đèn đỏ phía dưới cứ nháy 2 cái rồi nghỉ, lặp đi lặp lại hoài", "language": "vi", "hidden": {"brand_id": "sony"}, "status": "approved", "origin": "derived"}
 {"query_id": "q-dev-008", "variant": "minus-brand", "text": "fridge display shows OF OF and nothing gets cold", "language": "en", "hidden": {"brand_id": "Samsung"}, "status": "approved", "origin": "derived"}
 {"query_id": "q-dev-010", "variant": "minus-brand", "text": "reset tivi", "language": "vi", "hidden": {"brand_id": "samsung"}, "status": "approved", "origin": "derived"}
 {"query_id": "q-dev-013", "variant": "minus-brand", "text": "how do I get the latest firmware on my TV", "language": "en", "hidden": {"brand_id": "Samsung"}, "status": "approved", "origin": "derived"}
-{"query_id": "q-dev-014", "variant": "minus-brand", "text": "máy giặt WA10J5710SG lúc vắt kêu rầm rầm", "language": "vi", "hidden": {"brand_id": "samsung"}, "status": "approved", "origin": "derived"}
-{"query_id": "q-dev-016", "variant": "minus-brand", "text": "tivi UA55KU6400 xem dc vai phut la tu tat", "language": "vi", "hidden": {"brand_id": "samsung"}, "status": "approved", "origin": "derived"}
 {"query_id": "q-dev-027", "variant": "minus-brand", "text": "tủ lạnh đóng một lớp tuyết dày trong ngăn đông", "language": "vi", "hidden": {"brand_id": "samsung"}, "status": "approved", "origin": "derived"}
 {"query_id": "q-dev-033", "variant": "minus-brand", "text": "tu lanh khong lanh, nghe block khong chay", "language": "vi", "hidden": {"brand_id": "panasonic"}, "status": "approved", "origin": "derived"}
 {"query_id": "q-dev-036", "variant": "minus-brand", "text": "tv đang xem tự nhiên mất tiếng, hình vẫn bình thường", "language": "vi", "hidden": {"brand_id": "lg"}, "status": "approved", "origin": "derived"}
