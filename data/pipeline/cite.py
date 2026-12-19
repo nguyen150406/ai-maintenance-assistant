@@ -43,31 +43,42 @@ WORD = re.compile(r"[^\W\d_]{2,}")
 
 
 def sentences(answer: str) -> list[str]:
-    """Sentences and list items. A piece without a word (a list number, markers after the full stop) is not a
-    sentence; its markers go to the sentence before it."""
+    """Sentences and list items. A piece with fewer than two words (a list number, "Bước 1.", markers after the
+    full stop) is not a sentence; its markers go to the sentence before it."""
     out: list[str] = []
     for part in (p.strip() for p in SPLIT.split(answer)):
-        if WORD.search(CITE.sub("", part)):
+        if len(WORD.findall(CITE.sub("", part))) >= 2:
             out.append(part)
         elif out and CITE.search(part):
             out[-1] += " " + part
     return out
 
 
+def heading(sentence: str) -> bool:
+    """A lead-in or a title, not a fact: it ends with ":", is a Markdown heading, or is one bold line."""
+    s = sentence.lstrip("-•> ")
+    return s.rstrip("*_ ").endswith(":") or s.startswith("#") or (s.startswith("**") and s.endswith("**")
+                                                                   and s.count("**") == 2)
+
+
 def validate(answer: str, n: int) -> dict:
     """Citations of one answer over a context of n sections. `invalid`: marker numbers outside 1..n. `coverage`:
-    share of factual sentences with at least one valid marker. An abstention is valid without citations when it
-    is the marker alone; text after the marker makes it not ok, and that text is not checked."""
-    if answer.lstrip().startswith(NO_ANSWER):
-        return {"abstained": True, "cited": [], "invalid": [], "sentences": 0, "uncited": [], "coverage": None,
-                "ok": answer.strip() == NO_ANSWER}
-    # ponytail: a line that ends with ":" is taken as a lead-in or heading, not a fact; a fact written that way
-    # escapes the check. Tighten if the members' sheets show such lines carrying claims.
-    facts = [s for s in sentences(answer) if not s.endswith(":") and not s.lstrip("-*•#> ").startswith(SAFETY)]
+    share of factual sentences with at least one valid marker.
+
+    An abstention is an answer that holds [NO_ANSWER] anywhere: Haiku often writes a reason first and the marker
+    after it, which generate.read() (marker at the start, `marker_first` here) does not count. It is valid without
+    citations when it is the marker alone; other text makes it not ok, and that text is not checked."""
+    if NO_ANSWER in answer:
+        return {"abstained": True, "marker_first": answer.lstrip().startswith(NO_ANSWER), "cited": [], "invalid": [],
+                "sentences": 0, "uncited": [], "coverage": None, "ok": answer.strip() == NO_ANSWER}
+    # ponytail: headings and lead-ins are told by their form (heading()), not by what they say; a fact written as
+    # one escapes the check. Tighten if the members' sheets show such lines carrying claims.
+    facts = [s for s in sentences(answer) if not heading(s) and not s.lstrip("-*•#> ").startswith(SAFETY)]
     numbers = sorted({int(c) for c in CITE.findall(answer)})
     uncited = [s for s in facts if not any(1 <= int(c) <= n for c in CITE.findall(s))]
     invalid = [c for c in numbers if not 1 <= c <= n]
-    return {"abstained": False, "cited": [c for c in numbers if 1 <= c <= n], "invalid": invalid,
+    return {"abstained": False, "marker_first": False, "cited": [c for c in numbers if 1 <= c <= n],
+            "invalid": invalid,
             "sentences": len(facts), "uncited": uncited,
             "coverage": round(1 - len(uncited) / len(facts), 4) if facts else None,
             "ok": not invalid and not uncited}
@@ -77,8 +88,8 @@ def repair(llm: LLM, msgs: list[dict], answer: str, report: dict, max_tokens: in
     """One more call: the answer and what the validator found; returns the LLM output with the corrected answer."""
     found = []
     if report["abstained"]:
-        found.append(f"Câu trả lời bắt đầu bằng {NO_ANSWER} nhưng vẫn viết tiếp. Nếu tài liệu đủ để trả lời thì bỏ "
-                     f"{NO_ANSWER} và trả lời với số đoạn cho từng câu; nếu không đủ thì chỉ trả về đúng một dòng "
+        found.append(f"Câu trả lời có {NO_ANSWER} nhưng còn viết thêm nội dung khác. Nếu tài liệu đủ để trả lời thì "
+                     f"bỏ {NO_ANSWER} và trả lời với số đoạn cho từng câu; nếu không đủ thì chỉ trả về đúng một dòng "
                      f"{NO_ANSWER}.")
     if report["invalid"]:
         found.append(f"Số đoạn không có trong tài liệu: {', '.join(f'[{c}]' for c in report['invalid'])}.")
@@ -108,7 +119,8 @@ def summary(rows: list[dict]) -> dict:
     total = sum(r["sentences"] for r in answered)
     has = lambda r, grade: any(g is not None and g >= grade for g in r["grades"])
     return {"abstained": [r["query_id"] for r in rows if r["abstained"]],
-            "abstained_with_text_after_marker": [r["query_id"] for r in rows if r["abstained"] and not r["ok"]],
+            "abstained_marker_first": [r["query_id"] for r in rows if r["marker_first"]],
+            "abstained_with_other_text": [r["query_id"] for r in rows if r["abstained"] and not r["ok"]],
             "abstained_with_grade2_in_context": [r["query_id"] for r in rows if r["abstained"] and has(r, 2)],
             "answered_without_relevant_context": [r["query_id"] for r in answered if not has(r, 1)],
             "invalid_citations": sum(len(r["invalid"]) for r in rows),
@@ -121,16 +133,18 @@ def summary(rows: list[dict]) -> dict:
 
 def run(experiment: str, system: str, model: str, mode: str = "sentence", k: int = 5, split: str = "dev",
         effort: str = "low", thinking: str | None = None, results: Path = RESULTS, root: Path = benchmark.BENCH,
-        answers: Path = CACHE / "answers", llm: LLM | None = None, max_tokens: int = 4096) -> Path:
+        answers: Path = CACHE / "answers", llm: LLM | None = None, max_tokens: int = 4096,
+        live: bool = False) -> Path:
     """G4: answer from the top k of `system`'s run in `experiment` with a citation prompt; mode "repair" adds the
     validator and one repair round, "baseline" is the `vi` prompt as it is (the same requests as `pipeline generate`,
-    so they come from the LLM cache when it has them). Counts go to eval/results/g4-citations, answers and the
-    sheet to the cache."""
+    so they come from the LLM cache when it has them). live: no LLM cache, a second run of the setting in files
+    of their own ("-rerun"), to see what a rerun alone changes. Counts go to eval/results/g4-citations, answers and
+    the sheet to the cache."""
     assert split == "dev", "G4 is a dev experiment"
     prompt = MODES[mode]
     index, qrels = Index(latest()), read_qrels(root / "qrels" / f"{split}.qrels")
     runs = run_of(results / experiment, system, split)
-    llm = llm or LLM(model, effort=effort, thinking=thinking)
+    llm = llm or LLM(model, effort=effort, thinking=thinking, **({"cache": None} if live else {}))
     rows, tokens, calls, repairs = [], {"prompt_tokens": 0, "completion_tokens": 0}, 0, []
 
     def spend(out: dict) -> None:
@@ -160,6 +174,7 @@ def run(experiment: str, system: str, model: str, mode: str = "sentence", k: int
         rows.append(row)
     setting = f"{prompt}{'-repair' if mode == 'repair' else ''}-k{k}-{llm.effort}"
     setting += "-nothink" if getattr(llm, "thinking", None) == "disabled" else ""
+    setting += "-rerun" if live else ""
     tag = f"{system}.{model.replace('/', '--')}.{setting}"
     out_dir = answers / G4
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -167,7 +182,7 @@ def run(experiment: str, system: str, model: str, mode: str = "sentence", k: int
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     sheet(rows, out_dir / f"{tag}.{split}.sheet.tsv")
     record = {"system": system, "run_from": experiment, "split": split, "model": model, "prompt": prompt,
-              "mode": mode, "k": k, "effort": llm.effort, "thinking": getattr(llm, "thinking", None) or "adaptive",
+              "mode": mode, "live": live, "k": k, "effort": llm.effort, "thinking": getattr(llm, "thinking", None) or "adaptive",
               "index_version": index.manifest["index_version"], "queries": len(rows), "calls": calls,
               "tokens": tokens, "counts": summary(rows),
               "repair": {"triggered": len(repairs), "ok_after": sum(r["ok_after"] for r in repairs), "rows": repairs}}
@@ -198,22 +213,24 @@ def load(source: Path) -> list[dict]:
 
 
 def paired(a: Path, b: Path) -> dict:
-    """b against a, two answers files of the same queries. `abstention`: the decisions that differ. The measures are
-    b minus a per query over the queries both answered, with a bootstrap 95 % interval of the mean difference;
-    per-answer values (macro), so the means differ from the pooled shares of summary()."""
+    """b against a, two answers files of the same queries. `abstained` and `marker_first`: the queries on which
+    the two differ, by the marker anywhere and by the marker at the start. The measures are b minus a per query over
+    the queries both answered, with a bootstrap 95 % interval of the mean difference; per-answer values (macro), so
+    the means differ from the pooled shares of summary()."""
     from .evaluate import bootstrap
 
     def per_answer(r: dict) -> dict:
         g = [r["grades"][c - 1] for c in r["cited"]]
-        return {"abstained": r["abstained"], "coverage": r["coverage"],
+        return {"abstained": r["abstained"], "marker_first": r["marker_first"], "coverage": r["coverage"],
                 "grade_ge1": sum(x is not None and x >= 1 for x in g) / len(g) if g else None,
                 "grade2": sum(x == 2 for x in g) / len(g) if g else None}
 
     A, B = ({r["query_id"]: per_answer(r) for r in load(p)} for p in (a, b))
     assert A.keys() == B.keys(), "the two files hold different queries"
-    out = {"abstention": {"queries": len(A),
-                          "only_a": sorted(q for q in A if A[q]["abstained"] and not B[q]["abstained"]),
-                          "only_b": sorted(q for q in A if B[q]["abstained"] and not A[q]["abstained"])}}
+    out = {"queries": len(A)}
+    for rule in ("abstained", "marker_first"):
+        out[rule] = {"only_a": sorted(q for q in A if A[q][rule] and not B[q][rule]),
+                     "only_b": sorted(q for q in A if B[q][rule] and not A[q][rule])}
     for m in ("coverage", "grade_ge1", "grade2"):
         qs = [q for q in A if A[q][m] is not None and B[q][m] is not None]
         d = [B[q][m] - A[q][m] for q in qs]
@@ -225,23 +242,25 @@ def paired(a: Path, b: Path) -> dict:
 
 
 # The four settings of the card and the comparisons it reports: an explicit list, not "what is in the folder"
-SETTINGS = {"(a) `vi`": "vi", "(b) `vi-cite-section`": "vi-cite-section", "(c) `vi-cite`": "vi-cite",
-            "(d) `vi-cite` + repair": "vi-cite-repair"}
-PAIRS = [("(a)", "(b)"), ("(a)", "(c)"), ("(a)", "(d)"), ("(c)", "(d)")]
+SETTINGS = {"(a) `vi`": "vi-k5-low-nothink", "(b) `vi-cite-section`": "vi-cite-section-k5-low-nothink",
+            "(c) `vi-cite`": "vi-cite-k5-low-nothink", "(c2) `vi-cite`, second run": "vi-cite-k5-low-nothink-rerun",
+            "(d) `vi-cite` + repair": "vi-cite-repair-k5-low-nothink"}
+PAIRS = [("(a)", "(b)"), ("(a)", "(c)"), ("(c)", "(c2)"), ("(a)", "(d)"), ("(c)", "(d)")]
 
 
-def tables(stem: str = "k6-haiku-n20.claude-haiku-5-5", setting: str = "k5-low-nothink", split: str = "dev",
-           results: Path = RESULTS, answers: Path = CACHE / "answers") -> str:
+def tables(stem: str = "k6-haiku-n20.claude-haiku-5-5", split: str = "dev", results: Path = RESULTS,
+           answers: Path = CACHE / "answers") -> str:
     """The tables of eval/results/g4-citations/README.md, from the four result files and their answers files."""
     ids = lambda qs: f"{len(qs)}" + (f" ({', '.join(q[-3:] for q in qs)})" if qs else "")
-    name = lambda key: f"{stem}.{SETTINGS[key]}-{setting}"
+    name = lambda key: f"{stem}.{SETTINGS[key]}"
     recs = {key: json.loads((results / G4 / f"{name(key)}.gen.{split}.json").read_text(encoding="utf-8"))
             for key in SETTINGS}
     head = lambda *cols: ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     one = head("Setting", "Invalid markers / markers", "Sentence coverage (sentences)", "Answers fully cited",
                "Cited sections", "Grade ≥ 1", "Grade 2", "Calls", "Tokens in / out", "Cost (USD)")
-    two = head("Setting", "`[NO_ANSWER]`", "… with text after the marker", "… with a grade-2 section in context",
-               "Answered with all sections grade 0")
+    two = head("Setting", "`[NO_ANSWER]` anywhere", "… that differ from (a)", "… at the start", "… alone",
+               "… with a grade-2 section in context", "Answered with all sections grade 0")
+    base = set(recs["(a) `vi`"]["counts"]["abstained"])
     notes = []
     for key, r in recs.items():
         c, g, t = r["counts"], r["counts"]["citation_grade"], r["tokens"]
@@ -250,13 +269,15 @@ def tables(stem: str = "k6-haiku-n20.claude-haiku-5-5", setting: str = "k5-low-n
                    f"{c['sentence_coverage']:.3f} ({c['sentences']}) | {c['answers_fully_cited']} / {c['answered']} | "
                    f"{g['citations']} | {g['grade_ge1']:.3f} | {g['grade2']:.3f} | {r['calls']} | "
                    f"{t['prompt_tokens']:,} / {t['completion_tokens']:,} | {cost:.3f} |")
-        two.append(f"| {key} | {ids(c['abstained'])} | {ids(c['abstained_with_text_after_marker'])} | "
+        alone = [q for q in c["abstained"] if q not in c["abstained_with_other_text"]]
+        two.append(f"| {key} | {ids(c['abstained'])} | {ids(sorted(base ^ set(c['abstained'])))} | "
+                   f"{ids(c['abstained_marker_first'])} | {ids(alone)} | "
                    f"{ids(c['abstained_with_grade2_in_context'])} | {ids(c['answered_without_relevant_context'])} |")
         fixes = r.get("repair", {}).get("rows", [])
         if fixes:
             notes.append(
-                f"Repair round of {key[:3]}: triggered for {len(fixes)} of {r['queries']} queries "
-                f"({sum(x['abstained_before'] for x in fixes)} for text after `[NO_ANSWER]`, "
+                f"Repair round of {key.split()[0]}: triggered for {len(fixes)} of {r['queries']} queries "
+                f"({sum(x['abstained_before'] for x in fixes)} for `[NO_ANSWER]` with other text, "
                 f"{sum(x['uncited_before'] > 0 for x in fixes)} for uncited sentences, "
                 f"{sum(x['invalid_before'] > 0 for x in fixes)} for an invalid marker). After it: "
                 f"{sum(x['ok_after'] and not x['abstained_after'] for x in fixes)} answers fully cited, "
@@ -265,17 +286,15 @@ def tables(stem: str = "k6-haiku-n20.claude-haiku-5-5", setting: str = "k5-low-n
                 f"{ids([x['query_id'] for x in fixes if x['abstained_after'] and not x['abstained_before']])}. "
                 f"Uncited sentences in these answers: {sum(x['uncited_before'] for x in fixes)} before, "
                 f"{sum(x['uncited_after'] for x in fixes)} after.")
-    three = head("Comparison", "Abstention decisions that differ", "Measure", "n", "First", "Second", "Difference",
-                 "95 % interval")
+    three = head("Comparison", "Measure", "n", "First", "Second", "Difference", "95 % interval")
     for first, second in PAIRS:
         keys = [next(key for key in SETTINGS if key.startswith(x)) for x in (first, second)]
         d = paired(*(answers / G4 / f"{name(key)}.{split}.jsonl" for key in keys))
-        ab = d["abstention"]
-        flips = (f"{len(ab['only_a']) + len(ab['only_b'])} of {ab['queries']} (only first: {ids(ab['only_a'])}; "
-                 f"only second: {ids(ab['only_b'])})")
         for m, label in (("coverage", "sentence coverage"), ("grade_ge1", "cited grade ≥ 1"), ("grade2", "cited grade 2")):
             x = d[m]
-            three.append(f"| {second} vs {first} | {flips} | {label} | {x['n']} | {x['a']:.3f} | {x['b']:.3f} | "
+            if m == "coverage" and "(b)" in (first, second):
+                continue  # (b) has its markers on the last line only: its sentence coverage is low by design
+            three.append(f"| {second} vs {first} | {label} | {x['n']} | {x['a']:.3f} | {x['b']:.3f} | "
                          f"{x['diff']:+.3f} | {x['ci95'][0]:+.3f} to {x['ci95'][1]:+.3f} |")
     return "\n\n".join(["\n".join(one), "\n".join(two), *notes, "\n".join(three)])
 

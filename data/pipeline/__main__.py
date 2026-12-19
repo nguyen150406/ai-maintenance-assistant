@@ -169,7 +169,8 @@ def main() -> int:
         return 0
     if args.cmd == "generate" and args.cite:
         from . import cite
-        cite.run(args.experiment, args.system, args.model, args.cite, args.k, args.split, args.effort, args.thinking)
+        cite.run(args.experiment, args.system, args.model, args.cite, args.k, args.split, args.effort, args.thinking,
+                 live=args.live)
         return 0
     if args.cmd == "generate":
         from . import generate
