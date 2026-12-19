@@ -63,3 +63,77 @@ def write(experiment: str, source: str, system: str, split: str = "dev", judged_
               "shortest_list": min(map(len, kept.values())), "unjudged_in_top5": unjudged_in_top(kept, qrels)}
     (folder / f"{tag}.{split}.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     return tag
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if not n:
+        return (float("nan"), float("nan"))
+    p, d = k / n, 1 + z * z / n
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
+    return ((p + z * z / (2 * n)) / d - half, (p + z * z / (2 * n)) / d + half)
+
+
+def threshold(scores: list[float], sufficient: list[bool]) -> float:
+    """The cut with the best (insufficient refused) - (sufficient refused), Youden's J; ties: the lowest cut."""
+    cuts = sorted(set(scores))
+    cuts = [cuts[0] - 1] + [(a + b) / 2 for a, b in zip(cuts, cuts[1:])]
+    bad, good = max(1, sufficient.count(False)), max(1, sufficient.count(True))
+    j = lambda t: (sum(s < t and not ok for s, ok in zip(scores, sufficient)) / bad
+                   - sum(s < t and ok for s, ok in zip(scores, sufficient)) / good)
+    return max(cuts, key=lambda t: (j(t), -t))
+
+
+def compare(experiment: str = "g5-combined-gate", split: str = "dev", k: int = 5,
+            setting: str = "claude-haiku-5-5.{}-k5-low-nothink") -> str:
+    """Gates on the real lists (system k6-haiku-n20, signal g5-minilm-stage) and on real + leave-relevant-out.
+    Thresholds: leave one query out (its real and its synthetic instance together); band = half the training
+    scores' standard deviation (fixed rule, not tuned)."""
+    import json
+    import statistics
+
+    from . import benchmark
+    from .analysis import auroc, run_of
+    from .evaluate import RESULTS, read_qrels
+    from .generate import CACHE
+    import numpy as np
+
+    qrels = read_qrels(benchmark.BENCH / "qrels" / f"{split}.qrels")
+    said = lambda exp, system, prompt: {r["query_id"]: r["abstained"] for r in map(json.loads, (
+        CACHE / "answers" / exp / f"{system}.{setting.format(prompt)}.{split}.jsonl").read_text("utf-8").splitlines())}
+    items = []  # (query, kind, score, sufficient, llm abstained, judge says insufficient)
+    for kind, exp, system, sig_exp, sig in (("real", "k6-llm-rerank", "k6-haiku-n20", "g5-score-signal", "g5-minilm-stage"),
+                                            ("lro", experiment, "k6-haiku-n20-lro", experiment, "g5-minilm-stage-lro")):
+        run, score = run_of(RESULTS / exp, system, split), run_of(RESULTS / sig_exp, sig, split)
+        llm, judge = said(exp, system, "vi"), said(exp, system, "judge")
+        for q, hits in run.items():
+            ok = any(qrels.get(q, {}).get(s) == 2 for s, _ in hits[:k])
+            items.append((q, kind, score[q][0][1], ok, llm[q], judge[q]))
+    lines = [f"# {experiment}: gates on {split} (system k6-haiku-n20, signal g5-minilm-stage top score)", ""]
+    for name, rows in (("real dev", [i for i in items if i[1] == "real"]), ("real dev + leave-relevant-out", items)):
+        bad = [i for i in rows if not i[3]]
+        sc, lab = np.array([i[2] for i in rows]), np.array([i[3] for i in rows])
+        lines += [f"## {name}: {len(rows)} instances, {len(bad)} insufficient"
+                  f"{' (' + str(sum(i[1] == 'lro' for i in bad)) + ' synthetic)' if len(rows) > 50 else ''}; "
+                  f"score AUROC {auroc(sc, lab):.3f}", "",
+                  "| Gate | Insufficient refused (recall) | 95% Wilson | Sufficient refused | 95% Wilson | Judge calls per query |",
+                  "|---|---|---|---|---|---|"]
+        for gate in ("score", "llm", "judge", "or", "and", "band"):
+            refused, calls = [], 0
+            for i in rows:
+                train = [t for t in rows if t[0] != i[0]]
+                t = threshold([x[2] for x in train], [x[3] for x in train])
+                band = statistics.pstdev([x[2] for x in train]) / 2
+                called = []
+                refused.append(i[4] if gate == "llm" else refuse(i[2], t, lambda: called.append(1) or i[5], gate, band))
+                calls += len(called)
+            hit = sum(r and not i[3] for r, i in zip(refused, rows))
+            false = sum(r and i[3] for r, i in zip(refused, rows))
+            good = len(rows) - len(bad)
+            (a, b), (c, d) = wilson(hit, len(bad)), wilson(false, good)
+            lines.append(f"| {gate} | {hit}/{len(bad)} | [{a:.2f}, {b:.2f}] | {false}/{good} | [{c:.2f}, {d:.2f}] | "
+                         f"{calls / len(rows):.2f} |")
+        lines.append("")
+    path = RESULTS / experiment / f"gates-{split}.md"
+    path.write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines))
+    return str(path)

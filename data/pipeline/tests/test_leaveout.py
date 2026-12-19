@@ -30,3 +30,11 @@ def test_refuse_combines_the_threshold_and_the_judge_and_calls_the_judge_only_wh
     assert len(calls) == 7
     with pytest.raises(ValueError):
         refuse(0.4, 0.5, judge(True), "xor")
+
+
+def test_threshold_separates_and_wilson_brackets_the_rate():
+    from pipeline.leaveout import threshold, wilson
+
+    assert 1.0 < threshold([0.0, 1.0, 2.0, 3.0], [False, False, True, True]) < 2.0
+    lo, hi = wilson(3, 5)
+    assert 0.2 < lo < 0.6 < hi < 0.9
