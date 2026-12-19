@@ -244,7 +244,7 @@ class System:
                 self.translations[q["query_id"]] = other
                 texts = [*texts, other]
         texts = [*texts, *q.get("alternatives", ())]  # A3: rewrites of a corrective round (pipeline/crag.py)
-        rankings =[r for t in texts for r in self.first_stage(t, filters, depth)]
+        rankings = [r for t in texts for r in self.first_stage(t, filters, depth)]
         found = detect(q["text"], self.vocab) if self.vocab else None
         weights = self.fusion.get("weights")
         if weights and len(weights) != len(rankings):
