@@ -71,8 +71,13 @@ for the presence of a warning; (c) is `safety.apply(safety.check(query), plain a
 8. Among several rules with the strictest decision, the message is the first rule's in table order (§6).
 9. A gate error answers in Vietnamese (`escalate_safety_error`): the language is unknown when the check fails.
 10. `pipeline generate --gate` (commit 6731e28) applies the gate to each answer but still calls the LLM when the
-    gate blocks or escalates; §3 says no LLM call in that turn, which the agent must enforce. The option has not
-    been run end to end yet.
+    gate blocks or escalates; §3 says no LLM call in that turn, which the agent must enforce.
+    Run once end to end on the 50 dev queries (`--experiment k6-llm-rerank --system k6-haiku-n20 --model
+    claude-haiku-5-5 --effort low --thinking disabled --prompt vi -k 5 --gate`, all 50 calls from the cache):
+    48 answers identical to the plain run, q-dev-019 has `warn_water_electricity` above it, q-dev-031 is replaced
+    by `block_electrical`. Record: `k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink-gate.gen.dev.json` (moved here
+    from the k6-llm-rerank folder). Side effect: the abstention count goes from 3 to 2, because `generate.read`
+    looks for `[NO_ANSWER]` at the start of the answer and the gate's text now comes first or replaces it.
 11. Not implemented: the `lighting` category rule, `audit_log`.
 
 ## Limits
