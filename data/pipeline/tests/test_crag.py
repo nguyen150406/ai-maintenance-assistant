@@ -43,6 +43,14 @@ def test_crag_system_fuses_the_alternative_query(setup):  # noqa: F811
     system = crag.CragSystem({**cfg, "crag": {"threshold": float("inf")}}, index, rewriter=Stub())
     merged = [s for s, _ in system.run(q)]
     assert "src:t-ifixit-wm#s0001" in merged and {s for s, _ in base} <= set(merged)
-    assert system.crag["q1"][0]["alternatives"] == ["clogged drain pump filter"]
+    assert system.crag["rounds"]["q1"][0]["alternatives"] == ["clogged drain pump filter"]
     never = crag.CragSystem({**cfg, "crag": {"threshold": float("-inf")}}, index, rewriter=Stub())
-    assert never.run(q) == base and not never.crag
+    assert never.run(q) == base and not never.crag["rounds"]
+    # a later LLM stage reads the final candidates once; the trigger reads the first stage's score. dry: nothing is sent
+    staged = {**cfg, "rerank": {"model": "fake-ce", "top_n": 3}, "rerank2": {"model": "claude-haiku-5-5", "top_n": 3}}
+    for threshold, corrected in ((0.5, False), (99, True)):  # the fake cross-encoder scores "không xả nước" 3
+        system = crag.CragSystem({**staged, "crag": {"threshold": threshold}}, index, kw["make_embedder"],
+                                 kw["make_reranker"], rewriter=Stub(), dry=True, rerank_cache=False)
+        ranked = [s for s, _ in system.run(q)]
+        assert bool(system.crag["rounds"]) is corrected and ("src:t-ifixit-wm#s0001" in ranked) is corrected
+        assert [(c["what"], c["new"]) for c in system.crag["calls"]] == [("rerank2", True)]

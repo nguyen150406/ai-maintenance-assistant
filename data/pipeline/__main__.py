@@ -107,6 +107,15 @@ def main() -> int:
     ge.add_argument("--split", default="dev", choices=["dev", "test"])
     ge.add_argument("--variant", choices=["nodiac", "xl"])
     ge.add_argument("--version", help="index version (default: latest build)")
+    cr = sub.add_parser("crag", help="A3: report on the corrective-retrieval runs of an experiment, or count LLM calls")
+    cr.add_argument("--experiment", help="folder under eval/results/ (report)")
+    cr.add_argument("--baseline", help="system name the corrective runs are compared with (report)")
+    cr.add_argument("--detail", help="system name whose corrected queries are listed one by one (report)")
+    cr.add_argument("--since", help="UTC ISO time: count the live calls of the usage log from then on (report)")
+    cr.add_argument("--count", nargs="+", metavar="SYSTEM", help="system YAML files: print how many LLM calls a run "
+                    "would send (those not in the cache) and send none")
+    cr.add_argument("--split", default="dev", choices=["dev"])
+    cr.add_argument("--variant", choices=["nodiac", "xl"], help="with --count")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -168,6 +177,13 @@ def main() -> int:
         from . import generate
         generate.generate(args.experiment, args.system, args.model, args.prompt, args.k, args.split, args.variant,
                           args.version, effort=args.effort, thinking=args.thinking, live=args.live)
+        return 0
+    if args.cmd == "crag":
+        from . import crag
+        if args.count:
+            crag.new_calls([Path(p) for p in args.count], args.split, args.variant)
+        else:
+            crag.report(args.experiment, args.baseline, args.split, args.since, args.detail)
         return 0
     if args.cmd == "validate":
         from . import validate_kb
