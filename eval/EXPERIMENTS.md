@@ -40,6 +40,8 @@ The qrels grew as pools were extended, so compare scores only within one card. T
 | S1 | 3 | Official sources only | −0.340, 42/50 queries lose | Community sources and cards are needed | `q1-slots` |
 | K6 | 3 | Claude Haiku 5.5 as a listwise reranker | In place of bge on the top 20: 0.774 (+0.093, Holm 0.0004), p95 4.66 s; thinking off +0.044, p95 3.14 s; bge then Haiku top 10 +0.048, p95 5.61 s | `current-best` = `k6-haiku-n20` (team decision). Circularity caveat: Claude labels | `k6-llm-rerank`, `k6-llm-rerank-latency` |
 | — | 3 (19/12) | Error analysis on current-best: where does k6-haiku-n20 still lose the answer? | dev: 45 ok, 2 low (ambiguous `018`, `020`), 1 not retrieved (cross-language `031`), 2 KB gaps; `nodiac`: 26 of 29 ok, no unaccented-specific failure | Little left for rerankers on dev; next: clarifying questions, KB, test set | `error-analysis` (addendum) |
+| Q1-LLM | 4 (20/12) | Slots from one Haiku call instead of rules | Code recall 9/9 against 7/9, no wrong value; nDCG@10 Δ 0.000 on dev and `nodiac`, +0.005 [0.000, +0.016] on `xl` (1 query); +0.9 s and 0.00013 USD per query | Keep the rule slots | `q1-llm-slots` |
+| Q5 | 4 | Ablation of current-best (qrels `d92a3874`) | BM25 0.352 → hybrid 0.431 → + restoration 0.464 → + filters 0.502 → + mMiniLM 0.599 → + Haiku 0.774, each step p < 0.05 except hybrid over dense alone; without restoration −0.055 dev / −0.119 `nodiac`, without filters −0.055 dev (Holm ≤ 0.024) | Every component stays | `q5-ablation` |
 
 ## Answers (generation)
 
