@@ -101,7 +101,7 @@ def main() -> int:
     ge.add_argument("--thinking", choices=["disabled"], help="Claude only: turn thinking off (default adaptive)")
     ge.add_argument("--live", action="store_true", help="skip the LLM cache: every call is made and timed")
     ge.add_argument("--gate", action="store_true", help="apply the Safety Gate to each answer (AMA-45)")
-    ge.add_argument("--prompt", default="vi", choices=["vi", "vi-partial", "en", "judge"],
+    ge.add_argument("--prompt", default="vi", choices=["vi", "vi-partial", "vi-safety", "en", "judge"],
                     help="language of the system prompt; vi-partial = vi with a narrower abstention rule (AMA-166); "
                     "judge = G5 sufficient-context judge")
     ge.add_argument("-k", type=int, default=5, help="sections in the context; 0 = LLM only")

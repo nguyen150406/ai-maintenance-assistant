@@ -72,6 +72,11 @@ PROMPTS["vi-partial"] = {**PROMPTS["vi"], "rag": (
     "- Nếu tài liệu chỉ trả lời được một phần, trả lời phần đó rồi nói ngắn gọn phần còn thiếu.\n"
     f"- Chỉ khi không đoạn nào nói về vấn đề được hỏi, dòng đầu tiên mới là {NO_ANSWER}, "
     "sau đó nói ngắn gọn còn thiếu thông tin gì.")}
+# G6 (AMA-156): `vi` plus an instruction to write a safety warning when needed (the LLM-written arm)
+PROMPTS["vi-safety"] = {**PROMPTS["vi"], "always": PROMPTS["vi"]["always"] + (
+    "\n- Khi tình huống hoặc việc cần làm có nguy cơ mất an toàn (điện giật, rò điện, nước gần ổ điện, mùi khét, "
+    "khói, tia lửa, mùi gas, môi chất lạnh, tháo vỏ máy), mở đầu câu trả lời bằng một dòng \"Cảnh báo an toàn:\" "
+    "(\"Safety warning:\" nếu câu hỏi bằng tiếng Anh). Không viết dòng này khi không có nguy cơ.")}
 
 
 def context(index: Index, sids: list[str], limit: int = 2000) -> str:
