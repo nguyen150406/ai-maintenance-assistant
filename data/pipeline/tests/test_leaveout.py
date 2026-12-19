@@ -46,3 +46,12 @@ def test_threshold_under_a_cap_refuses_no_more_sufficient_than_allowed():
     scores, ok = [0.0, 1.0, 1.5, 2.0, 3.0], [False, True, False, True, True]
     assert threshold(scores, ok, cap=0.0) == 0.5  # the highest cut that refuses no sufficient one
     assert 1.5 < threshold(scores, ok, cap=0.34) < 2.0
+
+
+def test_mcnemar_counts_discordant_queries_and_gives_the_exact_p():
+    from pipeline.leaveout import mcnemar
+
+    a, b = [True, True, True, False, True], [False, False, True, True, False]
+    assert mcnemar(a, b, ["q1", "q2", "q3", "q4", "q5"]) == (3, 1, 0.625)
+    assert mcnemar(a, b, ["q1", "q1", "q3", "q4", "q4"]) == (1, 0, 1.0)  # q4's two instances cancel out
+    assert mcnemar([True], [True], ["q1"]) == (0, 0, 1.0)

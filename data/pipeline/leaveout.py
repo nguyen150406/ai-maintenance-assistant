@@ -87,6 +87,19 @@ def threshold(scores: list[float], sufficient: list[bool], cap: float | None = N
     return max(cuts, key=lambda t: (j(t), -t))
 
 
+def mcnemar(a: list[bool], b: list[bool], groups: list[str]) -> tuple[int, int, float]:
+    """Exact McNemar over groups (queries): a query counts for the gate that refuses more of its instances.
+    Returns (queries where a refuses more, where b refuses more, two-sided exact binomial p)."""
+    import math
+
+    diff: dict[str, int] = {}
+    for x, y, g in zip(a, b, groups):
+        diff[g] = diff.get(g, 0) + x - y
+    more, less = sum(d > 0 for d in diff.values()), sum(d < 0 for d in diff.values())
+    n = more + less
+    return more, less, min(1.0, 2 * sum(math.comb(n, i) for i in range(min(more, less) + 1)) / 2 ** n)
+
+
 def compare(experiment: str = "g5-combined-gate", split: str = "dev", k: int = 5,
             setting: str = "claude-haiku-5-5.{}-k5-low-nothink", judge_setting: str | None = None,
             cap: float = 0.05, n: int = 1000, seed: int = 0) -> str:
@@ -108,14 +121,17 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", k: int = 5
     qrels = read_qrels(benchmark.BENCH / "qrels" / f"{split}.qrels")
     said = lambda exp, system, prompt, setting=setting: {r["query_id"]: r["abstained"] for r in map(json.loads, (
         CACHE / "answers" / exp / f"{system}.{setting.format(prompt)}.{split}.jsonl").read_text("utf-8").splitlines())}
-    items = []  # (query, kind, score, sufficient, llm abstained, judge says insufficient)
+    # ponytail: the two judge settings that were run are named here; a parameter when a third one exists
+    other_setting = setting if judge_setting else "claude-haiku-5-5.{}-k5-low"
+    items = []  # (query, kind, score, sufficient, llm abstained, judge says insufficient, the other judge setting)
     for kind, exp, system, sig_exp, sig in (("real", "k6-llm-rerank", "k6-haiku-n20", "g5-score-signal", "g5-minilm-stage"),
                                             ("lro", experiment, "k6-haiku-n20-lro", experiment, "g5-minilm-stage-lro")):
         run, score = run_of(RESULTS / exp, system, split), run_of(RESULTS / sig_exp, sig, split)
         llm, judge = said(exp, system, "vi"), said(exp, system, "judge", judge_setting or setting)
+        other = said(exp, system, "judge", other_setting)
         for q, hits in run.items():
             ok = any(qrels.get(q, {}).get(s) == 2 for s, _ in hits[:k])
-            items.append((q, kind, score[q][0][1], ok, llm[q], judge[q]))
+            items.append((q, kind, score[q][0][1], ok, llm[q], judge[q], other[q]))
     lines = [f"# {experiment}: gates on {split} (system k6-haiku-n20, signal g5-minilm-stage top score)", "",
              f"Answers: `{setting.format('vi')}`; judge: `{(judge_setting or setting).format('judge')}`.", ""]
     rng = np.random.default_rng(seed)
@@ -136,8 +152,10 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", k: int = 5
                   "|---|---|---|---|---|---|"]
         gates = [(g, g, None) for g in ("score", "llm", "judge", "or", "and", "band", "llm-or-judge")]
         gates += [(f"{g}, sufficient refused capped at {cap:.0%} in training", g, cap) for g in ("score", "or", "band")]
+        decided = {f"judge `{other_setting.format('judge')}`": [i[6] for i in rows]}
         for label, gate, limit in gates:
             refused, calls = [], 0
+            decided[label] = refused
             for i in rows:
                 train = [t for t in rows if t[0] != i[0]]
                 t = threshold([x[2] for x in train], [x[3] for x in train], limit)
@@ -157,6 +175,16 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", k: int = 5
             (a, b), (c, d) = wilson(hit, len(bad)), wilson(false, good)
             lines.append(f"| {label} | {hit}/{len(bad)} | [{a:.2f}, {b:.2f}] | {false}/{good} | [{c:.2f}, {d:.2f}] | "
                          f"{calls / len(rows):.2f} |")
+        lines += ["", ("Exact McNemar over queries, two-sided (a query counts for the gate that refuses more of its "
+                       "instances):"), "",
+                  "| A against B | Instances | Queries where A refuses more | Where B refuses more | p |",
+                  "|---|---|---|---|---|"]
+        for one, two in (("judge", "llm"), ("llm-or-judge", "llm"), ("judge", next(iter(decided)))):
+            for what, keep in (("insufficient", False), ("sufficient", True)):
+                sel = [j for j, i in enumerate(rows) if i[3] == keep]
+                more, less, pv = mcnemar([decided[one][j] for j in sel], [decided[two][j] for j in sel],
+                                         [rows[j][0] for j in sel])
+                lines.append(f"| {one} against {two} | {what}, {len(sel)} | {more} | {less} | {pv:.4f} |")
         lines.append("")
     path = RESULTS / experiment / f"gates-{split}{'-judge-adaptive' if judge_setting else ''}.md"
     path.write_text("\n".join(lines), encoding="utf-8")
