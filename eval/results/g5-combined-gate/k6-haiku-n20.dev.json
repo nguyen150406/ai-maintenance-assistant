@@ -1,0 +1,24 @@
+{
+ "tag": "k6-haiku-n20",
+ "system": "k6-haiku-n20",
+ "split": "dev",
+ "variant": null,
+ "experiment": "g5-combined-gate",
+ "source": "k6-llm-rerank/k6-haiku-n20",
+ "source_git": {
+  "commit": "25fb3fba9da38a3ef7151c0c1ac9cd66c8b31af6",
+  "dirty": true
+ },
+ "index": {
+  "version": "kb-2026-12-10-53593f",
+  "content_hash": "53593f9458add9b5b6b7c1931886a932c92d2c5820e6c1acea688cfdbce89965",
+  "chunks_hash": "51ccfe59cda84dc3b3283917374fb85c8550c170b3511655d55ae01c9828deb2"
+ },
+ "qrels_sha256": "d92a3874b4b6a25f1dee43ecdcbd1251fbb7fa2b70072b700dbe761502259cfa",
+ "git": {
+  "commit": "28f8a9d1ca10cec14e5254baa42bed01332879fd",
+  "dirty": false
+ },
+ "queries": 50,
+ "run_file": "../k6-llm-rerank/runs/dev/k6-haiku-n20-kb-2026-12-10-53593f.run"
+}

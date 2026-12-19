@@ -124,6 +124,16 @@ def main() -> int:
     cx.add_argument("--runs", nargs="+", required=True,
                     help="runs of the baseline setting, `<experiment>/<tag>`, the cached one first")
     cx.add_argument("--split", default="dev", choices=["dev", "test"])
+    lr = sub.add_parser("lro", help="leave-relevant-out run of a dev run: contexts with no answer by construction (G5)")
+    lr.add_argument("--experiment", required=True, help="folder under eval/results/ that receives the runs")
+    lr.add_argument("--source", required=True, help="experiment/system of the run to link and to transform")
+    lr.add_argument("--variant", choices=["nodiac", "xl"])
+    lr.add_argument("--repeat", help="also write both runs as <system>-<repeat>, for a second answer run")
+    gs = sub.add_parser("gates", help="compare refusal gates on real and leave-relevant-out contexts (G5, AMA-144)")
+    gs.add_argument("--experiment", default="g5-combined-gate")
+    gs.add_argument("--variant", choices=["nodiac"])
+    gs.add_argument("--collect", action="store_true",
+                    help="first read the refusal decisions from the answer files into decisions.dev.json")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -199,6 +209,16 @@ def main() -> int:
     if args.cmd == "contexts":
         from . import answerdiff
         answerdiff.contexts(args.experiment, args.tags, args.runs, args.split)
+        return 0
+    if args.cmd == "lro":
+        from . import leaveout
+        leaveout.write(args.experiment, args.source, variant=args.variant, repeat=args.repeat)
+        return 0
+    if args.cmd == "gates":
+        from . import leaveout
+        if args.collect:
+            leaveout.collect(args.experiment)
+        leaveout.compare(args.experiment, variant=args.variant)
         return 0
     if args.cmd == "validate":
         from . import validate_kb
