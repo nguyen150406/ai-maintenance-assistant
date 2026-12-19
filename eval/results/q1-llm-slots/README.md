@@ -4,7 +4,7 @@ Status: part 1 measured on dev, `nodiac` and `xl`; written at the 23:55 pause, s
 
 - Question: do slots from one Claude Haiku 5.5 call (category, brand, error code, model) rank better as filters than the rule slots of `q1-rules` (`pipeline/detect.py`)?
 - Extractor: `pipeline/slots_llm.py`. One call per query (effort low, thinking off, `max_tokens` 200), the closed vocabularies of the index (14 categories, 13 brands, 94 error codes, 4 models) in the prompt, JSON reply. `validate` keeps only vocabulary values; a code or model is kept only when it names one entry for the stated brand and category.
-- Systems, all on the stage before the Haiku reranker (no reranker call): baseline `g5-minilm-stage` (`filters: detected`, the rule slots), `q1-llm` (`filters: llm`), `q1-llm-fallback` (`filters: llm-fallback`: the rules, the LLM only when the rules find no slot). Index `kb-2026-12-10-53593f`.
+- Systems, all on the stage before the Haiku reranker (no reranker call): baseline `g5-minilm-stage` (`filters: detected`, the rule slots), `q1-llm` (`filters: llm`), `q1-llm-fallback` (`filters: llm-fallback`: the rules, the LLM only when the rules find no slot). Index `kb-2026-12-10-53593f`. The baseline run reproduces the earlier one in `eval/results/g5-score-signal/` (same config hash `9d098d99`, qrels `d92a3874`, dev nDCG@10 0.5991 on 50 queries).
 
 ## Slots against gold (hit/predicted; gold count in the header)
 
@@ -35,16 +35,15 @@ Queries where the two differ (dev): `q-dev-002` ("may giat lg bao OE": the LLM r
 | | `q1-llm` | 0.5557 | +0.0054 | [0.0000, +0.0163] | 1.00 | 1/49/0 |
 | | `q1-llm-fallback` | 0.5503 | 0.0000 | [0.0000, 0.0000] | 1.00 | 0/50/0 |
 
-- **No significant difference on any set; by the project's rule the rule slots stay.** The LLM slots change the nDCG@10 of 1 query instance out of 129 (on `xl`; which query was not looked up).
+- **No significant difference on any set; by the project's rule the rule slots stay.** The LLM slots change the nDCG@10 of 1 query instance out of 129 (`q-dev-014` on `xl`: the rules give brand and model, the LLM adds the category `washer`; it is the only query whose top 10 differs).
 - Why the extra slots do not move the ranking: `lexical.allowed` uses an error code only for the brand and category it implies, so a code added to a query that already has both (`q-dev-002`, `q-dev-007`) filters nothing more, and a category added next to a code (`q-dev-015`) is already implied. The missing model of `q-dev-016` did not change its score.
 - Wrong filters: the LLM produced no value that differs from gold on the 129 query instances, so the count of queries where a wrong LLM slot removed every grade-2 section is 0.
-- Cost of the extra call: 1,128 prompt and 39 completion tokens per query on average (79 live calls; 89,138 and 3,070 tokens). At the per-token rate implied by the K6 card (0.0005 USD for 4,400 prompt tokens) that is about 0.00015 USD per query; this is an estimate, not read from a price list.
+- Cost of the extra call: 1,128 prompt and 39 completion tokens per query on average (79 live calls; 89,138 and 3,070 tokens). At the Haiku 5.5 rate of 0.10 / 0.50 USD per million input / output tokens that is 0.00013 USD per query, 0.010 USD for the 79 calls and about 0.017 USD with the 50 `xl` calls (estimated from the same average).
 - Latency of the extra call: median 893 ms, p95 1,117 ms, max 2,048 ms (79 live calls, sequential, shared laptop and network: not official). It would run before retrieval, so it adds to the p95 of the pipeline.
 
 ## Limits
 
 - The prompt names the letter-O-for-0 misreading, which is known from `q-dev-002`; and the validator was fixed after the first dev run (it stripped the hyphens of `RED-BLINK-2`; the prompt was not changed). Both are tuned on dev: the test set has to confirm the slot recall.
-- 0.5991 for `g5-minilm-stage` was not checked against an earlier run of that system.
 - With 3 models and 9 codes in the gold slots, the per-slot counts are small.
 
 ## Not done
