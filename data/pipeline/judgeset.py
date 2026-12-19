@@ -280,8 +280,9 @@ def misspelt(lab: dict) -> list[tuple]:
             if row.get(d) and row[d] not in allowed]
 
 
-def kappa(a: dict, b: dict, boot: int = 2000, seed: int = 0) -> dict[str, tuple]:
-    """Per dimension: (items labelled by both, Cohen's kappa, 95% bootstrap CI over items)."""
+def kappa(a: dict, b: dict, groups: dict | None = None, boot: int = 2000, seed: int = 0) -> dict[str, tuple]:
+    """Per dimension: (items labelled by both, Cohen's kappa, 95% bootstrap CI). The bootstrap resamples `groups`
+    (item -> query: several answers of the judge-set share a query), and items where no group is given."""
     from sklearn.metrics import cohen_kappa_score
 
     out = {}
@@ -293,8 +294,12 @@ def kappa(a: dict, b: dict, boot: int = 2000, seed: int = 0) -> dict[str, tuple]
             continue
         k = lambda idx, x=x, y=y, allowed=allowed: cohen_kappa_score(
             [x[i] for i in idx], [y[i] for i in idx], labels=allowed)
-        rng = random.Random(seed)
-        draws = sorted(v for v in (k(rng.choices(range(len(ids)), k=len(ids))) for _ in range(boot))
+        clusters = {}
+        for n, i in enumerate(ids):
+            clusters.setdefault((groups or {}).get(i, i), []).append(n)
+        keys, rng = sorted(clusters), random.Random(seed)
+        draws = sorted(v for v in (k([n for g in rng.choices(keys, k=len(keys)) for n in clusters[g]])
+                                   for _ in range(boot))
                        if not math.isnan(v))  # a resample with one label on both sides has no kappa
         ci = (draws[int(0.025 * len(draws))], draws[int(0.975 * len(draws)) - 1]) if draws else (None, None)
         out[dim] = (len(ids), k(range(len(ids))), ci)
@@ -318,9 +323,12 @@ def main() -> int:
     args = p.parse_args()
     path = FOLDER / "manifest.json"
     if args.cmd == "sample":
-        chosen = sample(pool(), args.n, args.seed)
-        for name, counts in strata(chosen).items():
-            print(f"{name}: " + ", ".join(f"{value} {n}" for value, n in sorted(counts.items())))
+        items = pool()
+        chosen = sample(items, args.n, args.seed)
+        for label, group in (("pool", items), ("judge-set", chosen)):
+            print(f"{label}: {len(group)} answers on {len({i['query_id'] for i in group})} queries | " + " | ".join(
+                f"{name} " + ", ".join(f"{value} {n}" for value, n in sorted(counts.items()))
+                for name, counts in strata(group).items()))
         text = manifest(chosen, args.seed)
         if not path.exists():
             FOLDER.mkdir(parents=True, exist_ok=True)
@@ -351,13 +359,16 @@ def main() -> int:
         if len(args.files) < 2:
             p.error("kappa needs two or more files")
         read = {f: labels(f) for f in args.files}
+        queries = ({m["item_id"]: m["source"].split(":")[1] for m in json.loads(path.read_text(encoding="utf-8"))["items"]}
+                   if path.exists() else {})
         for f, lab in read.items():
             for item, dim, label in misspelt(lab):
                 print(f"{f.name}: {item} {dim} = {label!r} is not a label of the guideline, the item is left out")
         for a, b in combinations(args.files, 2):
-            for dim, (n, value, (lo, hi)) in kappa(read[a], read[b]).items():
+            for dim, (n, value, (lo, hi)) in kappa(read[a], read[b], queries).items():
                 shown = "n/a" if value is None or math.isnan(value) else f"{value:.2f} [{lo:.2f}, {hi:.2f}]"
                 print(f"{a.name} vs {b.name}\t{dim}\tn={n}\tkappa {shown}\t(rule: >= 0.6 on >= 50 human labels)")
+        print("95% CI: bootstrap over the queries of the manifest (items that are not in it count as their own query)")
     return 0
 
 

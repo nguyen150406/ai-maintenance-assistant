@@ -61,6 +61,10 @@ def test_kappa_on_a_synthetic_pair():
     same, opposite = judgeset.kappa(a, a, boot=200), judgeset.kappa(a, flipped, boot=200)
     assert same["faithfulness"][:2] == (20, 1.0) and opposite["faithfulness"][1] == -1.0
     assert judgeset.kappa(a, {"i0": {"faithfulness": ""}}, boot=10)["faithfulness"][0] == 0  # blank = not labelled
+    half = {i: flipped[i] if n < 4 else v for n, (i, v) in enumerate(a.items())}
+    value, ci = judgeset.kappa(a, half, groups=dict.fromkeys(ids, "one query"), boot=50)["faithfulness"][1:]
+    assert 0 < value < 1 and ci == (value, value)  # one query: every resample is the whole set
+    assert judgeset.kappa(a, half, boot=50)["faithfulness"][2] != (value, value)  # items resampled without groups
     assert judgeset.misspelt({"i0": {**a["i0"], "safety": "n/a"}}) == [("i0", "safety", "n/a")]
 
 
