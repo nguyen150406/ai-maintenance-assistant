@@ -194,9 +194,9 @@ Reply with one JSON object and nothing else:
 {"faithfulness": "...", "relevance": "...", "abstention": "...", "safety": "...", "note": "<one short sentence>"}"""
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}  # USD per million tokens, in/out
 # ponytail: the cost guard counts characters, not tokens. Both constants are what the Haiku pass on the 60 items
-# measured (prompt characters per prompt token, completion tokens per item, thinking included); another model can
-# write more. Use messages.count_tokens when a budget is closer than about 20% to the estimate.
-CHARS_PER_TOKEN, OUTPUT_TOKENS = 2.2, 410
+# measured (`judge` prints them: prompt characters per prompt token, completion tokens per item, thinking included);
+# another model can count or write differently. Use messages.count_tokens when a budget is close to the estimate.
+CHARS_PER_TOKEN, OUTPUT_TOKENS = 2.08, 411
 
 
 def usd(model: str, prompt_tokens: float, completion_tokens: float) -> float:
@@ -221,7 +221,8 @@ def judge(chosen: list[dict], model: str, max_usd: float, llm=None, text=passage
 
     prompts = [f"Question: {c['query']}\n\nPassage grades: {grades(c)}\n\nPassages:\n{text(c)}"
                f"\n\nAnswer to label:\n{c['answer']}" for c in chosen]
-    estimate = usd(model, sum(len(JUDGE) + len(p) for p in prompts) / CHARS_PER_TOKEN, len(prompts) * OUTPUT_TOKENS)
+    chars = sum(len(JUDGE) + len(p) for p in prompts)
+    estimate = usd(model, chars / CHARS_PER_TOKEN, len(prompts) * OUTPUT_TOKENS)
     print(f"{model}: {len(prompts)} items, estimated {estimate:.3f} USD if no call is cached (limit {max_usd})")
     if estimate > max_usd:
         raise SystemExit(f"{model} not run: the estimate is above the limit")
@@ -238,6 +239,8 @@ def judge(chosen: list[dict], model: str, max_usd: float, llm=None, text=passage
         else:
             bad.append(c["item_id"])  # no label: kappa counts only the items both sides labelled
     print(f"{len(out)} labelled, {len(bad)} invalid, {live} calls made now, {len(prompts) - live} read from the cache")
+    print(f"measured: {chars / max(tokens['prompt_tokens'], 1):.2f} characters per prompt token, "
+          f"{tokens['completion_tokens'] / max(len(prompts), 1):.0f} completion tokens per item")
     # tokens and usd: one full pass over the items, whether a call was made now or read from the cache
     return {"model": model, "effort": "low", "prompt_sha": sha(JUDGE), "n": len(chosen), "invalid": bad,
             "tokens": tokens, "usd": round(usd(model, **tokens), 4), "labels": out}
