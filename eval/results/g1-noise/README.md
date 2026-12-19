@@ -40,7 +40,7 @@ Per query, over the 4 runs:
   - No context with a grade-2 section is refused in 2 of the 4 runs (1 and 3). Run 2 refuses two (017, 045) and run 4 one (032).
 - What stands in all four runs: this setting refuses 3 to 5 of the 50 queries, 031 every time, and at most 2 of the 45 contexts with a grade-2 section.
 - **A difference of up to 4 abstention decisions between two single runs is within the spread of one setting.** This applies to every comparison in G1 and G2 that rests on one run per setting. It was measured for this setting only: the spread with thinking on, with `vi-partial` or with another k is not known.
-- Whether a refusal or an answer is the better behaviour on 017, 032, 045 and 047 is a member judgment: pending the members' sheets. The sheets of the three live runs are next to their answers in `eval/cache/answers/g1-noise/live-{1,2,3}/`.
+- Whether a refusal or an answer is the better behaviour on the six queries that got both is a member judgment: pending the members' sheets. The sheets of the three live runs are next to their answers in `eval/cache/answers/g1-noise/live-{1,2,3}/`.
 
 ## Proposal (method, for the team)
 
@@ -50,7 +50,7 @@ Per query, over the 4 runs:
 ## Limits
 
 - 4 runs of one setting, dev only, n = 50. A query that abstains once in 4 runs has an abstention rate that 4 runs cannot pin down; the 43 "never" queries may still abstain in a fifth run.
-- Run 1 was made by the G1 experiment on 2026-12-19 at about 00:18 (+07), run 2 at 23:52 the same day, runs 3 and 4 at 00:11 on 2026-12-20. A change on the provider's side in that day cannot be told apart from run-to-run variation; the three live runs differ among themselves as much as from run 1 (2 to 4 decisions).
+- Run 1 was made by the G1 experiment (its answer file is dated 2026-12-19 00:18 +07), run 2 at 23:52 the same day, runs 3 and 4 at 00:11 on 2026-12-20. A change on the provider's side in that day cannot be told apart from run-to-run variation; the three live runs differ among themselves as much as from run 1 (2 to 4 decisions).
 - Runs 3 and 4 were made at the same time, two processes on one key.
 - Abstention is read from the `[NO_ANSWER]` marker on the first line (`generate.read`). Nothing here says which answers are good.
 
