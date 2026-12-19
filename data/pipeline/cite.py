@@ -99,7 +99,10 @@ def summary(rows: list[dict]) -> dict:
     answered = [r for r in rows if not r["abstained"]]
     marks = sum(len(r["cited"]) + len(r["invalid"]) for r in rows)
     total = sum(r["sentences"] for r in answered)
+    has = lambda r, grade: any(g is not None and g >= grade for g in r["grades"])
     return {"abstained": [r["query_id"] for r in rows if r["abstained"]],
+            "abstained_with_grade2_in_context": [r["query_id"] for r in rows if r["abstained"] and has(r, 2)],
+            "answered_without_relevant_context": [r["query_id"] for r in answered if not has(r, 1)],
             "invalid_citations": sum(len(r["invalid"]) for r in rows),
             "invalid_citation_rate": round(sum(len(r["invalid"]) for r in rows) / marks, 4) if marks else None,
             "sentences": total,

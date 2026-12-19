@@ -33,7 +33,41 @@
 
 ## Result (n = 50)
 
-RESULT_TABLE
+| Setting | Abstained | Invalid markers / markers | Sentence coverage (sentences) | Answers fully cited | Cited sections | Grade ≥ 1 | Grade 2 | Calls | Tokens in / out | Cost (USD) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| (a) `vi` | 3 (018, 020, 031) | 0 / 200 | 0.538 (639) | 1 / 47 | 200 | 0.910 | 0.685 | 50 | 126,352 / 34,969 | 0.030 |
+| (b) `vi-cite-section` | 4 (018, 024, 031, 041) | 0 / 175 | 0.096 (565) | 0 / 46 | 175 | 0.914 | 0.714 | 50 | 126,502 / 29,442 | 0.027 |
+| (c) `vi-cite` | 5 (004, 015, 027, 033, 045) | 0 / 188 | 0.660 (450) | 6 / 45 | 188 | 0.878 | 0.675 | 50 | 132,502 / 32,120 | 0.029 |
+| (d) `vi-cite` + repair | 10 (004, 014, 015, 018, 027, 031, 032, 033, 045, 047) | 0 / 170 | 0.843 (351) | 20 / 40 | 170 | 0.894 | 0.694 | 89 | 275,975 / 55,612 | 0.055 |
+
+Abstentions against the context label (45 of 50 contexts hold a grade-2 section; `018`, `020`, `031` are all grade 0):
+
+| Setting | Abstained with a grade-2 section in context | Answered with all sections grade 0 |
+|---|---|---|
+| (a) | 0 | 0 |
+| (b) | 2 (`024`, `041`) | 1 (`020`) |
+| (c) | 5 (`004`, `015`, `027`, `033`, `045`) | 3 (`018`, `020`, `031`) |
+| (d) | 7 (`004`, `014`, `015`, `027`, `032`, `033`, `045`) | 1 (`020`) |
+
+- (a) is the G1 run; its 200 cited sections are the 203 of the G1 card minus the 3 markers inside abstentions.
+- Repair round of (d): triggered for 39 of 50 queries (39 of the 45 answers of (c); always for uncited sentences,
+  never for an invalid marker). After it: 14 answers fully cited, 5 turned into abstentions (`014`, `018`, `031`,
+  `032`, `047`), 20 still with uncited sentences. Uncited sentences in the 39 answers: 153 before, 55 after.
+  The answers also got shorter: 450 counted sentences in (c), 351 in (d).
+
+## Reading (counts, not quality; n = 50, one run per setting)
+
+- **No setting produced an invalid marker** (0 of 170 to 200 markers), so the validator's invalid-citation check
+  and the repair round had nothing to fix on that side.
+- **The citation prompts change which queries are refused.** Only (a) refuses exactly the three all-grade-0
+  contexts. (c) refuses five contexts that hold a grade-2 section and answers the three all-grade-0 ones; (d)
+  refuses seven with a grade-2 section. Whether those refusals and answers are acceptable is for the members.
+- **Sentence coverage: 0.538 (a), 0.660 (c), 0.843 (d).** The repair round raises it by adding markers, by
+  dropping sentences and by turning five answers into abstentions; it costs 39 more calls (0.055 USD against
+  0.029 USD for the 50 queries).
+- **Citation grade is about the same in all four settings** (grade ≥ 1: 0.88 to 0.91; grade 2: 0.68 to 0.71).
+  No interval was computed; differences of this size on 170 to 200 citations should not be read as an effect.
+- No setting is proposed here: the abstention shift of (c) and (d) needs the members' sheets first.
 
 ## Faithfulness: pending the members' sheets
 
