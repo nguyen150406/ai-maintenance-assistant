@@ -8,7 +8,8 @@
   n-th section of the context, as `generate.context()` numbers them.
 - Setup: 50 dev queries, context = top 5 of `k6-haiku-n20` (run in `../k6-llm-rerank/`), Claude Haiku 5.5, effort
   low, thinking off (the setting the G1 card proposes). qrels: `data/benchmark/retrieval/qrels/dev.qrels`.
-  - (a) `vi` as it is: the cached G1 answers, validated only, no new call.
+  - (a) `vi` as it is: the cached G1 answers, validated only, no new call (`python -m pipeline.cite revalidate
+    eval/cache/answers/k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink.dev.jsonl`).
   - (b) `vi-cite-section`: no markers in the sentences, one last line `Nguồn: [1][3]`.
   - (c) `vi-cite`: every sentence and step ends with a marker; a safety reminder that is not from the passages
     goes on a line that starts with `Lưu ý an toàn:` and needs none.
@@ -28,8 +29,7 @@
 - Citation grade: share of the cited sections (distinct per answer, abstentions left out) with qrels grade ≥ 1,
   and with grade 2. It says whether the citations point at relevant sections, not whether the sentences are
   faithful to them.
-- Cost: tokens × the Haiku 5.5 rates the earlier cards use (0.10 / 0.50 USD per million tokens in / out); the
-  rates were taken from those cards, not checked again.
+- Cost: tokens × the Haiku 5.5 rates (0.10 / 0.50 USD per million tokens in / out).
 
 ## Result (n = 50)
 
@@ -55,6 +55,26 @@ Abstentions against the context label (45 of 50 contexts hold a grade-2 section;
   `032`, `047`), 20 still with uncited sentences. Uncited sentences in the 39 answers: 153 before, 55 after.
   The answers also got shorter: 450 counted sentences in (c), 351 in (d).
 
+## Paired comparison over queries (bootstrap, 10,000 resamples, 95 % interval)
+
+`python -m pipeline.cite paired <a.jsonl> <b.jsonl>`: per-answer values, over the queries that both settings
+answered without `[NO_ANSWER]` (and, for the grades, cited at least one section), so the means are macro
+averages and differ from the pooled shares of the table above.
+
+| Comparison | Measure | n | First | Second | Difference | 95 % interval |
+|---|---|---|---|---|---|---|
+| (c) vs (a) | sentence coverage | 42 | 0.563 | 0.703 | +0.140 | +0.078 to +0.204 |
+| (c) vs (a) | cited grade ≥ 1 | 41 | 0.902 | 0.919 | +0.017 | −0.009 to +0.047 |
+| (c) vs (a) | cited grade 2 | 41 | 0.676 | 0.683 | +0.007 | −0.016 to +0.031 |
+| (d) vs (c) | sentence coverage | 40 | 0.719 | 0.880 | +0.161 | +0.113 to +0.212 |
+| (d) vs (c) | cited grade ≥ 1 | 40 | 0.892 | 0.892 | 0.000 | 0.000 to 0.000 |
+| (d) vs (c) | cited grade 2 | 40 | 0.685 | 0.683 | −0.002 | −0.006 to 0.000 |
+
+- Coverage is higher with the sentence-level prompt than with `vi`, and higher again after the repair round;
+  both intervals exclude 0. No significant difference in citation grade in either comparison.
+- The paired sets leave out the queries either setting marked `[NO_ANSWER]` (8 for c vs a, 10 for d vs c), and
+  those are where the settings differ most.
+
 ## Reading (counts, not quality; n = 50, one run per setting)
 
 - **No setting produced an invalid marker** (0 of 170 to 200 markers), so the validator's invalid-citation check
@@ -66,7 +86,7 @@ Abstentions against the context label (45 of 50 contexts hold a grade-2 section;
   dropping sentences and by turning five answers into abstentions; it costs 39 more calls (0.055 USD against
   0.029 USD for the 50 queries).
 - **Citation grade is about the same in all four settings** (grade ≥ 1: 0.88 to 0.91; grade 2: 0.68 to 0.71).
-  No interval was computed; differences of this size on 170 to 200 citations should not be read as an effect.
+  The paired intervals above include 0.
 - **An abstention under `vi-cite` is a marker, not a short refusal.** All 5 abstentions of (c) and all 10 of (d)
   start with `[NO_ANSWER]` and then go on with more than 400 characters of guidance that carries markers (in
   (b): 3 of 4 are that long, 1 carries markers; in (a) the 3 abstentions carry 3 markers in all). The validator
@@ -82,7 +102,7 @@ Whether each cited sentence says what its section says is a member judgment. She
 
 ## Limits
 
-- n = 50, dev only, one model, one run per setting; no confidence interval is given for these counts.
+- n = 50, dev only, one model, one run per setting; intervals are given for the paired comparison only.
 - Coverage depends on the sentence splitter (headings without `:`, sub-bullets and short fragments count as
   sentences), so compare settings with each other, not against 100 %. For (b) coverage is low by design: its
   markers are on the last line only.
