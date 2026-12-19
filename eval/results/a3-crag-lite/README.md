@@ -86,3 +86,34 @@ two rounds differ from one round was not tested (no paired comparison of r2 agai
 two-round runs: judged@10 and their unjudged pairs (`unjudged.tsv` covers the one-round runs only), the list of
 queries that lose, call counts (up to 2 calls per query). Unofficial latency p50 on `xl`: 1141 ms with the first
 round's rewrites already cached, so one live call per query.
+
+## Round of 23:52–23:56: `nodiac`, two rounds against one, unjudged pairs, spend (supersedes the open items above)
+
+`nodiac` (n 29), against `g5-minilm-stage.nodiac` (nDCG@10 0.5774), paired:
+
+| System | nDCG@10 | Δ | 95% CI | p | W/T/L | MRR@10 Δ [CI] | recall@10 Δ [CI] | judged@10 |
+|---|---|---|---|---|---|---|---|---|
+| always, 1 round | 0.6052 | +0.0278 | [−0.0101, +0.0698] | 0.204 | 8/15/6 | +0.0101 [−0.0577, +0.0756] | +0.0139 [−0.0153, +0.0419] | 0.979 |
+| always, 2 rounds | 0.5567 | −0.0207 | [−0.0925, +0.0382] | 0.605 | 5/15/9 | −0.0533 [−0.1483, +0.0268] | −0.0111 [−0.0532, +0.0273] | 0.948 |
+
+No significant difference from the baseline on `nodiac` for either: keep current-best.
+
+Two rounds against one round (`compare-a3-crag-always-r1*-dev.md`), nDCG@10, paired:
+
+| Split | Δ (r2 − r1) | 95% CI | p | W/T/L | n |
+|---|---|---|---|---|---|
+| dev | −0.0020 | [−0.0123, +0.0082] | 0.735 | 2/41/7 | 50 |
+| xl | +0.0116 | [−0.0048, +0.0292] | 0.195 | 13/30/7 | 50 |
+| nodiac | −0.0485 | [−0.1107, −0.0075] | 0.015 | 0/22/7 | 29 |
+
+The second round is not better than the first on any split and is significantly lower on `nodiac` (largest loss
+q-dev-030 −0.746 against the baseline). When the top 5 titles do not change after the first merge, the second prompt
+is identical to the first, returns the same alternatives and the round ends: only 24 of 50 (dev), 35 of 50 (`xl`)
+and 14 of 29 (`nodiac`) second rounds searched anything new.
+
+`changed-queries.md`: better / same / worse counts and every losing query with its nDCG@10 change, for the six runs.
+`unjudged.tsv`: regenerated for the six runs, 73 rows, 51 distinct (query, section) pairs, none labelled.
+
+Calls and spend, read from the usage log: 202 live Haiku 5.5 rewrite calls (one round: 50 dev, 50 `xl`, 29 `nodiac`;
+second rounds with a new prompt: 24, 35, 14), 108,262 prompt and 19,704 completion tokens, 0.021 USD at 0.10 / 0.50
+USD per million tokens: about 536 prompt and 98 completion tokens, 0.0001 USD, per call.

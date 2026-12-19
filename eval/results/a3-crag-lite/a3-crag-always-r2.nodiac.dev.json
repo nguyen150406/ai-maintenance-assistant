@@ -1,0 +1,1495 @@
+{
+ "tag": "a3-crag-always-r2.nodiac",
+ "system": "a3-crag-always-r2",
+ "split": "dev",
+ "variant": "nodiac",
+ "experiment": "a3-crag-lite",
+ "config": {
+  "name": "a3-crag-always-r2",
+  "retrievers": [
+   {
+    "mode": "bm25",
+    "analyzer": "syllable+fold"
+   },
+   {
+    "mode": "dense",
+    "model": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+   }
+  ],
+  "fusion": {
+   "method": "rrf",
+   "k": 60,
+   "depth": 100
+  },
+  "query": {
+   "restore": {
+    "model": "kb-bigram",
+    "mode": "fuse"
+   }
+  },
+  "rerank": {
+   "model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+   "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+   "top_n": 50,
+   "max_length": 256
+  },
+  "filters": "detected",
+  "crag": {
+   "threshold": Infinity,
+   "rounds": 2,
+   "model": "claude-haiku-5-5",
+   "titles": 5
+  },
+  "depth": 100
+ },
+ "config_hash": "a57c6d89b43691268067fdd67b657b386b9d12342367fa35ebd28b033dc1f856",
+ "index": {
+  "version": "kb-2026-12-10-53593f",
+  "content_hash": "53593f9458add9b5b6b7c1931886a932c92d2c5820e6c1acea688cfdbce89965",
+  "chunks_hash": "51ccfe59cda84dc3b3283917374fb85c8550c170b3511655d55ae01c9828deb2"
+ },
+ "models": {
+  "dense:intfloat/multilingual-e5-small": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "restore:kb-bigram": "51ccfe59cda8",
+  "rerank:cross-encoder/mmarco-mMiniLMv2-L12-H384-v1": "1427fd652930e4ba29e8149678df786c240d8825",
+  "crag:claude-haiku-5-5": "claude-haiku-5-5"
+ },
+ "truncated_passages": {
+  "intfloat/multilingual-e5-small": 0
+ },
+ "queries_sha256": "05787e5c53694b6860a803bf21540fc6eb41d7548e99cd2aab65eb53591def27",
+ "qrels_sha256": "d92a3874b4b6a25f1dee43ecdcbd1251fbb7fa2b70072b700dbe761502259cfa",
+ "git": {
+  "commit": "be14191c2d96d40e21c1c16f3dab553b271d64a8",
+  "dirty": false
+ },
+ "created_at": "2026-12-19T16:54:01+00:00",
+ "environment": {
+  "python": "3.13.5",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu_count": 10,
+  "torch_threads": 4,
+  "devices": [
+   "mps"
+  ],
+  "libraries": {
+   "bm25s": "0.3.17",
+   "numpy": "2.5.5",
+   "scikit-learn": "1.9.1",
+   "sentence-transformers": "6.3.0",
+   "transformers": "5.26.0",
+   "torch": "2.15.0"
+  }
+ },
+ "latency_ms": {
+  "p50": 91.2,
+  "p95": 1688.5,
+  "mode": "cached",
+  "rerank_cache_hits": 3971
+ },
+ "run_file": "runs/dev/a3-crag-always-r2.nodiac-kb-2026-12-10-53593f.run",
+ "rewrites": {
+  "q-dev-001": "máy giặt samsung báo 5C, giặt xong mở ra do vấn ngap nước",
+  "q-dev-003": "máy giặt panasonic cửa trên bảo H01 thì phải làm sao",
+  "q-dev-004": "điều hòa daikin hiện mã U4, cục nóng ngoài bạn công không chạy",
+  "q-dev-006": "tủ lạnh LG màn hình hiện chu FF, ngăn đá không đóng",
+  "q-dev-007": "tivi sony bật không được, đèn đỏ phía dưới cụ nháy 2 cài rồi nghỉ, lặp đi lặp lại hoai",
+  "q-dev-009": "cách tháo ra rửa cài lưới lọc cho vòi nước vào máy giặt",
+  "q-dev-012": "ngăn đá tủ lạnh nên chỉnh máy đó là hợp lý",
+  "q-dev-014": "máy giặt samsung WA10J5710SG lúc vắt kêu ram ram",
+  "q-dev-015": "WW80J4233 cụ báo SUD giữa chúng",
+  "q-dev-018": "máy giặt cụ dụng giữa chúng, không biết bị gỉ",
+  "q-dev-020": "nó không lên nguồn nữa, bấm nút nào cũng im",
+  "q-dev-021": "máy giặt giặt bình thường mã tối lúc vắt thì dừng im, độ lấy ra ướt nhep",
+  "q-dev-022": "máy giặt giặt xong do vấn hơi hơi, mở cửa ra thấy mùi chữa",
+  "q-dev-025": "máy giặt cụ hiện dE",
+  "q-dev-026": "tủ lạnh toshiba ngăn dưới hết mát, rau với sửa đề một ngay là hư, ngăn đá thì vấn cũng",
+  "q-dev-027": "tủ lạnh samsung động một lớp tuyết đây trong ngăn đông",
+  "q-dev-029": "tủ lạnh kêu to",
+  "q-dev-030": "so cánh tủ lạnh thấy nóng hỏi, có phải tự sắp hư không",
+  "q-dev-034": "tủ lạnh đây của vào cụ bật ra lại, phải để mới chịu động",
+  "q-dev-035": "tivi bật lên chỉ nghe tiếng mà hình đen thui",
+  "q-dev-036": "tv lg đang xem tự nhiên mất tiếng, hình vẫn bình thường",
+  "q-dev-037": "tivi nhà mình hiện máy vách ngang trên hình, lúc có lúc không",
+  "q-dev-038": "tivi bị chớp hình",
+  "q-dev-039": "bấm remote tivi không ăn, phải lại gần mới được",
+  "q-dev-043": "máy lạnh không lạnh",
+  "q-dev-044": "điều hòa LG cục trong nhà cụ rớt nước xuống tượng",
+  "q-dev-046": "điều hòa daikin bật econo xong thay lạnh chậm hạn",
+  "q-dev-048": "máy lạnh đang chạy bốc mùi như dây điện chạy",
+  "q-dev-050": "máy lạnh daikin chảy được 3-4 phút là ngưng, đèn trên dàn lạnh chớp liên tục"
+ },
+ "translations": {},
+ "crag": {
+  "q-dev-001": [
+   {
+    "top_score": 2.2624,
+    "alternatives": [
+     "may giat samsung bao 5C giat xong mo ra do van ngap nuoc",
+     "Samsung washing machine error 5C, water still in drum after wash cycle ends",
+     "Samsung WW washer error code 5C drain failure, standing water in drum after cycle"
+    ]
+   }
+  ],
+  "q-dev-003": [
+   {
+    "top_score": 9.5523,
+    "alternatives": [
+     "máy giặt Panasonic báo lỗi H01 là gì và cách khắc phục",
+     "Panasonic washing machine error code H01 meaning and fix",
+     "Panasonic washer H01 error code troubleshooting manual"
+    ]
+   }
+  ],
+  "q-dev-004": [
+   {
+    "top_score": 6.3664,
+    "alternatives": [
+     "Daikin U4 lỗi giao tiếp dàn nóng dàn lạnh không chạy",
+     "Daikin U4 error outdoor unit not running communication fault",
+     "Điều hòa Daikin báo lỗi U4 cục nóng không hoạt động"
+    ]
+   }
+  ],
+  "q-dev-006": [
+   {
+    "top_score": 5.4197,
+    "alternatives": [
+     "tủ lạnh LG hiển thị FF ngăn đá không đông",
+     "LG refrigerator display shows FF freezer not freezing",
+     "LG refrigerator FF error code freezer compartment not cooling"
+    ]
+   },
+   {
+    "top_score": 5.4197,
+    "alternatives": [
+     "tủ lạnh LG hiển thị mã lỗi FF ngăn đá không đông lạnh",
+     "LG refrigerator display shows FF error code freezer not freezing",
+     "LG refrigerator FF error code freezer temperature not cold enough"
+    ]
+   }
+  ],
+  "q-dev-007": [
+   {
+    "top_score": 5.8321,
+    "alternatives": [
+     "tivi Sony bị không được, đèn đỏ phía dưới cứ nháy 2 cái rồi nghỉ, lặp đi lặp lại hoài",
+     "Sony TV won't turn on, the red light at the bottom blinks 2 times then pauses, repeating over and over",
+     "Sony TV red standby light blinking two times error code power on failure"
+    ]
+   }
+  ],
+  "q-dev-009": [
+   {
+    "top_score": 4.6798,
+    "alternatives": [
+     "cách tháo ra rửa cái lưới lọc cho vòi nước vào máy giặt",
+     "how to remove and clean the inlet hose filter screen on a washing machine",
+     "Máy giặt không cấp nước hoặc nước vào yếu, lưới lọc ống cấp nước bị tắc, hướng dẫn vệ sinh"
+    ]
+   }
+  ],
+  "q-dev-012": [
+   {
+    "top_score": 1.2558,
+    "alternatives": [
+     "Tủ lạnh có cần để chế độ nhiệt độ thấp nhất (ngăn mát/ngăn đông) không?",
+     "Refrigerator temperature setting for optimal cooling, not cooling properly",
+     "Tủ lạnh không làm lạnh hoặc làm lạnh yếu: nguyên nhân và cách khắc phục"
+    ]
+   }
+  ],
+  "q-dev-014": [
+   {
+    "top_score": 3.4537,
+    "alternatives": [
+     "Máy giặt Samsung WA10J5710SG kêu to khi giặt",
+     "Samsung WA10J5710SG washing machine making loud noise",
+     "Máy giặt Samsung kêu ồn bất thường khi vận hành, nguyên nhân và cách khắc phục"
+    ]
+   }
+  ],
+  "q-dev-015": [
+   {
+    "top_score": 4.5165,
+    "alternatives": [
+     "Mã lỗi SUD trên máy giặt Samsung WW80J4233 là gì và cách khắc phục?",
+     "Samsung WW80J4233 error code SUD meaning and fix",
+     "Samsung washing machine WW80J4233 suds error code SUD / 5UD troubleshooting"
+    ]
+   },
+   {
+    "top_score": 4.5165,
+    "alternatives": [
+     "Mã SUD trên máy giặt Samsung WW80J4233 nghĩa là gì",
+     "Samsung WW80J4233 SUD error code meaning",
+     "WW80J4233 washing machine error code SUD cause and fix"
+    ]
+   }
+  ],
+  "q-dev-018": [
+   {
+    "top_score": -2.9272,
+    "alternatives": [
+     "Washing machine smells bad / odor in drum",
+     "Máy giặt có mùi hôi / bốc mùi trong lồng giặt",
+     "Máy giặt rung lắc mạnh và phát ra tiếng ồn khi vắt"
+    ]
+   },
+   {
+    "top_score": -3.8959,
+    "alternatives": [
+     "may giat khong vat, may giat rung manh o giua chu trinh",
+     "Washing machine does not spin, vibrates strongly in the middle of the cycle",
+     "washer drum shaking or unbalanced during spin, load imbalance troubleshooting"
+    ]
+   }
+  ],
+  "q-dev-020": [
+   {
+    "top_score": -0.3784,
+    "alternatives": [
+     "Không lên nguồn, bấm nút nào cũng không phản hồi / Appliance won't power on, no response to any button press",
+     "Washer control panel unresponsive, child lock or standby mode troubleshooting",
+     "Home appliance no power, buttons unresponsive, reset or lockout steps"
+    ]
+   },
+   {
+    "top_score": -0.2273,
+    "alternatives": [
+     "may khong len nguon washing machine no power",
+     "washer won't turn on, no power, buttons unresponsive, control panel dead",
+     "máy giặt không phản hồi nút bấm, bảng điều khiển không sáng, kiểm tra nguồn điện và cầu dao"
+    ]
+   }
+  ],
+  "q-dev-021": [
+   {
+    "top_score": -3.9435,
+    "alternatives": [
+     "máy giặt bình thường mà tôi lúc vắt thì đứng im, đồ lấy ra ướt nhẹp",
+     "my washing machine is working normally but when it spins it stops, and clothes come out soaking wet",
+     "washer stops during spin cycle, clothes still wet after spin, drain pump or unbalanced load error"
+    ]
+   },
+   {
+    "top_score": -1.3849,
+    "alternatives": [
+     "washing machine not spinning after wash cycle, wet clothes stay soaked, drum stops without spinning out water",
+     "máy giặt không vắt, quần áo vẫn ướt sau khi giặt xong, lồng giặt dừng mà không vắt nước",
+     "washing machine spin cycle failure, laundry remains wet, no spin extraction after wash"
+    ]
+   }
+  ],
+  "q-dev-022": [
+   {
+    "top_score": -0.6727,
+    "alternatives": [
+     "Máy giặt xong vẫn còn hơi nước, mở cửa ra thấy mùi chua",
+     "Washing machine finished cycle, door won't open, sour smell when opened",
+     "Washer door locked after cycle, sour odor inside drum, how to open door safely"
+    ]
+   },
+   {
+    "top_score": -0.0608,
+    "alternatives": [
+     "Washing machine smells bad after finishing a wash and the door won't open?",
+     "Máy giặt xong vẫn còn nước, mở cửa ra có mùi hôi",
+     "Máy giặt có mùi hôi, cửa không mở được sau khi giặt xong"
+    ]
+   }
+  ],
+  "q-dev-025": [
+   {
+    "top_score": -0.268,
+    "alternatives": [
+     "may giat LG loi dE nap mo",
+     "LG washing machine error code dE lid open",
+     "LG washer dE error door not closed"
+    ]
+   },
+   {
+    "top_score": 1.0255,
+    "alternatives": [
+     "máy giặt báo lỗi dE là gì và cách khắc phục",
+     "LG washer error code dE meaning and how to fix it",
+     "Mã lỗi dE máy giặt LG – nắp máy giặt không đóng kín"
+    ]
+   }
+  ],
+  "q-dev-026": [
+   {
+    "top_score": -1.327,
+    "alternatives": [
+     "tủ lạnh Toshiba ngăn dưới không mát, rau và sữa để một ngày là hư, ngăn đá vẫn lạnh",
+     "Toshiba refrigerator bottom compartment not cooling, vegetables and milk spoil within a day, freezer still cold",
+     "Toshiba refrigerator lower fridge compartment warm, freezer cold, cooling loss in crisper drawer"
+    ]
+   },
+   {
+    "top_score": -0.8834,
+    "alternatives": [
+     "tủ lạnh Toshiba ngăn dưới không mát, rau và sữa để một ngày là hỏng, ngăn đá vẫn cứng",
+     "Toshiba refrigerator bottom compartment not cold, vegetables and milk spoil within a day, freezer still frozen",
+     "Toshiba refrigerator lower fridge compartment not cooling sufficiently, evaporator fan or cooling airflow failure"
+    ]
+   }
+  ],
+  "q-dev-027": [
+   {
+    "top_score": 0.0217,
+    "alternatives": [
+     "tủ lạnh samsung đóng tuyết dày trong ngăn đông",
+     "Samsung refrigerator thick frost buildup in freezer compartment",
+     "Samsung refrigerator freezer frost accumulation evaporator defrost troubleshooting"
+    ]
+   }
+  ],
+  "q-dev-029": [
+   {
+    "top_score": 7.9038,
+    "alternatives": [
+     "why is my refrigerator so loud",
+     "refrigerator making loud noise causes and fixes",
+     "tủ lạnh phát ra tiếng ồn lớn khi hoạt động"
+    ]
+   }
+  ],
+  "q-dev-030": [
+   {
+    "top_score": -1.5913,
+    "alternatives": [
+     "thành bên tủ lạnh nóng bình thường không",
+     "refrigerator side wall hot to touch normal or fault",
+     "tủ lạnh thành ngoài nóng hiện tượng bình thường ống tản nhiệt"
+    ]
+   },
+   {
+    "top_score": -1.5913,
+    "alternatives": [
+     "tủ lạnh bị nóng ở thành bên có phải là dấu hiệu hỏng không",
+     "refrigerator side wall getting hot, is it a sign of failure",
+     "refrigerator side panel hot to touch, normal or fault, heat pipe condenser"
+    ]
+   }
+  ],
+  "q-dev-034": [
+   {
+    "top_score": -2.7973,
+    "alternatives": [
+     "tủ lạnh đẹp cửa bị đóng lại mà vẫn bật lại, phải để mới chịu đóng",
+     "refrigerator door closes then pops back open, must hold it to stay shut",
+     "refrigerator door won't stay closed / door not latching properly, door seal gasket and hinge alignment troubleshooting"
+    ]
+   },
+   {
+    "top_score": 1.837,
+    "alternatives": [
+     "tủ lạnh đẩy cửa vào cũ bật ra lại, phải để mở chiều đóng",
+     "refrigerator door does not stay closed, pops back open, must hold door to close",
+     "refrigerator door not closing properly, gasket or hinge misalignment, door latch and seal troubleshooting"
+    ]
+   }
+  ],
+  "q-dev-035": [
+   {
+    "top_score": 4.6949,
+    "alternatives": [
+     "Tivi bật lên nghe tiếng nhưng màn hình đen",
+     "TV turns on, sound works, but the screen is black",
+     "Tivi có tiếng nhưng không có hình: hướng dẫn khắc phục lỗi hiển thị"
+    ]
+   }
+  ],
+  "q-dev-036": [
+   {
+    "top_score": 4.6686,
+    "alternatives": [
+     "tivi LG mất tiếng nhưng hình vẫn bình thường",
+     "LG TV no sound but picture is normal",
+     "LG TV audio muted or no output while video plays normally, troubleshooting"
+    ]
+   }
+  ],
+  "q-dev-037": [
+   {
+    "top_score": -2.1007,
+    "alternatives": [
+     "tivi nha minh co vach ngang tren man hinh luc co luc khong",
+     "TV has horizontal lines on the screen, intermittently",
+     "Lines appear on TV screen intermittently, possible LCD panel or T-Con board fault"
+    ]
+   },
+   {
+    "top_score": -0.2588,
+    "alternatives": [
+     "TV horizontal lines on screen intermittent troubleshooting",
+     "Lines appearing on TV display sometimes, not always, causes and fixes",
+     "Television picture shows horizontal bars or streaks that come and go, T-Con board cable panel diagnosis"
+    ]
+   }
+  ],
+  "q-dev-038": [
+   {
+    "top_score": 1.984,
+    "alternatives": [
+     "TV flickering screen causes",
+     "TV screen flickering troubleshooting"
+    ]
+   },
+   {
+    "top_score": 1.984,
+    "alternatives": [
+     "tivi bị chớp hình",
+     "TV picture flickering or blinking, no picture with sound on",
+     "Television screen flicker, display blinking intermittently"
+    ]
+   }
+  ],
+  "q-dev-039": [
+   {
+    "top_score": 1.3451,
+    "alternatives": [
+     "Remote tivi không hoạt động, phải bấm nhiều lần mới được",
+     "TV remote not responding, have to press many times before it works",
+     "Hướng dẫn xử lý remote TV bấm nhiều lần mới nhận lệnh / TV remote requires repeated presses, troubleshooting guide"
+    ]
+   },
+   {
+    "top_score": 1.3451,
+    "alternatives": [
+     "Remote TV không ăn, phải lấy gan mới được",
+     "TV remote not responding, need to replace it",
+     "TV remote not working, no signal sent, batteries or pairing"
+    ]
+   }
+  ],
+  "q-dev-043": [
+   {
+    "top_score": 4.8185,
+    "alternatives": [
+     "may lanh khong lanh nghia la gi",
+     "air conditioner not cooling troubleshooting",
+     "máy điều hòa không làm lạnh, nguyên nhân và cách khắc phục"
+    ]
+   }
+  ],
+  "q-dev-044": [
+   {
+    "top_score": -0.4657,
+    "alternatives": [
+     "Điều hòa LG bị rò nước xuống tường nguyên nhân và cách khắc phục",
+     "LG air conditioner water leaking from indoor unit onto wall causes and fixes",
+     "LG split air conditioner indoor unit drainage problem water dripping"
+    ]
+   }
+  ],
+  "q-dev-046": [
+   {
+    "top_score": 4.5371,
+    "alternatives": [
+     "Daikin air conditioner ECONO mode turned on, cooling slow to start",
+     "Điều hòa Daikin chế độ ECONO làm mát chậm, không lạnh nhanh"
+    ]
+   },
+   {
+    "top_score": 4.5371,
+    "alternatives": [
+     "dieu hoa daikin bat econo lanh cham, may lanh khong lanh khi bat econo",
+     "Daikin air conditioner ECONO mode on, cooling slow, unit runs but does not cool well",
+     "Điều hòa không lạnh hoặc lạnh yếu khi bật chế độ tiết kiệm ECONO"
+    ]
+   }
+  ],
+  "q-dev-048": [
+   {
+    "top_score": 0.2638,
+    "alternatives": [
+     "máy lạnh bốc mùi khét như dây điện cháy / air conditioner smells like burning wires",
+     "air conditioner burning electrical smell, wiring or PCB overheating, control board troubleshooting",
+     "khi nào máy lạnh có mùi khét hay khói cần ngắt điện và kiểm tra / air conditioner burning odor or smoke: causes and what to check"
+    ]
+   }
+  ],
+  "q-dev-050": [
+   {
+    "top_score": 4.9764,
+    "alternatives": [
+     "Máy lạnh Daikin chạy được 3-4 phút rồi ngừng, đèn trên dàn lạnh chớp liên tục",
+     "Daikin air conditioner stops after 3-4 minutes of running, indoor unit light blinking continuously",
+     "Máy lạnh Daikin báo lỗi E5 máy nén inverter ngắt sau vài phút khởi động"
+    ]
+   }
+  ]
+ },
+ "metrics": {
+  "all": {
+   "ndcg@10": {
+    "mean": 0.5567,
+    "n": 29
+   },
+   "recall@10": {
+    "mean": 0.3379,
+    "n": 29
+   },
+   "strict_recall@10": {
+    "mean": 0.5062,
+    "n": 28
+   },
+   "mrr@10": {
+    "mean": 0.7645,
+    "n": 29
+   },
+   "p@5": {
+    "mean": 0.6069,
+    "n": 29
+   },
+   "judged@10": {
+    "mean": 0.9483,
+    "n": 29
+   },
+   "recall@20": {
+    "mean": 0.5014,
+    "n": 29
+   },
+   "recall@50": {
+    "mean": 0.7295,
+    "n": 29
+   },
+   "recall@100": {
+    "mean": 0.8773,
+    "n": 29
+   },
+   "map@100": {
+    "mean": 0.5247,
+    "n": 29
+   },
+   "xl_recall@10": {
+    "mean": 0.1251,
+    "n": 19
+   },
+   "xl_recall@50": {
+    "mean": 0.4291,
+    "n": 19
+   }
+  },
+  "by": {
+   "query_type": {
+    "ambiguous": {
+     "ndcg@10": {
+      "mean": 0.3388,
+      "n": 3
+     },
+     "recall@10": {
+      "mean": 0.3273,
+      "n": 3
+     },
+     "strict_recall@10": {
+      "mean": 0.3333,
+      "n": 3
+     },
+     "mrr@10": {
+      "mean": 0.381,
+      "n": 3
+     },
+     "p@5": {
+      "mean": 0.2667,
+      "n": 3
+     },
+     "judged@10": {
+      "mean": 0.8333,
+      "n": 3
+     },
+     "recall@20": {
+      "mean": 0.4708,
+      "n": 3
+     },
+     "recall@50": {
+      "mean": 0.6778,
+      "n": 3
+     },
+     "recall@100": {
+      "mean": 0.8389,
+      "n": 3
+     },
+     "map@100": {
+      "mean": 0.3669,
+      "n": 3
+     },
+     "xl_recall@10": {
+      "mean": 0.0,
+      "n": 2
+     },
+     "xl_recall@50": {
+      "mean": 0.25,
+      "n": 2
+     }
+    },
+    "error_code": {
+     "ndcg@10": {
+      "mean": 0.5959,
+      "n": 5
+     },
+     "recall@10": {
+      "mean": 0.3635,
+      "n": 5
+     },
+     "strict_recall@10": {
+      "mean": 0.9,
+      "n": 5
+     },
+     "mrr@10": {
+      "mean": 0.85,
+      "n": 5
+     },
+     "p@5": {
+      "mean": 0.64,
+      "n": 5
+     },
+     "judged@10": {
+      "mean": 1.0,
+      "n": 5
+     },
+     "recall@20": {
+      "mean": 0.5604,
+      "n": 5
+     },
+     "recall@50": {
+      "mean": 0.7425,
+      "n": 5
+     },
+     "recall@100": {
+      "mean": 0.8378,
+      "n": 5
+     },
+     "map@100": {
+      "mean": 0.507,
+      "n": 5
+     },
+     "xl_recall@10": {
+      "mean": 0.0,
+      "n": 4
+     },
+     "xl_recall@50": {
+      "mean": 0.5,
+      "n": 4
+     }
+    },
+    "how_to": {
+     "ndcg@10": {
+      "mean": 0.505,
+      "n": 2
+     },
+     "recall@10": {
+      "mean": 0.364,
+      "n": 2
+     },
+     "strict_recall@10": {
+      "mean": 0.4833,
+      "n": 2
+     },
+     "mrr@10": {
+      "mean": 0.75,
+      "n": 2
+     },
+     "p@5": {
+      "mean": 0.5,
+      "n": 2
+     },
+     "judged@10": {
+      "mean": 1.0,
+      "n": 2
+     },
+     "recall@20": {
+      "mean": 0.3934,
+      "n": 2
+     },
+     "recall@50": {
+      "mean": 0.6691,
+      "n": 2
+     },
+     "recall@100": {
+      "mean": 0.761,
+      "n": 2
+     },
+     "map@100": {
+      "mean": 0.3479,
+      "n": 2
+     },
+     "xl_recall@10": {
+      "mean": 0.0,
+      "n": 2
+     },
+     "xl_recall@50": {
+      "mean": 0.0,
+      "n": 2
+     }
+    },
+    "model_specific": {
+     "ndcg@10": {
+      "mean": 0.7437,
+      "n": 2
+     },
+     "recall@10": {
+      "mean": 0.4762,
+      "n": 2
+     },
+     "strict_recall@10": {
+      "mean": 0.625,
+      "n": 2
+     },
+     "mrr@10": {
+      "mean": 1.0,
+      "n": 2
+     },
+     "p@5": {
+      "mean": 0.7,
+      "n": 2
+     },
+     "judged@10": {
+      "mean": 1.0,
+      "n": 2
+     },
+     "recall@20": {
+      "mean": 0.5905,
+      "n": 2
+     },
+     "recall@50": {
+      "mean": 0.7476,
+      "n": 2
+     },
+     "recall@100": {
+      "mean": 0.9143,
+      "n": 2
+     },
+     "map@100": {
+      "mean": 0.6374,
+      "n": 2
+     },
+     "xl_recall@10": {
+      "mean": 0.0,
+      "n": 1
+     },
+     "xl_recall@50": {
+      "mean": 0.0,
+      "n": 1
+     }
+    },
+    "symptom": {
+     "ndcg@10": {
+      "mean": 0.5677,
+      "n": 17
+     },
+     "recall@10": {
+      "mean": 0.3128,
+      "n": 17
+     },
+     "strict_recall@10": {
+      "mean": 0.4036,
+      "n": 16
+     },
+     "mrr@10": {
+      "mean": 0.781,
+      "n": 17
+     },
+     "p@5": {
+      "mean": 0.6588,
+      "n": 17
+     },
+     "judged@10": {
+      "mean": 0.9412,
+      "n": 17
+     },
+     "recall@20": {
+      "mean": 0.4917,
+      "n": 17
+     },
+     "recall@50": {
+      "mean": 0.7397,
+      "n": 17
+     },
+     "recall@100": {
+      "mean": 0.9051,
+      "n": 17
+     },
+     "map@100": {
+      "mean": 0.5653,
+      "n": 17
+     },
+     "xl_recall@10": {
+      "mean": 0.2377,
+      "n": 10
+     },
+     "xl_recall@50": {
+      "mean": 0.5652,
+      "n": 10
+     }
+    }
+   },
+   "language": {
+    "vi-": {
+     "ndcg@10": {
+      "mean": 0.5567,
+      "n": 29
+     },
+     "recall@10": {
+      "mean": 0.3379,
+      "n": 29
+     },
+     "strict_recall@10": {
+      "mean": 0.5062,
+      "n": 28
+     },
+     "mrr@10": {
+      "mean": 0.7645,
+      "n": 29
+     },
+     "p@5": {
+      "mean": 0.6069,
+      "n": 29
+     },
+     "judged@10": {
+      "mean": 0.9483,
+      "n": 29
+     },
+     "recall@20": {
+      "mean": 0.5014,
+      "n": 29
+     },
+     "recall@50": {
+      "mean": 0.7295,
+      "n": 29
+     },
+     "recall@100": {
+      "mean": 0.8773,
+      "n": 29
+     },
+     "map@100": {
+      "mean": 0.5247,
+      "n": 29
+     },
+     "xl_recall@10": {
+      "mean": 0.1251,
+      "n": 19
+     },
+     "xl_recall@50": {
+      "mean": 0.4291,
+      "n": 19
+     }
+    }
+   },
+   "category": {
+    "air_conditioner": {
+     "ndcg@10": {
+      "mean": 0.7648,
+      "n": 6
+     },
+     "recall@10": {
+      "mean": 0.4886,
+      "n": 6
+     },
+     "strict_recall@10": {
+      "mean": 0.737,
+      "n": 6
+     },
+     "mrr@10": {
+      "mean": 1.0,
+      "n": 6
+     },
+     "p@5": {
+      "mean": 0.7333,
+      "n": 6
+     },
+     "judged@10": {
+      "mean": 1.0,
+      "n": 6
+     },
+     "recall@20": {
+      "mean": 0.7055,
+      "n": 6
+     },
+     "recall@50": {
+      "mean": 0.8699,
+      "n": 6
+     },
+     "recall@100": {
+      "mean": 0.964,
+      "n": 6
+     },
+     "map@100": {
+      "mean": 0.7616,
+      "n": 6
+     },
+     "xl_recall@10": {
+      "mean": null,
+      "n": 0
+     },
+     "xl_recall@50": {
+      "mean": null,
+      "n": 0
+     }
+    },
+    "refrigerator": {
+     "ndcg@10": {
+      "mean": 0.4508,
+      "n": 7
+     },
+     "recall@10": {
+      "mean": 0.1903,
+      "n": 7
+     },
+     "strict_recall@10": {
+      "mean": 0.3494,
+      "n": 7
+     },
+     "mrr@10": {
+      "mean": 0.504,
+      "n": 7
+     },
+     "p@5": {
+      "mean": 0.5143,
+      "n": 7
+     },
+     "judged@10": {
+      "mean": 0.9143,
+      "n": 7
+     },
+     "recall@20": {
+      "mean": 0.3737,
+      "n": 7
+     },
+     "recall@50": {
+      "mean": 0.6508,
+      "n": 7
+     },
+     "recall@100": {
+      "mean": 0.7891,
+      "n": 7
+     },
+     "map@100": {
+      "mean": 0.4281,
+      "n": 7
+     },
+     "xl_recall@10": {
+      "mean": 0.1505,
+      "n": 7
+     },
+     "xl_recall@50": {
+      "mean": 0.5147,
+      "n": 7
+     }
+    },
+    "television": {
+     "ndcg@10": {
+      "mean": 0.5283,
+      "n": 7
+     },
+     "recall@10": {
+      "mean": 0.3538,
+      "n": 7
+     },
+     "strict_recall@10": {
+      "mean": 0.3908,
+      "n": 7
+     },
+     "mrr@10": {
+      "mean": 0.8061,
+      "n": 7
+     },
+     "p@5": {
+      "mean": 0.7143,
+      "n": 7
+     },
+     "judged@10": {
+      "mean": 0.9857,
+      "n": 7
+     },
+     "recall@20": {
+      "mean": 0.5175,
+      "n": 7
+     },
+     "recall@50": {
+      "mean": 0.7382,
+      "n": 7
+     },
+     "recall@100": {
+      "mean": 0.8942,
+      "n": 7
+     },
+     "map@100": {
+      "mean": 0.526,
+      "n": 7
+     },
+     "xl_recall@10": {
+      "mean": 0.1618,
+      "n": 6
+     },
+     "xl_recall@50": {
+      "mean": 0.4444,
+      "n": 6
+     }
+    },
+    "washer": {
+     "ndcg@10": {
+      "mean": 0.5223,
+      "n": 9
+     },
+     "recall@10": {
+      "mean": 0.3398,
+      "n": 9
+     },
+     "strict_recall@10": {
+      "mean": 0.5713,
+      "n": 8
+     },
+     "mrr@10": {
+      "mean": 0.7778,
+      "n": 9
+     },
+     "p@5": {
+      "mean": 0.5111,
+      "n": 9
+     },
+     "judged@10": {
+      "mean": 0.9111,
+      "n": 9
+     },
+     "recall@20": {
+      "mean": 0.4522,
+      "n": 9
+     },
+     "recall@50": {
+      "mean": 0.6903,
+      "n": 9
+     },
+     "recall@100": {
+      "mean": 0.8751,
+      "n": 9
+     },
+     "map@100": {
+      "mean": 0.4409,
+      "n": 9
+     },
+     "xl_recall@10": {
+      "mean": 0.0588,
+      "n": 6
+     },
+     "xl_recall@50": {
+      "mean": 0.3137,
+      "n": 6
+     }
+    }
+   }
+  }
+ },
+ "per_query": {
+  "q-dev-001": {
+   "ndcg@10": 0.47485058370186223,
+   "recall@10": 0.2,
+   "strict_recall@10": 0.5,
+   "mrr@10": 1.0,
+   "p@5": 0.4,
+   "judged@10": 1.0,
+   "recall@20": 0.26666666666666666,
+   "recall@50": 0.4666666666666667,
+   "recall@100": 0.6,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.23485540946841255
+  },
+  "q-dev-003": {
+   "ndcg@10": 0.6823937671151963,
+   "recall@10": 0.6,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 0.8,
+   "recall@50": 0.9,
+   "recall@100": 1.0,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.5,
+   "map@100": 0.6024448182989641
+  },
+  "q-dev-004": {
+   "ndcg@10": 0.8385527086290693,
+   "recall@10": 0.5,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.9,
+   "recall@50": 0.95,
+   "recall@100": 0.95,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.9354040404040405
+  },
+  "q-dev-006": {
+   "ndcg@10": 0.21228563115522303,
+   "recall@10": 0.11764705882352941,
+   "strict_recall@10": 1.0,
+   "mrr@10": 0.25,
+   "p@5": 0.2,
+   "judged@10": 1.0,
+   "recall@20": 0.23529411764705882,
+   "recall@50": 0.5294117647058824,
+   "recall@100": 0.7058823529411765,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.8333333333333334,
+   "map@100": 0.153350179509053
+  },
+  "q-dev-007": {
+   "ndcg@10": 0.7715495039257574,
+   "recall@10": 0.4,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.6,
+   "recall@50": 0.8666666666666667,
+   "recall@100": 0.9333333333333333,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.6666666666666666,
+   "map@100": 0.6088137605743239
+  },
+  "q-dev-009": {
+   "ndcg@10": 0.590887552832199,
+   "recall@10": 0.375,
+   "strict_recall@10": 0.6666666666666666,
+   "mrr@10": 1.0,
+   "p@5": 0.4,
+   "judged@10": 1.0,
+   "recall@20": 0.375,
+   "recall@50": 0.75,
+   "recall@100": 0.875,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.37382246376811595
+  },
+  "q-dev-012": {
+   "ndcg@10": 0.41918974350190796,
+   "recall@10": 0.35294117647058826,
+   "strict_recall@10": 0.3,
+   "mrr@10": 0.5,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 0.4117647058823529,
+   "recall@50": 0.5882352941176471,
+   "recall@100": 0.6470588235294118,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.32202197042769026
+  },
+  "q-dev-014": {
+   "ndcg@10": 0.7268712872705927,
+   "recall@10": 0.2857142857142857,
+   "strict_recall@10": 0.25,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.5142857142857142,
+   "recall@50": 0.8285714285714286,
+   "recall@100": 0.8285714285714286,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.760279044804897
+  },
+  "q-dev-015": {
+   "ndcg@10": 0.7606220037494031,
+   "recall@10": 0.6666666666666666,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.4,
+   "judged@10": 1.0,
+   "recall@20": 0.6666666666666666,
+   "recall@50": 0.6666666666666666,
+   "recall@100": 1.0,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.5144927536231884
+  },
+  "q-dev-018": {
+   "ndcg@10": 0.0,
+   "recall@10": 0.0,
+   "strict_recall@10": 0.0,
+   "mrr@10": 0.0,
+   "p@5": 0.0,
+   "judged@10": 0.6,
+   "recall@20": 0.15789473684210525,
+   "recall@50": 0.5789473684210527,
+   "recall@100": 0.7894736842105263,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.5,
+   "map@100": 0.1434902747590958
+  },
+  "q-dev-020": {
+   "ndcg@10": 0.08659858672874275,
+   "recall@10": 0.18181818181818182,
+   "strict_recall@10": 0.0,
+   "mrr@10": 0.14285714285714285,
+   "p@5": 0.0,
+   "judged@10": 1.0,
+   "recall@20": 0.45454545454545453,
+   "recall@50": 0.45454545454545453,
+   "recall@100": 0.7272727272727273,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.1269189293330943
+  },
+  "q-dev-021": {
+   "ndcg@10": 0.5357086937004182,
+   "recall@10": 0.13043478260869565,
+   "strict_recall@10": 0.15384615384615385,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 0.7,
+   "recall@20": 0.2391304347826087,
+   "recall@50": 0.5217391304347826,
+   "recall@100": 0.782608695652174,
+   "xl_recall@10": 0.35294117647058826,
+   "xl_recall@50": 0.8823529411764706,
+   "map@100": 0.4446221084957674
+  },
+  "q-dev-022": {
+   "ndcg@10": 0.0,
+   "recall@10": 0.0,
+   "strict_recall@10": null,
+   "mrr@10": 0.0,
+   "p@5": 0.0,
+   "judged@10": 1.0,
+   "recall@20": 0.25,
+   "recall@50": 0.5,
+   "recall@100": 1.0,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.06366772298144847
+  },
+  "q-dev-025": {
+   "ndcg@10": 0.9297916128016405,
+   "recall@10": 0.8,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 0.9,
+   "recall@20": 0.8,
+   "recall@50": 1.0,
+   "recall@100": 1.0,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.8303030303030303
+  },
+  "q-dev-026": {
+   "ndcg@10": 0.32599515073172025,
+   "recall@10": 0.07936507936507936,
+   "strict_recall@10": 0.10714285714285714,
+   "mrr@10": 0.3333333333333333,
+   "p@5": 0.4,
+   "judged@10": 0.8,
+   "recall@20": 0.19047619047619047,
+   "recall@50": 0.5555555555555556,
+   "recall@100": 0.7777777777777778,
+   "xl_recall@10": 0.19047619047619047,
+   "xl_recall@50": 0.6666666666666666,
+   "map@100": 0.4929334104167894
+  },
+  "q-dev-027": {
+   "ndcg@10": 0.8143043898891941,
+   "recall@10": 0.20454545454545456,
+   "strict_recall@10": 0.25,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.36363636363636365,
+   "recall@50": 0.5681818181818182,
+   "recall@100": 0.7272727272727273,
+   "xl_recall@10": 0.11764705882352941,
+   "xl_recall@50": 0.29411764705882354,
+   "map@100": 0.557783755437491
+  },
+  "q-dev-029": {
+   "ndcg@10": 0.8590920420118491,
+   "recall@10": 0.3103448275862069,
+   "strict_recall@10": 0.3888888888888889,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.6551724137931034,
+   "recall@50": 0.8275862068965517,
+   "recall@100": 0.9310344827586207,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.5,
+   "map@100": 0.810021381893507
+  },
+  "q-dev-030": {
+   "ndcg@10": 0.035427698077529615,
+   "recall@10": 0.05263157894736842,
+   "strict_recall@10": 0.0,
+   "mrr@10": 0.1111111111111111,
+   "p@5": 0.0,
+   "judged@10": 0.7,
+   "recall@20": 0.47368421052631576,
+   "recall@50": 0.7368421052631579,
+   "recall@100": 0.8421052631578947,
+   "xl_recall@10": 0.2,
+   "xl_recall@50": 0.4,
+   "map@100": 0.2814903689279979
+  },
+  "q-dev-034": {
+   "ndcg@10": 0.48964844873235525,
+   "recall@10": 0.21428571428571427,
+   "strict_recall@10": 0.4,
+   "mrr@10": 0.3333333333333333,
+   "p@5": 0.4,
+   "judged@10": 0.9,
+   "recall@20": 0.2857142857142857,
+   "recall@50": 0.75,
+   "recall@100": 0.8928571428571429,
+   "xl_recall@10": 0.5454545454545454,
+   "xl_recall@50": 0.9090909090909091,
+   "map@100": 0.3794465430547534
+  },
+  "q-dev-035": {
+   "ndcg@10": 0.7319726806315218,
+   "recall@10": 0.20930232558139536,
+   "strict_recall@10": 0.25,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.37209302325581395,
+   "recall@50": 0.6511627906976745,
+   "recall@100": 0.7441860465116279,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.5850080291474883
+  },
+  "q-dev-036": {
+   "ndcg@10": 0.29526292381485036,
+   "recall@10": 0.20833333333333334,
+   "strict_recall@10": 0.14285714285714285,
+   "mrr@10": 0.5,
+   "p@5": 0.4,
+   "judged@10": 1.0,
+   "recall@20": 0.3333333333333333,
+   "recall@50": 0.7916666666666666,
+   "recall@100": 0.9583333333333334,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.4023038382199627
+  },
+  "q-dev-037": {
+   "ndcg@10": 0.4695854875615477,
+   "recall@10": 0.2962962962962963,
+   "strict_recall@10": 0.2,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 0.9,
+   "recall@20": 0.48148148148148145,
+   "recall@50": 0.8888888888888888,
+   "recall@100": 0.9629629629629629,
+   "xl_recall@10": 0.47058823529411764,
+   "xl_recall@50": 1.0,
+   "map@100": 0.6495480895699337
+  },
+  "q-dev-038": {
+   "ndcg@10": 0.7646489081928867,
+   "recall@10": 0.7142857142857143,
+   "strict_recall@10": 0.7142857142857143,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 1.0,
+   "recall@20": 0.7142857142857143,
+   "recall@50": 0.7142857142857143,
+   "recall@100": 1.0,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.6364696040648576
+  },
+  "q-dev-039": {
+   "ndcg@10": 0.5781601751149482,
+   "recall@10": 0.4666666666666667,
+   "strict_recall@10": 0.42857142857142855,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.6666666666666666,
+   "recall@50": 0.8,
+   "recall@100": 0.9333333333333333,
+   "xl_recall@10": 0.5,
+   "xl_recall@50": 1.0,
+   "map@100": 0.672791102676666
+  },
+  "q-dev-043": {
+   "ndcg@10": 0.53668196104968,
+   "recall@10": 0.22727272727272727,
+   "strict_recall@10": 0.043478260869565216,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.45454545454545453,
+   "recall@50": 0.75,
+   "recall@100": 0.9772727272727273,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.8641324952964875
+  },
+  "q-dev-044": {
+   "ndcg@10": 0.6820518725343451,
+   "recall@10": 0.4,
+   "strict_recall@10": 0.5454545454545454,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 1.0,
+   "recall@20": 0.65,
+   "recall@50": 0.9,
+   "recall@100": 0.9,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.654179142293585
+  },
+  "q-dev-046": {
+   "ndcg@10": 1.0,
+   "recall@10": 1.0,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 1.0,
+   "recall@50": 1.0,
+   "recall@100": 1.0,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 1.0
+  },
+  "q-dev-048": {
+   "ndcg@10": 0.7780158492147935,
+   "recall@10": 0.5,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.4,
+   "judged@10": 1.0,
+   "recall@20": 0.75,
+   "recall@50": 0.75,
+   "recall@100": 1.0,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.5541795665634675
+  },
+  "q-dev-050": {
+   "ndcg@10": 0.7535240636718168,
+   "recall@10": 0.30434782608695654,
+   "strict_recall@10": 0.8333333333333334,
+   "mrr@10": 1.0,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 0.4782608695652174,
+   "recall@50": 0.8695652173913043,
+   "recall@100": 0.9565217391304348,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.5617293867293088
+  }
+ }
+}
