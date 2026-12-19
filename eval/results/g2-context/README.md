@@ -30,6 +30,12 @@ noise rerun of the baseline is not done. Which variant answers better is pending
 | chunks+neighbours | best | 2,498 | 3,967 | −1.1% | 018, 020, 031 | 10 | 10 | 0.42 (0.12) | 1,179 |
 | full | document | 2,527 | 4,042 | 0% | 018, 028, 031, 032, 047 | 34 | 34 | 0.49 (0.28) | 1,194 |
 | chunks+neighbours | document | 2,498 | 3,967 | −1.1% | 018, 020, 028, 031, 032, 047 | 38 | 38 | 0.48 (0.12) | 1,193 |
+| **noise: full, rerun with the cache off** | best | 2,527 | 4,042 | 0% | 017, 018, 031, 045, 047 | 0 | 50 | 0.50 (0.04) | 1,164 |
+
+- **Noise row** (`../g2-context-noise/`, `--live`, the same 50 prompts as the baseline): all 50 answers differ from
+  the baseline, with the same word overlap as the variants (0.50), and four abstention decisions change (new: 017
+  and 045, both with grade-2 sections, and 047; dropped: 020). The variants change at most four. So the answer
+  changes and the abstention flips of the variants are within what a rerun of the identical prompt gives.
 
 - Input cost follows the prompt tokens (sum 126,352 → 111,854 / 124,901 / 126,352 / 124,901). Output tokens are in the
   `*.gen.dev.json` files.
@@ -55,8 +61,10 @@ noise rerun of the baseline is not done. Which variant answers better is pending
 
 ## Conclusion
 
-- Automatic, on cost: `chunks+neighbours` keeps the same three abstentions with 1.1% fewer input tokens; `chunks`
-  uses 11.5% fewer and drops the abstention on 020.
+- Automatic, on cost: `chunks` uses 11.5% fewer input tokens and `chunks+neighbours` 1.1% fewer; document order
+  costs the same. This is the only difference that the run supports.
+- Abstentions: no difference from the baseline can be claimed. `chunks+neighbours` has the same three, the other
+  variants differ by one to four decisions, and a rerun of the baseline itself differs by four (noise row).
 - Document order costs the same input and changes four abstention decisions (three new: 028, 032, 047; one
   dropped: 020). Two of the new ones have a grade-2 section in the context.
 - Both together: 1.1% fewer input tokens and six abstentions (the baseline's three and 028, 032, 047).
@@ -65,8 +73,8 @@ noise rerun of the baseline is not done. Which variant answers better is pending
 
 ## Limits
 
-- One run per setting and no rerun of the baseline with the cache off: the share of the answer changes that is
-  sampling noise of the model is unknown. An abstention flip on one run is not evidence of an effect.
+- One run per setting and one noise rerun. The model is not deterministic at this setting: an abstention flip
+  or a changed answer on one run is not evidence of an effect of the context.
 - n = 50, dev only. No bootstrap CI: the per-query differences are in 10 to 38 queries.
 - The matched chunk is a BM25 recomputation (see Setup).
 - The chunk modes are not cut at 2000 characters, so they differ from the baseline in two ways at once for the 16
