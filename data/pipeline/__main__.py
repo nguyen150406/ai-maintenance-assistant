@@ -76,6 +76,7 @@ def main() -> int:
     cv.add_argument("--metric", default="ndcg@10")
     cv.add_argument("--folds", type=int, default=5)
     cv.add_argument("--split", default="dev", choices=["dev", "test"])
+    sub.add_parser("check", help="CI checks of relevance judgments and experiment results (AMA-71)")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -119,6 +120,9 @@ def main() -> int:
         from . import evaluate
         evaluate.cv(args.experiment, args.family, args.baseline, args.metric, args.folds, args.split)
         return 0
+    if args.cmd == "check":
+        from . import checks
+        return checks.run()
     if args.cmd == "compare":
         from . import evaluate
         evaluate.compare(args.experiment, args.baseline, args.systems, args.metric, args.split, args.variant, args.by,
