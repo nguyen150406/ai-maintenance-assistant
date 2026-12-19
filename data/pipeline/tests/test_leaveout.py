@@ -1,0 +1,32 @@
+import pytest
+
+from pipeline.leaveout import leave_relevant_out, refuse, unjudged_in_top
+
+RUN = {"q1": [("a", 3.0), ("b", 2.0), ("c", 1.0), ("d", 0.5)], "q2": [("a", 1.0)]}
+QRELS = {"q1": {"a": 2, "b": 0, "c": 1}}  # d is unjudged; q2 has no judgments
+
+
+def test_leave_relevant_out_drops_graded_sections_and_keeps_order_and_scores():
+    out = leave_relevant_out(RUN, QRELS)
+    assert out == {"q1": [("b", 2.0), ("d", 0.5)], "q2": [("a", 1.0)]}
+    assert unjudged_in_top(out, QRELS) == 2  # d for q1, a for q2
+    assert leave_relevant_out(RUN, QRELS, judged_only=True) == {"q1": [("b", 2.0)], "q2": []}
+
+
+def test_refuse_combines_the_threshold_and_the_judge_and_calls_the_judge_only_when_needed():
+    calls = []
+
+    def judge(says: bool):
+        return lambda: calls.append(says) or says
+
+    assert refuse(0.4, 0.5) and not refuse(0.5, 0.5)
+    assert refuse(0.9, 0.5, judge(True), "judge")
+    assert refuse(0.9, 0.5, judge(True), "or") and not refuse(0.9, 0.5, judge(False), "or")
+    assert not refuse(0.4, 0.5, judge(False), "and") and refuse(0.4, 0.5, judge(True), "and")
+    assert refuse(0.45, 0.5, judge(True), "band", 0.1) and not refuse(0.45, 0.5, judge(False), "band", 0.1)
+    assert len(calls) == 7
+    assert refuse(0.4, 0.5, judge(False), "or") and not refuse(0.9, 0.5, judge(True), "and")  # short-circuit
+    assert refuse(0.1, 0.5, judge(False), "band", 0.1) and not refuse(0.9, 0.5, judge(True), "band", 0.1)
+    assert len(calls) == 7
+    with pytest.raises(ValueError):
+        refuse(0.4, 0.5, judge(True), "xor")
