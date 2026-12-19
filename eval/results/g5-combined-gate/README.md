@@ -11,7 +11,9 @@ Status: first pass, written against a deadline (2026-12-19). Numbers are final f
   - Restricted to sections judged grade 0 (`judged_only`): 0 of 250 context sections unjudged; shortest list 5. Without the restriction 14 of 250 sections in the new top 5 are unjudged (they could hold an answer), so the restricted lists are the ones used.
   - For 12 of the 50 queries the top mMiniLM section was already grade 0, so the signal is the same number as on the real list.
 - Gates: (a) `score`: refuse when the top score is below a threshold; (b) `llm`: the answer starts with `[NO_ANSWER]` (prompt `vi`, k 5, effort low, thinking off); (c) `judge`: prompt `judge`, same setting; (d) `or`, (e) `and` of (a) and (c); (f) `band`: (a), and the judge decides within a band around the threshold. Decision function: `leaveout.refuse`.
-- Thresholds: leave one query out (its real and its synthetic instance together), the cut that maximises (insufficient refused) − (sufficient refused) on the other queries (Youden's J). Band half-width: half the standard deviation of the training scores (a fixed rule, not tuned).
+- Added in the second pass: (g) `llm-or-judge`: refuse when the LLM abstains, otherwise ask the judge; and (a), (d), (f) with a capped threshold.
+- Thresholds: leave one query out (its real and its synthetic instance together), the cut that maximises (insufficient refused) − (sufficient refused) on the other queries (Youden's J). Band half-width: half the standard deviation of the training scores (a fixed rule, not tuned). Capped threshold: the highest cut that refuses at most 5 % of the sufficient training queries.
+- **Judge setting.** The tables below use the judge with thinking off (`judge-k5-low-nothink`). The judge measured in `../g1-answers/` (AMA-143) ran with adaptive thinking, on another system (`k3-minilm-n50-bigram`): a different setting. `compare(judge_setting="claude-haiku-5-5.{}-k5-low")` writes `gates-dev-judge-adaptive.md` for the adaptive judge when its runs exist.
 - Reproduce: `leaveout.write("g5-combined-gate", "k6-llm-rerank/k6-haiku-n20", "k6-haiku-n20")`, the same for `g5-score-signal/g5-minilm-stage`; `pipeline generate --experiment g5-combined-gate --system k6-haiku-n20-lro --model claude-haiku-5-5 --prompt vi|judge -k 5 --thinking disabled`; `pipeline generate --experiment k6-llm-rerank --system k6-haiku-n20 --prompt judge ...`; `leaveout.compare()` writes `gates-dev.md`.
 
 **Results** (`gates-dev.md`). Intervals: 95 % Wilson. "Judge calls" = extra LLM calls per query.
@@ -26,8 +28,12 @@ Real dev, 50 queries, 5 insufficient. Score AUROC 0.889 [0.775, 0.977] (from the
 | (d) score OR judge | 4/5 | [0.38, 0.96] | 8/45 | [0.09, 0.31] | 0.76 |
 | (e) score AND judge | 3/5 | [0.23, 0.88] | 1/45 | [0.00, 0.12] | 0.24 |
 | (f) score, judge in the band | 3/5 | [0.23, 0.88] | 4/45 | [0.04, 0.21] | 0.32 |
+| (g) LLM OR judge | 5/5 | [0.57, 1.00] | 1/45 | [0.00, 0.12] | 0.94 |
+| (a) score, capped threshold | 1/5 | [0.04, 0.62] | 3/45 | [0.02, 0.18] | 0 |
+| (d) OR, capped threshold | 3/5 | [0.23, 0.88] | 4/45 | [0.04, 0.21] | 0.92 |
+| (f) band, capped threshold | 3/5 | [0.23, 0.88] | 1/45 | [0.00, 0.12] | 0.22 |
 
-Real dev + leave-relevant-out, 100 instances of 50 queries, 55 insufficient, **50 of them synthetic**. Score AUROC 0.750 [0.690, 0.815] (bootstrap over queries, 1,000 resamples, seed 0, one-off script, not yet in `compare`).
+Real dev + leave-relevant-out, 100 instances of 50 queries, 55 insufficient, **50 of them synthetic**. Score AUROC 0.750 [0.690, 0.821] (bootstrap over queries, 1,000 resamples, seed 0, in `compare`; the same code gives the addendum's [0.775, 0.977] on real dev).
 
 | Gate | Insufficient refused | 95 % CI | Sufficient refused | 95 % CI | Judge calls per query |
 |---|---|---|---|---|---|
@@ -37,17 +43,37 @@ Real dev + leave-relevant-out, 100 instances of 50 queries, 55 insufficient, **5
 | (d) score OR judge | 50/55 | [0.80, 0.96] | 14/45 | [0.20, 0.46] | 0.45 |
 | (e) score AND judge | 24/55 | [0.31, 0.57] | 1/45 | [0.00, 0.12] | 0.55 |
 | (f) score, judge in the band | 37/55 | [0.54, 0.78] | 8/45 | [0.09, 0.31] | 0.32 |
+| (g) LLM OR judge | 40/55 | [0.60, 0.83] | 1/45 | [0.00, 0.12] | 0.70 |
+| (a) score, capped threshold | 15/55 | [0.17, 0.40] | 3/45 | [0.02, 0.18] | 0 |
+| (d) OR, capped threshold | 41/55 | [0.62, 0.84] | 4/45 | [0.04, 0.21] | 0.82 |
+| (f) band, capped threshold | 19/55 | [0.23, 0.48] | 1/45 | [0.00, 0.12] | 0.31 |
 
 - On the 50 synthetic contexts alone: the LLM abstains on 27, the judge says insufficient on 30. The LLM answers 23, 21 of them with citations (all cited sections are grade 0 by construction). Whether those 23 answers are acceptable is **pending the members' sheets** (`eval/cache/answers/g5-combined-gate/*.sheet.tsv`); nothing here judges them.
 - Cost of a judge call: about 2,150 prompt and 12 output tokens, about 0.0002 USD at the prices the other cards use; p50 0.63 s, p95 1.03 s, not official (three runs at once on a shared laptop, not `--live`). The score costs nothing.
+
+**The judge with adaptive thinking** (`gates-dev-judge-adaptive.md`; the setting of AMA-143; answers unchanged). Only the rows that use the judge change:
+
+| Gate | Real dev: insufficient refused | Real dev: sufficient refused | Dev + leave-relevant-out: insufficient refused | 95 % CI | Sufficient refused | 95 % CI | Judge calls per query |
+|---|---|---|---|---|---|---|---|
+| (c) judge | 2/5 | 0/45 | 48/55 | [0.76, 0.94] | 0/45 | [0.00, 0.08] | 1.00 |
+| (d) score OR judge | 4/5 | 8/45 | 55/55 | [0.93, 1.00] | 14/45 | [0.20, 0.46] | 0.45 |
+| (e) score AND judge | 2/5 | 0/45 | 34/55 | [0.49, 0.73] | 0/45 | [0.00, 0.08] | 0.55 |
+| (g) LLM OR judge | 4/5 | 0/45 | 53/55 | [0.88, 0.99] | 0/45 | [0.00, 0.08] | 0.70 |
+| (d) OR, capped threshold | 2/5 | 3/45 | 49/55 | [0.78, 0.95] | 3/45 | [0.02, 0.18] | 0.82 |
+
+- On the 50 synthetic contexts the adaptive judge says insufficient on 46 (30 with thinking off); on real dev it refuses 2 queries, both insufficient (thinking off: 4, one of them sufficient).
+- Cost per call: about 2,150 prompt and 180 output tokens, about 0.0003 USD at the prices the other cards use; p50 1.2–1.5 s, p95 2.4–2.6 s, not official (two runs at once, shared laptop, not `--live`).
+- The judge's verdict depends on the thinking setting more than on any threshold here: 33/55 against 48/55 insufficient refused. No paired test was run between the two settings or against (b).
 
 **Reading.**
 - Every gate that uses the score refuses more sufficient queries than the LLM does: 8/45 to 14/45 for (a) and (d), against 0/45. The score separates worse on the synthetic negatives (AUROC 0.750 against 0.889), which are near misses on the same topic, not off-topic questions.
 - (d) refuses the most insufficient contexts (50/55) at the price of 14/45 sufficient ones. (e) and (c) keep sufficient refusals at 1/45 and refuse 24/55 and 33/55.
 - (c) against (b): 33/55 against 30/55 insufficient refused, 1/45 against 0/45 sufficient refused, for one more call per query. The intervals overlap almost entirely; no paired test was run. No difference shown.
+- (g) against (b), second pass: the judge asked only when the LLM answered refuses 10 more insufficient contexts (40/55 against 30/55; all 5 of the real ones against 3) and 1 more sufficient one (1/45 against 0/45), for 0.70 judge calls per query (0.94 on real dev). As an OR it can only add refusals; the 10 added are 8 synthetic and 2 real.
+- With the threshold capped at 5 % sufficient refusals in training, the score alone refuses 15/55 and still 3/45 sufficient ones on the held-out queries; (d) capped refuses 41/55 and 4/45. Neither is ahead of (g) on both counts.
 - All recall figures other than the "/5" rows rest on synthetic negatives: 50 of the 55.
 
-**Proposal for the team.** On these numbers no gate tested beats the LLM's own abstention: none refuses more insufficient contexts without refusing more sufficient ones. Proposed: keep `[NO_ANSWER]` as the only gate for now, add no score threshold, and take the judge up again once the members' labels exist (the rule of ≥ 50 human labels, kappa ≥ 0.6 still applies to the judge). If the team values recall over coverage, (d) is the option to discuss, with its 14/45 sufficient refusals in view.
+**Proposal for the team** (revised in the second pass). No gate built on the score threshold beats the LLM's own abstention: each refuses more sufficient contexts. The one candidate that adds refusals of insufficient contexts at almost no cost in sufficient ones is (g), the judge as a second check after an answer: +10 of 55 insufficient, +1 of 45 sufficient, one short extra call for 70 % of the queries. With the adaptive-thinking judge the same gate refuses 53/55 insufficient and 0/45 sufficient contexts, and the judge alone 48/55 and 0/45, against the LLM's 30/55 and 0/45. Proposed: keep `[NO_ANSWER]` as the gate now, add no score threshold, and treat the adaptive judge, alone (c) or after the answer (g), as the candidate to confirm on the members' labels and on real unanswerable queries before use (the rule of ≥ 50 human labels, kappa ≥ 0.6 still applies to the judge; on the 5 real insufficient queries the judge alone refuses 2 and (g) 4, so the gain is measured on synthetic contexts only).
 
 **Limits.**
 - Five real negatives. The synthetic ones are hard negatives by construction and make up 55 % of the combined set, against 10 % on real dev: rates on the combined set are not rates in use.
@@ -56,4 +82,4 @@ Real dev + leave-relevant-out, 100 instances of 50 queries, 55 insufficient, **5
 - The threshold criterion (Youden's J) is one choice; a cap on sufficient refusals would give other rows for (a), (d), (e), (f). The band rule is arbitrary.
 - The judge ran with thinking off; the setting of the answer-latency card was not checked against this one.
 
-**Not done.** `nodiac` variant; LLM abstention OR judge; a threshold chosen under a cap on sufficient refusals; the AUROC bootstrap inside `compare`; `pipeline` subcommands for `leaveout.write` and `leaveout.compare` (called from Python for now).
+**Not done.** `nodiac` variant; a paired test of (c) and (g) against (b) and of the two judge settings; `pipeline` subcommands for `leaveout.write` and `leaveout.compare` (called from Python for now).
