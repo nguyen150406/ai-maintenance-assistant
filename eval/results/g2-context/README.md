@@ -3,8 +3,8 @@
 **Question.** Does the answer change, and does the prompt get cheaper, when the context holds the matched chunk(s) of
 each section instead of the whole section (AMA-140), or the same sections in document order (AMA-141)?
 
-**Status (2026-12-19): the four variants are run and the numbers below were recomputed from the answer files. A
-noise rerun of the baseline is not done. Which variant answers better is pending the members' sheets.**
+**Status (2026-12-19): the four variants and one noise rerun of the baseline are run; the numbers below were
+recomputed from the answer files. Which variant answers better is pending the members' sheets.**
 
 ## Setup
 
@@ -21,7 +21,7 @@ noise rerun of the baseline is not done. Which variant answers better is pending
   - A full section is cut at 2000 characters, as in G1. The chunk modes are not cut: the window bounds them.
 - Index `kb-2026-12-10-53593f`: 1,349 chunks in 1,070 sections; 971 sections are a single chunk.
 
-## Result (n = 50, one run per setting)
+## Result (n = 50, one run per setting, variants replayed from the cache where the context is unchanged)
 
 | Context | Order | Prompt tokens mean | p95 | Input vs baseline | Abstains on | Contexts that differ | Answers that differ | Jaccard of those, mean (min) | Answer chars mean |
 |---|---|---|---|---|---|---|---|---|---|
@@ -41,7 +41,7 @@ noise rerun of the baseline is not done. Which variant answers better is pending
   `*.gen.dev.json` files.
 - Jaccard = word-set overlap with the baseline answer, lower-cased, split on white space. An answer changes only
   when its context changes (the cache replays the rest), and every changed context gave a different answer: the
-  sets of query ids are equal for the first three variants (checked), and the counts are equal for the fourth.
+  sets of query ids are equal for all four variants (checked).
 - Only 27 of the 250 context slots are sections with more than one chunk, and 16 are longer than 2000 characters.
   That is why `chunks+neighbours` changes 10 contexts and saves 1.1% of the input.
 - The 2000-character cut of the baseline: in 3 of those 16 slots the matched chunk starts after the cut, so the
