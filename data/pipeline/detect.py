@@ -6,6 +6,7 @@ and by language-aware fusion (Q3, AMA-85) for the words that read the same in Vi
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 from pathlib import Path
 
 from .common import read_jsonl
