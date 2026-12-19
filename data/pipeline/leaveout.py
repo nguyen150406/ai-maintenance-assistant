@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from itertools import pairwise
 
 Run = dict[str, list[tuple[str, float]]]
 Qrels = dict[str, dict[str, int]]
@@ -76,7 +77,7 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 def threshold(scores: list[float], sufficient: list[bool]) -> float:
     """The cut with the best (insufficient refused) - (sufficient refused), Youden's J; ties: the lowest cut."""
     cuts = sorted(set(scores))
-    cuts = [cuts[0] - 1] + [(a + b) / 2 for a, b in zip(cuts, cuts[1:])]
+    cuts = [cuts[0] - 1] + [(a + b) / 2 for a, b in pairwise(cuts)]
     bad, good = max(1, sufficient.count(False)), max(1, sufficient.count(True))
     j = lambda t: (sum(s < t and not ok for s, ok in zip(scores, sufficient)) / bad
                    - sum(s < t and ok for s, ok in zip(scores, sufficient)) / good)
@@ -91,11 +92,12 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", k: int = 5
     import json
     import statistics
 
+    import numpy as np
+
     from . import benchmark
     from .analysis import auroc, run_of
     from .evaluate import RESULTS, read_qrels
     from .generate import CACHE
-    import numpy as np
 
     qrels = read_qrels(benchmark.BENCH / "qrels" / f"{split}.qrels")
     said = lambda exp, system, prompt: {r["query_id"]: r["abstained"] for r in map(json.loads, (
@@ -112,9 +114,9 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", k: int = 5
     for name, rows in (("real dev", [i for i in items if i[1] == "real"]), ("real dev + leave-relevant-out", items)):
         bad = [i for i in rows if not i[3]]
         sc, lab = np.array([i[2] for i in rows]), np.array([i[3] for i in rows])
-        lines += [f"## {name}: {len(rows)} instances, {len(bad)} insufficient"
-                  f"{' (' + str(sum(i[1] == 'lro' for i in bad)) + ' synthetic)' if len(rows) > 50 else ''}; "
-                  f"score AUROC {auroc(sc, lab):.3f}", "",
+        lines += [(f"## {name}: {len(rows)} instances, {len(bad)} insufficient"
+                   f"{' (' + str(sum(i[1] == 'lro' for i in bad)) + ' synthetic)' if len(rows) > 50 else ''}; "
+                   f"score AUROC {auroc(sc, lab):.3f}"), "",
                   "| Gate | Insufficient refused (recall) | 95% Wilson | Sufficient refused | 95% Wilson | Judge calls per query |",
                   "|---|---|---|---|---|---|"]
         for gate in ("score", "llm", "judge", "or", "and", "band"):
@@ -124,7 +126,8 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", k: int = 5
                 t = threshold([x[2] for x in train], [x[3] for x in train])
                 band = statistics.pstdev([x[2] for x in train]) / 2
                 called = []
-                refused.append(i[4] if gate == "llm" else refuse(i[2], t, lambda: called.append(1) or i[5], gate, band))
+                refused.append(i[4] if gate == "llm" else refuse(i[2], t, lambda called=called, i=i: called.append(1) or i[5], gate,
+                                                                    band))
                 calls += len(called)
             hit = sum(r and not i[3] for r, i in zip(refused, rows))
             false = sum(r and i[3] for r, i in zip(refused, rows))
