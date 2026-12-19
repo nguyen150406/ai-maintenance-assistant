@@ -24,12 +24,12 @@ def vocab(tmp_path):
 def test_remove_one_slot_per_variant(tmp_path):
     v = vocab(tmp_path)
     brand = remove_slot(Q, "brand_id", v, SYMPTOMS)
-    assert brand["text"] == "máy giặt báo 5C, đồ vẫn ngập nước" and brand["hidden"] == {"brand_id": "samsung"}
+    assert brand["text"] == "máy giặt báo 5C, đồ vẫn ngập nước" and brand["hidden_facts"] == {"brand_id": "samsung"}
     category = remove_slot(Q, "category_id", v, SYMPTOMS)
-    assert category["text"] == "samsung báo 5C, đồ vẫn ngập nước" and category["hidden"] == {"category_id": "máy giặt"}
+    assert category["text"] == "samsung báo 5C, đồ vẫn ngập nước" and category["hidden_facts"] == {"category_id": "máy giặt"}
     code = remove_slot(Q, "error_code_id", v, SYMPTOMS)
     assert code["text"] == "máy giặt samsung báo máy giặt không xả nước, đồ vẫn ngập nước"
-    assert code["hidden"] == {"error_code_id": "5C"} and code["origin"] == "derived"
+    assert code["hidden_facts"] == {"error_code_id": "5C"} and code["origin"] == "derived"
 
 
 def test_unclean_removals_are_skipped(tmp_path):

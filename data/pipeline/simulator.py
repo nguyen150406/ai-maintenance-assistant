@@ -63,7 +63,7 @@ def remove_slot(q: dict, slot: str, vocab: Vocab, symptoms: dict[str, dict]) -> 
     if slot in after or any(before.get(k) != v for k, v in after.items()):
         return None
     return {"query_id": q["query_id"], "variant": SLOTS[slot], "text": done[0], "language": q["language"],
-            "hidden": {slot: done[1]}, "status": q.get("status", "approved"), "origin": "derived"}
+            "hidden_facts": {slot: done[1]}, "status": q.get("status", "approved"), "origin": "derived"}
 
 
 class SimUser:

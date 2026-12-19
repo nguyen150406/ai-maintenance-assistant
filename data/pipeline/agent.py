@@ -57,6 +57,7 @@ def a1(quantiles=(0.25, 0.5, 0.75), experiment: str = "a1-clarifying-agent") -> 
         bootstrap,
         load_system,
         query_metrics,
+        randomization,
         read_qrels,
     )
     from .search import Index, latest
@@ -67,7 +68,7 @@ def a1(quantiles=(0.25, 0.5, 0.75), experiment: str = "a1-clarifying-agent") -> 
     full = {q["query_id"]: q["text"] for q in benchmark.queries("dev")}
     convs = []
     for name in SLOTS.values():
-        hidden = {v["query_id"]: v["hidden"] for v in read_jsonl(benchmark.BENCH / "variants" / f"dev.{name}.jsonl")}
+        hidden = {v["query_id"]: v["hidden_facts"] for v in read_jsonl(benchmark.BENCH / "variants" / f"dev.{name}.jsonl")}
         convs += [(q, hidden[q["query_id"]]) for q in benchmark.queries("dev", variant=name)
                   if any(g >= 1 for g in qrels.get(q["query_id"], {}).values())]
     memo: dict[str, tuple] = {}
@@ -96,15 +97,28 @@ def a1(quantiles=(0.25, 0.5, 0.75), experiment: str = "a1-clarifying-agent") -> 
                     SimUser(h, q["language"]), threshold) for q, h in convs]
         arms[arm] = [{**score(q, o["ranked"]), "asked": o["asked"], "retrievals": o["retrievals"], "text": o["text"]}
                      for (q, _), o in zip(convs, outs)]
+    ids = np.array([q["query_id"] for q, _ in convs])
+    groups = [ids == u for u in sorted(set(ids))]
+
+    def paired(rows, base, m):
+        """Mean delta; CI that resamples queries (a query has up to 3 conversations, so they are not independent);
+        the plan's randomization test on the per-query mean deltas."""
+        d = np.array([r[m] - b[m] for r, b in zip(rows, base)])
+        sums, counts = np.array([d[g].sum() for g in groups]), np.array([g.sum() for g in groups])
+        pick = np.random.default_rng(0).integers(0, len(groups), size=(10000, len(groups)))
+        lo, hi = np.quantile(sums[pick].sum(axis=1) / counts[pick].sum(axis=1), [0.025, 0.975])
+        return {"delta": float(d.mean()), "ci_by_query": [float(lo), float(hi)],
+                "ci_by_conversation": list(bootstrap(d)), "p_randomization_by_query": randomization(sums / counts)}
+
     summary = {}
     for arm, rows in arms.items():
         s = {"n": len(rows), "questions_per_conversation": float(np.mean([len(r["asked"]) for r in rows])),
              "retrievals_per_conversation": float(np.mean([r["retrievals"] for r in rows])),
              "unnecessary_question_share": float(np.mean([bool(r["asked"]) and ok for r, ok in zip(rows, solved)]))}
         for m in ("ndcg@10", "mrr@10", "hit2@5"):
-            d = np.array([r[m] - b[m] for r, b in zip(rows, arms["single-shot"])])
             s[m] = float(np.mean([r[m] for r in rows]))
-            s[f"{m} delta vs single-shot"] = [float(d.mean()), *bootstrap(d)]
+            s[f"{m} vs single-shot"] = paired(rows, arms["single-shot"], m)
+            s[f"{m} vs full-query"] = paired(rows, arms["full-query"], m)
         summary[arm] = s
         print(arm, json.dumps(s))
     out = {"system": "g5-minilm-stage", "index": latest().name, "split": "dev", "llm_calls": 0,
