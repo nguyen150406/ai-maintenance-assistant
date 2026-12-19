@@ -10,6 +10,13 @@
 | full | document | 2,527 | 4,042 | +0.0% | 018, 028, 031, 032, 047 | 34 | 34 | yes | 0.49 (0.28) | 1,194 | 0 |
 | chunks+neighbours | document | 2,498 | 3,967 | -1.1% | 018, 020, 028, 031, 032, 047 | 38 | 38 | yes | 0.48 (0.12) | 1,193 | 7 |
 
+Queries whose context differs from the baseline's (the rows of a sheet that are not a replay):
+
+- chunks, best: 003, 005, 010, 013, 015, 017, 018, 019, 020, 022, 024, 040, 041, 043, 044, 046, 049
+- chunks+neighbours, best: 003, 005, 010, 015, 017, 018, 020, 022, 024, 041
+- full, document: 001, 002, 004, 005, 007, 009, 010, 014, 016, 017, 020, 021, 022, 024, 025, 026, 027, 028, 029, 030, 032, 033, 035, 036, 037, 038, 039, 042, 043, 045, 046, 047, 048, 050
+- chunks+neighbours, document: 001, 002, 003, 004, 005, 007, 009, 010, 014, 015, 016, 017, 018, 020, 021, 022, 024, 025, 026, 027, 028, 029, 030, 032, 033, 035, 036, 037, 038, 039, 041, 042, 043, 045, 046, 047, 048, 050
+
 Abstentions against the 4 runs of the baseline setting (`k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink`, `g1-noise/live-1/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink`, `g1-noise/live-2/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink`, `g1-noise/live-3/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink`): they abstain on 017, 018, 020, 031, 032, 045, 047, in all 4 runs on 031.
 
 | Context | Order | Abstains on (runs of the baseline that abstain, of 4) | In no baseline run | Answers although all 4 baseline runs abstain |

@@ -158,6 +158,9 @@ def contexts(experiment: str, tags: list[str], reruns: list[str], split: str = "
             + (f"{sum(overlap) / len(overlap):.2f} ({min(overlap):.2f})" if overlap else "–")
             + f" | {sum(len(x['answer']) for x in r.values()) / len(r):,.0f} | {cut} |")
 
+    lines += ["", "Queries whose context differs from the baseline's (the rows of a sheet that are not a replay):", ""]
+    lines += [f"- {rec['context']}, {rec['order']}: {ids(q for q in s if s[q][0] != sent[0][q][0])}"
+              for rec, s in zip(recs[1:], sent[1:])]
     lines += ["", (f"Abstentions against the {n} runs of the baseline setting ({', '.join(f'`{s}`' for s in reruns)}): "
               f"they abstain on {ids(q for q in count if count[q])}, in all {n} runs on "
               f"{ids(q for q in count if count[q] == n)}."), "",
