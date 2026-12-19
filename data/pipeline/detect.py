@@ -30,7 +30,7 @@ def detect(text: str, vocab: Vocab) -> dict[str, set[str]]:
     low = text.lower()
     brands = {b for b, name in vocab.brands.items() if re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", low)}
     toks = [t if any(c.isdigit() for c in t) or not t.islower() else None for t in TOKEN.findall(text)]
-    cands = {t.upper() for t in toks if t} | {(a + b).upper() for a, b in zip(toks, toks[1:]) if a and b}
+    cands = {t.upper() for t in toks if t} | {(a + b).upper() for a, b in pairwise(toks) if a and b}
     models = set()
     for t in cands:
         if len(t) >= 6 and re.search(r"\d", t) and re.search(r"[A-Z]", t):
