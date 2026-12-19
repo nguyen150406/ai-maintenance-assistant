@@ -7,7 +7,7 @@ from pipeline import judgeset
 
 def item(i, abstained, grade2):
     return {"query_id": f"q{i}", "query": "q", "answer": f"a{i}", "context": ["s1"], "grades": [2 if grade2 else 0],
-            "abstained": abstained, "source": f"x/t:q{i}", "item_id": f"id{i}", "answer_sha": judgeset.sha(f"a{i}"),
+            "abstained": abstained, "source": f"x/t:q{i}", "item_id": f"id{i}", "content_sha": judgeset.sha(f"a{i}"),
             "strata": {"abstained": abstained, "grade2_in_context": grade2, "language": "vi", "thinking": "on"}}
 
 
@@ -49,7 +49,7 @@ def test_sheets_follow_the_manifest_and_keep_a_filled_sheet(tmp_path):
     m1.write_text(m1.read_text().replace("\t\t\t\t\tM1", "\tsupported\t\t\t\tM1", 1))  # a member labels one row
     assert [p.name for p in write()] == ["sheet.M2.tsv", "sheet.M3.tsv"] and "supported" in m1.read_text()
     with pytest.raises(SystemExit):  # the answer file was rewritten after sampling
-        judgeset.resolve(path, [{**i, "answer_sha": "changed"} for i in items])
+        judgeset.resolve(path, [{**i, "content_sha": "changed"} for i in items])
 
 
 def test_kappa_on_a_synthetic_pair():

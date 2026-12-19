@@ -72,7 +72,8 @@ def pool(answers: Path = CACHE / "answers", results: Path = RESULTS) -> list[dic
             r = json.loads(line)
             accented = any(ord(c) > 127 for c in r["query"])
             name = f"{source}:{r['query_id']}"
-            items.append({**r, "source": name, "item_id": sha(name), "answer_sha": sha(r["answer"]),
+            shown = json.dumps([r["answer"], r["context"], r["grades"]], ensure_ascii=False)  # what a label hangs on
+            items.append({**r, "source": name, "item_id": sha(name), "content_sha": sha(shown),
                           "index_version": record["index_version"],
                           "strata": {"abstained": r["abstained"],
                                      "grade2_in_context": any(g == 2 for g in r["grades"]),
@@ -107,21 +108,22 @@ def strata(items: list[dict]) -> dict[str, Counter]:
 
 
 def manifest(chosen: list[dict], seed: int) -> str:
-    """The committed description of the judge-set: ids, sources, strata and a hash of each answer, no text."""
+    """The committed description of the judge-set: ids, sources, strata and a hash of what is shown, no text."""
     return json.dumps({"seed": seed, "n": len(chosen), "items": [
-        {"item_id": c["item_id"], "source": c["source"], "answer_sha": c["answer_sha"], **c["strata"]}
+        {"item_id": c["item_id"], "source": c["source"], "content_sha": c["content_sha"], **c["strata"]}
         for c in chosen]}, indent=1) + "\n"
 
 
 def resolve(path: Path = FOLDER / "manifest.json", items: list[dict] | None = None) -> list[dict]:
-    """The items of the manifest, in its order. Stops when a cached answer is no longer the one that was sampled:
-    a label must stay attached to the text it was given for."""
+    """The items of the manifest, in its order. Stops when a cached answer, its context or the grades of the
+    context are no longer the ones that were sampled: a label must stay attached to what it was given for."""
     by_source = {i["source"]: i for i in (pool() if items is None else items)}
     chosen = []
     for m in json.loads(path.read_text(encoding="utf-8"))["items"]:
         item = by_source[m["source"]]
-        if item["answer_sha"] != m["answer_sha"]:
-            raise SystemExit(f"{m['source']}: the cached answer is not the one in the manifest (answer file rewritten?)")
+        if item["content_sha"] != m["content_sha"]:
+            raise SystemExit(f"{m['source']}: answer, context or grades are not the ones in the manifest "
+                             "(answer file rewritten?)")
         chosen.append(item)
     return chosen
 
