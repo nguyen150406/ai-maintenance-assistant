@@ -32,7 +32,9 @@ Calls and cost: 0 LLM calls, 0 USD. Latency not measured.
 
 ## What the numbers say
 - nDCG@10 is higher for every agent arm than for the single shot, with intervals that exclude 0. For MRR@10 no arm differs significantly from the single shot (every interval includes 0), the full query included.
-- The agent was not compared with the full query by a paired test. `ask-always` is above the full query on grade 2 in the top 5 (91.3 % vs 88.4 %); that difference is untested.
+- Second run (same point estimates; `a1.dev.json` now also holds, for every arm and metric, the CI that resamples the 47 queries and the plan's randomization test with signs flipped per query). The table above still shows the CIs by conversation; by query, `ask-always` vs single shot: nDCG@10 +0.087 [0.041, 0.135], p < 0.001; MRR@10 +0.071 [−0.006, 0.153], p = 0.09; grade 2 in top 5 +10.1 points [3.1, 18.3], p = 0.033.
+- Agent vs full query, by query: no significant difference for `ask-always` (nDCG@10 −0.008 [−0.031, 0.014], p = 0.49; grade 2 in top 5 +2.9 points [−2.7, 9.2], p = 0.62), q25 (−0.030 [−0.065, 0.006], p = 0.11) and q75 (−0.014 [−0.041, 0.011], p = 0.32). q50 is borderline: −0.032 [−0.062, −0.001], p = 0.064.
+- `minus-code` is not a pure removal: the symptom wording adds words, and in 2 of its 4 conversations (q-dev-001, q-dev-006) the single shot on the first turn has a higher nDCG@10 than the full query, so the full query is not an upper bound there. It should be reported separately (n = 4, no interval); the pooled table above still includes it.
 - Between 35 % and 48 % of the conversations got a question the single shot did not need. `ask-always` asks 1.77 questions per conversation because it also asks for slots the query never had; the user then says "I don't know".
 
 ## Limits
