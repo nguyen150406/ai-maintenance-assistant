@@ -100,7 +100,9 @@ def main() -> int:
     ge.add_argument("--effort", default="low", choices=["low", "medium", "high"], help="Claude only: output effort")
     ge.add_argument("--thinking", choices=["disabled"], help="Claude only: turn thinking off (default adaptive)")
     ge.add_argument("--live", action="store_true", help="skip the LLM cache: every call is made and timed")
-    ge.add_argument("--cite", choices=["section", "sentence", "repair"], help="G4 (AMA-138): citation prompt at section or sentence level; repair = sentence + validator + one repair round (results in g4-citations)")
+    ge.add_argument("--cite", choices=["baseline", "section", "sentence", "repair"],
+                    help="G4 (AMA-138), results in g4-citations: baseline = the vi prompt, section or sentence = "
+                    "citation prompt at that level, repair = sentence + validator + one repair round")
     ge.add_argument("--prompt", default="vi", choices=["vi", "vi-partial", "en", "judge"],
                     help="language of the system prompt; vi-partial = vi with a narrower abstention rule (AMA-166); "
                     "judge = G5 sufficient-context judge")

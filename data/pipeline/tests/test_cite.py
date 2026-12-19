@@ -1,4 +1,6 @@
-from pipeline.cite import citation_grade, validate
+import json
+
+from pipeline.cite import citation_grade, paired, repair, summary, validate
 
 
 def test_validate_valid_invalid_uncited_abstention():
@@ -10,10 +12,53 @@ def test_validate_valid_invalid_uncited_abstention():
     assert bad["invalid"] == [7] and bad["cited"] == [1] and not bad["ok"]
     assert bad["uncited"] == ["Kiểm tra ống xả [7].", "Máy sẽ tự chạy lại."] and bad["coverage"] == round(1 / 3, 4)
 
-    none = validate("[NO_ANSWER]\nTài liệu không nói về hãng này.", 3)
-    assert none["abstained"] and none["ok"] and none["cited"] == [] and none["coverage"] is None
+    alone = validate(" [NO_ANSWER]\n", 3)
+    assert alone["abstained"] and alone["ok"] and alone["cited"] == [] and alone["coverage"] is None
+    more = validate("[NO_ANSWER]\nTài liệu không nói về hãng này, nhưng có thể thử vệ sinh lưới lọc [1].", 3)
+    assert more["abstained"] and not more["ok"] and more["cited"] == []  # the text after the marker is not checked
 
 
 def test_citation_grade_counts_cited_sections_only():
     rows = [{"grades": [2, 0, None], "cited": [1, 2, 3]}, {"grades": [1, 2], "cited": [1]}]
     assert citation_grade(rows) == {"citations": 4, "grade_ge1": 0.5, "grade2": 0.25, "unjudged": 1}
+
+
+def test_repair_sends_the_findings_and_the_abstention_rule():
+    class Fake:
+        def chat(self, messages, **params):
+            self.messages = messages
+            return {"content": "[NO_ANSWER]"}
+
+    llm, msgs = Fake(), [{"role": "user", "content": "q"}]
+    answer = "Kiểm tra ống xả [7]. Máy sẽ tự chạy lại."
+    assert repair(llm, msgs, answer, validate(answer, 3), 100) == {"content": "[NO_ANSWER]"}
+    assert llm.messages[:2] == [msgs[0], {"role": "assistant", "content": answer}]
+    ask = llm.messages[2]["content"]
+    assert "[7]" in ask and "- Máy sẽ tự chạy lại." in ask and "đúng một dòng [NO_ANSWER]" in ask
+    assert "vẫn viết tiếp" not in ask  # that finding is for text after the marker only
+    marked = "[NO_ANSWER]\nThử vệ sinh lưới lọc [1]."
+    repair(llm, msgs, marked, validate(marked, 3), 100)
+    assert "vẫn viết tiếp" in llm.messages[2]["content"]
+
+
+def test_paired_and_summary_on_two_answer_files(tmp_path):
+    def write(name, answers):
+        rows = [{"query_id": f"q{i}", "context": ["s1", "s2"], "grades": [2, 0], "answer": a}
+                for i, a in enumerate(answers)]
+        (tmp_path / name).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        return tmp_path / name, [{**r, **validate(r["answer"], 2)} for r in rows]
+
+    a, rows = write("a.jsonl", ["Vệ sinh lưới lọc [1]. Máy sẽ chạy lại.", "Kiểm tra ống xả [1].", "[NO_ANSWER]",
+                                "[NO_ANSWER]\nThử lại sau [2]."])
+    b, _ = write("b.jsonl", ["Vệ sinh lưới lọc [1]. Máy sẽ chạy lại [2].", "[NO_ANSWER]", "Kiểm tra ống xả [2].",
+                             "[NO_ANSWER]"])
+    counts = summary(rows)
+    assert counts["abstained"] == ["q2", "q3"] and counts["abstained_with_text_after_marker"] == ["q3"]
+    assert counts["sentence_coverage"] == round(2 / 3, 4) and counts["answers_fully_cited"] == 1
+
+    out = paired(a, b)
+    assert out["abstention"] == {"queries": 4, "only_a": ["q2"], "only_b": ["q1"]}
+    # q0 is the only query both answered: coverage 0.5 -> 1.0, cited grades [2] -> [2, 0]
+    assert out["coverage"] == {"n": 1, "a": 0.5, "b": 1.0, "diff": 0.5, "ci95": [0.5, 0.5]}
+    assert out["grade_ge1"]["diff"] == -0.5 and out["grade2"] == {"n": 1, "a": 1.0, "b": 0.5, "diff": -0.5,
+                                                                   "ci95": [-0.5, -0.5]}

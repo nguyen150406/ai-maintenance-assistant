@@ -24,8 +24,9 @@ from .search import Index, latest
 G4 = "g4-citations"
 SAFETY = "Lưu ý an toàn:"  # the one sentence that may stand without a marker (the prompt's safety rule, not KB text)
 _ONLY = "- Chỉ dùng thông tin trong các đoạn tài liệu được đánh số. Không dùng kiến thức bên ngoài, không suy đoán.\n"
-_ABSTAIN = (f"- Nếu tài liệu không đủ để trả lời cho đúng thiết bị và hãng được hỏi, dòng đầu tiên phải là {NO_ANSWER}, "
-            "sau đó nói ngắn gọn còn thiếu thông tin gì.")
+# An abstention is the marker alone: `vi` asks for a note after it, and that note came back as uncheckable guidance
+_ABSTAIN = (f"- Nếu tài liệu không đủ để trả lời cho đúng thiết bị và hãng được hỏi, chỉ trả lời đúng một dòng {NO_ANSWER} "
+            "và không viết gì thêm: không giải thích, không hướng dẫn, không ghi số đoạn.")
 PROMPTS["vi-cite-section"] = {**PROMPTS["vi"], "rag": (
     _ONLY + "- Không ghi số đoạn trong các câu. Dòng cuối cùng liệt kê các đoạn đã dùng, đúng dạng: Nguồn: [1][3]\n"
     + _ABSTAIN)}
@@ -34,7 +35,8 @@ PROMPTS["vi-cite"] = {**PROMPTS["vi"], "rag": (
     "hoặc [2][3]. Chỉ dùng số của các đoạn có trong tài liệu. Không viết câu nào thiếu số đoạn.\n"
     f"- Lời nhắc an toàn không lấy từ tài liệu thì viết thành một dòng bắt đầu bằng \"{SAFETY}\" và không cần số đoạn.\n"
     + _ABSTAIN)}
-MODES = {"section": "vi-cite-section", "sentence": "vi-cite", "repair": "vi-cite"}
+MODES = {"baseline": "vi", "section": "vi-cite-section", "sentence": "vi-cite", "repair": "vi-cite"}
+RATE = {"prompt_tokens": 0.10, "completion_tokens": 0.50}  # Haiku 5.5, USD per million tokens
 
 SPLIT = re.compile(r"(?<=[.!?…])\s+|\n+")
 WORD = re.compile(r"[^\W\d_]{2,}")
@@ -54,10 +56,11 @@ def sentences(answer: str) -> list[str]:
 
 def validate(answer: str, n: int) -> dict:
     """Citations of one answer over a context of n sections. `invalid`: marker numbers outside 1..n. `coverage`:
-    share of factual sentences with at least one valid marker. An abstention is valid without citations."""
+    share of factual sentences with at least one valid marker. An abstention is valid without citations when it
+    is the marker alone; text after the marker makes it not ok, and that text is not checked."""
     if answer.lstrip().startswith(NO_ANSWER):
         return {"abstained": True, "cited": [], "invalid": [], "sentences": 0, "uncited": [], "coverage": None,
-                "ok": True}
+                "ok": answer.strip() == NO_ANSWER}
     # ponytail: a line that ends with ":" is taken as a lead-in or heading, not a fact; a fact written that way
     # escapes the check. Tighten if the members' sheets show such lines carrying claims.
     facts = [s for s in sentences(answer) if not s.endswith(":") and not s.lstrip("-*•#> ").startswith(SAFETY)]
@@ -73,13 +76,18 @@ def validate(answer: str, n: int) -> dict:
 def repair(llm: LLM, msgs: list[dict], answer: str, report: dict, max_tokens: int) -> dict:
     """One more call: the answer and what the validator found; returns the LLM output with the corrected answer."""
     found = []
+    if report["abstained"]:
+        found.append(f"Câu trả lời bắt đầu bằng {NO_ANSWER} nhưng vẫn viết tiếp. Nếu tài liệu đủ để trả lời thì bỏ "
+                     f"{NO_ANSWER} và trả lời với số đoạn cho từng câu; nếu không đủ thì chỉ trả về đúng một dòng "
+                     f"{NO_ANSWER}.")
     if report["invalid"]:
         found.append(f"Số đoạn không có trong tài liệu: {', '.join(f'[{c}]' for c in report['invalid'])}.")
     if report["uncited"]:
         found.append("Các câu chưa có số đoạn hợp lệ:\n" + "\n".join(f"- {s}" for s in report["uncited"]))
     ask = ("Bộ kiểm tra trích dẫn tìm thấy lỗi trong câu trả lời trên.\n" + "\n".join(found) + "\n"
            "Viết lại toàn bộ câu trả lời: giữ nguyên nội dung có căn cứ, thêm số đoạn đúng cho từng câu, bỏ câu không "
-           "có đoạn tài liệu nào làm căn cứ. Chỉ trả về câu trả lời đã sửa.")
+           f"có đoạn tài liệu nào làm căn cứ. Không ghi {NO_ANSWER} kèm nội dung khác: nếu không còn nội dung nào có "
+           f"căn cứ thì chỉ trả về đúng một dòng {NO_ANSWER}. Chỉ trả về câu trả lời đã sửa.")
     return llm.chat(msgs + [{"role": "assistant", "content": answer}, {"role": "user", "content": ask}],
                     max_tokens=max_tokens)
 
@@ -100,6 +108,7 @@ def summary(rows: list[dict]) -> dict:
     total = sum(r["sentences"] for r in answered)
     has = lambda r, grade: any(g is not None and g >= grade for g in r["grades"])
     return {"abstained": [r["query_id"] for r in rows if r["abstained"]],
+            "abstained_with_text_after_marker": [r["query_id"] for r in rows if r["abstained"] and not r["ok"]],
             "abstained_with_grade2_in_context": [r["query_id"] for r in rows if r["abstained"] and has(r, 2)],
             "answered_without_relevant_context": [r["query_id"] for r in answered if not has(r, 1)],
             "invalid_citations": sum(len(r["invalid"]) for r in rows),
@@ -114,7 +123,9 @@ def run(experiment: str, system: str, model: str, mode: str = "sentence", k: int
         effort: str = "low", thinking: str | None = None, results: Path = RESULTS, root: Path = benchmark.BENCH,
         answers: Path = CACHE / "answers", llm: LLM | None = None, max_tokens: int = 4096) -> Path:
     """G4: answer from the top k of `system`'s run in `experiment` with a citation prompt; mode "repair" adds the
-    validator and one repair round. Counts go to eval/results/g4-citations, answers and the sheet to the cache."""
+    validator and one repair round, "baseline" is the `vi` prompt as it is (the same requests as `pipeline generate`,
+    so they come from the LLM cache when it has them). Counts go to eval/results/g4-citations, answers and the
+    sheet to the cache."""
     assert split == "dev", "G4 is a dev experiment"
     prompt = MODES[mode]
     index, qrels = Index(latest()), read_qrels(root / "qrels" / f"{split}.qrels")
@@ -141,7 +152,8 @@ def run(experiment: str, system: str, model: str, mode: str = "sentence", k: int
             spend(fixed)
             before = {key: row[key] for key in ("answer", "abstained", "cited", "invalid", "uncited", "coverage")}
             row = {**row, "answer": fixed["content"], **validate(fixed["content"], len(sids)), "before": before}
-            repairs.append({"query_id": q["query_id"], "invalid_before": len(before["invalid"]),
+            repairs.append({"query_id": q["query_id"], "abstained_before": before["abstained"],
+                            "invalid_before": len(before["invalid"]),
                             "uncited_before": len(before["uncited"]), "invalid_after": len(row["invalid"]),
                             "uncited_after": len(row["uncited"]), "ok_after": row["ok"],
                             "abstained_after": row["abstained"]})
@@ -185,35 +197,25 @@ def load(source: Path) -> list[dict]:
     return [{**r, **validate(r["answer"], len(r["context"]))} for r in rows]
 
 
-def revalidate(source: Path, results: Path = RESULTS) -> Path:
-    """G4 setting (a): validate the answers that `pipeline generate` already wrote, no call. `source` is
-    eval/cache/answers/<experiment>/<tag>.<split>.jsonl; tokens come from that run's .gen record."""
-    rows, (tag, split) = load(source), source.name.removesuffix(".jsonl").rsplit(".", 1)
-    gen = json.loads((results / source.parent.name / f"{tag}.gen.{split}.json").read_text(encoding="utf-8"))
-    record = {**{key: gen[key] for key in ("system", "split", "model", "prompt", "k", "effort", "thinking")},
-              "run_from": source.parent.name, "mode": "revalidated (answers of pipeline generate, no new call)",
-              "queries": len(rows), "calls": len(rows), "tokens": gen["tokens"], "counts": summary(rows)}
-    sheet(rows, source.parent.parent / G4 / f"{tag}.{split}.sheet.tsv")
-    path = results / G4 / f"{tag}.gen.{split}.json"
-    path.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    return path
-
-
 def paired(a: Path, b: Path) -> dict:
-    """b minus a per query, over the queries both answered, with a bootstrap 95 % interval of the mean difference.
-    Per-answer values (macro), so the means differ from the pooled shares of summary()."""
+    """b against a, two answers files of the same queries. `abstention`: the decisions that differ. The measures are
+    b minus a per query over the queries both answered, with a bootstrap 95 % interval of the mean difference;
+    per-answer values (macro), so the means differ from the pooled shares of summary()."""
     from .evaluate import bootstrap
 
     def per_answer(r: dict) -> dict:
         g = [r["grades"][c - 1] for c in r["cited"]]
-        return {"coverage": r["coverage"],
+        return {"abstained": r["abstained"], "coverage": r["coverage"],
                 "grade_ge1": sum(x is not None and x >= 1 for x in g) / len(g) if g else None,
                 "grade2": sum(x == 2 for x in g) / len(g) if g else None}
 
     A, B = ({r["query_id"]: per_answer(r) for r in load(p)} for p in (a, b))
-    out = {}
+    assert A.keys() == B.keys(), "the two files hold different queries"
+    out = {"abstention": {"queries": len(A),
+                          "only_a": sorted(q for q in A if A[q]["abstained"] and not B[q]["abstained"]),
+                          "only_b": sorted(q for q in A if B[q]["abstained"] and not A[q]["abstained"])}}
     for m in ("coverage", "grade_ge1", "grade2"):
-        qs = [q for q in A if q in B and A[q][m] is not None and B[q][m] is not None]
+        qs = [q for q in A if A[q][m] is not None and B[q][m] is not None]
         d = [B[q][m] - A[q][m] for q in qs]
         lo, hi = bootstrap(d)
         out[m] = {"n": len(qs), "a": round(sum(A[q][m] for q in qs) / len(qs), 4),
@@ -222,8 +224,63 @@ def paired(a: Path, b: Path) -> dict:
     return out
 
 
-if __name__ == "__main__":  # python -m pipeline.cite revalidate <answers.jsonl> | paired <a.jsonl> <b.jsonl>
+# The four settings of the card and the comparisons it reports: an explicit list, not "what is in the folder"
+SETTINGS = {"(a) `vi`": "vi", "(b) `vi-cite-section`": "vi-cite-section", "(c) `vi-cite`": "vi-cite",
+            "(d) `vi-cite` + repair": "vi-cite-repair"}
+PAIRS = [("(a)", "(b)"), ("(a)", "(c)"), ("(a)", "(d)"), ("(c)", "(d)")]
+
+
+def tables(stem: str = "k6-haiku-n20.claude-haiku-5-5", setting: str = "k5-low-nothink", split: str = "dev",
+           results: Path = RESULTS, answers: Path = CACHE / "answers") -> str:
+    """The tables of eval/results/g4-citations/README.md, from the four result files and their answers files."""
+    ids = lambda qs: f"{len(qs)}" + (f" ({', '.join(q[-3:] for q in qs)})" if qs else "")
+    name = lambda key: f"{stem}.{SETTINGS[key]}-{setting}"
+    recs = {key: json.loads((results / G4 / f"{name(key)}.gen.{split}.json").read_text(encoding="utf-8"))
+            for key in SETTINGS}
+    head = lambda *cols: ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+    one = head("Setting", "Invalid markers / markers", "Sentence coverage (sentences)", "Answers fully cited",
+               "Cited sections", "Grade ≥ 1", "Grade 2", "Calls", "Tokens in / out", "Cost (USD)")
+    two = head("Setting", "`[NO_ANSWER]`", "… with text after the marker", "… with a grade-2 section in context",
+               "Answered with all sections grade 0")
+    notes = []
+    for key, r in recs.items():
+        c, g, t = r["counts"], r["counts"]["citation_grade"], r["tokens"]
+        cost = sum(t[kind] * RATE[kind] for kind in RATE) / 1e6
+        one.append(f"| {key} | {c['invalid_citations']} / {g['citations'] + c['invalid_citations']} | "
+                   f"{c['sentence_coverage']:.3f} ({c['sentences']}) | {c['answers_fully_cited']} / {c['answered']} | "
+                   f"{g['citations']} | {g['grade_ge1']:.3f} | {g['grade2']:.3f} | {r['calls']} | "
+                   f"{t['prompt_tokens']:,} / {t['completion_tokens']:,} | {cost:.3f} |")
+        two.append(f"| {key} | {ids(c['abstained'])} | {ids(c['abstained_with_text_after_marker'])} | "
+                   f"{ids(c['abstained_with_grade2_in_context'])} | {ids(c['answered_without_relevant_context'])} |")
+        fixes = r.get("repair", {}).get("rows", [])
+        if fixes:
+            notes.append(
+                f"Repair round of {key[:3]}: triggered for {len(fixes)} of {r['queries']} queries "
+                f"({sum(x['abstained_before'] for x in fixes)} for text after `[NO_ANSWER]`, "
+                f"{sum(x['uncited_before'] > 0 for x in fixes)} for uncited sentences, "
+                f"{sum(x['invalid_before'] > 0 for x in fixes)} for an invalid marker). After it: "
+                f"{sum(x['ok_after'] and not x['abstained_after'] for x in fixes)} answers fully cited, "
+                f"{sum(x['ok_after'] and x['abstained_after'] for x in fixes)} `[NO_ANSWER]` alone, "
+                f"{sum(not x['ok_after'] for x in fixes)} still not valid; `[NO_ANSWER]` after and not before: "
+                f"{ids([x['query_id'] for x in fixes if x['abstained_after'] and not x['abstained_before']])}. "
+                f"Uncited sentences in these answers: {sum(x['uncited_before'] for x in fixes)} before, "
+                f"{sum(x['uncited_after'] for x in fixes)} after.")
+    three = head("Comparison", "Abstention decisions that differ", "Measure", "n", "First", "Second", "Difference",
+                 "95 % interval")
+    for first, second in PAIRS:
+        keys = [next(key for key in SETTINGS if key.startswith(x)) for x in (first, second)]
+        d = paired(*(answers / G4 / f"{name(key)}.{split}.jsonl" for key in keys))
+        ab = d["abstention"]
+        flips = (f"{len(ab['only_a']) + len(ab['only_b'])} of {ab['queries']} (only first: {ids(ab['only_a'])}; "
+                 f"only second: {ids(ab['only_b'])})")
+        for m, label in (("coverage", "sentence coverage"), ("grade_ge1", "cited grade ≥ 1"), ("grade2", "cited grade 2")):
+            x = d[m]
+            three.append(f"| {second} vs {first} | {flips} | {label} | {x['n']} | {x['a']:.3f} | {x['b']:.3f} | "
+                         f"{x['diff']:+.3f} | {x['ci95'][0]:+.3f} to {x['ci95'][1]:+.3f} |")
+    return "\n\n".join(["\n".join(one), "\n".join(two), *notes, "\n".join(three)])
+
+
+if __name__ == "__main__":  # python -m pipeline.cite tables | paired <a.jsonl> <b.jsonl>
     import sys
 
-    cmd, *paths = sys.argv[1:]
-    print(revalidate(Path(paths[0])) if cmd == "revalidate" else json.dumps(paired(*map(Path, paths)), indent=1))
+    print(tables() if sys.argv[1] == "tables" else json.dumps(paired(*map(Path, sys.argv[2:4])), indent=1))
