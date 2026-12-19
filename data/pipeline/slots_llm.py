@@ -97,30 +97,28 @@ SLOTS = ("category_id", "brand_id", "model_id", "error_code_id")
 
 
 def accuracy(version: str = "kb-2026-12-10-53593f", model: str = "claude-haiku-5-5") -> dict:
-    """Rule slots and LLM slots against the gold slots of dev and its `nodiac` variant: per slot, how many were
-    predicted, how many gold values exist and how many predictions equal the gold value (precision = hit/predicted,
-    recall = hit/gold), plus every query where the two extractors differ."""
+    """Rule slots and LLM slots against the gold slots of dev and its `nodiac` and `xl` variants: per slot, how many
+    were predicted, how many gold values exist and how many predictions equal the gold value (precision =
+    hit/predicted, recall = hit/gold), plus every query where the two extractors differ. `calls`: the tokens, spend
+    and latency of the LLM calls, from the client's log (llm_calls.usage), so a rerun from the cache reports the same."""
     from .common import DATA
     from .detect import slot_filters
     from .llm import LLM
+    from .llm_calls import cache_key, usage
 
     bench, vocab_path = DATA / "benchmark" / "retrieval", DATA / "indexes" / version / "vocab"
     vocab, cats, llm = Vocab(vocab_path), categories(vocab_path), LLM(model, effort="low", thinking="disabled")
     gold = {q["query_id"]: q for q in read_jsonl(bench / "dev.jsonl")}
-    report: dict = {"version": version, "model": model, "sets": {}, "calls": {"live": 0, "cached": 0, "prompt_tokens": 0,
-                                                                         "completion_tokens": 0, "latency_ms": []}}
+    report: dict = {"version": version, "model": model, "sets": {}}
+    keys = []
     for name, path in (("dev", bench / "dev.jsonl"), ("nodiac", bench / "variants" / "dev.nodiac.jsonl"),
                        ("xl", bench / "variants" / "dev.xl.jsonl")):
         counts = {m: {s: {"predicted": 0, "gold": 0, "hit": 0} for s in SLOTS} for m in ("rules", "llm")}
         rows = []
         for q in read_jsonl(path):
-            out = llm.chat([{"role": "user", "content": prompt(q["text"], vocab, cats)}], max_tokens=200)
-            calls = report["calls"]
-            calls["cached" if out["cached"] else "live"] += 1
-            if not out["cached"]:
-                calls["prompt_tokens"] += out["usage"]["prompt_tokens"]
-                calls["completion_tokens"] += out["usage"]["completion_tokens"]
-                calls["latency_ms"].append(out["latency_ms"])
+            messages = [{"role": "user", "content": prompt(q["text"], vocab, cats)}]
+            out = llm.chat(messages, max_tokens=200)
+            keys.append(cache_key(llm, messages, max_tokens=200))
             found = {"rules": slot_filters(q["text"], vocab) or {}, "llm": validate(out["content"], vocab, cats) or {}}
             g = {s: gold[q["query_id"]].get(s) for s in SLOTS}
             for m, f in found.items():
@@ -133,6 +131,7 @@ def accuracy(version: str = "kb-2026-12-10-53593f", model: str = "claude-haiku-5
                          "raw": out["content"]})
         report["sets"][name] = {"n": len(rows), "counts": counts, "queries": rows,
                                 "differ": [r["query_id"] for r in rows if r["rules"] != r["llm"]]}
+    report["calls"] = usage(keys, model=model)
     return report
 
 
@@ -146,4 +145,4 @@ if __name__ == "__main__":
     (out / "accuracy.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for name, s in rep["sets"].items():
         print(name, s["n"], json.dumps(s["counts"]), "differ:", len(s["differ"]))
-    print({k: v for k, v in rep["calls"].items() if k != "latency_ms"})
+    print(rep["calls"])
