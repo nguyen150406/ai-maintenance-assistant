@@ -36,8 +36,8 @@ sources: members should not open it before their sheet is filled.
 
 | Candidate | Run | Items labelled | Tokens in / out | Cost |
 |---|---|---|---|---|
-| `claude-haiku-5-5` (effort low) | yes | HAIKU_ROW |
-| `claude-sonnet-5-5` | **no, over budget** | – | about 220k in (3,660 per item measured on Haiku) | input alone ≈ 0.44 USD > the 0.40 USD of the task |
+| `claude-haiku-5-5` (effort low) | yes | 60 of 60, 0 invalid | 204,022 / 23,717 | 0.0323 USD |
+| `claude-sonnet-5-5` | **no, over budget** | – | same prompts: 204,022 in, about 24k out | ≈ 0.41 USD input + 0.24 USD output = 0.65 USD > the 0.40 USD of the task |
 
 **Judge–judge agreement (Haiku vs Sonnet): not available**, because the Sonnet run does not fit the budget. When it
 is run, that agreement is still not a validation: two models agreeing says nothing about agreeing with people.
@@ -66,4 +66,4 @@ parse or uses another label is listed under `invalid` and gets no label.
 - With few items per label the CI is wide; a dimension where nearly every item has the same label (likely `safety`:
   mostly `na`) can have a low kappa at high raw agreement. Look at n and the CI, not only at the point value.
 - "Context sufficient" comes from the dev qrels, which Claude labelled (PR #28): the abstention label inherits that.
-- The cost guard estimates tokens from characters (2.5 per token); Haiku measured 3,660 input tokens per item.
+- The cost guard estimates tokens from characters (2.5 per token): it said 0.029 USD for Haiku, the run cost 0.032.
