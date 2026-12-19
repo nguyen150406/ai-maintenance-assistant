@@ -102,13 +102,13 @@ def a1(quantiles=(0.25, 0.5, 0.75), experiment: str = "a1-clarifying-agent") -> 
 
     def paired(rows, base, m):
         """Mean delta; CI that resamples queries (a query has up to 3 conversations, so they are not independent);
-        the plan's randomization test on the per-query mean deltas."""
+        the plan's randomization test with the signs flipped per query, on the same mean."""
         d = np.array([r[m] - b[m] for r, b in zip(rows, base)])
         sums, counts = np.array([d[g].sum() for g in groups]), np.array([g.sum() for g in groups])
         pick = np.random.default_rng(0).integers(0, len(groups), size=(10000, len(groups)))
         lo, hi = np.quantile(sums[pick].sum(axis=1) / counts[pick].sum(axis=1), [0.025, 0.975])
         return {"delta": float(d.mean()), "ci_by_query": [float(lo), float(hi)],
-                "ci_by_conversation": list(bootstrap(d)), "p_randomization_by_query": randomization(sums / counts)}
+                "ci_by_conversation": list(bootstrap(d)), "p_randomization_by_query": randomization(sums)}  # signs flipped per query
 
     summary = {}
     for arm, rows in arms.items():

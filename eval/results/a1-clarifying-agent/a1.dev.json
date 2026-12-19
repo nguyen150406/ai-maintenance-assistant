@@ -16,23 +16,80 @@
    "retrievals_per_conversation": 1.0,
    "unnecessary_question_share": 0.0,
    "ndcg@10": 0.5088041599014347,
-   "ndcg@10 delta vs single-shot": [
-    0.0,
-    0.0,
-    0.0
-   ],
+   "ndcg@10 vs single-shot": {
+    "delta": 0.0,
+    "ci_by_query": [
+     0.0,
+     0.0
+    ],
+    "ci_by_conversation": [
+     0.0,
+     0.0
+    ],
+    "p_randomization_by_query": 1.0
+   },
+   "ndcg@10 vs full-query": {
+    "delta": -0.09525315993383161,
+    "ci_by_query": [
+     -0.1478101557485134,
+     -0.04280607830611245
+    ],
+    "ci_by_conversation": [
+     -0.14891304652217943,
+     -0.039030738010629944
+    ],
+    "p_randomization_by_query": 0.00039996000399960006
+   },
    "mrr@10": 0.771256038647343,
-   "mrr@10 delta vs single-shot": [
-    0.0,
-    0.0,
-    0.0
-   ],
+   "mrr@10 vs single-shot": {
+    "delta": 0.0,
+    "ci_by_query": [
+     0.0,
+     0.0
+    ],
+    "ci_by_conversation": [
+     0.0,
+     0.0
+    ],
+    "p_randomization_by_query": 1.0
+   },
+   "mrr@10 vs full-query": {
+    "delta": -0.07173913043478261,
+    "ci_by_query": [
+     -0.15370750414593698,
+     0.007035392992424183
+    ],
+    "ci_by_conversation": [
+     -0.15410628019323674,
+     0.009541062801932362
+    ],
+    "p_randomization_by_query": 0.09249075092490751
+   },
    "hit2@5": 0.8115942028985508,
-   "hit2@5 delta vs single-shot": [
-    0.0,
-    0.0,
-    0.0
-   ]
+   "hit2@5 vs single-shot": {
+    "delta": 0.0,
+    "ci_by_query": [
+     0.0,
+     0.0
+    ],
+    "ci_by_conversation": [
+     0.0,
+     0.0
+    ],
+    "p_randomization_by_query": 1.0
+   },
+   "hit2@5 vs full-query": {
+    "delta": -0.07246376811594203,
+    "ci_by_query": [
+     -0.16216216216216217,
+     0.014925373134328358
+    ],
+    "ci_by_conversation": [
+     -0.15942028985507245,
+     0.0
+    ],
+    "p_randomization_by_query": 0.22947705229477053
+   }
   },
   "full-query": {
    "n": 69,
@@ -40,23 +97,80 @@
    "retrievals_per_conversation": 1.0,
    "unnecessary_question_share": 0.0,
    "ndcg@10": 0.6040573198352664,
-   "ndcg@10 delta vs single-shot": [
-    0.09525315993383161,
-    0.03903073801062994,
-    0.14891304652217943
-   ],
+   "ndcg@10 vs single-shot": {
+    "delta": 0.09525315993383161,
+    "ci_by_query": [
+     0.04280607830611244,
+     0.1478101557485134
+    ],
+    "ci_by_conversation": [
+     0.03903073801062994,
+     0.14891304652217943
+    ],
+    "p_randomization_by_query": 0.00039996000399960006
+   },
+   "ndcg@10 vs full-query": {
+    "delta": 0.0,
+    "ci_by_query": [
+     0.0,
+     0.0
+    ],
+    "ci_by_conversation": [
+     0.0,
+     0.0
+    ],
+    "p_randomization_by_query": 1.0
+   },
    "mrr@10": 0.8429951690821256,
-   "mrr@10 delta vs single-shot": [
-    0.07173913043478261,
-    -0.009541062801932362,
-    0.15410628019323674
-   ],
+   "mrr@10 vs single-shot": {
+    "delta": 0.07173913043478261,
+    "ci_by_query": [
+     -0.00703539299242424,
+     0.15370750414593692
+    ],
+    "ci_by_conversation": [
+     -0.009541062801932362,
+     0.15410628019323674
+    ],
+    "p_randomization_by_query": 0.09249075092490751
+   },
+   "mrr@10 vs full-query": {
+    "delta": 0.0,
+    "ci_by_query": [
+     0.0,
+     0.0
+    ],
+    "ci_by_conversation": [
+     0.0,
+     0.0
+    ],
+    "p_randomization_by_query": 1.0
+   },
    "hit2@5": 0.8840579710144928,
-   "hit2@5 delta vs single-shot": [
-    0.07246376811594203,
-    0.0,
-    0.15942028985507245
-   ]
+   "hit2@5 vs single-shot": {
+    "delta": 0.07246376811594203,
+    "ci_by_query": [
+     -0.014925373134328358,
+     0.16216216216216217
+    ],
+    "ci_by_conversation": [
+     0.0,
+     0.15942028985507245
+    ],
+    "p_randomization_by_query": 0.22947705229477053
+   },
+   "hit2@5 vs full-query": {
+    "delta": 0.0,
+    "ci_by_query": [
+     0.0,
+     0.0
+    ],
+    "ci_by_conversation": [
+     0.0,
+     0.0
+    ],
+    "p_randomization_by_query": 1.0
+   }
   },
   "ask-always": {
    "n": 69,
@@ -64,23 +178,80 @@
    "retrievals_per_conversation": 2.0,
    "unnecessary_question_share": 0.4782608695652174,
    "ndcg@10": 0.5958194661567022,
-   "ndcg@10 delta vs single-shot": [
-    0.08701530625526756,
-    0.03765287952649773,
-    0.13608392766111058
-   ],
+   "ndcg@10 vs single-shot": {
+    "delta": 0.08701530625526756,
+    "ci_by_query": [
+     0.040559516768586275,
+     0.13541684655620415
+    ],
+    "ci_by_conversation": [
+     0.03765287952649773,
+     0.13608392766111058
+    ],
+    "p_randomization_by_query": 0.00029997000299970003
+   },
+   "ndcg@10 vs full-query": {
+    "delta": -0.008237853678564057,
+    "ci_by_query": [
+     -0.03143893084234088,
+     0.01437663241629209
+    ],
+    "ci_by_conversation": [
+     -0.030077295716371133,
+     0.01236337980760204
+    ],
+    "p_randomization_by_query": 0.48965103489651035
+   },
    "mrr@10": 0.8427536231884057,
-   "mrr@10 delta vs single-shot": [
-    0.07149758454106282,
-    -0.004830917874396134,
-    0.15060688405797096
-   ],
+   "mrr@10 vs single-shot": {
+    "delta": 0.07149758454106282,
+    "ci_by_query": [
+     -0.006440100633197649,
+     0.15250884703196335
+    ],
+    "ci_by_conversation": [
+     -0.004830917874396134,
+     0.15060688405797096
+    ],
+    "p_randomization_by_query": 0.09019098090190981
+   },
+   "mrr@10 vs full-query": {
+    "delta": -0.0002415458937198067,
+    "ci_by_query": [
+     -0.03896713615023474,
+     0.04211811075781662
+    ],
+    "ci_by_conversation": [
+     -0.03792270531400965,
+     0.035748792270531404
+    ],
+    "p_randomization_by_query": 1.0
+   },
    "hit2@5": 0.9130434782608695,
-   "hit2@5 delta vs single-shot": [
-    0.10144927536231885,
-    0.028985507246376812,
-    0.18840579710144928
-   ]
+   "hit2@5 vs single-shot": {
+    "delta": 0.10144927536231885,
+    "ci_by_query": [
+     0.03125,
+     0.18292682926829268
+    ],
+    "ci_by_conversation": [
+     0.028985507246376812,
+     0.18840579710144928
+    ],
+    "p_randomization_by_query": 0.032896710328967106
+   },
+   "hit2@5 vs full-query": {
+    "delta": 0.028985507246376812,
+    "ci_by_query": [
+     -0.02702702702702703,
+     0.09230769230769231
+    ],
+    "ci_by_conversation": [
+     -0.028985507246376812,
+     0.08695652173913043
+    ],
+    "p_randomization_by_query": 0.6218378162183782
+   }
   },
   "ask-below-q25": {
    "n": 69,
@@ -88,23 +259,80 @@
    "retrievals_per_conversation": 1.6956521739130435,
    "unnecessary_question_share": 0.34782608695652173,
    "ndcg@10": 0.5739956783121712,
-   "ndcg@10 delta vs single-shot": [
-    0.06519151841073646,
-    0.02065887881638148,
-    0.11198372012237026
-   ],
+   "ndcg@10 vs single-shot": {
+    "delta": 0.06519151841073646,
+    "ci_by_query": [
+     0.01987032165463839,
+     0.11467659488942022
+    ],
+    "ci_by_conversation": [
+     0.02065887881638148,
+     0.11198372012237026
+    ],
+    "p_randomization_by_query": 0.0059994000599940004
+   },
+   "ndcg@10 vs full-query": {
+    "delta": -0.030061641523095144,
+    "ci_by_query": [
+     -0.06488809969929972,
+     0.005541354053990197
+    ],
+    "ci_by_conversation": [
+     -0.06403742071834115,
+     0.002319996381486993
+    ],
+    "p_randomization_by_query": 0.10988901109889011
+   },
    "mrr@10": 0.8349033816425122,
-   "mrr@10 delta vs single-shot": [
-    0.0636473429951691,
-    -0.007370169082125601,
-    0.13997886473429946
-   ],
+   "mrr@10 vs single-shot": {
+    "delta": 0.0636473429951691,
+    "ci_by_query": [
+     -0.007983513057511733,
+     0.14214339019189765
+    ],
+    "ci_by_conversation": [
+     -0.007370169082125601,
+     0.13997886473429946
+    ],
+    "p_randomization_by_query": 0.10648935106489352
+   },
+   "mrr@10 vs full-query": {
+    "delta": -0.008091787439613527,
+    "ci_by_query": [
+     -0.05577139639639639,
+     0.040656395031394996
+    ],
+    "ci_by_conversation": [
+     -0.057128623188405794,
+     0.03647342995169082
+    ],
+    "p_randomization_by_query": 0.7516248375162484
+   },
    "hit2@5": 0.855072463768116,
-   "hit2@5 delta vs single-shot": [
-    0.043478260869565216,
-    -0.014492753623188406,
-    0.11594202898550725
-   ]
+   "hit2@5 vs single-shot": {
+    "delta": 0.043478260869565216,
+    "ci_by_query": [
+     -0.014705882352941176,
+     0.109375
+    ],
+    "ci_by_conversation": [
+     -0.014492753623188406,
+     0.11594202898550725
+    ],
+    "p_randomization_by_query": 0.37806219378062195
+   },
+   "hit2@5 vs full-query": {
+    "delta": -0.028985507246376812,
+    "ci_by_query": [
+     -0.12857142857142856,
+     0.06351766513056797
+    ],
+    "ci_by_conversation": [
+     -0.11594202898550725,
+     0.057971014492753624
+    ],
+    "p_randomization_by_query": 0.7821217878212179
+   }
   },
   "ask-below-q50": {
    "n": 69,
@@ -112,23 +340,80 @@
    "retrievals_per_conversation": 1.7536231884057971,
    "unnecessary_question_share": 0.391304347826087,
    "ndcg@10": 0.5724971800007499,
-   "ndcg@10 delta vs single-shot": [
-    0.06369302009931513,
-    0.016495339532586355,
-    0.11214987882247464
-   ],
+   "ndcg@10 vs single-shot": {
+    "delta": 0.06369302009931513,
+    "ci_by_query": [
+     0.01810810650818456,
+     0.11370096781226247
+    ],
+    "ci_by_conversation": [
+     0.016495339532586355,
+     0.11214987882247464
+    ],
+    "p_randomization_by_query": 0.007999200079992
+   },
+   "ndcg@10 vs full-query": {
+    "delta": -0.03156013983451648,
+    "ci_by_query": [
+     -0.06230264476744592,
+     -0.0014809759890078906
+    ],
+    "ci_by_conversation": [
+     -0.06255640322856194,
+     -0.003890372601936107
+    ],
+    "p_randomization_by_query": 0.06429357064293571
+   },
    "mrr@10": 0.827657004830918,
-   "mrr@10 delta vs single-shot": [
-    0.056400966183574895,
-    -0.016911231884057975,
-    0.13442632850241537
-   ],
+   "mrr@10 vs single-shot": {
+    "delta": 0.056400966183574895,
+    "ci_by_query": [
+     -0.019537016369047606,
+     0.13825892857142852
+    ],
+    "ci_by_conversation": [
+     -0.016911231884057975,
+     0.13442632850241537
+    ],
+    "p_randomization_by_query": 0.17378262173782622
+   },
+   "mrr@10 vs full-query": {
+    "delta": -0.01533816425120773,
+    "ci_by_query": [
+     -0.059981006647673314,
+     0.031221390845070408
+    ],
+    "ci_by_conversation": [
+     -0.061956521739130424,
+     0.026932367149758454
+    ],
+    "p_randomization_by_query": 0.5244475552444755
+   },
    "hit2@5": 0.855072463768116,
-   "hit2@5 delta vs single-shot": [
-    0.043478260869565216,
-    -0.014492753623188406,
-    0.11594202898550725
-   ]
+   "hit2@5 vs single-shot": {
+    "delta": 0.043478260869565216,
+    "ci_by_query": [
+     -0.014705882352941176,
+     0.109375
+    ],
+    "ci_by_conversation": [
+     -0.014492753623188406,
+     0.11594202898550725
+    ],
+    "p_randomization_by_query": 0.37806219378062195
+   },
+   "hit2@5 vs full-query": {
+    "delta": -0.028985507246376812,
+    "ci_by_query": [
+     -0.12857142857142856,
+     0.06351766513056797
+    ],
+    "ci_by_conversation": [
+     -0.11594202898550725,
+     0.057971014492753624
+    ],
+    "p_randomization_by_query": 0.7821217878212179
+   }
   },
   "ask-below-q75": {
    "n": 69,
@@ -136,23 +421,80 @@
    "retrievals_per_conversation": 1.8695652173913044,
    "unnecessary_question_share": 0.4492753623188406,
    "ndcg@10": 0.5896348962096316,
-   "ndcg@10 delta vs single-shot": [
-    0.08083073630819679,
-    0.03236398938495274,
-    0.12987074939064927
-   ],
+   "ndcg@10 vs single-shot": {
+    "delta": 0.08083073630819679,
+    "ci_by_query": [
+     0.0326043434549631,
+     0.13185551499265794
+    ],
+    "ci_by_conversation": [
+     0.03236398938495274,
+     0.12987074939064927
+    ],
+    "p_randomization_by_query": 0.0016998300169983002
+   },
+   "ndcg@10 vs full-query": {
+    "delta": -0.014422423625634824,
+    "ci_by_query": [
+     -0.04148300192116767,
+     0.01122980787549501
+    ],
+    "ci_by_conversation": [
+     -0.04147616955020153,
+     0.008826731219600922
+    ],
+    "p_randomization_by_query": 0.3157684231576842
+   },
    "mrr@10": 0.8288647342995169,
-   "mrr@10 delta vs single-shot": [
-    0.057608695652173914,
-    -0.015700483091787443,
-    0.13647342995169082
-   ],
+   "mrr@10 vs single-shot": {
+    "delta": 0.057608695652173914,
+    "ci_by_query": [
+     -0.01916729797979798,
+     0.13920222314277822
+    ],
+    "ci_by_conversation": [
+     -0.015700483091787443,
+     0.13647342995169082
+    ],
+    "p_randomization_by_query": 0.16518348165183483
+   },
+   "mrr@10 vs full-query": {
+    "delta": -0.014130434782608694,
+    "ci_by_query": [
+     -0.05895121082621082,
+     0.03230636847931368
+    ],
+    "ci_by_conversation": [
+     -0.0606280193236715,
+     0.02838466183574875
+    ],
+    "p_randomization_by_query": 0.5633436656334366
+   },
    "hit2@5": 0.8840579710144928,
-   "hit2@5 delta vs single-shot": [
-    0.07246376811594203,
-    0.0,
-    0.14492753623188406
-   ]
+   "hit2@5 vs single-shot": {
+    "delta": 0.07246376811594203,
+    "ci_by_query": [
+     0.0,
+     0.15714285714285714
+    ],
+    "ci_by_conversation": [
+     0.0,
+     0.14492753623188406
+    ],
+    "p_randomization_by_query": 0.18998100189981001
+   },
+   "hit2@5 vs full-query": {
+    "delta": 0.0,
+    "ci_by_query": [
+     -0.0821917808219178,
+     0.07814555921052602
+    ],
+    "ci_by_conversation": [
+     -0.07246376811594203,
+     0.07246376811594203
+    ],
+    "p_randomization_by_query": 1.0
+   }
   }
  },
  "conversations": [
