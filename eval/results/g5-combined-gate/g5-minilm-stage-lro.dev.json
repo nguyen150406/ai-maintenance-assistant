@@ -1,0 +1,12 @@
+{
+ "tag": "g5-minilm-stage-lro",
+ "system": "g5-minilm-stage-lro",
+ "split": "dev",
+ "experiment": "g5-combined-gate",
+ "source": "g5-score-signal/g5-minilm-stage",
+ "judged_only": true,
+ "run_file": "runs/dev/g5-minilm-stage-lro.run",
+ "queries": 50,
+ "shortest_list": 5,
+ "unjudged_in_top5": 0
+}

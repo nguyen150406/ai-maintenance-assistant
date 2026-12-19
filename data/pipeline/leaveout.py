@@ -42,3 +42,24 @@ def refuse(score: float, threshold: float, judge: Callable[[], bool] | None = No
     if mode == "band":
         return judge() if abs(score - threshold) <= band else low
     raise ValueError(f"unknown gate mode: {mode}")
+
+
+def write(experiment: str, source: str, system: str, split: str = "dev", judged_only: bool = True) -> str:
+    """Write the leave-relevant-out run of `source` ("experiment/system") as `<system>-lro` in `experiment`, with
+    the small record `analysis.run_of` reads, so `gate` and `generate` take it as any other run."""
+    import json
+
+    from . import benchmark
+    from .analysis import run_of
+    from .evaluate import RESULTS, read_qrels, write_run
+
+    qrels = read_qrels(benchmark.BENCH / "qrels" / f"{split}.qrels")
+    src = RESULTS / source.split("/")[0]
+    kept = leave_relevant_out(run_of(src, system, split), qrels, judged_only)
+    tag, folder = f"{system}-lro", RESULTS / experiment
+    write_run(folder / "runs" / split / f"{tag}.run", tag, kept)
+    record = {"tag": tag, "system": tag, "split": split, "experiment": experiment, "source": f"{source}",
+              "judged_only": judged_only, "run_file": f"runs/{split}/{tag}.run", "queries": len(kept),
+              "shortest_list": min(map(len, kept.values())), "unjudged_in_top5": unjudged_in_top(kept, qrels)}
+    (folder / f"{tag}.{split}.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    return tag
