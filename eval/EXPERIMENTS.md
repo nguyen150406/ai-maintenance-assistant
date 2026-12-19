@@ -52,6 +52,10 @@ The qrels grew as pools were extended, so compare scores only within one card. T
 | G1 latency | Answer time, live | Thinking adaptive p50/p95 5.5/7.7 s, 13 abstentions; thinking off 3.4/4.9 s, 8 abstentions, 4 answers on irrelevant context | Not decided | `g1-latency` |
 | G5 judge | Haiku as a "is the context sufficient?" gate | Refuses 0–1 of 38–40 sufficient contexts, catches 6–8 of 10–12 insufficient ones; p95 2.8–3.2 s. The `[NO_ANSWER]` prompt: 4–7 wrong refusals, 7–10 caught | Not used before ≥ 50 human labels with kappa ≥ 0.6 | `g1-answers` |
 | G1 on current-best + AMA-166 (2026-12-19) | Answers on k6-haiku-n20's top 5: thinking on/off, a narrower abstention prompt (`vi-partial`) | `vi`, thinking off: refuses exactly the 3 all-grade-0 contexts, 0 of 45 sufficient; thinking on: refuses 7 contexts with a grade-2 section, answers 2 all-grade-0 contexts. `vi-partial` answers 2–3 all-grade-0 contexts | Propose `vi` + thinking off for the app (team decision); `vi-partial` not proposed; quality left to the members' sheets | `g1-answers` |
+| G1 noise (2026-12-20) | Does `vi`, k 5, thinking off abstain on the same queries when rerun? | 4 runs: 3, 5, 3, 5 abstentions; `031` always, 43 never, 6 sometimes (`017`, `032`, `045` with a grade-2 section, once each); two runs differ by 2–4 decisions | "Refuses exactly 018/020/031" (G1 on current-best) holds in 1 run of 4; read a setting's abstentions from ≥ 3 live runs | `g1-noise` |
+| G2 (2026-12-20) | Context: the matched chunk (±1 neighbours) instead of the full section; document order instead of best first | Input tokens: chunks −11.5 %, chunks+neighbours −1.1 %, document order 0 %. Abstentions within the 4-run spread, except `028` under document order (one run) | No change; quality pending the members' sheets | `g2-context` |
+| G4 (2026-12-20) | Citations: `vi`, section level, sentence level, sentence level + validator + one repair round | Sentence coverage 0.598 → 0.731 (`vi-cite`; second run 0.733) → 0.889 with the repair (+0.164 [+0.132, +0.194]), which doubles the cost; 0 invalid markers; citation-grade differences the size of a rerun; Haiku ignores "`[NO_ANSWER]` alone", only the repair enforces it | Pending: the team's rule for reading abstentions, the members' faithfulness sheets | `g4-citations` |
+| G5 combined gate (2026-12-20) | Score threshold, sufficient-context judge, or both, against the LLM's own `[NO_ANSWER]` | Dev + 47 leave-relevant-out (synthetic) negatives: score gates refuse 8–14/45 sufficient contexts against 0/45; judge with adaptive thinking 47/52 insufficient, LLM OR judge 50/52, LLM 27/52, all 0/45 sufficient (Holm p 0.0023, < 0.0001); `nodiac` agrees. Real insufficient: judge 2/5, LLM 3/5 | No threshold, keep `[NO_ANSWER]`; the adaptive judge is the candidate once the members' labels exist (kappa rule) | `g5-combined-gate` |
 
 ## OCR (not in `eval/results/`)
 
@@ -64,6 +68,6 @@ The qrels grew as pools were extended, so compare scores only within one card. T
 
 - F1 (fine-tune a reranker with Claude as teacher): stopped. The `reasoning_extraction` safeguard refused 11 times. Possible only with a non-Claude teacher (bge) and queries not written by Claude.
 - K6c (Gemini as reranker, a check on the Claude-labels circularity): dropped by the team (2026-12-18). The reranker stays Haiku; the test set (members' labels) is the check.
-- Q6 query expansion (AMA-168), G2 answer variants (AMA-140/141), G4 (AMA-142), G5 threshold and judge (AMA-144): to do.
+- Q6 query expansion (AMA-168): to do.
 - Multi-turn follow-up queries (slots carried over, rewrite): not designed as an experiment yet.
 - Test set (100 queries, members only), blind check of `q-dev-001`–`q-dev-010`, members' judgments of G1/O1: pending.
