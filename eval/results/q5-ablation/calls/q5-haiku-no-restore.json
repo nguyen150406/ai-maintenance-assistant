@@ -1,0 +1,33 @@
+{
+ "system": "q5-haiku-no-restore",
+ "split": "dev",
+ "variant": null,
+ "index": "kb-2026-12-10-53593f",
+ "calls": 50,
+ "new": 0,
+ "usage": {
+  "calls": 50,
+  "logged": 50,
+  "prompt_tokens": 353905,
+  "completion_tokens": 28969,
+  "usd": 0.0499,
+  "latency_ms": {
+   "p50": 3216,
+   "p95": 4620,
+   "max": 5194
+  }
+ },
+ "since": {
+  "from": "2026-12-19T17:15",
+  "calls": 50,
+  "logged": 12,
+  "prompt_tokens": 85703,
+  "completion_tokens": 7129,
+  "usd": 0.0121,
+  "latency_ms": {
+   "p50": 3095,
+   "p95": 4520,
+   "max": 4826
+  }
+ }
+}
