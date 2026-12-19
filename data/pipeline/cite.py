@@ -287,16 +287,20 @@ def tables(stem: str = "k6-haiku-n20.claude-haiku-5-5", split: str = "dev", resu
                 f"Uncited sentences in these answers: {sum(x['uncited_before'] for x in fixes)} before, "
                 f"{sum(x['uncited_after'] for x in fixes)} after.")
     three = head("Comparison", "Measure", "n", "First", "Second", "Difference", "95 % interval")
+    four = head("Comparison", "`[NO_ANSWER]` anywhere: only in the first", "… only in the second",
+                "`[NO_ANSWER]` at the start: only in the first", "… only in the second")
     for first, second in PAIRS:
         keys = [next(key for key in SETTINGS if key.startswith(x)) for x in (first, second)]
         d = paired(*(answers / G4 / f"{name(key)}.{split}.jsonl" for key in keys))
+        four.append(f"| {second} vs {first} | " + " | ".join(
+            ids(d[rule][side]) for rule in ("abstained", "marker_first") for side in ("only_a", "only_b")) + " |")
         for m, label in (("coverage", "sentence coverage"), ("grade_ge1", "cited grade ≥ 1"), ("grade2", "cited grade 2")):
             x = d[m]
             if m == "coverage" and "(b)" in (first, second):
                 continue  # (b) has its markers on the last line only: its sentence coverage is low by design
             three.append(f"| {second} vs {first} | {label} | {x['n']} | {x['a']:.3f} | {x['b']:.3f} | "
                          f"{x['diff']:+.3f} | {x['ci95'][0]:+.3f} to {x['ci95'][1]:+.3f} |")
-    return "\n\n".join(["\n".join(one), "\n".join(two), *notes, "\n".join(three)])
+    return "\n\n".join(["\n".join(one), "\n".join(two), "\n".join(four), *notes, "\n".join(three)])
 
 
 if __name__ == "__main__":  # python -m pipeline.cite tables | paired <a.jsonl> <b.jsonl>

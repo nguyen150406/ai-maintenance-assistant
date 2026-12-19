@@ -5,6 +5,7 @@
  "model": "claude-haiku-5-5",
  "prompt": "vi-cite",
  "mode": "sentence",
+ "live": false,
  "k": 5,
  "effort": "low",
  "thinking": "disabled",
@@ -12,39 +13,44 @@
  "queries": 50,
  "calls": 50,
  "tokens": {
-  "prompt_tokens": 132502,
-  "completion_tokens": 32120
+  "prompt_tokens": 133102,
+  "completion_tokens": 28964
  },
  "counts": {
   "abstained": [
-   "q-dev-004",
-   "q-dev-015",
    "q-dev-027",
+   "q-dev-028",
+   "q-dev-031",
    "q-dev-033",
-   "q-dev-045"
+   "q-dev-047"
+  ],
+  "abstained_marker_first": [],
+  "abstained_with_other_text": [
+   "q-dev-027",
+   "q-dev-028",
+   "q-dev-031",
+   "q-dev-033",
+   "q-dev-047"
   ],
   "abstained_with_grade2_in_context": [
-   "q-dev-004",
-   "q-dev-015",
    "q-dev-027",
-   "q-dev-033",
-   "q-dev-045"
+   "q-dev-028",
+   "q-dev-033"
   ],
   "answered_without_relevant_context": [
    "q-dev-018",
-   "q-dev-020",
-   "q-dev-031"
+   "q-dev-020"
   ],
   "invalid_citations": 0,
   "invalid_citation_rate": 0.0,
-  "sentences": 450,
-  "sentence_coverage": 0.66,
-  "answers_fully_cited": 6,
+  "sentences": 417,
+  "sentence_coverage": 0.7314,
+  "answers_fully_cited": 2,
   "answered": 45,
   "citation_grade": {
-   "citations": 188,
-   "grade_ge1": 0.8777,
-   "grade2": 0.6755,
+   "citations": 180,
+   "grade_ge1": 0.9,
+   "grade2": 0.7,
    "unjudged": 0
   }
  },

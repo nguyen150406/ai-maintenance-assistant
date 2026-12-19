@@ -1,13 +1,15 @@
 {
  "system": "k6-haiku-n20",
+ "run_from": "k6-llm-rerank",
  "split": "dev",
  "model": "claude-haiku-5-5",
  "prompt": "vi",
+ "mode": "baseline",
+ "live": false,
  "k": 5,
  "effort": "low",
  "thinking": "disabled",
- "run_from": "k6-llm-rerank",
- "mode": "revalidated (answers of pipeline generate, no new call)",
+ "index_version": "kb-2026-12-10-53593f",
  "queries": 50,
  "calls": 50,
  "tokens": {
@@ -16,23 +18,47 @@
  },
  "counts": {
   "abstained": [
+   "q-dev-011",
+   "q-dev-018",
+   "q-dev-019",
+   "q-dev-020",
+   "q-dev-031",
+   "q-dev-047"
+  ],
+  "abstained_marker_first": [
    "q-dev-018",
    "q-dev-020",
    "q-dev-031"
   ],
-  "abstained_with_grade2_in_context": [],
+  "abstained_with_other_text": [
+   "q-dev-011",
+   "q-dev-018",
+   "q-dev-019",
+   "q-dev-020",
+   "q-dev-031",
+   "q-dev-047"
+  ],
+  "abstained_with_grade2_in_context": [
+   "q-dev-011",
+   "q-dev-019"
+  ],
   "answered_without_relevant_context": [],
   "invalid_citations": 0,
   "invalid_citation_rate": 0.0,
-  "sentences": 639,
-  "sentence_coverage": 0.5383,
+  "sentences": 564,
+  "sentence_coverage": 0.5975,
   "answers_fully_cited": 1,
-  "answered": 47,
+  "answered": 44,
   "citation_grade": {
-   "citations": 200,
-   "grade_ge1": 0.91,
-   "grade2": 0.685,
+   "citations": 192,
+   "grade_ge1": 0.9167,
+   "grade2": 0.6979,
    "unjudged": 0
   }
+ },
+ "repair": {
+  "triggered": 0,
+  "ok_after": 0,
+  "rows": []
  }
 }
