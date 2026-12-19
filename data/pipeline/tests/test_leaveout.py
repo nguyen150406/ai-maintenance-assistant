@@ -111,3 +111,44 @@ def test_collect_reads_only_the_listed_answer_files_and_stops_when_one_is_missin
     files["k6-haiku-n20", "llm"].unlink()
     with pytest.raises(SystemExit):
         collect("mine", results=results, root=root, answers=tmp_path / "answers")
+
+
+def test_compare_counts_refusals_judge_calls_cost_and_discordant_queries_end_to_end(tmp_path, monkeypatch):
+    """Three queries, k = 1: q1 sufficient; q2 and q3 not; the leave-relevant-out lists add three insufficient ones."""
+    from pipeline import leaveout
+
+    monkeypatch.setattr(leaveout, "RUNS", {None: leaveout.RUNS[None]})
+    results, root, answers = tmp_path / "results", tmp_path / "bench", tmp_path / "answers"
+    (root / "qrels").mkdir(parents=True)
+    (root / "qrels" / "dev.qrels").write_text("q1 0 a 2\nq1 0 b 0\nq2 0 a 0\nq2 0 b 2\nq3 0 a 0\nq3 0 b 0\n")
+    (root / "dev.jsonl").write_text("".join(json.dumps({"query_id": q, "text": q}) + "\n" for q in ("q1", "q2", "q3")))
+    runs = {"k6-llm-rerank/k6-haiku-n20": {q: [("a", 2.0), ("b", 1.0)] for q in ("q1", "q2", "q3")},
+            "g5-score-signal/g5-minilm-stage": {"q1": [("a", 5.0), ("b", 1.0)], "q2": [("a", 0.5), ("b", 0.4)],
+                                                "q3": [("a", -1.0), ("b", -2.0)]}}
+    for source, run in runs.items():
+        exp, system = source.split("/")
+        write_run(results / exp / "runs" / "dev" / f"{system}.run", system, run)
+        (results / exp / f"{system}.dev.json").write_text(json.dumps({"run_file": f"runs/dev/{system}.run"}))
+        write("mine", source, k=1, results=results, root=root)
+    refused = {"llm": {"q3"}, "judge-off": {"q2", "q3"}, "judge-adaptive": {"q2", "q3"}}
+    for (tag, gate), path in answer_files("mine", answers=answers).items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        said = {"q1", "q2", "q3"} if "lro" in tag and "adaptive" in gate else refused[gate.removesuffix("-r2")]
+        path.write_text("".join(json.dumps({"query_id": q, "abstained": q in said}) + "\n" for q in ("q1", "q2", "q3")))
+    for tag in ("k6-haiku-n20", "k6-haiku-n20-lro"):
+        for setting in leaveout.SETTINGS.values():
+            (results / "mine" / f"{tag}.{leaveout.MODEL}.{setting}.gen.dev.json").write_text(json.dumps(
+                {"queries": 3, "tokens": {"prompt_tokens": 6000, "completion_tokens": 0},
+                 "latency_ms": {"p50": 1, "p95": 2}}))
+    collect("mine", results=results, root=root, answers=answers)
+    report = leaveout.compare("mine", k=1, n=50, results=results, root=root).read_text()
+    real, both = report.split("## Real dev + leave-relevant-out")
+    assert "## Real dev: 3 instances of 3 queries, 2 insufficient (0 synthetic)" in real
+    assert "| (b) LLM `[NO_ANSWER]` | 1/2 |" in real and "| q2 | 0 | 0.50 |" in real
+    assert ": 6 instances of 3 queries, 5 insufficient (3 synthetic)" in both
+    assert "| (b) LLM `[NO_ANSWER]` | 2/5 | [0.12, 0.77] | 0/1 | [0.00, 0.79] | 0.00 | 0.00 |" in both
+    assert "| (c) judge, adaptive thinking | 5/5 | [0.57, 1.00] | 0/1 | [0.00, 0.79] | 1.00 | 0.20 |" in both
+    assert "| (g) LLM OR judge, adaptive thinking | 5/5 | [0.57, 1.00] | 0/1 | [0.00, 0.79] | 0.67 | 0.13 |" in both
+    assert ("| (c) judge, adaptive thinking against (b) LLM `[NO_ANSWER]` | insufficient, 5 | 3 | 2 | 0 | 0.5000 |"
+            in both)
+    assert "| (b) LLM `[NO_ANSWER]` against (b) LLM `[NO_ANSWER]`, second run | insufficient, 5 | 0 | 0 | 0 |" in both

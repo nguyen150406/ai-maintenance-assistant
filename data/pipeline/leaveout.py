@@ -218,8 +218,8 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", variant: s
             records[bool(kind), gate] = json.loads(
                 (folder / f"{tag}.{MODEL}.{setting}.gen.{split}.json").read_text(encoding="utf-8"))
         for q, hits in run.items():
-            items.append({"q": q, "lro": bool(kind), "score": score[q][0][1],
-                          "ok": any(qrels.get(q, {}).get(s) == 2 for s, _ in hits[:k]),
+            grades = [qrels.get(q, {}).get(s) for s, _ in hits[:k]]  # None = not judged
+            items.append({"q": q, "lro": bool(kind), "score": score[q][0][1], "ok": 2 in grades, "grades": grades,
                           **{gate: q in ids for gate, ids in decisions[tag].items()}})
     rerun = f"llm-{REPEAT}" in items[0]
     second = {gate: f"{gate}-{REPEAT}" for gate in ("llm", "judge-adaptive")}
@@ -273,8 +273,8 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", variant: s
             for i in rows:
                 llm = i[second["llm"]] if again else i["llm"]
                 key = second.get(judge, judge) if again else judge
-                refused.append(refuse(i["score"], cut[i["q"]][0][limit], lambda i=i, key=key, calls=calls: calls.append(1) or i[key],
-                                      mode, cut[i["q"]][1], llm))
+                ask = lambda i=i, key=key, calls=calls: calls.append(1) or i[key]
+                refused.append(refuse(i["score"], cut[i["q"]][0][limit], ask, mode, cut[i["q"]][1], llm))
             decided[label] = refused
             hit = sum(r and not i["ok"] for r, i in zip(refused, rows))
             false = sum(r and i["ok"] for r, i in zip(refused, rows))
@@ -300,6 +300,15 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", variant: s
                 lines.append(f"| {one} against {two} | {kind}, {len(sel)} | {sum(a != b for a, b in zip(x, y))} | "
                              f"{more} | {less} | {pv:.4f} |")
         lines.append("")
+        if not any(i["lro"] for i in rows):  # the real insufficient queries, one by one
+            names = list(decisions[name + suffix])
+            lines += [(f"The {len(bad)} insufficient real queries (R = refuses or says insufficient; threshold: the "
+                       "held-out cut of (a)):"), "",
+                      f"| Query | Grades of the top {k} | Top score | Threshold | {' | '.join(names)} |",
+                      "|---|---|---|---|" + "---|" * len(names)]
+            lines += [f"| {i['q']} | {' '.join('-' if g is None else str(g) for g in i['grades'])} | {i['score']:.2f} | "
+                      f"{cut[i['q']][0][None]:.2f} | {' | '.join('R' if i[g] else '.' for g in names)} |" for i in bad]
+            lines.append("")
     path = folder / f"gates-{split}{suffix}.md"
     path.write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
