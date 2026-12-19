@@ -23,6 +23,7 @@ from pathlib import Path
 
 from . import benchmark
 from .common import INDEXES
+from .evaluate import read_qrels
 from .generate import CACHE, RESULTS, context
 from .search import Index
 
@@ -331,6 +332,14 @@ def main() -> int:
             print(f"{label}: {len(group)} answers on {len({i['query_id'] for i in group})} queries | " + " | ".join(
                 f"{name} " + ", ".join(f"{value} {n}" for value, n in sorted(counts.items()))
                 for name, counts in strata(group).items()))
+        qrels = read_qrels(benchmark.BENCH / "qrels" / f"{SPLIT}.qrels")
+        stored = [(c["query_id"], sid, grade) for c in items for sid, grade in zip(c["context"], c["grades"])]
+        print(f"pool: {sum(qrels.get(q, {}).get(sid) != grade for q, sid, grade in stored)} of the {len(stored)} "
+              "passage grades stored with the answers differ from the committed qrels")
+        refused = [c for c in chosen if c["abstained"]]
+        print(f"judge-set: {sum(bool(c['cited']) for c in refused)} of the {len(refused)} refusals cite a passage "
+              f"after the marker; answers with the marker away from the first line: "
+              f"{sum('[NO_ANSWER]' in c['answer'] for c in chosen) - len(refused)}")
         text = manifest(chosen, args.seed)
         if not path.exists():
             FOLDER.mkdir(parents=True, exist_ok=True)
@@ -365,7 +374,7 @@ def main() -> int:
                    if path.exists() else {})
         for f, lab in read.items():
             for item, dim, label in misspelt(lab):
-                print(f"{f.name}: {item} {dim} = {label!r} is not a label of the guideline, the item is left out")
+                print(f"{f.name}: {item} {dim} = {label!r} is not a label of the guideline, left out of that dimension")
         for a, b in combinations(args.files, 2):
             for dim, (n, value, (lo, hi)) in kappa(read[a], read[b], queries).items():
                 shown = "n/a" if value is None or math.isnan(value) else f"{value:.2f} [{lo:.2f}, {hi:.2f}]"

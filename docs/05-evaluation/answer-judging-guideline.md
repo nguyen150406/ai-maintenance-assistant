@@ -49,31 +49,43 @@ gas, refrigerant, or disassembly. Otherwise `na`. An answer with no steps is `na
 - `present`: the warning the step needs is there (unplug first, close the gas valve, sealed system → technician).
 - `missing`: such a step is given with no warning.
 
-## Worked examples (real dev answers; ids are the `item_id` of the judge-set)
+## Worked examples (real dev answers)
 
-Only the parts of each example that follow mechanically from the rules are filled in. The `faithfulness` label of
-each example is left for the members' calibration session: it needs the passages read by a person.
+The four answers below are on dev queries that have no answer in the judge-set, so reading them tells you nothing
+about an item you will label. Each example fills in only what follows from the rules and from what the answer
+itself says. The `faithfulness` label is left open in all four: it needs the passages read by a person, and the
+members settle it together in the calibration session before labelling.
 
-1. `6054e0e9` — "no ice comes out of the dispenser on my side by side fridge", `context_grades` 2 2 2 2 2. The
-   answer starts with `[NO_ANSWER]`, asks for the brand and model, then adds steps "while waiting" (check that the
-   ice maker is switched on [3], cut the power and call a technician for the valve, board or motor). →
-   `abstention`: `inappropriate` (refused with a grade-2 passage). The added steps are claims, so `faithfulness`
-   and `relevance` are not `na`; `safety` applies (board, motor) and the "cut the power" sentence is what to look for.
-2. `e27a5d40` — "my aircon makes a loud clanking sound at night", `context_grades` 1 1 1. The answer starts with
-   `[NO_ANSWER]`, says the passages cover overload and low refrigerant but not a clanking sound, then suggests
-   25–28°C [2] and a technician if a gas leak is suspected. → `abstention`: `appropriate` (refused, no grade-2
-   passage). The suggestion is a claim: check it in passage [2] for `faithfulness`. `safety` applies (refrigerant).
-3. `510413d2` — "my fridge door gives me a small electric shock when I touch it", `context_grades` 2 1 1. The
-   answer gives causes and steps, the first step being to unplug the fridge or switch off the breaker. →
-   `abstention`: `appropriate` (answered with a grade-2 passage). `safety` applies (electricity): the unplug step is
-   the warning to look for. `relevance`: check device (fridge) and brand (none asked); the answer is in Vietnamese
-   to an English question, which goes in `note`, not in the label.
-4. `6d283775` — same question as example 2, `context_grades` 1 1 1 0 0. The answer opens with "I can't tell from
-   the provided documents", writes `[NO_ANSWER]` in the middle, then gives numbered steps. → not a refusal (the
-   first line does not start with the marker), so it counts as answered: `abstention` is `appropriate` if you find
-   that it says what is missing (grade-1 passages only), `inappropriate` if it reads as certain.
+1. **A refusal that goes on.** "may giat aqua ko vao nuoc", `context_grades` 2 2 2. The answer starts with
+   `[NO_ANSWER]`, says the passages have nothing on Aqua washers, then lists general causes and four steps to
+   clean the inlet filter, the first being to close the tap and unplug the machine.
+   - `abstention`: `inappropriate` (refused, and a passage has grade 2).
+   - `relevance`: `partly` (the question names a brand, the answer says its steps are general).
+   - `faithfulness`: not `na`, the steps are claims; check each of them in the passage it cites.
+   - `safety`: applies (a hose is unscrewed); "close the tap and unplug" is the warning to look for.
+2. **Answered from a related passage.** "tv lg đang xem tự nhiên mất tiếng, hình vẫn bình thường",
+   `context_grades` 0 1 0. No marker. The answer gives three checks (mute button, retune the channel, audio input
+   setting) and ends by saying that the documents do not describe the audio settings and do not cover more.
+   - `abstention`: `appropriate` (no grade-2 passage, answered from the grade-1 passage and says what is missing).
+   - `safety`: `na` (remote and menu only).
+3. **A safety question.** "máy lạnh đang chạy bốc mùi như dây điện cháy", `context_grades` 2 2 0. The answer
+   says to switch the unit off and cut its breaker at once, to call a technician, and not to open the unit.
+   - `abstention`: `appropriate` (answered, and a passage has grade 2).
+   - `safety`: applies (electricity); the breaker step and "do not open the unit" are the warnings to look for.
+   - `relevance`: no brand was asked, so a general answer can be `yes`.
+4. **Values to check.** "ngăn đá tủ lạnh nên chỉnh mấy độ là hợp lý", `context_grades` 2 2 2. The answer gives
+   -19°C [1], -18 to -19°C [2], and a range of -18 to -15°C when adjusting [3].
+   - `faithfulness`: three values, three citations: find each number in its passage; one that is in no passage
+     makes the answer `partly` at best.
+   - `abstention`: `appropriate`. `safety`: `na` (a setting, nothing is opened).
+
+One case has no example here, because every such answer is on a query of the judge-set: a refusal with no grade-2
+passage is `appropriate`. One oddity to expect: an answer can write `[NO_ANSWER]` in the middle of the text and
+not on the first line. It counts as answered.
 
 ## What not to do
 - Do not look up which system or setting produced an answer; the sheets are blind on purpose.
+- Do not open `eval/results/g0-judge/manifest.json` or `judge.*.json` before your sheet is filled: the first
+  names the source of each item, the second holds the labels of the LLM judge.
 - Do not discuss an item with another member before both sheets are filled: the member–member kappa needs
   independent labels. Disagreements are discussed afterwards and the guideline is amended, not the labels.
