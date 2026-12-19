@@ -1,0 +1,1956 @@
+{
+ "tag": "a3-crag-q50-r1.xl",
+ "system": "a3-crag-q50-r1",
+ "split": "dev",
+ "variant": "xl",
+ "experiment": "a3-crag-lite",
+ "config": {
+  "name": "a3-crag-q50-r1",
+  "retrievers": [
+   {
+    "mode": "bm25",
+    "analyzer": "syllable+fold"
+   },
+   {
+    "mode": "dense",
+    "model": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+   }
+  ],
+  "fusion": {
+   "method": "rrf",
+   "k": 60,
+   "depth": 100
+  },
+  "query": {
+   "restore": {
+    "model": "kb-bigram",
+    "mode": "fuse"
+   }
+  },
+  "rerank": {
+   "model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+   "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+   "top_n": 50,
+   "max_length": 256
+  },
+  "filters": "detected",
+  "crag": {
+   "threshold": 3.22,
+   "rounds": 1,
+   "model": "claude-haiku-5-5",
+   "titles": 5
+  },
+  "depth": 100
+ },
+ "config_hash": "fc3928715263160e8b863f8eabc9d65d6d1efea88b15ffcfc41667f2d66d98c9",
+ "index": {
+  "version": "kb-2026-12-10-53593f",
+  "content_hash": "53593f9458add9b5b6b7c1931886a932c92d2c5820e6c1acea688cfdbce89965",
+  "chunks_hash": "51ccfe59cda84dc3b3283917374fb85c8550c170b3511655d55ae01c9828deb2"
+ },
+ "models": {
+  "dense:intfloat/multilingual-e5-small": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "restore:kb-bigram": "51ccfe59cda8",
+  "rerank:cross-encoder/mmarco-mMiniLMv2-L12-H384-v1": "1427fd652930e4ba29e8149678df786c240d8825",
+  "crag:claude-haiku-5-5": "claude-haiku-5-5"
+ },
+ "truncated_passages": {
+  "intfloat/multilingual-e5-small": 0
+ },
+ "queries_sha256": "df5893533b055d7439ac64a408a46a6f568af317a8e9da16d9adb2d1f4e92706",
+ "qrels_sha256": "d92a3874b4b6a25f1dee43ecdcbd1251fbb7fa2b70072b700dbe761502259cfa",
+ "git": {
+  "commit": "091720e90b99a1b81297c0452135b0ad53540d0b",
+  "dirty": true
+ },
+ "created_at": "2026-12-19T17:18:28+00:00",
+ "environment": {
+  "python": "3.13.5",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu_count": 10,
+  "torch_threads": 4,
+  "devices": [
+   "mps"
+  ],
+  "libraries": {
+   "bm25s": "0.3.17",
+   "numpy": "2.5.5",
+   "scikit-learn": "1.9.1",
+   "sentence-transformers": "6.3.0",
+   "transformers": "5.26.0",
+   "torch": "2.15.0"
+  }
+ },
+ "latency_ms": {
+  "p50": 50.3,
+  "p95": 70.9,
+  "mode": "cached",
+  "rerank_cache_hits": 4638
+ },
+ "run_file": "runs/dev/a3-crag-q50-r1.xl-kb-2026-12-10-53593f.run",
+ "rewrites": {},
+ "translations": {},
+ "crag": {
+  "rounds": {
+   "q-dev-006": [
+    {
+     "top_score": -0.7384,
+     "alternatives": [
+      "Tủ lạnh LG hiển thị FF và ngăn đông không đóng băng",
+      "LG refrigerator display shows FF and freezer will not freeze",
+      "LG refrigerator error code FF freezer not freezing, fridge not cooling"
+     ]
+    }
+   ],
+   "q-dev-009": [
+    {
+     "top_score": -0.7113,
+     "alternatives": [
+      "Cách vệ sinh lưới lọc ở đầu nối ống cấp nước của máy giặt",
+      "How to clean the inlet hose filter screen where the water supply hose connects to a washing machine",
+      "Washing machine water inlet valve filter screen cleaning and removal"
+     ]
+    }
+   ],
+   "q-dev-011": [
+    {
+     "top_score": 1.853,
+     "alternatives": [
+      "Cách tháo và vệ sinh lưới lọc bụi máy lạnh đúng cách",
+      "How to remove and wash the air conditioner dust filter properly",
+      "Hướng dẫn tháo lưới lọc và rửa sạch máy lạnh split / Air conditioner split unit filter removal and cleaning guide"
+     ]
+    }
+   ],
+   "q-dev-013": [
+    {
+     "top_score": 2.6019,
+     "alternatives": [
+      "how to update Samsung TV to the latest software version",
+      "Cập nhật phần mềm tivi Samsung lên phiên bản mới nhất",
+      "Samsung Smart TV software update: Settings > Support > Software Update > Update Now"
+     ]
+    }
+   ],
+   "q-dev-014": [
+    {
+     "top_score": -2.9427,
+     "alternatives": [
+      "Samsung WA10J5710SG máy giặt kêu to và rung mạnh khi vắt",
+      "Samsung WA10J5710SG loud rumbling noise during spin cycle",
+      "Samsung WA10J5710SG front load washer abnormal noise spin troubleshooting bearing drum suspension"
+     ]
+    }
+   ],
+   "q-dev-016": [
+    {
+     "top_score": 1.2792,
+     "alternatives": [
+      "Samsung UA55KU6400 TV tự tắt sau vài phút xem / Samsung UA55KU6400 TV shuts off after a few minutes of viewing",
+      "Samsung UA55KU6400 tivi tự tắt sau vài phút sử dụng, chế độ tiết kiệm điện hoặc hẹn giờ / Samsung UA55KU6400 TV auto power-off, eco mode or sleep timer",
+      "Samsung UA55KU6400 TV turns off by itself, HDMI-CEC or power supply board fault / tivi Samsung UA55KU6400 tự tắt, lỗi bo nguồn hoặc HDMI-CEC"
+     ]
+    }
+   ],
+   "q-dev-018": [
+    {
+     "top_score": -2.1163,
+     "alternatives": [
+      "washer stops mid cycle no power",
+      "máy giặt dừng giữa chu trình không có điện",
+      "washing machine stops mid-cycle, cycle interrupted, no error code displayed"
+     ]
+    }
+   ],
+   "q-dev-019": [
+    {
+     "top_score": 0.8217,
+     "alternatives": [
+      "thiết bị gia dụng rò rỉ nước xuống sàn nhà / household appliance leaking water onto the floor",
+      "water leakage from appliance onto floor: troubleshooting drain hose, inlet valve and seals",
+      "máy lạnh hoặc máy giặt rò nước ra sàn / air conditioner or washing machine leaking water onto floor"
+     ]
+    }
+   ],
+   "q-dev-020": [
+    {
+     "top_score": -3.3086,
+     "alternatives": [
+      "Máy giặt không lên nguồn, bấm nút không phản hồi là gì / Washing machine completely dead, no response to any button",
+      "Washer has no power, control panel unresponsive, no lights or display after pressing buttons",
+      "Appliance not responding at all, no display or indicator lights, troubleshooting dead unit"
+     ]
+    }
+   ],
+   "q-dev-021": [
+    {
+     "top_score": -2.0176,
+     "alternatives": [
+      "Washer agitates but won't spin, clothes come out soaking wet",
+      "Máy giặt quay giặt nhưng không vắt, quần áo ra còn ướt nhỏ nước",
+      "Washing machine no spin cycle, drum agitates but does not spin, drain pump and lid switch troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-022": [
+    {
+     "top_score": -1.6797,
+     "alternatives": [
+      "mùi hôi trên quần áo sau khi giặt và mùi chua khi mở cửa máy giặt",
+      "washing machine odor persists after wash cycle, sour smell when opening door, musty odor on laundry",
+      "laundry smells bad after washing, foul odor from washer"
+     ]
+    }
+   ],
+   "q-dev-024": [
+    {
+     "top_score": 0.2922,
+     "alternatives": [
+      "Máy giặt không mở được cửa sau khi giặt xong 10 phút",
+      "Washing machine door will not open 10 minutes after the wash cycle ended",
+      "Washer door locked after cycle completion, door safety lock active, cannot pull open"
+     ]
+    }
+   ],
+   "q-dev-025": [
+    {
+     "top_score": 2.5839,
+     "alternatives": [
+      "máy giặt hiển thị lỗi dE / washer displays error code dE",
+      "Mã lỗi dE trên máy giặt là gì / what does error code dE mean on washer",
+      "Washer error code dE meaning, drain error, LG / Samsung / Electrolux"
+     ]
+    }
+   ],
+   "q-dev-026": [
+    {
+     "top_score": 1.0317,
+     "alternatives": [
+      "Toshiba refrigerator bottom compartment not cooling, freezer still frozen",
+      "Tủ lạnh Toshiba ngăn mát không lạnh, ngăn đá vẫn đông cứng",
+      "Refrigerator fridge compartment not cooling while freezer works, cooling airflow damper and evaporator fan fault"
+     ]
+    }
+   ],
+   "q-dev-027": [
+    {
+     "top_score": -2.4714,
+     "alternatives": [
+      "Samsung refrigerator freezer heavy frost buildup troubleshooting",
+      "Tủ lạnh Samsung ngăn đá đóng tuyết dày nguyên nhân và cách khắc phục",
+      "Samsung refrigerator freezer ice buildup defrost heater thermistor fault"
+     ]
+    }
+   ],
+   "q-dev-028": [
+    {
+     "top_score": -5.9684,
+     "alternatives": [
+      "refrigerator water leaking underneath every morning, cause unknown",
+      "tủ lạnh rò rỉ nước bên dưới mỗi sáng, không rõ nguyên nhân",
+      "refrigerator water leak underneath defrost drain clogged or pan overflow"
+     ]
+    }
+   ],
+   "q-dev-029": [
+    {
+     "top_score": 2.0913,
+     "alternatives": [
+      "Tủ lạnh kêu to bất thường",
+      "Refrigerator making loud or unusual noise",
+      "Refrigerator compressor noise rattling vibrating troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-030": [
+    {
+     "top_score": -1.9626,
+     "alternatives": [
+      "Refrigerator side wall hot to the touch normal heat from condenser coils",
+      "Fridge side panel warm or hot, cause and fix",
+      "Hot refrigerator exterior, condenser fan or compressor overheating"
+     ]
+    }
+   ],
+   "q-dev-031": [
+    {
+     "top_score": -1.5081,
+     "alternatives": [
+      "Tủ lạnh bị rò rỉ điện gây tê khi chạm vào cửa",
+      "Refrigerator door tingling shock when touched, electric leakage",
+      "Tủ lạnh bị giật điện khi chạm vào vỏ hoặc cửa (rò điện, nối đất)"
+     ]
+    }
+   ],
+   "q-dev-032": [
+    {
+     "top_score": 0.6322,
+     "alternatives": [
+      "tủ lạnh hai cánh không ra đá ở ngăn lấy đá bên ngoài",
+      "French door refrigerator not dispensing ice from the exterior ice dispenser",
+      "Ice dispenser not working on side-by-side refrigerator: no ice from door dispenser"
+     ]
+    }
+   ],
+   "q-dev-034": [
+    {
+     "top_score": 0.1808,
+     "alternatives": [
+      "Refrigerator door bounces back open when pushed closed, must hold it shut",
+      "Tủ lạnh cửa bật ra khi đóng, phải giữ cửa mới đóng được",
+      "Refrigerator door won't latch or stay closed, rebounds after closing, door closing cams and gasket adjustment"
+     ]
+    }
+   ],
+   "q-dev-037": [
+    {
+     "top_score": -2.7098,
+     "alternatives": [
+      "TV hiển thị một vài sọc ngang trên hình, lúc có lúc không",
+      "horizontal lines intermittent on TV screen, flickering bands come and go"
+     ]
+    }
+   ],
+   "q-dev-038": [
+    {
+     "top_score": -0.9547,
+     "alternatives": [
+      "TV picture flashing on and off",
+      "Màn hình tivi bị nhấp nháy, hình ảnh chập chờn",
+      "TV screen flickering or blinking intermittently, picture flashes repeatedly"
+     ]
+    }
+   ],
+   "q-dev-039": [
+    {
+     "top_score": 0.1165,
+     "alternatives": [
+      "Remote control range problem TV only responds at close distance",
+      "Điều khiển TV không hoạt động khi đứng xa, chỉ nhận tín hiệu khi đứng gần",
+      "Infrared remote control reduced range weak signal TV troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-040": [
+    {
+     "top_score": 1.6734,
+     "alternatives": [
+      "TV audio out of sync with video",
+      "Âm thanh TV chậm hơn hình ảnh",
+      "TV audio delay lip sync problem fix"
+     ]
+    }
+   ],
+   "q-dev-041": [
+    {
+     "top_score": 1.196,
+     "alternatives": [
+      "smart tivi bị rớt kết nối wifi liên tục",
+      "smart TV keeps disconnecting from Wi-Fi",
+      "Smart TV intermittent wireless network connection loss troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-042": [
+    {
+     "top_score": 1.423,
+     "alternatives": [
+      "Samsung TV Netflix app error message",
+      "Tivi Samsung không mở được Netflix, báo lỗi",
+      "Samsung smart TV Netflix not launching error code troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-043": [
+    {
+     "top_score": 2.1069,
+     "alternatives": [
+      "Điều hòa không lạnh",
+      "air conditioner not cooling",
+      "điều hòa chạy nhưng không lạnh, lạnh yếu, quạt chạy mà không làm lạnh"
+     ]
+    }
+   ],
+   "q-dev-045": [
+    {
+     "top_score": 1.6481,
+     "alternatives": [
+      "Panasonic điều hòa không lạnh, chỉ cài 16 độ vẫn thấy nóng",
+      "Panasonic air conditioner weak cooling, still feels hot at 16°C setting",
+      "Panasonic split-type air conditioner insufficient cooling capacity, troubleshooting airflow and refrigerant"
+     ]
+    }
+   ],
+   "q-dev-047": [
+    {
+     "top_score": 0.5125,
+     "alternatives": [
+      "may lạnh ban đêm kêu lạch cạch to",
+      "Air conditioner making loud clicking or rattling noise at night",
+      "Máy lạnh kêu lạch cạch, tiếng ồn bất thường khi chạy ban đêm, cách khắc phục"
+     ]
+    }
+   ],
+   "q-dev-048": [
+    {
+     "top_score": 0.1308,
+     "alternatives": [
+      "Máy lạnh phát ra mùi khét như dây điện cháy khi đang chạy",
+      "Air conditioner emits a burnt wire smell while running",
+      "Điều hòa có mùi cháy khét, nghi chập điện hoặc cháy dây dẫn bo mạch khi vận hành"
+     ]
+    }
+   ],
+   "q-dev-049": [
+    {
+     "top_score": -0.8213,
+     "alternatives": [
+      "Máy lạnh bốc mùi chua/hôi ngay khi bật là gì?",
+      "Air conditioner gives off a sour, foul smell right after turning on",
+      "Mùi chua hôi khi bật máy lạnh: nguyên nhân và cách khắc phục / Sour smell when starting the air conditioner: causes and fixes"
+     ]
+    }
+   ]
+  },
+  "calls": [
+   {
+    "what": "rewrite",
+    "key": "ea3102f20a066b1acb15e4954bd6e9d4cae92576b33213ca693d988d202262c2",
+    "prompt_tokens": 374,
+    "completion_tokens": 81,
+    "ms": 867
+   },
+   {
+    "what": "rewrite",
+    "key": "331229be5a03ccca64ae2d1f716d8e514f1f046ecc7a636ebdcb6f48b9bec37f",
+    "prompt_tokens": 362,
+    "completion_tokens": 144,
+    "ms": 1385
+   },
+   {
+    "what": "rewrite",
+    "key": "2a2d68946fb16745676d841c91b386e763d43621cd3d1f6ead2e9432c3dbc9a2",
+    "prompt_tokens": 652,
+    "completion_tokens": 158,
+    "ms": 1522
+   },
+   {
+    "what": "rewrite",
+    "key": "56c25d4baeef52a1c88ee045c16f253c99b39e8eec509364006aa0e33e94d9c7",
+    "prompt_tokens": 358,
+    "completion_tokens": 77,
+    "ms": 1392
+   },
+   {
+    "what": "rewrite",
+    "key": "3a87b765da02162d5762931ce0727ae53b127fa9eed91198fbff8dc04331d9cc",
+    "prompt_tokens": 427,
+    "completion_tokens": 101,
+    "ms": 1059
+   },
+   {
+    "what": "rewrite",
+    "key": "5180c2d99dd738bbdab3043d56b5ff0684e92836699bc3a5c5b03ddd35dc3491",
+    "prompt_tokens": 494,
+    "completion_tokens": 227,
+    "ms": 1410
+   },
+   {
+    "what": "rewrite",
+    "key": "789d4f1e1bb7a761e6f30558a08ddd646d563fd2fe5d88451d403c4f7af50fae",
+    "prompt_tokens": 360,
+    "completion_tokens": 61,
+    "ms": 851
+   },
+   {
+    "what": "rewrite",
+    "key": "db1d3dfcc0a20abe5233f223b95ba587c864db079504d55dc99508eeb3732445",
+    "prompt_tokens": 688,
+    "completion_tokens": 120,
+    "ms": 1460
+   },
+   {
+    "what": "rewrite",
+    "key": "af5c7fc7cd4721c97bf0f2093ae54d855123e10f133ec7f27670ec16c9b0f435",
+    "prompt_tokens": 465,
+    "completion_tokens": 105,
+    "ms": 1257
+   },
+   {
+    "what": "rewrite",
+    "key": "7cca6b91a223f918de8b0ddd2066e76fe777d623a3b10b9562933a3e4a76d232",
+    "prompt_tokens": 393,
+    "completion_tokens": 102,
+    "ms": 1191
+   },
+   {
+    "what": "rewrite",
+    "key": "695f8c9567e40ca6eb0c1778247be7a9c5099e4594a2924cc5cf32e0a5460704",
+    "prompt_tokens": 364,
+    "completion_tokens": 91,
+    "ms": 1299
+   },
+   {
+    "what": "rewrite",
+    "key": "2c30d0dfe75dbf455bed17987a27fad41e2f2531533d7ac05db02de141adfa65",
+    "prompt_tokens": 510,
+    "completion_tokens": 81,
+    "ms": 966
+   },
+   {
+    "what": "rewrite",
+    "key": "b7132c0e8ff42228658e3d29ab1569b0596093f3854f0be46bbfee45fce7b120",
+    "prompt_tokens": 557,
+    "completion_tokens": 142,
+    "ms": 1395
+   },
+   {
+    "what": "rewrite",
+    "key": "f712525fb4f20ec1e9c27add6e2de055ce9453453281f24199f7b6a8c874c878",
+    "prompt_tokens": 457,
+    "completion_tokens": 111,
+    "ms": 992
+   },
+   {
+    "what": "rewrite",
+    "key": "b2f001d1749c9366f800e01241fcbc1141b2c73e70f83fef63c760dbe2f2fe1a",
+    "prompt_tokens": 402,
+    "completion_tokens": 100,
+    "ms": 1160
+   },
+   {
+    "what": "rewrite",
+    "key": "51baa543021f98ddbc5dc18bc3f3d813da10b90da556bdb95d7f25d1dba13155",
+    "prompt_tokens": 340,
+    "completion_tokens": 89,
+    "ms": 1000
+   },
+   {
+    "what": "rewrite",
+    "key": "d14ea628dbed748deedc2c5f6ee7a40ba71b15ae3090384d3036d27b9f245110",
+    "prompt_tokens": 571,
+    "completion_tokens": 59,
+    "ms": 1242
+   },
+   {
+    "what": "rewrite",
+    "key": "c047a900728cbc5f816573ebffe5b3ea1cbc809f6b5646f1331567c3d7172bdc",
+    "prompt_tokens": 367,
+    "completion_tokens": 71,
+    "ms": 945
+   },
+   {
+    "what": "rewrite",
+    "key": "5783f615002b56d73a02289e9e52b1476fa619103f09f5dc0facddf773cc35a3",
+    "prompt_tokens": 617,
+    "completion_tokens": 100,
+    "ms": 1044
+   },
+   {
+    "what": "rewrite",
+    "key": "e95f7ef0890daecae08f192f620ce67415ca94d34f500590d483f549c48ad7db",
+    "prompt_tokens": 504,
+    "completion_tokens": 93,
+    "ms": 940
+   },
+   {
+    "what": "rewrite",
+    "key": "83e87f1b413f8b9a22d2da8f4108e1c6a45ba53fb537cec3791f624c78fa2461",
+    "prompt_tokens": 341,
+    "completion_tokens": 102,
+    "ms": 961
+   },
+   {
+    "what": "rewrite",
+    "key": "38d4277a05804d19bfc104f372be418123fabb4ef88c1c5524674508f61ca62f",
+    "prompt_tokens": 368,
+    "completion_tokens": 103,
+    "ms": 1275
+   },
+   {
+    "what": "rewrite",
+    "key": "12e6a15f897e40164a8cb5c0921a06b1c60f0f1c8706d4535cbf8738e0f97f42",
+    "prompt_tokens": 443,
+    "completion_tokens": 69,
+    "ms": 1161
+   },
+   {
+    "what": "rewrite",
+    "key": "52fefca4cd7212c40aff640e06c05ac0d60dfedb4cf2572d4605c1ba9188169b",
+    "prompt_tokens": 387,
+    "completion_tokens": 85,
+    "ms": 946
+   },
+   {
+    "what": "rewrite",
+    "key": "8b8da1cf04f6bbca13c35b27b1a716704311444d6528d0917938f474cf89d47f",
+    "prompt_tokens": 379,
+    "completion_tokens": 119,
+    "ms": 1269
+   },
+   {
+    "what": "rewrite",
+    "key": "d8ce5d4e72b2a19b7b46c4fc9552682337f235d870f773a5812a863e035405ad",
+    "prompt_tokens": 481,
+    "completion_tokens": 68,
+    "ms": 801
+   },
+   {
+    "what": "rewrite",
+    "key": "5b29b639b76ca83eb23980bb888554b2849a3404a9cdedeac26bf4cc28fb19c1",
+    "prompt_tokens": 483,
+    "completion_tokens": 113,
+    "ms": 1144
+   },
+   {
+    "what": "rewrite",
+    "key": "ce62c0954b52351dc337ced725b7508231564b84977d5a2290d6ec82d319a144",
+    "prompt_tokens": 742,
+    "completion_tokens": 126,
+    "ms": 1742
+   },
+   {
+    "what": "rewrite",
+    "key": "231b27c1bbd6113277790b282fed08eb6692039bc7707126f8735eccada0bc21",
+    "prompt_tokens": 603,
+    "completion_tokens": 108,
+    "ms": 1136
+   },
+   {
+    "what": "rewrite",
+    "key": "956b3f6c1c0858e2f7067a2d52696bc5351add9689b9bcf86668ea1cccf0a2ea",
+    "prompt_tokens": 677,
+    "completion_tokens": 123,
+    "ms": 1379
+   },
+   {
+    "what": "rewrite",
+    "key": "6c3eed01b92f86b03289da86279b55cdfdacc30eae9b142491647dbf8fea4a0d",
+    "prompt_tokens": 684,
+    "completion_tokens": 100,
+    "ms": 1191
+   },
+   {
+    "what": "rewrite",
+    "key": "da00781bd3035c99752ec0855c69a23c942b21e7676d7fff9990036a908e68ed",
+    "prompt_tokens": 685,
+    "completion_tokens": 113,
+    "ms": 1068
+   }
+  ]
+ },
+ "metrics": {
+  "all": {
+   "ndcg@10": {
+    "mean": 0.5908,
+    "n": 50
+   },
+   "recall@10": {
+    "mean": 0.3563,
+    "n": 50
+   },
+   "strict_recall@10": {
+    "mean": 0.5445,
+    "n": 48
+   },
+   "mrr@10": {
+    "mean": 0.8292,
+    "n": 50
+   },
+   "p@5": {
+    "mean": 0.58,
+    "n": 50
+   },
+   "judged@10": {
+    "mean": 0.968,
+    "n": 50
+   },
+   "recall@20": {
+    "mean": 0.5019,
+    "n": 50
+   },
+   "recall@50": {
+    "mean": 0.6124,
+    "n": 50
+   },
+   "recall@100": {
+    "mean": 0.7656,
+    "n": 50
+   },
+   "map@100": {
+    "mean": 0.4524,
+    "n": 50
+   },
+   "xl_recall@10": {
+    "mean": 0.2963,
+    "n": 46
+   },
+   "xl_recall@50": {
+    "mean": 0.4774,
+    "n": 46
+   }
+  },
+  "by": {
+   "query_type": {
+    "ambiguous": {
+     "ndcg@10": {
+      "mean": 0.2693,
+      "n": 4
+     },
+     "recall@10": {
+      "mean": 0.1868,
+      "n": 4
+     },
+     "strict_recall@10": {
+      "mean": 0.227,
+      "n": 4
+     },
+     "mrr@10": {
+      "mean": 0.5,
+      "n": 4
+     },
+     "p@5": {
+      "mean": 0.15,
+      "n": 4
+     },
+     "judged@10": {
+      "mean": 0.95,
+      "n": 4
+     },
+     "recall@20": {
+      "mean": 0.2588,
+      "n": 4
+     },
+     "recall@50": {
+      "mean": 0.3367,
+      "n": 4
+     },
+     "recall@100": {
+      "mean": 0.4357,
+      "n": 4
+     },
+     "map@100": {
+      "mean": 0.143,
+      "n": 4
+     },
+     "xl_recall@10": {
+      "mean": 0.1868,
+      "n": 4
+     },
+     "xl_recall@50": {
+      "mean": 0.3235,
+      "n": 4
+     }
+    },
+    "error_code": {
+     "ndcg@10": {
+      "mean": 0.6828,
+      "n": 8
+     },
+     "recall@10": {
+      "mean": 0.5008,
+      "n": 8
+     },
+     "strict_recall@10": {
+      "mean": 0.9375,
+      "n": 8
+     },
+     "mrr@10": {
+      "mean": 0.9167,
+      "n": 8
+     },
+     "p@5": {
+      "mean": 0.55,
+      "n": 8
+     },
+     "judged@10": {
+      "mean": 0.975,
+      "n": 8
+     },
+     "recall@20": {
+      "mean": 0.6344,
+      "n": 8
+     },
+     "recall@50": {
+      "mean": 0.7022,
+      "n": 8
+     },
+     "recall@100": {
+      "mean": 0.8085,
+      "n": 8
+     },
+     "map@100": {
+      "mean": 0.5558,
+      "n": 8
+     },
+     "xl_recall@10": {
+      "mean": 0.5209,
+      "n": 7
+     },
+     "xl_recall@50": {
+      "mean": 0.609,
+      "n": 7
+     }
+    },
+    "how_to": {
+     "ndcg@10": {
+      "mean": 0.5507,
+      "n": 5
+     },
+     "recall@10": {
+      "mean": 0.3666,
+      "n": 5
+     },
+     "strict_recall@10": {
+      "mean": 0.5933,
+      "n": 5
+     },
+     "mrr@10": {
+      "mean": 0.8,
+      "n": 5
+     },
+     "p@5": {
+      "mean": 0.6,
+      "n": 5
+     },
+     "judged@10": {
+      "mean": 0.96,
+      "n": 5
+     },
+     "recall@20": {
+      "mean": 0.4889,
+      "n": 5
+     },
+     "recall@50": {
+      "mean": 0.6554,
+      "n": 5
+     },
+     "recall@100": {
+      "mean": 0.84,
+      "n": 5
+     },
+     "map@100": {
+      "mean": 0.4142,
+      "n": 5
+     },
+     "xl_recall@10": {
+      "mean": 0.2226,
+      "n": 5
+     },
+     "xl_recall@50": {
+      "mean": 0.5679,
+      "n": 5
+     }
+    },
+    "model_specific": {
+     "ndcg@10": {
+      "mean": 0.7193,
+      "n": 3
+     },
+     "recall@10": {
+      "mean": 0.4139,
+      "n": 3
+     },
+     "strict_recall@10": {
+      "mean": 0.6627,
+      "n": 3
+     },
+     "mrr@10": {
+      "mean": 1.0,
+      "n": 3
+     },
+     "p@5": {
+      "mean": 0.6,
+      "n": 3
+     },
+     "judged@10": {
+      "mean": 0.9333,
+      "n": 3
+     },
+     "recall@20": {
+      "mean": 0.5353,
+      "n": 3
+     },
+     "recall@50": {
+      "mean": 0.6073,
+      "n": 3
+     },
+     "recall@100": {
+      "mean": 0.7806,
+      "n": 3
+     },
+     "map@100": {
+      "mean": 0.5232,
+      "n": 3
+     },
+     "xl_recall@10": {
+      "mean": 0.436,
+      "n": 3
+     },
+     "xl_recall@50": {
+      "mean": 0.5916,
+      "n": 3
+     }
+    },
+    "symptom": {
+     "ndcg@10": {
+      "mean": 0.6029,
+      "n": 30
+     },
+     "recall@10": {
+      "mean": 0.3328,
+      "n": 30
+     },
+     "strict_recall@10": {
+      "mean": 0.4562,
+      "n": 28
+     },
+     "mrr@10": {
+      "mean": 0.8375,
+      "n": 30
+     },
+     "p@5": {
+      "mean": 0.64,
+      "n": 30
+     },
+     "judged@10": {
+      "mean": 0.9733,
+      "n": 30
+     },
+     "recall@20": {
+      "mean": 0.4977,
+      "n": 30
+     },
+     "recall@50": {
+      "mean": 0.6186,
+      "n": 30
+     },
+     "recall@100": {
+      "mean": 0.7843,
+      "n": 30
+     },
+     "map@100": {
+      "mean": 0.4653,
+      "n": 30
+     },
+     "xl_recall@10": {
+      "mean": 0.2525,
+      "n": 27
+     },
+     "xl_recall@50": {
+      "mean": 0.4366,
+      "n": 27
+     }
+    }
+   },
+   "language": {
+    "en": {
+     "ndcg@10": {
+      "mean": 0.5805,
+      "n": 42
+     },
+     "recall@10": {
+      "mean": 0.3302,
+      "n": 42
+     },
+     "strict_recall@10": {
+      "mean": 0.5145,
+      "n": 41
+     },
+     "mrr@10": {
+      "mean": 0.8323,
+      "n": 42
+     },
+     "p@5": {
+      "mean": 0.5952,
+      "n": 42
+     },
+     "judged@10": {
+      "mean": 0.969,
+      "n": 42
+     },
+     "recall@20": {
+      "mean": 0.4762,
+      "n": 42
+     },
+     "recall@50": {
+      "mean": 0.5646,
+      "n": 42
+     },
+     "recall@100": {
+      "mean": 0.7421,
+      "n": 42
+     },
+     "map@100": {
+      "mean": 0.4408,
+      "n": 42
+     },
+     "xl_recall@10": {
+      "mean": 0.3087,
+      "n": 42
+     },
+     "xl_recall@50": {
+      "mean": 0.4594,
+      "n": 42
+     }
+    },
+    "vi+": {
+     "ndcg@10": {
+      "mean": 0.6449,
+      "n": 8
+     },
+     "recall@10": {
+      "mean": 0.4932,
+      "n": 8
+     },
+     "strict_recall@10": {
+      "mean": 0.7202,
+      "n": 7
+     },
+     "mrr@10": {
+      "mean": 0.8125,
+      "n": 8
+     },
+     "p@5": {
+      "mean": 0.5,
+      "n": 8
+     },
+     "judged@10": {
+      "mean": 0.9625,
+      "n": 8
+     },
+     "recall@20": {
+      "mean": 0.6367,
+      "n": 8
+     },
+     "recall@50": {
+      "mean": 0.8637,
+      "n": 8
+     },
+     "recall@100": {
+      "mean": 0.889,
+      "n": 8
+     },
+     "map@100": {
+      "mean": 0.513,
+      "n": 8
+     },
+     "xl_recall@10": {
+      "mean": 0.1667,
+      "n": 4
+     },
+     "xl_recall@50": {
+      "mean": 0.6667,
+      "n": 4
+     }
+    }
+   },
+   "category": {
+    "air_conditioner": {
+     "ndcg@10": {
+      "mean": 0.7629,
+      "n": 12
+     },
+     "recall@10": {
+      "mean": 0.5304,
+      "n": 12
+     },
+     "strict_recall@10": {
+      "mean": 0.6795,
+      "n": 11
+     },
+     "mrr@10": {
+      "mean": 1.0,
+      "n": 12
+     },
+     "p@5": {
+      "mean": 0.6667,
+      "n": 12
+     },
+     "judged@10": {
+      "mean": 0.9667,
+      "n": 12
+     },
+     "recall@20": {
+      "mean": 0.6971,
+      "n": 12
+     },
+     "recall@50": {
+      "mean": 0.7794,
+      "n": 12
+     },
+     "recall@100": {
+      "mean": 0.8989,
+      "n": 12
+     },
+     "map@100": {
+      "mean": 0.6727,
+      "n": 12
+     },
+     "xl_recall@10": {
+      "mean": 0.4877,
+      "n": 11
+     },
+     "xl_recall@50": {
+      "mean": 0.7594,
+      "n": 11
+     }
+    },
+    "refrigerator": {
+     "ndcg@10": {
+      "mean": 0.5876,
+      "n": 12
+     },
+     "recall@10": {
+      "mean": 0.255,
+      "n": 12
+     },
+     "strict_recall@10": {
+      "mean": 0.4996,
+      "n": 12
+     },
+     "mrr@10": {
+      "mean": 0.8611,
+      "n": 12
+     },
+     "p@5": {
+      "mean": 0.6333,
+      "n": 12
+     },
+     "judged@10": {
+      "mean": 0.95,
+      "n": 12
+     },
+     "recall@20": {
+      "mean": 0.3858,
+      "n": 12
+     },
+     "recall@50": {
+      "mean": 0.5076,
+      "n": 12
+     },
+     "recall@100": {
+      "mean": 0.6538,
+      "n": 12
+     },
+     "map@100": {
+      "mean": 0.3458,
+      "n": 12
+     },
+     "xl_recall@10": {
+      "mean": 0.144,
+      "n": 10
+     },
+     "xl_recall@50": {
+      "mean": 0.1773,
+      "n": 10
+     }
+    },
+    "television": {
+     "ndcg@10": {
+      "mean": 0.4624,
+      "n": 13
+     },
+     "recall@10": {
+      "mean": 0.3013,
+      "n": 13
+     },
+     "strict_recall@10": {
+      "mean": 0.4209,
+      "n": 13
+     },
+     "mrr@10": {
+      "mean": 0.7019,
+      "n": 13
+     },
+     "p@5": {
+      "mean": 0.5385,
+      "n": 13
+     },
+     "judged@10": {
+      "mean": 0.9846,
+      "n": 13
+     },
+     "recall@20": {
+      "mean": 0.5053,
+      "n": 13
+     },
+     "recall@50": {
+      "mean": 0.6605,
+      "n": 13
+     },
+     "recall@100": {
+      "mean": 0.8472,
+      "n": 13
+     },
+     "map@100": {
+      "mean": 0.4293,
+      "n": 13
+     },
+     "xl_recall@10": {
+      "mean": 0.244,
+      "n": 12
+     },
+     "xl_recall@50": {
+      "mean": 0.5724,
+      "n": 12
+     }
+    },
+    "washer": {
+     "ndcg@10": {
+      "mean": 0.5633,
+      "n": 13
+     },
+     "recall@10": {
+      "mean": 0.3439,
+      "n": 13
+     },
+     "strict_recall@10": {
+      "mean": 0.5995,
+      "n": 12
+     },
+     "mrr@10": {
+      "mean": 0.7692,
+      "n": 13
+     },
+     "p@5": {
+      "mean": 0.4923,
+      "n": 13
+     },
+     "judged@10": {
+      "mean": 0.9692,
+      "n": 13
+     },
+     "recall@20": {
+      "mean": 0.4254,
+      "n": 13
+     },
+     "recall@50": {
+      "mean": 0.507,
+      "n": 13
+     },
+     "recall@100": {
+      "mean": 0.6643,
+      "n": 13
+     },
+     "map@100": {
+      "mean": 0.3704,
+      "n": 13
+     },
+     "xl_recall@10": {
+      "mean": 0.2998,
+      "n": 13
+     },
+     "xl_recall@50": {
+      "mean": 0.3819,
+      "n": 13
+     }
+    }
+   }
+  }
+ },
+ "per_query": {
+  "q-dev-001": {
+   "ndcg@10": 0.3707294307815434,
+   "recall@10": 0.13333333333333333,
+   "strict_recall@10": 0.5,
+   "mrr@10": 1.0,
+   "p@5": 0.2,
+   "judged@10": 0.9,
+   "recall@20": 0.13333333333333333,
+   "recall@50": 0.26666666666666666,
+   "recall@100": 0.6,
+   "xl_recall@10": 0.09090909090909091,
+   "xl_recall@50": 0.09090909090909091,
+   "map@100": 0.1214900752658463
+  },
+  "q-dev-002": {
+   "ndcg@10": 0.8420094320294433,
+   "recall@10": 0.7142857142857143,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 0.7142857142857143,
+   "recall@50": 0.7142857142857143,
+   "recall@100": 0.7142857142857143,
+   "xl_recall@10": 0.7142857142857143,
+   "xl_recall@50": 0.7142857142857143,
+   "map@100": 0.6031746031746031
+  },
+  "q-dev-003": {
+   "ndcg@10": 0.7424603643436563,
+   "recall@10": 0.6,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 0.7,
+   "recall@50": 0.8,
+   "recall@100": 1.0,
+   "xl_recall@10": 0.75,
+   "xl_recall@50": 0.75,
+   "map@100": 0.6012265376235965
+  },
+  "q-dev-004": {
+   "ndcg@10": 0.9808071998597057,
+   "recall@10": 0.5,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.9,
+   "recall@50": 0.95,
+   "recall@100": 0.95,
+   "xl_recall@10": 0.5,
+   "xl_recall@50": 0.95,
+   "map@100": 0.9363043478260871
+  },
+  "q-dev-005": {
+   "ndcg@10": 0.8670870086853021,
+   "recall@10": 1.0,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 1.0,
+   "recall@50": 1.0,
+   "recall@100": 1.0,
+   "xl_recall@10": 1.0,
+   "xl_recall@50": 1.0,
+   "map@100": 1.0
+  },
+  "q-dev-006": {
+   "ndcg@10": 0.18038951854077967,
+   "recall@10": 0.058823529411764705,
+   "strict_recall@10": 1.0,
+   "mrr@10": 0.3333333333333333,
+   "p@5": 0.2,
+   "judged@10": 0.9,
+   "recall@20": 0.29411764705882354,
+   "recall@50": 0.35294117647058826,
+   "recall@100": 0.47058823529411764,
+   "xl_recall@10": 0.09090909090909091,
+   "xl_recall@50": 0.09090909090909091,
+   "map@100": 0.09101258394970686
+  },
+  "q-dev-007": {
+   "ndcg@10": 0.6722311951670477,
+   "recall@10": 0.4,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 0.7333333333333333,
+   "recall@50": 0.7333333333333333,
+   "recall@100": 0.9333333333333333,
+   "xl_recall@10": 0.5,
+   "xl_recall@50": 0.6666666666666666,
+   "map@100": 0.5064895101661643
+  },
+  "q-dev-008": {
+   "ndcg@10": 0.8063381748228982,
+   "recall@10": 0.6,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 0.6,
+   "recall@50": 0.8,
+   "recall@100": 0.8,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.5863636363636363
+  },
+  "q-dev-009": {
+   "ndcg@10": 0.3805438764188902,
+   "recall@10": 0.375,
+   "strict_recall@10": 0.6666666666666666,
+   "mrr@10": 0.5,
+   "p@5": 0.4,
+   "judged@10": 1.0,
+   "recall@20": 0.375,
+   "recall@50": 0.375,
+   "recall@100": 0.625,
+   "xl_recall@10": 0.16666666666666666,
+   "xl_recall@50": 0.16666666666666666,
+   "map@100": 0.17958445054145622
+  },
+  "q-dev-010": {
+   "ndcg@10": 0.5841969826467613,
+   "recall@10": 0.2,
+   "strict_recall@10": 0.42857142857142855,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 1.0,
+   "recall@20": 0.48,
+   "recall@50": 0.84,
+   "recall@100": 0.96,
+   "xl_recall@10": 0.2631578947368421,
+   "xl_recall@50": 0.7894736842105263,
+   "map@100": 0.5788095634861427
+  },
+  "q-dev-011": {
+   "ndcg@10": 0.8117536827418009,
+   "recall@10": 0.6,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.6,
+   "judged@10": 0.8,
+   "recall@20": 0.6,
+   "recall@50": 0.8,
+   "recall@100": 1.0,
+   "xl_recall@10": 0.6,
+   "xl_recall@50": 0.8,
+   "map@100": 0.5906604747162023
+  },
+  "q-dev-012": {
+   "ndcg@10": 0.5454474771653856,
+   "recall@10": 0.29411764705882354,
+   "strict_recall@10": 0.3,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 1.0,
+   "recall@20": 0.35294117647058826,
+   "recall@50": 0.35294117647058826,
+   "recall@100": 0.7058823529411765,
+   "xl_recall@10": 0.08333333333333333,
+   "xl_recall@50": 0.08333333333333333,
+   "map@100": 0.3426652992407679
+  },
+  "q-dev-013": {
+   "ndcg@10": 0.4315297579454225,
+   "recall@10": 0.36363636363636365,
+   "strict_recall@10": 0.5714285714285714,
+   "mrr@10": 0.5,
+   "p@5": 0.4,
+   "judged@10": 1.0,
+   "recall@20": 0.6363636363636364,
+   "recall@50": 0.9090909090909091,
+   "recall@100": 0.9090909090909091,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 1.0,
+   "map@100": 0.37936359701065586
+  },
+  "q-dev-014": {
+   "ndcg@10": 0.648078962388079,
+   "recall@10": 0.2,
+   "strict_recall@10": 0.4166666666666667,
+   "mrr@10": 1.0,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 0.3142857142857143,
+   "recall@50": 0.34285714285714286,
+   "recall@100": 0.8,
+   "xl_recall@10": 0.2413793103448276,
+   "xl_recall@50": 0.2413793103448276,
+   "map@100": 0.3690983110533864
+  },
+  "q-dev-015": {
+   "ndcg@10": 0.8670870086853021,
+   "recall@10": 0.6666666666666666,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.4,
+   "judged@10": 0.8,
+   "recall@20": 0.6666666666666666,
+   "recall@50": 0.6666666666666666,
+   "recall@100": 0.6666666666666666,
+   "xl_recall@10": 0.6666666666666666,
+   "xl_recall@50": 0.6666666666666666,
+   "map@100": 0.6666666666666666
+  },
+  "q-dev-016": {
+   "ndcg@10": 0.6426912929863948,
+   "recall@10": 0.375,
+   "strict_recall@10": 0.5714285714285714,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 1.0,
+   "recall@20": 0.625,
+   "recall@50": 0.8125,
+   "recall@100": 0.875,
+   "xl_recall@10": 0.4,
+   "xl_recall@50": 0.8666666666666667,
+   "map@100": 0.5339107427331513
+  },
+  "q-dev-017": {
+   "ndcg@10": 0.48797998340774335,
+   "recall@10": 0.2727272727272727,
+   "strict_recall@10": 0.4166666666666667,
+   "mrr@10": 0.5,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 0.45454545454545453,
+   "recall@50": 0.5454545454545454,
+   "recall@100": 0.5454545454545454,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.3087929991155798
+  },
+  "q-dev-018": {
+   "ndcg@10": 0.0,
+   "recall@10": 0.0,
+   "strict_recall@10": 0.0,
+   "mrr@10": 0.0,
+   "p@5": 0.0,
+   "judged@10": 1.0,
+   "recall@20": 0.0,
+   "recall@50": 0.05263157894736842,
+   "recall@100": 0.21052631578947367,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.008211301576363166
+  },
+  "q-dev-019": {
+   "ndcg@10": 0.49490124458711854,
+   "recall@10": 0.14705882352941177,
+   "strict_recall@10": 0.15789473684210525,
+   "mrr@10": 1.0,
+   "p@5": 0.4,
+   "judged@10": 1.0,
+   "recall@20": 0.23529411764705882,
+   "recall@50": 0.29411764705882354,
+   "recall@100": 0.4411764705882353,
+   "xl_recall@10": 0.14705882352941177,
+   "xl_recall@50": 0.29411764705882354,
+   "map@100": 0.18678006960389348
+  },
+  "q-dev-020": {
+   "ndcg@10": 0.0,
+   "recall@10": 0.0,
+   "strict_recall@10": 0.0,
+   "mrr@10": 0.0,
+   "p@5": 0.0,
+   "judged@10": 0.8,
+   "recall@20": 0.0,
+   "recall@50": 0.0,
+   "recall@100": 0.09090909090909091,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.0009372071227741331
+  },
+  "q-dev-021": {
+   "ndcg@10": 0.8389757868193612,
+   "recall@10": 0.1956521739130435,
+   "strict_recall@10": 0.2692307692307692,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 1.0,
+   "recall@20": 0.30434782608695654,
+   "recall@50": 0.41304347826086957,
+   "recall@100": 0.5869565217391305,
+   "xl_recall@10": 0.10344827586206896,
+   "xl_recall@50": 0.10344827586206896,
+   "map@100": 0.38334834250166167
+  },
+  "q-dev-022": {
+   "ndcg@10": 0.0,
+   "recall@10": 0.0,
+   "strict_recall@10": null,
+   "mrr@10": 0.0,
+   "p@5": 0.0,
+   "judged@10": 1.0,
+   "recall@20": 0.0,
+   "recall@50": 0.0,
+   "recall@100": 0.25,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.002840909090909091
+  },
+  "q-dev-023": {
+   "ndcg@10": 0.7691960125668243,
+   "recall@10": 0.4090909090909091,
+   "strict_recall@10": 0.5384615384615384,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.5454545454545454,
+   "recall@50": 0.5454545454545454,
+   "recall@100": 0.6363636363636364,
+   "xl_recall@10": 0.23076923076923078,
+   "xl_recall@50": 0.23076923076923078,
+   "map@100": 0.5201484715522149
+  },
+  "q-dev-024": {
+   "ndcg@10": 0.7935840677649109,
+   "recall@10": 0.30434782608695654,
+   "strict_recall@10": 0.6363636363636364,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 0.9,
+   "recall@20": 0.5217391304347826,
+   "recall@50": 0.8695652173913043,
+   "recall@100": 1.0,
+   "xl_recall@10": 0.3333333333333333,
+   "xl_recall@50": 1.0,
+   "map@100": 0.67489926110205
+  },
+  "q-dev-025": {
+   "ndcg@10": 0.5823995098914668,
+   "recall@10": 0.6,
+   "strict_recall@10": 0.75,
+   "mrr@10": 1.0,
+   "p@5": 0.2,
+   "judged@10": 1.0,
+   "recall@20": 0.8,
+   "recall@50": 1.0,
+   "recall@100": 1.0,
+   "xl_recall@10": 0.6,
+   "xl_recall@50": 1.0,
+   "map@100": 0.37618357487922705
+  },
+  "q-dev-026": {
+   "ndcg@10": 0.7313548107915417,
+   "recall@10": 0.14285714285714285,
+   "strict_recall@10": 0.14285714285714285,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 0.9,
+   "recall@20": 0.2698412698412698,
+   "recall@50": 0.36507936507936506,
+   "recall@100": 0.49206349206349204,
+   "xl_recall@10": 0.07142857142857142,
+   "xl_recall@50": 0.07142857142857142,
+   "map@100": 0.36171227243171555
+  },
+  "q-dev-027": {
+   "ndcg@10": 0.4203151139680565,
+   "recall@10": 0.09090909090909091,
+   "strict_recall@10": 0.125,
+   "mrr@10": 1.0,
+   "p@5": 0.4,
+   "judged@10": 0.9,
+   "recall@20": 0.2727272727272727,
+   "recall@50": 0.38636363636363635,
+   "recall@100": 0.6363636363636364,
+   "xl_recall@10": 0.037037037037037035,
+   "xl_recall@50": 0.037037037037037035,
+   "map@100": 0.28764869681931704
+  },
+  "q-dev-028": {
+   "ndcg@10": 0.37686316911858136,
+   "recall@10": 0.17391304347826086,
+   "strict_recall@10": 0.4,
+   "mrr@10": 0.5,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 0.21739130434782608,
+   "recall@50": 0.21739130434782608,
+   "recall@100": 0.5217391304347826,
+   "xl_recall@10": 0.19047619047619047,
+   "xl_recall@50": 0.19047619047619047,
+   "map@100": 0.15061744225561038
+  },
+  "q-dev-029": {
+   "ndcg@10": 0.8701249883466592,
+   "recall@10": 0.27586206896551724,
+   "strict_recall@10": 0.4444444444444444,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 0.9,
+   "recall@20": 0.3448275862068966,
+   "recall@50": 0.4827586206896552,
+   "recall@100": 0.5172413793103449,
+   "xl_recall@10": 0.34782608695652173,
+   "xl_recall@50": 0.34782608695652173,
+   "map@100": 0.3814956465944561
+  },
+  "q-dev-030": {
+   "ndcg@10": 0.6029420078373049,
+   "recall@10": 0.21052631578947367,
+   "strict_recall@10": 0.5,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 1.0,
+   "recall@20": 0.3684210526315789,
+   "recall@50": 0.47368421052631576,
+   "recall@100": 0.631578947368421,
+   "xl_recall@10": 0.2857142857142857,
+   "xl_recall@50": 0.2857142857142857,
+   "map@100": 0.32876406189971796
+  },
+  "q-dev-031": {
+   "ndcg@10": 0.6387878864795979,
+   "recall@10": 0.3333333333333333,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.2,
+   "judged@10": 1.0,
+   "recall@20": 0.6666666666666666,
+   "recall@50": 1.0,
+   "recall@100": 1.0,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.4393939393939394
+  },
+  "q-dev-032": {
+   "ndcg@10": 0.4236766450873189,
+   "recall@10": 0.35714285714285715,
+   "strict_recall@10": 0.4166666666666667,
+   "mrr@10": 0.5,
+   "p@5": 0.2,
+   "judged@10": 0.8,
+   "recall@20": 0.5,
+   "recall@50": 0.7857142857142857,
+   "recall@100": 0.8571428571428571,
+   "xl_recall@10": 0.3333333333333333,
+   "xl_recall@50": 0.6666666666666666,
+   "map@100": 0.3503111959397831
+  },
+  "q-dev-033": {
+   "ndcg@10": 0.6519188659300386,
+   "recall@10": 0.23684210526315788,
+   "strict_recall@10": 0.2,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.42105263157894735,
+   "recall@50": 0.5526315789473685,
+   "recall@100": 0.6052631578947368,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.4983364088973507
+  },
+  "q-dev-034": {
+   "ndcg@10": 0.8026533019664773,
+   "recall@10": 0.2857142857142857,
+   "strict_recall@10": 0.4666666666666667,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 1.0,
+   "recall@20": 0.32142857142857145,
+   "recall@50": 0.32142857142857145,
+   "recall@100": 0.6071428571428571,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.0,
+   "map@100": 0.3316328965268984
+  },
+  "q-dev-035": {
+   "ndcg@10": 0.5509293864453593,
+   "recall@10": 0.20930232558139536,
+   "strict_recall@10": 0.2,
+   "mrr@10": 0.5,
+   "p@5": 0.8,
+   "judged@10": 1.0,
+   "recall@20": 0.27906976744186046,
+   "recall@50": 0.3023255813953488,
+   "recall@100": 0.5581395348837209,
+   "xl_recall@10": 0.03225806451612903,
+   "xl_recall@50": 0.03225806451612903,
+   "map@100": 0.2992467227711323
+  },
+  "q-dev-036": {
+   "ndcg@10": 0.10922056931801094,
+   "recall@10": 0.08333333333333333,
+   "strict_recall@10": 0.14285714285714285,
+   "mrr@10": 0.125,
+   "p@5": 0.0,
+   "judged@10": 1.0,
+   "recall@20": 0.125,
+   "recall@50": 0.25,
+   "recall@100": 1.0,
+   "xl_recall@10": 0.1,
+   "xl_recall@50": 0.1,
+   "map@100": 0.2142217582263378
+  },
+  "q-dev-037": {
+   "ndcg@10": 0.6668845124274314,
+   "recall@10": 0.3333333333333333,
+   "strict_recall@10": 0.3,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.5185185185185185,
+   "recall@50": 0.8148148148148148,
+   "recall@100": 0.9629629629629629,
+   "xl_recall@10": 0.4,
+   "xl_recall@50": 0.5,
+   "map@100": 0.7091056711797118
+  },
+  "q-dev-038": {
+   "ndcg@10": 0.6730234638881232,
+   "recall@10": 0.5714285714285714,
+   "strict_recall@10": 0.5714285714285714,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 1.0,
+   "recall@20": 0.8571428571428571,
+   "recall@50": 0.8571428571428571,
+   "recall@100": 0.8571428571428571,
+   "xl_recall@10": 0.5714285714285714,
+   "xl_recall@50": 0.8571428571428571,
+   "map@100": 0.6125080801551389
+  },
+  "q-dev-039": {
+   "ndcg@10": 0.5931137461787225,
+   "recall@10": 0.4666666666666667,
+   "strict_recall@10": 0.2857142857142857,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 1.0,
+   "recall@20": 0.8666666666666667,
+   "recall@50": 0.9333333333333333,
+   "recall@100": 1.0,
+   "xl_recall@10": 0.46153846153846156,
+   "xl_recall@50": 0.9230769230769231,
+   "map@100": 0.775187173937174
+  },
+  "q-dev-040": {
+   "ndcg@10": 0.0,
+   "recall@10": 0.0,
+   "strict_recall@10": 0.0,
+   "mrr@10": 0.0,
+   "p@5": 0.0,
+   "judged@10": 1.0,
+   "recall@20": 0.3333333333333333,
+   "recall@50": 0.3333333333333333,
+   "recall@100": 1.0,
+   "xl_recall@10": 0.0,
+   "xl_recall@50": 0.3333333333333333,
+   "map@100": 0.05223510754286847
+  },
+  "q-dev-041": {
+   "ndcg@10": 0.6640824876321935,
+   "recall@10": 0.7142857142857143,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 0.7142857142857143,
+   "recall@50": 1.0,
+   "recall@100": 1.0,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.5734126984126984
+  },
+  "q-dev-042": {
+   "ndcg@10": 0.42267203222405286,
+   "recall@10": 0.2,
+   "strict_recall@10": 0.4,
+   "mrr@10": 1.0,
+   "p@5": 0.4,
+   "judged@10": 1.0,
+   "recall@20": 0.4,
+   "recall@50": 0.8,
+   "recall@100": 0.8666666666666667,
+   "xl_recall@10": 0.2,
+   "xl_recall@50": 0.8,
+   "map@100": 0.34576550182122934
+  },
+  "q-dev-043": {
+   "ndcg@10": 0.7934360433355385,
+   "recall@10": 0.22727272727272727,
+   "strict_recall@10": 0.2608695652173913,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.38636363636363635,
+   "recall@50": 0.4772727272727273,
+   "recall@100": 0.7272727272727273,
+   "xl_recall@10": 0.22727272727272727,
+   "xl_recall@50": 0.4772727272727273,
+   "map@100": 0.5405346759747878
+  },
+  "q-dev-044": {
+   "ndcg@10": 0.8415419038452582,
+   "recall@10": 0.5,
+   "strict_recall@10": 0.5454545454545454,
+   "mrr@10": 1.0,
+   "p@5": 1.0,
+   "judged@10": 1.0,
+   "recall@20": 0.85,
+   "recall@50": 0.85,
+   "recall@100": 0.9,
+   "xl_recall@10": 0.5,
+   "xl_recall@50": 0.85,
+   "map@100": 0.8336938511909487
+  },
+  "q-dev-045": {
+   "ndcg@10": 0.5465965253018303,
+   "recall@10": 0.2571428571428571,
+   "strict_recall@10": 0.17647058823529413,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 1.0,
+   "recall@20": 0.5142857142857142,
+   "recall@50": 0.8857142857142857,
+   "recall@100": 0.9428571428571428,
+   "xl_recall@10": 0.2571428571428571,
+   "xl_recall@50": 0.8857142857142857,
+   "map@100": 0.7870492714320053
+  },
+  "q-dev-046": {
+   "ndcg@10": 0.9674679834891693,
+   "recall@10": 1.0,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.6,
+   "judged@10": 1.0,
+   "recall@20": 1.0,
+   "recall@50": 1.0,
+   "recall@100": 1.0,
+   "xl_recall@10": 1.0,
+   "xl_recall@50": 1.0,
+   "map@100": 0.9166666666666666
+  },
+  "q-dev-047": {
+   "ndcg@10": 0.9134015924715543,
+   "recall@10": 1.0,
+   "strict_recall@10": null,
+   "mrr@10": 1.0,
+   "p@5": 0.4,
+   "judged@10": 1.0,
+   "recall@20": 1.0,
+   "recall@50": 1.0,
+   "recall@100": 1.0,
+   "xl_recall@10": null,
+   "xl_recall@50": null,
+   "map@100": 0.7916666666666666
+  },
+  "q-dev-048": {
+   "ndcg@10": 0.7780158492147935,
+   "recall@10": 0.5,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.4,
+   "judged@10": 1.0,
+   "recall@20": 0.5,
+   "recall@50": 0.5,
+   "recall@100": 1.0,
+   "xl_recall@10": 0.5,
+   "xl_recall@50": 0.5,
+   "map@100": 0.5297619047619048
+  },
+  "q-dev-049": {
+   "ndcg@10": 0.5240786431862194,
+   "recall@10": 0.2857142857142857,
+   "strict_recall@10": 1.0,
+   "mrr@10": 1.0,
+   "p@5": 0.4,
+   "judged@10": 0.9,
+   "recall@20": 0.8571428571428571,
+   "recall@50": 0.8571428571428571,
+   "recall@100": 1.0,
+   "xl_recall@10": 0.2857142857142857,
+   "xl_recall@50": 0.8571428571428571,
+   "map@100": 0.4173187923187923
+  },
+  "q-dev-050": {
+   "ndcg@10": 0.635442860800871,
+   "recall@10": 0.34782608695652173,
+   "strict_recall@10": 0.3333333333333333,
+   "mrr@10": 1.0,
+   "p@5": 0.8,
+   "judged@10": 0.9,
+   "recall@20": 0.5217391304347826,
+   "recall@50": 0.7391304347826086,
+   "recall@100": 0.8260869565217391,
+   "xl_recall@10": 0.34782608695652173,
+   "xl_recall@50": 0.7391304347826086,
+   "map@100": 0.5417414841735291
+  }
+ }
+}

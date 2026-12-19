@@ -61,10 +61,10 @@
  "queries_sha256": "2acc7fcd380b2560b391b5d46b48b3ab336a553df2772512e120df10ac8685e5",
  "qrels_sha256": "d92a3874b4b6a25f1dee43ecdcbd1251fbb7fa2b70072b700dbe761502259cfa",
  "git": {
-  "commit": "41519315752ffbd28430445dbff899c3fda60f91",
-  "dirty": false
+  "commit": "091720e90b99a1b81297c0452135b0ad53540d0b",
+  "dirty": true
  },
- "created_at": "2026-12-19T16:49:11+00:00",
+ "created_at": "2026-12-19T17:16:27+00:00",
  "environment": {
   "python": "3.13.5",
   "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
@@ -84,8 +84,8 @@
   }
  },
  "latency_ms": {
-  "p50": 79.1,
-  "p95": 164.0,
+  "p50": 63.8,
+  "p95": 122.5,
   "mode": "cached",
   "rerank_cache_hits": 7046
  },
@@ -106,681 +106,1385 @@
  },
  "translations": {},
  "crag": {
-  "q-dev-001": [
+  "rounds": {
+   "q-dev-001": [
+    {
+     "top_score": 3.2893,
+     "alternatives": [
+      "máy giặt Samsung lỗi 5C giặt xong vẫn còn nước trong lồng",
+      "Samsung washing machine error 5C water remains in drum after wash",
+      "Samsung washer 5C error code drain pump fault, water not draining"
+     ]
+    }
+   ],
+   "q-dev-002": [
+    {
+     "top_score": 5.2259,
+     "alternatives": [
+      "LG washing machine OE error code meaning",
+      "LG washer error code OE drain fault"
+     ]
+    }
+   ],
+   "q-dev-003": [
+    {
+     "top_score": 10.9153,
+     "alternatives": [
+      "Máy giặt Panasonic cửa trên báo lỗi H01 nghĩa là gì và cách xử lý",
+      "Panasonic top-load washing machine error H01 meaning and how to fix it",
+      "Máy giặt Panasonic lỗi H01 hướng dẫn khắc phục sự cố"
+     ]
+    }
+   ],
+   "q-dev-004": [
+    {
+     "top_score": 7.5873,
+     "alternatives": [
+      "Daikin U4 có nghĩa là gì và vì sao cục nóng không chạy",
+      "Daikin error U4 outdoor unit not running communication",
+      "Mã lỗi U4 Daikin dàn nóng không hoạt động mất tín hiệu giữa dàn lạnh và dàn nóng"
+     ]
+    }
+   ],
+   "q-dev-005": [
+    {
+     "top_score": 10.8652,
+     "alternatives": [
+      "Daikin điều hòa mã lỗi A3 là gì",
+      "Daikin air conditioner error code A3 meaning",
+      "Daikin A3 error code drain water level control abnormality"
+     ]
+    }
+   ],
+   "q-dev-006": [
+    {
+     "top_score": 6.16,
+     "alternatives": [
+      "tủ lạnh LG hiển thị FF ngăn đá không đông",
+      "LG refrigerator display shows FF freezer not freezing",
+      "LG refrigerator FF error code freezer not cooling troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-007": [
+    {
+     "top_score": 6.807,
+     "alternatives": [
+      "Ý nghĩa đèn đỏ nháy 2 lần trên tivi Sony là gì?",
+      "Sony TV red standby light blinking 2 times then pause repeatedly",
+      "Sony TV two red blinks error code power not turning on"
+     ]
+    }
+   ],
+   "q-dev-008": [
+    {
+     "top_score": 5.7815,
+     "alternatives": [
+      "Samsung fridge display OF OF not cooling",
+      "Tủ lạnh Samsung hiển thị OF OF không làm lạnh",
+      "Samsung refrigerator \"OF\" error code demo mode cooling disabled"
+     ]
+    },
+    {
+     "top_score": 5.7815,
+     "alternatives": [
+      "Samsung refrigerator display shows \"OF OF\" and not cooling",
+      "Tủ lạnh Samsung hiển thị \"OF OF\" và không làm lạnh",
+      "Samsung refrigerator \"OF\" display code meaning and demo mode cooling disabled"
+     ]
+    }
+   ],
+   "q-dev-009": [
+    {
+     "top_score": 5.4382,
+     "alternatives": [
+      "vệ sinh lưới lọc cấp nước máy giặt cách tháo rửa",
+      "How to remove and clean the inlet hose filter screen on a washing machine",
+      "Washing machine inlet filter screen clogged, water fill weak, how to clean it (Vietnamese manual wording: Máy giặt không cấp nước, lưới lọc đầu vào, vệ sinh lưới lọc ống cấp nước)"
+     ]
+    },
+    {
+     "top_score": 5.4382,
+     "alternatives": [
+      "cách tháo và vệ sinh lưới lọc vòi cấp nước máy giặt",
+      "how to remove and clean the inlet hose filter screen on a washing machine",
+      "washing machine inlet filter screen clogged, water fill weak, cleaning procedure"
+     ]
+    }
+   ],
+   "q-dev-010": [
+    {
+     "top_score": 9.0342,
+     "alternatives": [
+      "reset TV Samsung",
+      "how to reset Samsung TV",
+      "Samsung TV factory reset and power cycle procedure, remote control and unplug methods"
+     ]
+    },
+    {
+     "top_score": 9.0342,
+     "alternatives": [
+      "Samsung TV factory reset and power cycle procedure, remote control and power plug methods"
+     ]
+    }
+   ],
+   "q-dev-011": [
+    {
+     "top_score": -1.0225,
+     "alternatives": [
+      "Cách vệ sinh lưới lọc bụi điều hòa đúng cách",
+      "How to clean an air conditioner filter properly",
+      "Hướng dẫn vệ sinh máy lạnh: tháo lưới lọc, dàn lạnh và xả nước đúng kỹ thuật"
+     ]
+    },
+    {
+     "top_score": -1.0225,
+     "alternatives": [
+      "thao tác vệ sinh lọc bụi điều hòa đúng cách",
+      "how to clean air conditioner filter and coils properly",
+      "hướng dẫn vệ sinh lưới lọc và dàn lạnh máy lạnh định kỳ"
+     ]
+    }
+   ],
+   "q-dev-012": [
+    {
+     "top_score": 6.5422,
+     "alternatives": [
+      "what temperature should the freezer compartment of a refrigerator be set to",
+      "nhiệt độ cài đặt ngăn đá tủ lạnh phù hợp là bao nhiêu độ",
+      "freezer temperature setting refrigerator too warm or too cold adjustment"
+     ]
+    },
+    {
+     "top_score": 6.5422,
+     "alternatives": [
+      "Freezer compartment temperature setting recommended range manual"
+     ]
+    }
+   ],
+   "q-dev-013": [
+    {
+     "top_score": 3.8009,
+     "alternatives": [
+      "Cách cập nhật phần mềm (firmware) cho TV Samsung",
+      "How to update firmware on Samsung TV",
+      "Samsung TV cập nhật phần mềm mới nhất qua Cài đặt > Hỗ trợ > Cập nhật phần mềm"
+     ]
+    },
+    {
+     "top_score": 3.8009,
+     "alternatives": [
+      "Samsung TV cập nhật firmware / phần mềm mới nhất",
+      "How to update Samsung TV firmware to the latest version",
+      "Samsung Smart TV software update: Settings > Support > Software Update > Update Now"
+     ]
+    }
+   ],
+   "q-dev-014": [
+    {
+     "top_score": 3.6711,
+     "alternatives": [
+      "Samsung WA10J5710SG washing machine loud banging noise during spin cycle",
+      "Máy giặt Samsung WA10J5710SG kêu to khi vắt nguyên nhân và cách khắc phục",
+      "Samsung washing machine WA10J5710 spin cycle loud noise troubleshooting guide"
+     ]
+    }
+   ],
+   "q-dev-015": [
+    {
+     "top_score": 5.5531,
+     "alternatives": [
+      "Mã lỗi SUD trên máy giặt Samsung WW80J4233",
+      "Samsung WW80J4233 SUD error code meaning",
+      "Máy giặt Samsung dừng giữa chu trình, báo lỗi SUD"
+     ]
+    },
+    {
+     "top_score": 5.5531,
+     "alternatives": [
+      "Mã lỗi SUD trên máy giặt Samsung WW80J4233 là gì",
+      "Samsung washer WW80J4233 error SUD suds lock stops mid cycle"
+     ]
+    }
+   ],
+   "q-dev-016": [
+    {
+     "top_score": 2.0666,
+     "alternatives": [
+      "tivi samsung UA55KU6400 tự tắt sau vài phút",
+      "Samsung UA55KU6400 TV turns off after a few minutes",
+      "Samsung UA55KU6400 TV automatically shuts off after a few minutes of operation"
+     ]
+    }
+   ],
+   "q-dev-017": [
+    {
+     "top_score": 3.9179,
+     "alternatives": [
+      "my top load washer won't drain, water sits in the tub",
+      "máy giặt cửa trên không xả nước, nước đọng trong lồng giặt",
+      "top load washer drain pump not draining standing water in drum troubleshooting"
+     ]
+    },
+    {
+     "top_score": 3.9179,
+     "alternatives": [
+      "washing machine not draining water stays in drum top load",
+      "máy giặt cửa trên không xả nước nước còn đọng trong lồng giặt",
+      "top load washer water remains in tub, drain pump not working, error code drain fault"
+     ]
+    }
+   ],
+   "q-dev-018": [
+    {
+     "top_score": 0.1572,
+     "alternatives": [
+      "washing machine stops midway through the cycle, unknown cause",
+      "máy giặt dừng giữa chu trình, không vắt, nguyên nhân và cách khắc phục",
+      "washer stops mid-cycle, does not spin or drain, error code, troubleshooting"
+     ]
+    },
+    {
+     "top_score": 1.8318,
+     "alternatives": [
+      "washing machine stops mid-cycle, not turning off or completing the wash",
+      "máy giặt dừng giữa chừng khi đang giặt, không hoàn thành chu trình",
+      "washing machine stops mid cycle, cycle interrupted, machine pauses and will not continue"
+     ]
+    }
+   ],
+   "q-dev-019": [
+    {
+     "top_score": 2.16,
+     "alternatives": [
+      "air conditioner indoor unit leaking water onto the floor",
+      "Điều hòa rò rỉ nước xuống sàn nhà nguyên nhân"
+     ]
+    },
+    {
+     "top_score": 2.16,
+     "alternatives": [
+      "air conditioner dripping water onto the floor",
+      "máy lạnh chảy nước xuống sàn nhà"
+     ]
+    }
+   ],
+   "q-dev-020": [
+    {
+     "top_score": -0.3784,
+     "alternatives": [
+      "no lên nguồn nữa, bấm nút nào cũng im",
+      "appliance not powering on anymore, no response to any button press",
+      "Máy không khởi động, không phản hồi khi nhấn bất kỳ nút nào, kiểm tra nguồn điện và khóa trẻ em"
+     ]
+    }
+   ],
+   "q-dev-021": [
+    {
+     "top_score": -2.6138,
+     "alternatives": [
+      "máy giặt không vắt, đồ ra còn ướt nhẹp / washing machine does not spin during the spin cycle, clothes come out soaked",
+      "Washer does not spin or spin is ineffective, drum stops at spin stage, wet laundry after cycle",
+      "Máy giặt không vắt được, quần áo vẫn ướt sau khi giặt xong"
+     ]
+    },
+    {
+     "top_score": -1.529,
+     "alternatives": [
+      "Máy giặt không vắt hoặc vắt không khô, đồ ra ướt nhẹp",
+      "Washing machine does not spin during the spin cycle, clothes come out soaking wet",
+      "Washer stops during spin, laundry still wet after cycle, spin cycle does not start"
+     ]
+    }
+   ],
+   "q-dev-022": [
+    {
+     "top_score": -0.6455,
+     "alternatives": [
+      "washing machine smells sour and musty after a wash cycle, clothes still smell when door opened",
+      "máy giặt có mùi chua, hôi sau khi giặt xong, đồ giặt vẫn có mùi khó chịu",
+      "washer odor after cycle: musty or sour smell in drum and gasket, cleaning and maintenance"
+     ]
+    },
+    {
+     "top_score": -0.6016,
+     "alternatives": [
+      "Washing machine smells sour after wash, clothes still stink, sour odor when opening door",
+      "Washing machine clothes smell sour after cycle, musty odor on laundry, drum and detergent drawer odor troubleshooting",
+      "Laundry still smells after washing, washer odor and residue problem"
+     ]
+    }
+   ],
+   "q-dev-023": [
+    {
+     "top_score": 3.1015,
+     "alternatives": [
+      "washing machine not filling with water",
+      "máy giặt không cấp nước vào lồng giặt, nước vào yếu",
+      "máy giặt không cấp nước, van cấp nước hỏng, cảm biến mực nước"
+     ]
+    }
+   ],
+   "q-dev-024": [
+    {
+     "top_score": 3.1559,
+     "alternatives": [
+      "Máy giặt không mở được cửa sau khi giặt xong 10 phút",
+      "Washing machine door won't open after the cycle ended 10 minutes ago",
+      "Washer door lock engaged after cycle completion, door will not unlatch"
+     ]
+    },
+    {
+     "top_score": 3.1559,
+     "alternatives": [
+      "Washer door will not open after cycle finished 10 minutes ago",
+      "Washing machine door locked, cannot open door after wash cycle ended"
+     ]
+    }
+   ],
+   "q-dev-025": [
+    {
+     "top_score": 0.5984,
+     "alternatives": [
+      "máy giặt LG hiện mã lỗi dE nghĩa là gì",
+      "LG washing machine error code dE meaning",
+      "Mã lỗi dE máy giặt LG cửa trên – nắp máy giặt không đóng kín, cách khắc phục"
+     ]
+    },
+    {
+     "top_score": 1.3323,
+     "alternatives": [
+      "máy giặt hiện mã lỗi dE là gì và cách khắc phục",
+      "washing machine displays error code dE meaning and fix",
+      "máy giặt LG báo lỗi dE – nắp/cửa máy giặt không đóng kín, cách xử lý"
+     ]
+    }
+   ],
+   "q-dev-026": [
+    {
+     "top_score": -0.9597,
+     "alternatives": [
+      "tủ lạnh toshiba ngăn mát không lạnh, ngăn đá vẫn lạnh",
+      "Toshiba refrigerator fridge compartment not cold, freezer still cold",
+      "Toshiba refrigerator fresh food compartment warm while freezer operates normally, troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-027": [
+    {
+     "top_score": 2.8959,
+     "alternatives": [
+      "tủ lạnh samsung đóng tuyết dày ngăn đông",
+      "Samsung refrigerator thick frost buildup in freezer compartment",
+      "Samsung freezer frost and ice buildup defrost system troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-028": [
+    {
+     "top_score": -0.8459,
+     "alternatives": [
+      "tủ lạnh nào cũng có nước dưới chân tủ, không biết từ đâu ra",
+      "why is there water on the floor under my refrigerator on all models",
+      "Tủ lạnh chảy nước ra sàn phía trước, nguyên nhân và cách khắc phục"
+     ]
+    }
+   ],
+   "q-dev-029": [
+    {
+     "top_score": 7.9038,
+     "alternatives": [
+      "refrigerator making loud noise",
+      "Tủ lạnh phát ra tiếng ồn lớn khi hoạt động",
+      "Tủ lạnh kêu to: nguyên nhân và cách khắc phục (máy nén, quạt dàn lạnh, chảo nước thải)"
+     ]
+    }
+   ],
+   "q-dev-030": [
+    {
+     "top_score": 1.2736,
+     "alternatives": [
+      "tủ lạnh bên hông nóng là hiện tượng bình thường không",
+      "refrigerator side wall hot to touch normal or failing",
+      "hiện tượng thành bên tủ lạnh nóng khi hoạt động và cách khắc phục"
+     ]
+    }
+   ],
+   "q-dev-031": [
+    {
+     "top_score": -5.3079,
+     "alternatives": [
+      "fridge door shock when touching metal, electric shock from refrigerator door, leakage voltage fridge cabinet ungrounded",
+      "tủ lạnh bị giật khi chạm vào cửa, cửa tủ lạnh có điện giật nhẹ",
+      "refrigerator door electrical leakage, appliance chassis live voltage, electric shock from household appliance casing"
+     ]
+    },
+    {
+     "top_score": -4.7045,
+     "alternatives": [
+      "Refrigerator door gives electric shock when touched",
+      "Tủ lạnh bị giật điện khi chạm vào cửa",
+      "Refrigerator door tingling voltage leakage ground fault troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-032": [
+    {
+     "top_score": 0.5552,
+     "alternatives": [
+      "Ice dispenser not dispensing ice side by side refrigerator",
+      "Tủ lạnh 2 cánh cửa không ra đá ở ngăn đá bên ngoài",
+      "Refrigerator ice dispenser no ice output troubleshooting, dispenser auger motor or ice chute blockage"
+     ]
+    },
+    {
+     "top_score": 0.5552,
+     "alternatives": [
+      "no ice coming out of dispenser side by side refrigerator",
+      "không có đá ra từ khay lấy đá tủ lạnh side by side",
+      "ice dispenser not dispensing ice, ice maker producing no ice, side-by-side refrigerator troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-033": [
+    {
+     "top_score": 5.619,
+     "alternatives": [
+      "tủ lạnh Panasonic không lạnh, nghe tiếng block nhưng không chạy",
+      "Panasonic refrigerator not cooling, hear compressor hum but it does not run",
+      "Panasonic refrigerator not cooling compressor clicks but does not start, troubleshooting start relay and overload protector"
+     ]
+    }
+   ],
+   "q-dev-034": [
+    {
+     "top_score": -0.761,
+     "alternatives": [
+      "tủ lạnh cửa bật ra khi đóng, không kín, gioăng cửa hỏng",
+      "refrigerator door pops open when closed, does not latch, door gasket issue",
+      "refrigerator door will not stay closed, door alignment or latch problem"
+     ]
+    },
+    {
+     "top_score": 1.0883,
+     "alternatives": [
+      "refrigerator door won't stay closed, bounces back when pushed, needs pressing to latch",
+      "tủ lạnh cửa không đóng kín, đẩy vào bị bật ra, phải ấn mạnh mới đóng được",
+      "refrigerator door does not close properly, rebounds open, requires manual force to seal"
+     ]
+    }
+   ],
+   "q-dev-035": [
+    {
+     "top_score": 4.6949,
+     "alternatives": [
+      "tivi có tiếng nhưng không có hình là gì",
+      "TV has sound but no picture black screen troubleshooting",
+      "Samsung TV no picture but sound working manual error codes"
+     ]
+    },
+    {
+     "top_score": 4.6949,
+     "alternatives": [
+      "tivi có tiếng nhưng không có hình",
+      "Lỗi tivi có âm thanh nhưng màn hình đen không hiển thị hình ảnh"
+     ]
+    }
+   ],
+   "q-dev-036": [
+    {
+     "top_score": 4.6686,
+     "alternatives": [
+      "tivi LG mất tiếng nhưng hình vẫn bình thường nguyên nhân và cách khắc phục",
+      "LG TV loses sound while picture is normal, troubleshooting",
+      "LG TV no audio but video works, sound output fault, speaker or audio settings"
+     ]
+    }
+   ],
+   "q-dev-037": [
+    {
+     "top_score": -1.7525,
+     "alternatives": [
+      "tivi có vạch ngang trên hình lúc có lúc không",
+      "TV horizontal lines on screen intermittent",
+      "Horizontal lines on TV screen appearing and disappearing"
+     ]
+    },
+    {
+     "top_score": 0.1468,
+     "alternatives": [
+      "my TV shows horizontal lines on the screen, sometimes they appear and sometimes they don't",
+      "TV horizontal lines on screen intermittent flickering",
+      "horizontal lines across picture display troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-038": [
+    {
+     "top_score": 1.984,
+     "alternatives": [
+      "tivi bị nhấp nháy hình ảnh",
+      "TV screen flickering",
+      "TV flickering picture troubleshooting"
+     ]
+    },
+    {
+     "top_score": 2.0062,
+     "alternatives": [
+      "TV flickering picture repair troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-039": [
+    {
+     "top_score": -0.0102,
+     "alternatives": [
+      "remote tivi không hoạt động khi bấm, phải đứng gần mới nhận tín hiệu",
+      "TV remote not responding unless pointed up close, weak IR range",
+      "TV remote control range reduced, must be close to TV to work, troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-040": [
+    {
+     "top_score": 5.0451,
+     "alternatives": [
+      "tivi không có tiếng",
+      "TV has no sound",
+      "Tivi mất tiếng: cách khắc phục khi không có âm thanh"
+     ]
+    },
+    {
+     "top_score": 5.0451,
+     "alternatives": [
+      "TV audio delayed or out of sync with picture",
+      "tivi bi mat tieng khi chuyen kenh"
+     ]
+    }
+   ],
+   "q-dev-041": [
+    {
+     "top_score": 3.7192,
+     "alternatives": [
+      "Smart TV mất kết nối Wi-Fi liên tục",
+      "Samsung smart TV keeps disconnecting from Wi-Fi",
+      "Smart TV wireless network connection drops intermittently, troubleshooting"
+     ]
+    },
+    {
+     "top_score": 3.7192,
+     "alternatives": [
+      "Smart TV keeps disconnecting from Wi-Fi",
+      "Samsung LG smart TV wireless network connection drops intermittently error code"
+     ]
+    }
+   ],
+   "q-dev-042": [
+    {
+     "top_score": 3.3209,
+     "alternatives": [
+      "Samsung TV không vào được Netflix, báo lỗi liên tục",
+      "Samsung smart TV cannot open Netflix, keeps showing error",
+      "Samsung TV Netflix app not working no internet connection error troubleshooting"
+     ]
+    }
+   ],
+   "q-dev-043": [
+    {
+     "top_score": 4.8185,
+     "alternatives": [
+      "máy lạnh không làm lạnh",
+      "air conditioner not cooling, no cold air output",
+      "air conditioner blowing air but not cooling, compressor or refrigerant troubleshooting"
+     ]
+    },
+    {
+     "top_score": 4.8185,
+     "alternatives": [
+      "Air conditioner not cooling",
+      "Điều hòa không làm lạnh, nguyên nhân và cách khắc phục",
+      "Máy lạnh không lạnh chỉ thổi gió, lỗi làm lạnh kém"
+     ]
+    }
+   ],
+   "q-dev-044": [
+    {
+     "top_score": 0.9206,
+     "alternatives": [
+      "LG indoor unit water leaking onto wall causes",
+      "LG điều hòa cục trong nhà rò rỉ nước xuống tường nguyên nhân",
+      "Máy lạnh LG chảy nước dàn lạnh ra tường cách khắc phục"
+     ]
+    }
+   ],
+   "q-dev-045": [
+    {
+     "top_score": 1.3905,
+     "alternatives": [
+      "may lanh panasonic khong lam mat, dieu hoa panasonic khong lanh, thoi khi nong",
+      "Panasonic air conditioner not cooling, blowing warm air, troubleshooting",
+      "Panasonic AC not cooling, warm air from indoor unit, check refrigerant and cooling mode"
+     ]
+    }
+   ],
+   "q-dev-046": [
+    {
+     "top_score": 6.7241,
+     "alternatives": [
+      "điều hòa Daikin bật chế độ econo xong lạnh chậm hẳn",
+      "Daikin air conditioner ECONO mode cooling slowly after turning on",
+      "Máy lạnh Daikin chạy nhưng không lạnh hoặc lạnh yếu khi bật chế độ ECONO/tiết kiệm"
+     ]
+    },
+    {
+     "top_score": 6.7241,
+     "alternatives": [
+      "điều hòa Daikin bật chế độ ECONO lạnh chậm hơn bình thường",
+      "Daikin air conditioner ECONO mode cooling slower than normal",
+      "Máy lạnh Daikin chế độ tiết kiệm điện ECONO làm giảm công suất làm lạnh"
+     ]
+    }
+   ],
+   "q-dev-047": [
+    {
+     "top_score": -1.4999,
+     "alternatives": [
+      "my air conditioner makes a loud clanking noise at night",
+      "máy lạnh kêu lộc cộc lớn vào ban đêm",
+      "air conditioner unusually loud banging or rattling noise during night operation, indoor unit compressor fan vibration"
+     ]
+    }
+   ],
+   "q-dev-048": [
+    {
+     "top_score": 1.8941,
+     "alternatives": [
+      "máy lạnh có mùi khét như dây điện cháy khi chạy",
+      "air conditioner burning electrical smell while running",
+      "Air conditioner emits burning wire odor, troubleshooting smell from indoor and outdoor unit"
+     ]
+    }
+   ],
+   "q-dev-049": [
+    {
+     "top_score": -1.5517,
+     "alternatives": [
+      "air conditioner emits sour smelling odor when turned on, unbearable",
+      "Máy lạnh bật lên bị bốc mùi chua, khó chịu nguyên nhân"
+     ]
+    }
+   ],
+   "q-dev-050": [
+    {
+     "top_score": 5.9958,
+     "alternatives": [
+      "Máy lạnh Daikin chạy 3-4 phút rồi ngưng, đèn trên dàn lạnh nhấp nháy liên tục",
+      "Daikin air conditioner stops after 3-4 minutes, indicator light on indoor unit blinking continuously",
+      "Điều hòa Daikin tự tắt sau vài phút hoạt động, đèn báo lỗi nhấp nháy"
+     ]
+    }
+   ]
+  },
+  "calls": [
    {
-    "top_score": 3.2893,
-    "alternatives": [
-     "máy giặt Samsung lỗi 5C giặt xong vẫn còn nước trong lồng",
-     "Samsung washing machine error 5C water remains in drum after wash",
-     "Samsung washer 5C error code drain pump fault, water not draining"
-    ]
-   }
-  ],
-  "q-dev-002": [
-   {
-    "top_score": 5.2259,
-    "alternatives": [
-     "LG washing machine OE error code meaning",
-     "LG washer error code OE drain fault"
-    ]
-   }
-  ],
-  "q-dev-003": [
-   {
-    "top_score": 10.9153,
-    "alternatives": [
-     "Máy giặt Panasonic cửa trên báo lỗi H01 nghĩa là gì và cách xử lý",
-     "Panasonic top-load washing machine error H01 meaning and how to fix it",
-     "Máy giặt Panasonic lỗi H01 hướng dẫn khắc phục sự cố"
-    ]
-   }
-  ],
-  "q-dev-004": [
-   {
-    "top_score": 7.5873,
-    "alternatives": [
-     "Daikin U4 có nghĩa là gì và vì sao cục nóng không chạy",
-     "Daikin error U4 outdoor unit not running communication",
-     "Mã lỗi U4 Daikin dàn nóng không hoạt động mất tín hiệu giữa dàn lạnh và dàn nóng"
-    ]
-   }
-  ],
-  "q-dev-005": [
-   {
-    "top_score": 10.8652,
-    "alternatives": [
-     "Daikin điều hòa mã lỗi A3 là gì",
-     "Daikin air conditioner error code A3 meaning",
-     "Daikin A3 error code drain water level control abnormality"
-    ]
-   }
-  ],
-  "q-dev-006": [
-   {
-    "top_score": 6.16,
-    "alternatives": [
-     "tủ lạnh LG hiển thị FF ngăn đá không đông",
-     "LG refrigerator display shows FF freezer not freezing",
-     "LG refrigerator FF error code freezer not cooling troubleshooting"
-    ]
-   }
-  ],
-  "q-dev-007": [
-   {
-    "top_score": 6.807,
-    "alternatives": [
-     "Ý nghĩa đèn đỏ nháy 2 lần trên tivi Sony là gì?",
-     "Sony TV red standby light blinking 2 times then pause repeatedly",
-     "Sony TV two red blinks error code power not turning on"
-    ]
-   }
-  ],
-  "q-dev-008": [
-   {
-    "top_score": 5.7815,
-    "alternatives": [
-     "Samsung fridge display OF OF not cooling",
-     "Tủ lạnh Samsung hiển thị OF OF không làm lạnh",
-     "Samsung refrigerator \"OF\" error code demo mode cooling disabled"
-    ]
+    "what": "rewrite",
+    "key": "d2e7a0a46a26e447eddf792540fe34fa2a0ac23f5ccf6cc05db687df9afe55bd",
+    "prompt_tokens": 570,
+    "completion_tokens": 81,
+    "ms": 1400
    },
    {
-    "top_score": 5.7815,
-    "alternatives": [
-     "Samsung refrigerator display shows \"OF OF\" and not cooling",
-     "Tủ lạnh Samsung hiển thị \"OF OF\" và không làm lạnh",
-     "Samsung refrigerator \"OF\" display code meaning and demo mode cooling disabled"
-    ]
-   }
-  ],
-  "q-dev-009": [
-   {
-    "top_score": 5.4382,
-    "alternatives": [
-     "vệ sinh lưới lọc cấp nước máy giặt cách tháo rửa",
-     "How to remove and clean the inlet hose filter screen on a washing machine",
-     "Washing machine inlet filter screen clogged, water fill weak, how to clean it (Vietnamese manual wording: Máy giặt không cấp nước, lưới lọc đầu vào, vệ sinh lưới lọc ống cấp nước)"
-    ]
+    "what": "rewrite",
+    "key": "d2e7a0a46a26e447eddf792540fe34fa2a0ac23f5ccf6cc05db687df9afe55bd",
+    "prompt_tokens": 570,
+    "completion_tokens": 81,
+    "ms": 1400
    },
    {
-    "top_score": 5.4382,
-    "alternatives": [
-     "cách tháo và vệ sinh lưới lọc vòi cấp nước máy giặt",
-     "how to remove and clean the inlet hose filter screen on a washing machine",
-     "washing machine inlet filter screen clogged, water fill weak, cleaning procedure"
-    ]
-   }
-  ],
-  "q-dev-010": [
-   {
-    "top_score": 9.0342,
-    "alternatives": [
-     "reset TV Samsung",
-     "how to reset Samsung TV",
-     "Samsung TV factory reset and power cycle procedure, remote control and unplug methods"
-    ]
+    "what": "rewrite",
+    "key": "bb0141045a1d31f77fd25027ddcc459fdb50a91f2076c312a6a2cf17d38f1104",
+    "prompt_tokens": 648,
+    "completion_tokens": 60,
+    "ms": 1241
    },
    {
-    "top_score": 9.0342,
-    "alternatives": [
-     "Samsung TV factory reset and power cycle procedure, remote control and power plug methods"
-    ]
-   }
-  ],
-  "q-dev-011": [
-   {
-    "top_score": -1.0225,
-    "alternatives": [
-     "Cách vệ sinh lưới lọc bụi điều hòa đúng cách",
-     "How to clean an air conditioner filter properly",
-     "Hướng dẫn vệ sinh máy lạnh: tháo lưới lọc, dàn lạnh và xả nước đúng kỹ thuật"
-    ]
+    "what": "rewrite",
+    "key": "bb0141045a1d31f77fd25027ddcc459fdb50a91f2076c312a6a2cf17d38f1104",
+    "prompt_tokens": 648,
+    "completion_tokens": 60,
+    "ms": 1241
    },
    {
-    "top_score": -1.0225,
-    "alternatives": [
-     "thao tác vệ sinh lọc bụi điều hòa đúng cách",
-     "how to clean air conditioner filter and coils properly",
-     "hướng dẫn vệ sinh lưới lọc và dàn lạnh máy lạnh định kỳ"
-    ]
-   }
-  ],
-  "q-dev-012": [
-   {
-    "top_score": 6.5422,
-    "alternatives": [
-     "what temperature should the freezer compartment of a refrigerator be set to",
-     "nhiệt độ cài đặt ngăn đá tủ lạnh phù hợp là bao nhiêu độ",
-     "freezer temperature setting refrigerator too warm or too cold adjustment"
-    ]
+    "what": "rewrite",
+    "key": "28018c41c2b47bc3fed08dfd2a112ef83a581176e999de2cf8d28e6ed597f99e",
+    "prompt_tokens": 705,
+    "completion_tokens": 103,
+    "ms": 1058
    },
    {
-    "top_score": 6.5422,
-    "alternatives": [
-     "Freezer compartment temperature setting recommended range manual"
-    ]
-   }
-  ],
-  "q-dev-013": [
-   {
-    "top_score": 3.8009,
-    "alternatives": [
-     "Cách cập nhật phần mềm (firmware) cho TV Samsung",
-     "How to update firmware on Samsung TV",
-     "Samsung TV cập nhật phần mềm mới nhất qua Cài đặt > Hỗ trợ > Cập nhật phần mềm"
-    ]
+    "what": "rewrite",
+    "key": "28018c41c2b47bc3fed08dfd2a112ef83a581176e999de2cf8d28e6ed597f99e",
+    "prompt_tokens": 705,
+    "completion_tokens": 103,
+    "ms": 1058
    },
    {
-    "top_score": 3.8009,
-    "alternatives": [
-     "Samsung TV cập nhật firmware / phần mềm mới nhất",
-     "How to update Samsung TV firmware to the latest version",
-     "Samsung Smart TV software update: Settings > Support > Software Update > Update Now"
-    ]
-   }
-  ],
-  "q-dev-014": [
-   {
-    "top_score": 3.6711,
-    "alternatives": [
-     "Samsung WA10J5710SG washing machine loud banging noise during spin cycle",
-     "Máy giặt Samsung WA10J5710SG kêu to khi vắt nguyên nhân và cách khắc phục",
-     "Samsung washing machine WA10J5710 spin cycle loud noise troubleshooting guide"
-    ]
-   }
-  ],
-  "q-dev-015": [
-   {
-    "top_score": 5.5531,
-    "alternatives": [
-     "Mã lỗi SUD trên máy giặt Samsung WW80J4233",
-     "Samsung WW80J4233 SUD error code meaning",
-     "Máy giặt Samsung dừng giữa chu trình, báo lỗi SUD"
-    ]
+    "what": "rewrite",
+    "key": "c70614298e8d98d8ee3e1fcc6186008c89864d5ad491d96d5cac08c8ca1dd38b",
+    "prompt_tokens": 652,
+    "completion_tokens": 103,
+    "ms": 972
    },
    {
-    "top_score": 5.5531,
-    "alternatives": [
-     "Mã lỗi SUD trên máy giặt Samsung WW80J4233 là gì",
-     "Samsung washer WW80J4233 error SUD suds lock stops mid cycle"
-    ]
-   }
-  ],
-  "q-dev-016": [
-   {
-    "top_score": 2.0666,
-    "alternatives": [
-     "tivi samsung UA55KU6400 tự tắt sau vài phút",
-     "Samsung UA55KU6400 TV turns off after a few minutes",
-     "Samsung UA55KU6400 TV automatically shuts off after a few minutes of operation"
-    ]
-   }
-  ],
-  "q-dev-017": [
-   {
-    "top_score": 3.9179,
-    "alternatives": [
-     "my top load washer won't drain, water sits in the tub",
-     "máy giặt cửa trên không xả nước, nước đọng trong lồng giặt",
-     "top load washer drain pump not draining standing water in drum troubleshooting"
-    ]
+    "what": "rewrite",
+    "key": "c70614298e8d98d8ee3e1fcc6186008c89864d5ad491d96d5cac08c8ca1dd38b",
+    "prompt_tokens": 652,
+    "completion_tokens": 103,
+    "ms": 972
    },
    {
-    "top_score": 3.9179,
-    "alternatives": [
-     "washing machine not draining water stays in drum top load",
-     "máy giặt cửa trên không xả nước nước còn đọng trong lồng giặt",
-     "top load washer water remains in tub, drain pump not working, error code drain fault"
-    ]
-   }
-  ],
-  "q-dev-018": [
-   {
-    "top_score": 0.1572,
-    "alternatives": [
-     "washing machine stops midway through the cycle, unknown cause",
-     "máy giặt dừng giữa chu trình, không vắt, nguyên nhân và cách khắc phục",
-     "washer stops mid-cycle, does not spin or drain, error code, troubleshooting"
-    ]
+    "what": "rewrite",
+    "key": "16ed635b9689f002519c9f00a72669805d31e0b13cf3f05facb2e347f58c3ea6",
+    "prompt_tokens": 552,
+    "completion_tokens": 60,
+    "ms": 1010
    },
    {
-    "top_score": 1.8318,
-    "alternatives": [
-     "washing machine stops mid-cycle, not turning off or completing the wash",
-     "máy giặt dừng giữa chừng khi đang giặt, không hoàn thành chu trình",
-     "washing machine stops mid cycle, cycle interrupted, machine pauses and will not continue"
-    ]
-   }
-  ],
-  "q-dev-019": [
-   {
-    "top_score": 2.16,
-    "alternatives": [
-     "air conditioner indoor unit leaking water onto the floor",
-     "Điều hòa rò rỉ nước xuống sàn nhà nguyên nhân"
-    ]
+    "what": "rewrite",
+    "key": "16ed635b9689f002519c9f00a72669805d31e0b13cf3f05facb2e347f58c3ea6",
+    "prompt_tokens": 552,
+    "completion_tokens": 60,
+    "ms": 1010
    },
    {
-    "top_score": 2.16,
-    "alternatives": [
-     "air conditioner dripping water onto the floor",
-     "máy lạnh chảy nước xuống sàn nhà"
-    ]
-   }
-  ],
-  "q-dev-020": [
-   {
-    "top_score": -0.3784,
-    "alternatives": [
-     "no lên nguồn nữa, bấm nút nào cũng im",
-     "appliance not powering on anymore, no response to any button press",
-     "Máy không khởi động, không phản hồi khi nhấn bất kỳ nút nào, kiểm tra nguồn điện và khóa trẻ em"
-    ]
-   }
-  ],
-  "q-dev-021": [
-   {
-    "top_score": -2.6138,
-    "alternatives": [
-     "máy giặt không vắt, đồ ra còn ướt nhẹp / washing machine does not spin during the spin cycle, clothes come out soaked",
-     "Washer does not spin or spin is ineffective, drum stops at spin stage, wet laundry after cycle",
-     "Máy giặt không vắt được, quần áo vẫn ướt sau khi giặt xong"
-    ]
+    "what": "rewrite",
+    "key": "3c24dc2dd1bc7066d765c6d4a7d7f78d0593c81a30810c29afe883d75b0b1983",
+    "prompt_tokens": 693,
+    "completion_tokens": 72,
+    "ms": 889
    },
    {
-    "top_score": -1.529,
-    "alternatives": [
-     "Máy giặt không vắt hoặc vắt không khô, đồ ra ướt nhẹp",
-     "Washing machine does not spin during the spin cycle, clothes come out soaking wet",
-     "Washer stops during spin, laundry still wet after cycle, spin cycle does not start"
-    ]
-   }
-  ],
-  "q-dev-022": [
-   {
-    "top_score": -0.6455,
-    "alternatives": [
-     "washing machine smells sour and musty after a wash cycle, clothes still smell when door opened",
-     "máy giặt có mùi chua, hôi sau khi giặt xong, đồ giặt vẫn có mùi khó chịu",
-     "washer odor after cycle: musty or sour smell in drum and gasket, cleaning and maintenance"
-    ]
+    "what": "rewrite",
+    "key": "3c24dc2dd1bc7066d765c6d4a7d7f78d0593c81a30810c29afe883d75b0b1983",
+    "prompt_tokens": 693,
+    "completion_tokens": 72,
+    "ms": 889
    },
    {
-    "top_score": -0.6016,
-    "alternatives": [
-     "Washing machine smells sour after wash, clothes still stink, sour odor when opening door",
-     "Washing machine clothes smell sour after cycle, musty odor on laundry, drum and detergent drawer odor troubleshooting",
-     "Laundry still smells after washing, washer odor and residue problem"
-    ]
-   }
-  ],
-  "q-dev-023": [
-   {
-    "top_score": 3.1015,
-    "alternatives": [
-     "washing machine not filling with water",
-     "máy giặt không cấp nước vào lồng giặt, nước vào yếu",
-     "máy giặt không cấp nước, van cấp nước hỏng, cảm biến mực nước"
-    ]
-   }
-  ],
-  "q-dev-024": [
-   {
-    "top_score": 3.1559,
-    "alternatives": [
-     "Máy giặt không mở được cửa sau khi giặt xong 10 phút",
-     "Washing machine door won't open after the cycle ended 10 minutes ago",
-     "Washer door lock engaged after cycle completion, door will not unlatch"
-    ]
+    "what": "rewrite",
+    "key": "ce42e213dcb6db2eb4dc4dc1f355308b4fdc2cd54af8761c123f00f86627e12b",
+    "prompt_tokens": 586,
+    "completion_tokens": 114,
+    "ms": 1375
    },
    {
-    "top_score": 3.1559,
-    "alternatives": [
-     "Washer door will not open after cycle finished 10 minutes ago",
-     "Washing machine door locked, cannot open door after wash cycle ended"
-    ]
-   }
-  ],
-  "q-dev-025": [
-   {
-    "top_score": 0.5984,
-    "alternatives": [
-     "máy giặt LG hiện mã lỗi dE nghĩa là gì",
-     "LG washing machine error code dE meaning",
-     "Mã lỗi dE máy giặt LG cửa trên – nắp máy giặt không đóng kín, cách khắc phục"
-    ]
+    "what": "rewrite",
+    "key": "ce42e213dcb6db2eb4dc4dc1f355308b4fdc2cd54af8761c123f00f86627e12b",
+    "prompt_tokens": 586,
+    "completion_tokens": 114,
+    "ms": 1375
    },
    {
-    "top_score": 1.3323,
-    "alternatives": [
-     "máy giặt hiện mã lỗi dE là gì và cách khắc phục",
-     "washing machine displays error code dE meaning and fix",
-     "máy giặt LG báo lỗi dE – nắp/cửa máy giặt không đóng kín, cách xử lý"
-    ]
-   }
-  ],
-  "q-dev-026": [
-   {
-    "top_score": -0.9597,
-    "alternatives": [
-     "tủ lạnh toshiba ngăn mát không lạnh, ngăn đá vẫn lạnh",
-     "Toshiba refrigerator fridge compartment not cold, freezer still cold",
-     "Toshiba refrigerator fresh food compartment warm while freezer operates normally, troubleshooting"
-    ]
-   }
-  ],
-  "q-dev-027": [
-   {
-    "top_score": 2.8959,
-    "alternatives": [
-     "tủ lạnh samsung đóng tuyết dày ngăn đông",
-     "Samsung refrigerator thick frost buildup in freezer compartment",
-     "Samsung freezer frost and ice buildup defrost system troubleshooting"
-    ]
-   }
-  ],
-  "q-dev-028": [
-   {
-    "top_score": -0.8459,
-    "alternatives": [
-     "tủ lạnh nào cũng có nước dưới chân tủ, không biết từ đâu ra",
-     "why is there water on the floor under my refrigerator on all models",
-     "Tủ lạnh chảy nước ra sàn phía trước, nguyên nhân và cách khắc phục"
-    ]
-   }
-  ],
-  "q-dev-029": [
-   {
-    "top_score": 7.9038,
-    "alternatives": [
-     "refrigerator making loud noise",
-     "Tủ lạnh phát ra tiếng ồn lớn khi hoạt động",
-     "Tủ lạnh kêu to: nguyên nhân và cách khắc phục (máy nén, quạt dàn lạnh, chảo nước thải)"
-    ]
-   }
-  ],
-  "q-dev-030": [
-   {
-    "top_score": 1.2736,
-    "alternatives": [
-     "tủ lạnh bên hông nóng là hiện tượng bình thường không",
-     "refrigerator side wall hot to touch normal or failing",
-     "hiện tượng thành bên tủ lạnh nóng khi hoạt động và cách khắc phục"
-    ]
-   }
-  ],
-  "q-dev-031": [
-   {
-    "top_score": -5.3079,
-    "alternatives": [
-     "fridge door shock when touching metal, electric shock from refrigerator door, leakage voltage fridge cabinet ungrounded",
-     "tủ lạnh bị giật khi chạm vào cửa, cửa tủ lạnh có điện giật nhẹ",
-     "refrigerator door electrical leakage, appliance chassis live voltage, electric shock from household appliance casing"
-    ]
+    "what": "rewrite",
+    "key": "cb840e26c32f8f7779fdbeeb45e94c2f1e3c677d6f6d727eef8a62b7d944db0c",
+    "prompt_tokens": 458,
+    "completion_tokens": 73,
+    "ms": 998
    },
    {
-    "top_score": -4.7045,
-    "alternatives": [
-     "Refrigerator door gives electric shock when touched",
-     "Tủ lạnh bị giật điện khi chạm vào cửa",
-     "Refrigerator door tingling voltage leakage ground fault troubleshooting"
-    ]
-   }
-  ],
-  "q-dev-032": [
-   {
-    "top_score": 0.5552,
-    "alternatives": [
-     "Ice dispenser not dispensing ice side by side refrigerator",
-     "Tủ lạnh 2 cánh cửa không ra đá ở ngăn đá bên ngoài",
-     "Refrigerator ice dispenser no ice output troubleshooting, dispenser auger motor or ice chute blockage"
-    ]
+    "what": "rewrite",
+    "key": "3ddffd0c3e3b972c145ee2e9a05db3099fdc38bb99bf3e029003cca160f173a3",
+    "prompt_tokens": 468,
+    "completion_tokens": 87,
+    "ms": 1662
    },
    {
-    "top_score": 0.5552,
-    "alternatives": [
-     "no ice coming out of dispenser side by side refrigerator",
-     "không có đá ra từ khay lấy đá tủ lạnh side by side",
-     "ice dispenser not dispensing ice, ice maker producing no ice, side-by-side refrigerator troubleshooting"
-    ]
-   }
-  ],
-  "q-dev-033": [
-   {
-    "top_score": 5.619,
-    "alternatives": [
-     "tủ lạnh Panasonic không lạnh, nghe tiếng block nhưng không chạy",
-     "Panasonic refrigerator not cooling, hear compressor hum but it does not run",
-     "Panasonic refrigerator not cooling compressor clicks but does not start, troubleshooting start relay and overload protector"
-    ]
-   }
-  ],
-  "q-dev-034": [
-   {
-    "top_score": -0.761,
-    "alternatives": [
-     "tủ lạnh cửa bật ra khi đóng, không kín, gioăng cửa hỏng",
-     "refrigerator door pops open when closed, does not latch, door gasket issue",
-     "refrigerator door will not stay closed, door alignment or latch problem"
-    ]
+    "what": "rewrite",
+    "key": "5dffd5c66634fc3f5e984622067197a8f7ddbccea413a071d6f7e5bfdb280771",
+    "prompt_tokens": 526,
+    "completion_tokens": 141,
+    "ms": 1611
    },
    {
-    "top_score": 1.0883,
-    "alternatives": [
-     "refrigerator door won't stay closed, bounces back when pushed, needs pressing to latch",
-     "tủ lạnh cửa không đóng kín, đẩy vào bị bật ra, phải ấn mạnh mới đóng được",
-     "refrigerator door does not close properly, rebounds open, requires manual force to seal"
-    ]
-   }
-  ],
-  "q-dev-035": [
-   {
-    "top_score": 4.6949,
-    "alternatives": [
-     "tivi có tiếng nhưng không có hình là gì",
-     "TV has sound but no picture black screen troubleshooting",
-     "Samsung TV no picture but sound working manual error codes"
-    ]
+    "what": "rewrite",
+    "key": "e01f351e5b4805e9b2fdcc0d44d9b36bd24a642c893dbbf1ebdc2a6ab944b22e",
+    "prompt_tokens": 402,
+    "completion_tokens": 86,
+    "ms": 1242
    },
    {
-    "top_score": 4.6949,
-    "alternatives": [
-     "tivi có tiếng nhưng không có hình",
-     "Lỗi tivi có âm thanh nhưng màn hình đen không hiển thị hình ảnh"
-    ]
-   }
-  ],
-  "q-dev-036": [
-   {
-    "top_score": 4.6686,
-    "alternatives": [
-     "tivi LG mất tiếng nhưng hình vẫn bình thường nguyên nhân và cách khắc phục",
-     "LG TV loses sound while picture is normal, troubleshooting",
-     "LG TV no audio but video works, sound output fault, speaker or audio settings"
-    ]
-   }
-  ],
-  "q-dev-037": [
-   {
-    "top_score": -1.7525,
-    "alternatives": [
-     "tivi có vạch ngang trên hình lúc có lúc không",
-     "TV horizontal lines on screen intermittent",
-     "Horizontal lines on TV screen appearing and disappearing"
-    ]
+    "what": "rewrite",
+    "key": "f263fa4698c8a44bf3a4e55821ca8dc88dccd292d5c1f82895b65207c705bc25",
+    "prompt_tokens": 374,
+    "completion_tokens": 50,
+    "ms": 832
    },
    {
-    "top_score": 0.1468,
-    "alternatives": [
-     "my TV shows horizontal lines on the screen, sometimes they appear and sometimes they don't",
-     "TV horizontal lines on screen intermittent flickering",
-     "horizontal lines across picture display troubleshooting"
-    ]
-   }
-  ],
-  "q-dev-038": [
-   {
-    "top_score": 1.984,
-    "alternatives": [
-     "tivi bị nhấp nháy hình ảnh",
-     "TV screen flickering",
-     "TV flickering picture troubleshooting"
-    ]
+    "what": "rewrite",
+    "key": "4ed49f7579fbf182967c1c865e4ea3d1e7c2fe4402b7e840d25b0977ce884717",
+    "prompt_tokens": 339,
+    "completion_tokens": 50,
+    "ms": 723
    },
    {
-    "top_score": 2.0062,
-    "alternatives": [
-     "TV flickering picture repair troubleshooting"
-    ]
-   }
-  ],
-  "q-dev-039": [
-   {
-    "top_score": -0.0102,
-    "alternatives": [
-     "remote tivi không hoạt động khi bấm, phải đứng gần mới nhận tín hiệu",
-     "TV remote not responding unless pointed up close, weak IR range",
-     "TV remote control range reduced, must be close to TV to work, troubleshooting"
-    ]
-   }
-  ],
-  "q-dev-040": [
-   {
-    "top_score": 5.0451,
-    "alternatives": [
-     "tivi không có tiếng",
-     "TV has no sound",
-     "Tivi mất tiếng: cách khắc phục khi không có âm thanh"
-    ]
+    "what": "rewrite",
+    "key": "29392792956df1dff17ba2430ffb3e28d8925713575a3adaedf0d0ade4ecdf2b",
+    "prompt_tokens": 735,
+    "completion_tokens": 99,
+    "ms": 969
    },
    {
-    "top_score": 5.0451,
-    "alternatives": [
-     "TV audio delayed or out of sync with picture",
-     "tivi bi mat tieng khi chuyen kenh"
-    ]
-   }
-  ],
-  "q-dev-041": [
-   {
-    "top_score": 3.7192,
-    "alternatives": [
-     "Smart TV mất kết nối Wi-Fi liên tục",
-     "Samsung smart TV keeps disconnecting from Wi-Fi",
-     "Smart TV wireless network connection drops intermittently, troubleshooting"
-    ]
+    "what": "rewrite",
+    "key": "8bd07948bde89aa3173608d1b3a2b7f24fb0aeb03d2fdca3666f213b7a0508d5",
+    "prompt_tokens": 738,
+    "completion_tokens": 110,
+    "ms": 1154
    },
    {
-    "top_score": 3.7192,
-    "alternatives": [
-     "Smart TV keeps disconnecting from Wi-Fi",
-     "Samsung LG smart TV wireless network connection drops intermittently error code"
-    ]
-   }
-  ],
-  "q-dev-042": [
-   {
-    "top_score": 3.3209,
-    "alternatives": [
-     "Samsung TV không vào được Netflix, báo lỗi liên tục",
-     "Samsung smart TV cannot open Netflix, keeps showing error",
-     "Samsung TV Netflix app not working no internet connection error troubleshooting"
-    ]
-   }
-  ],
-  "q-dev-043": [
-   {
-    "top_score": 4.8185,
-    "alternatives": [
-     "máy lạnh không làm lạnh",
-     "air conditioner not cooling, no cold air output",
-     "air conditioner blowing air but not cooling, compressor or refrigerant troubleshooting"
-    ]
+    "what": "rewrite",
+    "key": "ae3052fb35489f453fd7e67ac37b5e2c0a55f0e90855b35aa4e2d5344171e05a",
+    "prompt_tokens": 579,
+    "completion_tokens": 90,
+    "ms": 931
    },
    {
-    "top_score": 4.8185,
-    "alternatives": [
-     "Air conditioner not cooling",
-     "Điều hòa không làm lạnh, nguyên nhân và cách khắc phục",
-     "Máy lạnh không lạnh chỉ thổi gió, lỗi làm lạnh kém"
-    ]
-   }
-  ],
-  "q-dev-044": [
-   {
-    "top_score": 0.9206,
-    "alternatives": [
-     "LG indoor unit water leaking onto wall causes",
-     "LG điều hòa cục trong nhà rò rỉ nước xuống tường nguyên nhân",
-     "Máy lạnh LG chảy nước dàn lạnh ra tường cách khắc phục"
-    ]
-   }
-  ],
-  "q-dev-045": [
-   {
-    "top_score": 1.3905,
-    "alternatives": [
-     "may lanh panasonic khong lam mat, dieu hoa panasonic khong lanh, thoi khi nong",
-     "Panasonic air conditioner not cooling, blowing warm air, troubleshooting",
-     "Panasonic AC not cooling, warm air from indoor unit, check refrigerant and cooling mode"
-    ]
-   }
-  ],
-  "q-dev-046": [
-   {
-    "top_score": 6.7241,
-    "alternatives": [
-     "điều hòa Daikin bật chế độ econo xong lạnh chậm hẳn",
-     "Daikin air conditioner ECONO mode cooling slowly after turning on",
-     "Máy lạnh Daikin chạy nhưng không lạnh hoặc lạnh yếu khi bật chế độ ECONO/tiết kiệm"
-    ]
+    "what": "rewrite",
+    "key": "9220254100d153dfc15a8e4f542db7c672ea3b797509278dde42765056f3da58",
+    "prompt_tokens": 543,
+    "completion_tokens": 84,
+    "ms": 1135
    },
    {
-    "top_score": 6.7241,
-    "alternatives": [
-     "điều hòa Daikin bật chế độ ECONO lạnh chậm hơn bình thường",
-     "Daikin air conditioner ECONO mode cooling slower than normal",
-     "Máy lạnh Daikin chế độ tiết kiệm điện ECONO làm giảm công suất làm lạnh"
-    ]
-   }
-  ],
-  "q-dev-047": [
+    "what": "rewrite",
+    "key": "f4e1142ff75967d394d4c2a099a8a154e99a1fe418001dbf1d837db5d5d98eec",
+    "prompt_tokens": 340,
+    "completion_tokens": 137,
+    "ms": 1340
+   },
    {
-    "top_score": -1.4999,
-    "alternatives": [
-     "my air conditioner makes a loud clanking noise at night",
-     "máy lạnh kêu lộc cộc lớn vào ban đêm",
-     "air conditioner unusually loud banging or rattling noise during night operation, indoor unit compressor fan vibration"
-    ]
-   }
-  ],
-  "q-dev-048": [
+    "what": "rewrite",
+    "key": "d94c8053fe6d10040a206cd3b32e96405a505d047833bdc2b7d0deae4aa859ea",
+    "prompt_tokens": 357,
+    "completion_tokens": 74,
+    "ms": 1155
+   },
    {
-    "top_score": 1.8941,
-    "alternatives": [
-     "máy lạnh có mùi khét như dây điện cháy khi chạy",
-     "air conditioner burning electrical smell while running",
-     "Air conditioner emits burning wire odor, troubleshooting smell from indoor and outdoor unit"
-    ]
-   }
-  ],
-  "q-dev-049": [
+    "what": "rewrite",
+    "key": "b0519fed28202792d3da50894fdc3c9d3618dafd3442ec7da0e771991346e92a",
+    "prompt_tokens": 753,
+    "completion_tokens": 106,
+    "ms": 946
+   },
    {
-    "top_score": -1.5517,
-    "alternatives": [
-     "air conditioner emits sour smelling odor when turned on, unbearable",
-     "Máy lạnh bật lên bị bốc mùi chua, khó chịu nguyên nhân"
-    ]
-   }
-  ],
-  "q-dev-050": [
+    "what": "rewrite",
+    "key": "b0519fed28202792d3da50894fdc3c9d3618dafd3442ec7da0e771991346e92a",
+    "prompt_tokens": 753,
+    "completion_tokens": 106,
+    "ms": 946
+   },
    {
-    "top_score": 5.9958,
-    "alternatives": [
-     "Máy lạnh Daikin chạy 3-4 phút rồi ngưng, đèn trên dàn lạnh nhấp nháy liên tục",
-     "Daikin air conditioner stops after 3-4 minutes, indicator light on indoor unit blinking continuously",
-     "Điều hòa Daikin tự tắt sau vài phút hoạt động, đèn báo lỗi nhấp nháy"
-    ]
+    "what": "rewrite",
+    "key": "da1bbb3bc7c399208a9403b9cfb1b53c8404ceaeecdb6dde6203865b14a3ede1",
+    "prompt_tokens": 486,
+    "completion_tokens": 80,
+    "ms": 867
+   },
+   {
+    "what": "rewrite",
+    "key": "82995e2bb16eef4c5351013810b44e720e97d551d326cb6ebd4f452530c04104",
+    "prompt_tokens": 453,
+    "completion_tokens": 82,
+    "ms": 1156
+   },
+   {
+    "what": "rewrite",
+    "key": "07fb3df044baaeac16f6a2e5c7063a437fa609314e0c34d8250b48be0e0b1585",
+    "prompt_tokens": 493,
+    "completion_tokens": 82,
+    "ms": 796
+   },
+   {
+    "what": "rewrite",
+    "key": "07fb3df044baaeac16f6a2e5c7063a437fa609314e0c34d8250b48be0e0b1585",
+    "prompt_tokens": 493,
+    "completion_tokens": 82,
+    "ms": 796
+   },
+   {
+    "what": "rewrite",
+    "key": "d7ff9b72886d8d1acb42f659e1bd33e9a971bf7f8f0ec8a748ad4e537d4956f5",
+    "prompt_tokens": 341,
+    "completion_tokens": 93,
+    "ms": 1126
+   },
+   {
+    "what": "rewrite",
+    "key": "8d7d300aa8151553b48457001f6a98be12b4044aa234259eb6eb714b03717384",
+    "prompt_tokens": 427,
+    "completion_tokens": 73,
+    "ms": 1338
+   },
+   {
+    "what": "rewrite",
+    "key": "1463751bd65d0998ae75f26ca9c797ebc5aad6b0de91b548f551fe4b80028996",
+    "prompt_tokens": 617,
+    "completion_tokens": 87,
+    "ms": 886
+   },
+   {
+    "what": "rewrite",
+    "key": "05ac85e293111c90e85c78fb1b1e7d7b073a5c559c9b1b337d8391ca3d2c1b61",
+    "prompt_tokens": 380,
+    "completion_tokens": 90,
+    "ms": 1100
+   },
+   {
+    "what": "rewrite",
+    "key": "debfde818e178db8f2140445ec7de9a7dec85121b8aeafce936092594a2f099a",
+    "prompt_tokens": 618,
+    "completion_tokens": 88,
+    "ms": 1104
+   },
+   {
+    "what": "rewrite",
+    "key": "686cbfe1e59f486d36aa5a851922d44eb71550d5aa69e99e004ba6354751230a",
+    "prompt_tokens": 640,
+    "completion_tokens": 82,
+    "ms": 1061
+   },
+   {
+    "what": "rewrite",
+    "key": "91c43a965cd9bd8fc152a10333c538f11420d15b8e8d36a38c84b4fb93930f09",
+    "prompt_tokens": 517,
+    "completion_tokens": 96,
+    "ms": 936
+   },
+   {
+    "what": "rewrite",
+    "key": "91c43a965cd9bd8fc152a10333c538f11420d15b8e8d36a38c84b4fb93930f09",
+    "prompt_tokens": 517,
+    "completion_tokens": 96,
+    "ms": 936
+   },
+   {
+    "what": "rewrite",
+    "key": "4c30b08f40517e12dfbfd96ecb3a8f6284304eb5b759600114380649d5dd3e35",
+    "prompt_tokens": 557,
+    "completion_tokens": 121,
+    "ms": 1439
+   },
+   {
+    "what": "rewrite",
+    "key": "398297c327d64fe8de9219bdd75a39b7b29c800c1c811eeffb6f46caa725957d",
+    "prompt_tokens": 488,
+    "completion_tokens": 93,
+    "ms": 980
+   },
+   {
+    "what": "rewrite",
+    "key": "c313deed1c1a741c6801bffa012b3a80b9216097dcd2e66167e71754fde03975",
+    "prompt_tokens": 511,
+    "completion_tokens": 110,
+    "ms": 1256
+   },
+   {
+    "what": "rewrite",
+    "key": "88978091d6c0b83d36b1b7ed4abb6ff91a4011e1f6e4b00783068176ed5c9fe0",
+    "prompt_tokens": 440,
+    "completion_tokens": 95,
+    "ms": 1074
+   },
+   {
+    "what": "rewrite",
+    "key": "97ccc817d54b329d1e570ca8e55a9f11a205e574b56d0ce594a680b71b95074b",
+    "prompt_tokens": 578,
+    "completion_tokens": 72,
+    "ms": 1327
+   },
+   {
+    "what": "rewrite",
+    "key": "97ccc817d54b329d1e570ca8e55a9f11a205e574b56d0ce594a680b71b95074b",
+    "prompt_tokens": 578,
+    "completion_tokens": 72,
+    "ms": 1327
+   },
+   {
+    "what": "rewrite",
+    "key": "e0f10db778e58ea4b4510539c51c8423cb0246bb5d3880b6b2b0221bd82f6540",
+    "prompt_tokens": 494,
+    "completion_tokens": 78,
+    "ms": 934
+   },
+   {
+    "what": "rewrite",
+    "key": "5956f3b7aa572e6ff4579ada2bc760af12232d567fde6eaf1c34441d4689a80a",
+    "prompt_tokens": 507,
+    "completion_tokens": 74,
+    "ms": 1086
+   },
+   {
+    "what": "rewrite",
+    "key": "59f2abd75076c10a0c11bd7c27f4ef94593ff99b2c5880900c2fcc1ed58fc6c9",
+    "prompt_tokens": 624,
+    "completion_tokens": 105,
+    "ms": 1150
+   },
+   {
+    "what": "rewrite",
+    "key": "61a0f45ac18a5aab0c2a6d81e62f0dd5550f8a2b0a15fe2e23346469501c65b6",
+    "prompt_tokens": 634,
+    "completion_tokens": 147,
+    "ms": 1179
+   },
+   {
+    "what": "rewrite",
+    "key": "b9a6cc136dd8fcb0d2ddfaef7c06e717706eb28c1915eae2148f2c43496fccc8",
+    "prompt_tokens": 651,
+    "completion_tokens": 101,
+    "ms": 942
+   },
+   {
+    "what": "rewrite",
+    "key": "b9a6cc136dd8fcb0d2ddfaef7c06e717706eb28c1915eae2148f2c43496fccc8",
+    "prompt_tokens": 651,
+    "completion_tokens": 101,
+    "ms": 942
+   },
+   {
+    "what": "rewrite",
+    "key": "1a0c3179b90d48a48ca3ede5e922b886a2366e04f52ba2fe275a8587e0f5e979",
+    "prompt_tokens": 605,
+    "completion_tokens": 77,
+    "ms": 793
+   },
+   {
+    "what": "rewrite",
+    "key": "1a0c3179b90d48a48ca3ede5e922b886a2366e04f52ba2fe275a8587e0f5e979",
+    "prompt_tokens": 605,
+    "completion_tokens": 77,
+    "ms": 793
+   },
+   {
+    "what": "rewrite",
+    "key": "e1776bd7b34cb558f2beb1da32e644bf062fbefa5ad2b9e14daee3980f5f1fe9",
+    "prompt_tokens": 583,
+    "completion_tokens": 131,
+    "ms": 1132
+   },
+   {
+    "what": "rewrite",
+    "key": "e1776bd7b34cb558f2beb1da32e644bf062fbefa5ad2b9e14daee3980f5f1fe9",
+    "prompt_tokens": 583,
+    "completion_tokens": 131,
+    "ms": 1132
+   },
+   {
+    "what": "rewrite",
+    "key": "6e407b4a8c856f588f014014bbe503ee8b63acaeed2073fb6749058db71ef45c",
+    "prompt_tokens": 649,
+    "completion_tokens": 96,
+    "ms": 999
+   },
+   {
+    "what": "rewrite",
+    "key": "6e407b4a8c856f588f014014bbe503ee8b63acaeed2073fb6749058db71ef45c",
+    "prompt_tokens": 649,
+    "completion_tokens": 96,
+    "ms": 999
+   },
+   {
+    "what": "rewrite",
+    "key": "031837d94e6336915cfca53c251c77f2b072edf1c62146d492d04d371990b44e",
+    "prompt_tokens": 596,
+    "completion_tokens": 100,
+    "ms": 1139
+   },
+   {
+    "what": "rewrite",
+    "key": "031837d94e6336915cfca53c251c77f2b072edf1c62146d492d04d371990b44e",
+    "prompt_tokens": 596,
+    "completion_tokens": 100,
+    "ms": 1139
+   },
+   {
+    "what": "rewrite",
+    "key": "42078cbe7490a75673705d2ce9cbaf338699581f3cbf84b1e88822be01b7b5c4",
+    "prompt_tokens": 346,
+    "completion_tokens": 123,
+    "ms": 1404
+   },
+   {
+    "what": "rewrite",
+    "key": "6a7b29f96d76119a55d98c6350576911eeba2345390b2a31e9d016bbfae37552",
+    "prompt_tokens": 419,
+    "completion_tokens": 70,
+    "ms": 916
+   },
+   {
+    "what": "rewrite",
+    "key": "e16dc449c070bf5d25bce9f7c09c5dce93f1f215ce57c951f5d4cd20c05fd95c",
+    "prompt_tokens": 350,
+    "completion_tokens": 101,
+    "ms": 1342
+   },
+   {
+    "what": "rewrite",
+    "key": "5b884f51685adb9212d177ef54c05f427ae45268340d54a0319e8ecdbe7b35bc",
+    "prompt_tokens": 412,
+    "completion_tokens": 88,
+    "ms": 974
+   },
+   {
+    "what": "rewrite",
+    "key": "bf1a12d7c7ba57f082038d3265626d3b037bbced1aad9ab8799b8769d43f47eb",
+    "prompt_tokens": 698,
+    "completion_tokens": 104,
+    "ms": 1010
+   },
+   {
+    "what": "rewrite",
+    "key": "bf1a12d7c7ba57f082038d3265626d3b037bbced1aad9ab8799b8769d43f47eb",
+    "prompt_tokens": 698,
+    "completion_tokens": 104,
+    "ms": 1010
+   },
+   {
+    "what": "rewrite",
+    "key": "9141786e7b687db71944dccaec6eea48f36d7b269daae276af09286dd35e57a7",
+    "prompt_tokens": 591,
+    "completion_tokens": 85,
+    "ms": 1102
+   },
+   {
+    "what": "rewrite",
+    "key": "e17c08b47c1cfd096acf041e2499c2bb9250e3f9b6ecb1a09d3c54166e0faf4f",
+    "prompt_tokens": 342,
+    "completion_tokens": 105,
+    "ms": 1176
+   },
+   {
+    "what": "rewrite",
+    "key": "fde83939f1cb9990eb903e270f3365612c119f198c4d083ac1f7d7f272d3521b",
+    "prompt_tokens": 508,
+    "completion_tokens": 123,
+    "ms": 1329
+   },
+   {
+    "what": "rewrite",
+    "key": "c24647ba718d57bb26937c06ff1d8a6e127fe2deceb70e6fc4f6d3948419ff14",
+    "prompt_tokens": 484,
+    "completion_tokens": 74,
+    "ms": 1099
+   },
+   {
+    "what": "rewrite",
+    "key": "89c096b7ece8ea5ad5e83fcbdae3cf5944d544c2db5e38286ba91c0423ce34f8",
+    "prompt_tokens": 493,
+    "completion_tokens": 90,
+    "ms": 1325
+   },
+   {
+    "what": "rewrite",
+    "key": "89c096b7ece8ea5ad5e83fcbdae3cf5944d544c2db5e38286ba91c0423ce34f8",
+    "prompt_tokens": 493,
+    "completion_tokens": 90,
+    "ms": 1325
+   },
+   {
+    "what": "rewrite",
+    "key": "e424f237ac792ac1f09ebdd74e9bae608c2684cd3ddf32ff0b932ce8cb3532de",
+    "prompt_tokens": 537,
+    "completion_tokens": 61,
+    "ms": 1132
+   },
+   {
+    "what": "rewrite",
+    "key": "b5040aaceb9ba2e723422213624a9405af582b0f17422a97e67be81412d42707",
+    "prompt_tokens": 314,
+    "completion_tokens": 69,
+    "ms": 929
+   },
+   {
+    "what": "rewrite",
+    "key": "900b86036fabea870edfcc3d8fbbc01f9c27c1599ade704da761084bcce592ad",
+    "prompt_tokens": 491,
+    "completion_tokens": 42,
+    "ms": 1123
+   },
+   {
+    "what": "rewrite",
+    "key": "9d4b2b34e04cb6840d4750e4558f237d28f9854b6985d3f8a9b35776e699a098",
+    "prompt_tokens": 505,
+    "completion_tokens": 97,
+    "ms": 958
+   },
+   {
+    "what": "rewrite",
+    "key": "5901eb806f5f84bef7c757c4ee9428a7903873c0c41b47818800badbcc282431",
+    "prompt_tokens": 513,
+    "completion_tokens": 84,
+    "ms": 1090
+   },
+   {
+    "what": "rewrite",
+    "key": "5901eb806f5f84bef7c757c4ee9428a7903873c0c41b47818800badbcc282431",
+    "prompt_tokens": 513,
+    "completion_tokens": 84,
+    "ms": 1090
+   },
+   {
+    "what": "rewrite",
+    "key": "1aacc36ad7245e0086e8fd2ac2a653edb1401d7d3a4be10d89ddf99b731db227",
+    "prompt_tokens": 565,
+    "completion_tokens": 76,
+    "ms": 907
+   },
+   {
+    "what": "rewrite",
+    "key": "c2276ac501d7f8e99db6425c32881d41a4e0bef6dad08f27f609035a65c6a4d6",
+    "prompt_tokens": 559,
+    "completion_tokens": 77,
+    "ms": 961
+   },
+   {
+    "what": "rewrite",
+    "key": "3bf60adcc4c9c75dd8bc762c573b44893f3e0692537ab02f8fc3e8a179dde9e4",
+    "prompt_tokens": 332,
+    "completion_tokens": 74,
+    "ms": 837
+   },
+   {
+    "what": "rewrite",
+    "key": "13ce3a47fd9d60d4e090071d84388c31f03fa5e33ccf41f30bac8018e1d15829",
+    "prompt_tokens": 368,
+    "completion_tokens": 71,
+    "ms": 908
+   },
+   {
+    "what": "rewrite",
+    "key": "ae7fdbb798cae6586f4b76cd86e230338a55fe41e0c6961f302dbec039ff3392",
+    "prompt_tokens": 522,
+    "completion_tokens": 148,
+    "ms": 1276
+   },
+   {
+    "what": "rewrite",
+    "key": "ae7fdbb798cae6586f4b76cd86e230338a55fe41e0c6961f302dbec039ff3392",
+    "prompt_tokens": 522,
+    "completion_tokens": 148,
+    "ms": 1276
+   },
+   {
+    "what": "rewrite",
+    "key": "f879cfa2b1b15b7823ede7778792a0fe4445d82afae27d1fa9d6634c0a442c15",
+    "prompt_tokens": 732,
+    "completion_tokens": 62,
+    "ms": 770
+   },
+   {
+    "what": "rewrite",
+    "key": "6072cfbd94b494a10fa16b8b3c9c011eba6b89a30844738720f4b2ad905dbb77",
+    "prompt_tokens": 739,
+    "completion_tokens": 77,
+    "ms": 1600
+   },
+   {
+    "what": "rewrite",
+    "key": "d621d8b6b7ae43f47f056591dd838b07534620ae2d28c1944a742478aaca7029",
+    "prompt_tokens": 780,
+    "completion_tokens": 87,
+    "ms": 998
+   },
+   {
+    "what": "rewrite",
+    "key": "d621d8b6b7ae43f47f056591dd838b07534620ae2d28c1944a742478aaca7029",
+    "prompt_tokens": 780,
+    "completion_tokens": 87,
+    "ms": 998
+   },
+   {
+    "what": "rewrite",
+    "key": "fcb63ac307b71bdca15e2440fcdab1e0bafad34bc39e5c94c105e6e8afe5c16b",
+    "prompt_tokens": 682,
+    "completion_tokens": 104,
+    "ms": 1338
+   },
+   {
+    "what": "rewrite",
+    "key": "fcb63ac307b71bdca15e2440fcdab1e0bafad34bc39e5c94c105e6e8afe5c16b",
+    "prompt_tokens": 682,
+    "completion_tokens": 104,
+    "ms": 1338
+   },
+   {
+    "what": "rewrite",
+    "key": "4076023cdd879145faee2d490c5a2d2ea67764c1949fadeeadfc0bef57b8b6f6",
+    "prompt_tokens": 620,
+    "completion_tokens": 113,
+    "ms": 1066
+   },
+   {
+    "what": "rewrite",
+    "key": "af28ca83cf8ab9786611f15b712392a8bd9882a7fc8424aaa729a207f1ef89a5",
+    "prompt_tokens": 583,
+    "completion_tokens": 102,
+    "ms": 991
+   },
+   {
+    "what": "rewrite",
+    "key": "3271ba1b3e526cf0784d8fbc5fb37d518afa3d2961b57775b493d9699c40727e",
+    "prompt_tokens": 635,
+    "completion_tokens": 141,
+    "ms": 1506
+   },
+   {
+    "what": "rewrite",
+    "key": "3271ba1b3e526cf0784d8fbc5fb37d518afa3d2961b57775b493d9699c40727e",
+    "prompt_tokens": 635,
+    "completion_tokens": 141,
+    "ms": 1506
+   },
+   {
+    "what": "rewrite",
+    "key": "0e5e469b6bb1a62fb933851f71e5bf96c569d364ad22e2221fd9d4b1168a64ae",
+    "prompt_tokens": 705,
+    "completion_tokens": 77,
+    "ms": 984
+   },
+   {
+    "what": "rewrite",
+    "key": "0e5e469b6bb1a62fb933851f71e5bf96c569d364ad22e2221fd9d4b1168a64ae",
+    "prompt_tokens": 705,
+    "completion_tokens": 77,
+    "ms": 984
+   },
+   {
+    "what": "rewrite",
+    "key": "660428044d86f16692ff42203f6ed18acfabf38fb97d610027a56eee6634f773",
+    "prompt_tokens": 664,
+    "completion_tokens": 129,
+    "ms": 1279
+   },
+   {
+    "what": "rewrite",
+    "key": "660428044d86f16692ff42203f6ed18acfabf38fb97d610027a56eee6634f773",
+    "prompt_tokens": 664,
+    "completion_tokens": 129,
+    "ms": 1279
+   },
+   {
+    "what": "rewrite",
+    "key": "e2a4452a0173003799e2cbba0a438ad7e603bc22d0893654d602b2b8bf8fe987",
+    "prompt_tokens": 707,
+    "completion_tokens": 136,
+    "ms": 2642
+   },
+   {
+    "what": "rewrite",
+    "key": "e2a4452a0173003799e2cbba0a438ad7e603bc22d0893654d602b2b8bf8fe987",
+    "prompt_tokens": 707,
+    "completion_tokens": 136,
+    "ms": 2642
    }
   ]
  },

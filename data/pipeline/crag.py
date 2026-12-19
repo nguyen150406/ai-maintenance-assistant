@@ -171,10 +171,11 @@ def report(experiment: str, baseline: str, split: str = "dev", since: str | None
     lines = [f"# {experiment}: corrective retrieval against {baseline} on {split}", "",
              ("Corrected = queries whose top score of the first rerank stage was under the threshold and whose rewrite "
               "brought a new wording. Better / same / worse: nDCG@10 against the baseline on the same queries. LLM "
-              "calls and tokens are those of a run with an empty cache; cost at "
-              f"{USD_PER_MTOK[0]:.2f} / {USD_PER_MTOK[1]:.2f} USD per million tokens in / out, averaged over all the "
-              "queries of the run. API time: as measured when each call was made, not official."), ""]
-    keys, unjudged, details = set(), [], []
+              "calls are those of a run with an empty cache; the rewrite tokens and their cost at "
+              f"{USD_PER_MTOK[0]:.2f} / {USD_PER_MTOK[1]:.2f} USD per million tokens in / out are what the corrective "
+              "round adds, averaged over all the queries of the run. API time: as measured when each call was made, "
+              "not official."), ""]
+    unjudged, details = [], []
     for variant in VARIANTS:
         base = recs.get(baseline + (f".{variant}" if variant else ""))
         if not base:
@@ -184,28 +185,29 @@ def report(experiment: str, baseline: str, split: str = "dev", since: str | None
         scored = [q for q, m in base["per_query"].items() if m["ndcg@10"] is not None]
         tops = [hits[0][1] for hits in read_scored_run(folder / base["run_file"]).values()]
         lines += [(f"## {split}{'/' + variant if variant else ''}: {len(base['per_query'])} queries, {len(scored)} scored, "
-                  f"baseline nDCG@10 {base['metrics']['all']['ndcg@10']['mean']}"), "",
-                  "Top score of the baseline run, quantiles " + ", ".join(
-                      f"{p}%: {np.quantile(tops, p / 100):.2f}" for p in QUANTILES) + ".", "",
-                  ("| System | Threshold | Corrected | Rounds | Better / same / worse | judged@10 | Unjudged in top 10 | "
-                  "LLM calls | Tokens in / out | USD per query | Rewrite API ms p50 |"), "|" + "---|" * 11]
+                   f"baseline nDCG@10 {base['metrics']['all']['ndcg@10']['mean']}"), ""]
+        if len(set(tops)) > 1:  # an LLM stage returns ranks: every top score is the same
+            lines += ["Top score of the baseline run, quantiles " + ", ".join(
+                f"{p}%: {np.quantile(tops, p / 100):.2f}" for p in QUANTILES) + ".", ""]
+        lines += [("| System | Threshold | Corrected | Rounds | Better / same / worse | judged@10 | Unjudged in top 10 | "
+                   "LLM calls | Rewrite tokens in / out | Rewrite USD per query | Rewrite API ms p50 |"), "|" + "---|" * 11]
         for tag, r in sorted(runs.items(), key=lambda x: (x[1]["config"]["crag"]["threshold"], x[0])):
             rounds, calls = r["crag"]["rounds"], r["crag"]["calls"]
-            keys |= {c["key"] for c in calls}
+            rewrites = [c for c in calls if c["what"] == "rewrite"]
             d = {q: r["per_query"][q]["ndcg@10"] - base["per_query"][q]["ndcg@10"] for q in scored}
             ranked = read_scored_run(folder / r["run_file"])
             missing = [(tag, q, s, i) for q, hits in ranked.items() for i, (s, _) in enumerate(hits[:10], 1)
                        if s not in qrels.get(q, {})]
             unjudged += missing
-            ms = [c["ms"] for c in calls if c["what"] == "rewrite" and c.get("ms")]
+            ms = [c["ms"] for c in rewrites if c.get("ms")]
             lines.append(
                 f"| {tag} | {r['config']['crag']['threshold']} | {len(rounds)} ({len(rounds) / len(ranked):.0%}) | "
                 f"{sum(map(len, rounds.values()))} | {sum(v > 1e-9 for v in d.values())} / "
                 f"{sum(abs(v) <= 1e-9 for v in d.values())} / {sum(v < -1e-9 for v in d.values())} | "
                 f"{r['metrics']['all']['judged@10']['mean']} | {len(missing)} | "
                 + ", ".join(f"{n} {w}" for w, n in sorted(Counter(c["what"] for c in calls).items())) +
-                f" | {sum(c.get('prompt_tokens', 0) for c in calls)} / {sum(c.get('completion_tokens', 0) for c in calls)}"
-                f" | {usd(calls) / len(ranked):.5f} | {f'{np.median(ms):.0f}' if ms else '–'} |")
+                f" | {sum(c['prompt_tokens'] for c in rewrites)} / {sum(c['completion_tokens'] for c in rewrites)}"
+                f" | {usd(rewrites) / len(ranked):.5f} | {f'{np.median(ms):.0f}' if ms else '–'} |")
             worse = sorted((v, q) for q, v in d.items() if v < -1e-9)
             details += [f"- {tag}, worse: " + (", ".join(f"{q} {v:+.3f}" for v, q in worse) or "none")]
             if tag == (detail or "") + (f".{variant}" if variant else ""):
@@ -220,17 +222,21 @@ def report(experiment: str, baseline: str, split: str = "dev", since: str | None
                                    + " / ".join(a.replace("|", " ") for e in log for a in e["alternatives"]) + " |")
                 details.append("")
         lines.append("")
-    lines += ["## Queries that lose nDCG@10, and the corrected queries of one system", "", *details, ""]
-    if usage.exists():  # the shared log of live calls: only the lines of these runs' requests
-        used = [e for e in map(json.loads, usage.read_text(encoding="utf-8").splitlines())
-                if e["key"] in keys and (not since or e["at"] >= since)]
-        tokens = [{"prompt_tokens": e["usage"].get("prompt_tokens", 0),
-                   "completion_tokens": e["usage"].get("completion_tokens", 0)} for e in used]
+    lines += ["## Queries that lose nDCG@10, and the corrected queries of one system", "", *details, "",
+              "## Unjudged sections", "",
+              (f"{len(unjudged)} rows, {len({(q, s) for _, q, s, _ in unjudged})} distinct (query, section) pairs in the top "
+               f"10 of the runs above have no grade: `unjudged-{baseline}-{split}.tsv`, for a later labelling round."), ""]
+    if usage.exists():  # the shared log of live calls: only the lines of this folder's corrective runs
+        what = {c["key"]: c["what"] for r in recs.values() if r.get("crag") for c in r["crag"]["calls"]}
+        used = [{"what": what[e["key"]], **e["usage"]} for e in map(json.loads, usage.read_text(encoding="utf-8").splitlines())
+                if e["key"] in what and (not since or e["at"] >= since)]
         lines += ["## Real spend", "",
-                  (f"Live calls in the usage log of the LLM cache for the requests of these runs"
-                  f"{' since ' + since if since else ''}: {len(used)} calls, "
-                  f"{sum(t['prompt_tokens'] for t in tokens)} tokens in, {sum(t['completion_tokens'] for t in tokens)} out, "
-                  f"{usd(tokens):.4f} USD."), ""]
+                  (f"Live calls in the usage log of the LLM cache for the requests of every corrective run in this folder"
+                   f"{' since ' + since + ' UTC' if since else ''}: " + "; ".join(
+                       f"{w}: {len(cs)} calls, {sum(c.get('prompt_tokens', 0) for c in cs)} tokens in, "
+                       f"{sum(c.get('completion_tokens', 0) for c in cs)} out, {usd(cs):.4f} USD"
+                       for w in sorted(set(what.values())) for cs in [[c for c in used if c["what"] == w]])
+                   + f". Total {usd(used):.4f} USD."), ""]
     path = folder / f"crag-{baseline}-{split}.md"
     path.write_text("\n".join(lines), encoding="utf-8")
     (folder / f"unjudged-{baseline}-{split}.tsv").write_text(
