@@ -21,6 +21,7 @@ from .common import INDEXES
 from .evaluate import RESULTS, read_qrels
 from .llm import LLM
 from .models import CACHE
+from .safety import apply, check_input
 from .search import Index, latest
 
 NO_ANSWER = "[NO_ANSWER]"
@@ -111,8 +112,9 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
              variant: str | None = None, version: str | None = None, max_tokens: int | None = None,
              results: Path = RESULTS, root: Path = benchmark.BENCH, index_path: Path | None = None,
              answers: Path = CACHE / "answers", llm: LLM | None = None, effort: str = "low",
-             thinking: str | None = None, live: bool = False) -> Path:
-    """live: no LLM cache, so every call is made and timed (latency runs)."""
+             thinking: str | None = None, live: bool = False, gate: bool = False) -> Path:
+    """live: no LLM cache, so every call is made and timed (latency runs).
+    gate: apply the Safety Gate (AMA-45) to each answer; the files get the suffix -gate."""
     folder, suffix = results / experiment, f".{variant}" if variant else ""
     index = Index(index_path or (INDEXES / version if version else latest()))
     qrels = read_qrels(root / "qrels" / f"{split}.qrels")
@@ -122,11 +124,14 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
     max_tokens = max_tokens or (4096 if getattr(llm, "claude", False) else 700)
     setting = f"{prompt}-k{k}" + (f"-{llm.effort}" if llm.effort else "")  # Claude: effort is part of the setting
     setting += "-nothink" if getattr(llm, "thinking", None) == "disabled" else ""
+    setting += "-gate" if gate else ""
     tag = f"{system}{suffix}.{model.replace('/', '--')}.{setting}"
     rows, tokens, latency, stops = [], {"prompt_tokens": 0, "completion_tokens": 0}, [], {}
     for q in benchmark.queries(split, root, variant):
         sids = [s for s, _ in run.get(q["query_id"], [])[:k]]
         out = llm.chat(messages(prompt, q["text"], context(index, sids)), max_tokens=max_tokens)
+        if gate:  # ponytail: the LLM is still called on BLOCK/ESCALATE (the policy says no call); skip it in the agent
+            out = {**out, "content": apply(check_input(q["text"]), out["content"])}
         grades = [qrels.get(q["query_id"], {}).get(s) for s in sids]  # None = not judged
         rows.append({"query_id": q["query_id"], "query": q["text"], "context": sids, "grades": grades,
                      "answer": out["content"], **read(out["content"], len(sids))})
