@@ -21,7 +21,7 @@ from .common import INDEXES
 from .evaluate import RESULTS, read_qrels
 from .llm import LLM
 from .models import CACHE
-from .safety import apply, check_input
+from .safety import apply, check_input, template_of
 from .search import Index, latest
 
 NO_ANSWER = "[NO_ANSWER]"
@@ -109,7 +109,8 @@ def percentile(values: list[int], q: float) -> int | None:
 def read(answer: str, n: int) -> dict:
     """What can be read from an answer without judging it: the abstention marker and the passage numbers it cites."""
     cited = sorted({int(c) for c in CITE.findall(answer)})
-    return {"abstained": answer.lstrip().startswith(NO_ANSWER), "cited": [c for c in cited if 1 <= c <= n],
+    body = template_of(answer.lstrip())[1]  # the Safety Gate may have put its warning above the answer
+    return {"abstained": body.startswith(NO_ANSWER), "cited": [c for c in cited if 1 <= c <= n],
             "invalid": sum(not 1 <= c <= n for c in cited)}
 
 

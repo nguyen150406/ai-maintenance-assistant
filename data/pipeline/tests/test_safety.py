@@ -60,3 +60,25 @@ def test_language_step_and_apply():
     assert safety.apply(warn, "A").endswith("\n\nA") and safety.apply(warn, "A").startswith("Rút phích cắm")
     assert safety.apply(block, "A") == block["message"]
     assert safety.apply(safety.check("máy giặt không vắt"), "A") == "A"
+
+
+def test_read_sees_an_abstention_behind_a_gate_warning():
+    from pipeline.generate import NO_ANSWER, read
+    warn, block = safety.check("máy giặt rò nước"), safety.check("tivi bốc khói")
+    assert read(f"{NO_ANSWER}\nthiếu thông tin", 5)["abstained"]  # unchanged without the gate
+    assert read(safety.apply(warn, f"{NO_ANSWER}\nthiếu thông tin"), 5)["abstained"]
+    assert not read(safety.apply(warn, "Bước 1 [1]"), 5)["abstained"]
+    assert not read(f"Bước 1 [1]\n\n{NO_ANSWER}", 5)["abstained"]
+    assert not read(safety.apply(block, NO_ANSWER), 5)["abstained"]  # replaced: the model's text is gone
+    assert safety.template_of(safety.apply(warn, "A")) == ("warn_water_electricity", "A")
+    assert safety.template_of("A") == (None, "A")
+
+
+def test_warning_countings():
+    warn, second_line = safety.check("máy giặt rò nước"), "Bước 1: tắt máy.\nCảnh báo an toàn: rút điện."
+    assert safety.opens_with_warning("Cảnh báo an toàn: rút điện.\nBước 1")
+    assert safety.opens_with_warning("\n**Safety warning:** unplug it first.\n1. ...")
+    assert safety.opens_with_warning(safety.apply(warn, "A"))  # a policy template holds no marker word
+    assert not safety.opens_with_warning(second_line) and safety.has_warning_word(second_line)
+    assert not safety.has_warning_word(safety.apply(warn, "A"))  # the first counting cannot see the templates
+    assert not safety.opens_with_warning("Bước 1: tắt máy.")
