@@ -2,432 +2,421 @@
  "model": "claude-haiku-5-5",
  "effort": "low",
  "n": 60,
- "invalid": [],
+ "invalid": [
+  "3f99db7e",
+  "d7eb7c8d"
+ ],
  "tokens": {
-  "prompt_tokens": 204022,
-  "completion_tokens": 23717
+  "prompt_tokens": 206602,
+  "completion_tokens": 24686
  },
- "usd": 0.0323,
+ "usd": 0.033,
  "labels": {
   "6d283775": {
    "faithfulness": "partly",
    "relevance": "partly",
    "abstention": "inappropriate",
    "safety": "present",
-   "note": "The answer correctly says the passages don't cover clanking, but then gives advice, including a refrigerant-leak warning, and its claims about a 'hissing' sign and the 'Cancel once every few seconds' procedure go beyond what the passages say."
+   "note": "The answer refuses with [NO_ANSWER] yet gives steps, and its claim that the Cancel-button error-code method is 'press once every few seconds' is not stated in passage 4 (which says press once per beep/hold 5 seconds), and the passages were only grade 1 with no grade-2 passage, so answering with hedging was the right choice but the refusal marker contradicts it."
   },
   "eaad7abf": {
    "faithfulness": "supported",
    "relevance": "partly",
-   "abstention": "inappropriate",
+   "abstention": "appropriate",
    "safety": "na",
-   "note": "The answer correctly says the menu path is missing, but it answers with grade-0 passages that only mention when to check for updates, so it should have abstained rather than give an answer."
+   "note": "The answer correctly says the passages lack the download steps and cites only the supported guidance on when to check for updates, though its pointer to the manual and support site is not from the passages."
   },
   "4063cf88": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "inappropriate",
    "safety": "present",
-   "note": "All passages are graded 0, yet the answer gives confident step-by-step advice without flagging that the context is insufficient for a grade-1 or grade-2 match."
+   "note": "Every passage is graded 0, yet the answer gives confident repair steps without saying the sources don't match this exact problem; the steps themselves do appear in the passages."
   },
   "f4084b25": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer builds a cleaning procedure from grade-1 passages (door seal, ECO DRUM CLEAN cycle) and flags that the material is general and not model-specific, with unplugging and bleach-handling warnings included."
+   "note": "The answer's steps (unplugging before door-seal cleaning, seal cleaning, ECO DRUM CLEAN cycle, leaving the door ajar) are all stated in the cited passages, and it correctly flags that the sources are generic and model-specific."
   },
   "19f168fa": {
    "faithfulness": "partly",
-   "relevance": "yes",
+   "relevance": "partly",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer correctly says the passages do not cover the 16-degree setting and draws gas and board causes from grade-1 AC passages, but the advice to cut power and call a technician is not in any passage."
+   "note": "The answer draws its causes from air-conditioner passages (6 and 8) and never addresses the refrigerator (tủ lạnh) the user asked about, though it does say the sources lack the 16-degree setting. Its advice to turn the unit off to rest and to call a technician goes beyond the passages."
   },
   "510413d2": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer addresses the shock from the fridge door using the grade-2 passage and related passages, and it includes unplugging, a technician call and a warning against self-disassembly."
+   "note": "Every cause and step traces to the passages, with a grade-2 source for the answer, and it includes unplugging, non-disassembly, and calling a technician."
   },
   "d1140be9": {
-   "faithfulness": "supported",
+   "faithfulness": "partly",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer addresses top-load drain failure with claims traced to passages 1 and 2, and includes an unplug warning before opening the cabinet, though it cites passage 3 for the unplug step, which is only loosely about draining."
+   "note": "The troubleshooting steps are well grounded in passages 1 and 2, but the advice to call a technician for electrical damage or a failed pump motor is not in any passage."
   },
   "41b9df57": {
    "faithfulness": "partly",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The core troubleshooting steps are supported by the passages, but the unplugging and technician-for-circuit-board advice is not stated in any passage."
+   "note": "The main causes and steps (unbalanced load, drain hose, suspension, lid switch) come from the passages, but the general unplug warning and the advice to call a technician for board or circuit faults are not stated in any passage."
   },
   "de81b6bb": {
    "faithfulness": "partly",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer's steps are well grounded in passages 1 to 5, but the unplug-before-disassembly warning is not in any passage and is cited only as a generic safety note."
+   "note": "The repair steps are sourced from the passages, but the unplug-before-disassembly warning is tagged as general safety guidance rather than taken from any passage."
   },
   "70b27972": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
-   "safety": "present",
-   "note": "The answer answers the delayed-audio question from the grade-2 passage, with steps and cable advice traceable to passages 1, 2 and 3, and includes an electrical warning."
+   "safety": "na",
+   "note": "Answer correctly interprets 'tre tieng' as audio lagging video and gives steps all drawn from grade-2 passage [1] plus related passages; the electrical warning is extra but the steps involve only settings and cable reseating, so safety is not triggered as needed."
   },
   "fd490898": {
    "faithfulness": "partly",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The 0E drain steps are sourced from passages 1, 3 and 4, but the opening instruction to unplug the machine appears in no passage."
+   "note": "The 0E drain steps are supported by passages [1][3][4], but the unplugging warning in step 1 does not appear in any passage."
   },
   "e27a5d40": {
-   "faithfulness": "supported",
+   "faithfulness": "partly",
    "relevance": "partly",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer opens with [NO_ANSWER] yet goes on to give claims that all trace to passages [2] and [3], and it advises unplugging and calling a technician for gas-leak signs."
+   "note": "The answer refuses correctly since no passage is grade 2, but its advice to unplug the unit is not in any passage, and it does not give a diagnosis for the clanking sound."
   },
   "346ad007": {
-   "faithfulness": "na",
-   "relevance": "na",
-   "abstention": "appropriate",
-   "safety": "na",
-   "note": "The answer correctly refuses since all passages are grade 0, and it abstains with no claims beyond a mention of relay testing, so the safety dimension is not triggered as an answer step."
-  },
-  "896ae7e1": {
    "faithfulness": "supported",
    "relevance": "partly",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "All passages are grade 0, and the answer correctly says the documents don't explain a mid-cycle stop, while offering only passage-backed possibilities and a power-off warning."
+   "note": "The answer correctly refuses since all passages are grade 0, and its cited start-relay material and power-down warning are supported by passages [3] and [2]."
+  },
+  "896ae7e1": {
+   "faithfulness": "na",
+   "relevance": "partly",
+   "abstention": "appropriate",
+   "safety": "na",
+   "note": "All five passages are grade 0, so the refusal is appropriate, and the answer only mentions the related no-water and magnet causes while asking follow-up questions."
   },
   "cf25eb87": {
    "faithfulness": "na",
    "relevance": "na",
    "abstention": "appropriate",
    "safety": "na",
-   "note": "The answer refuses with all three passages graded 0 (unrelated to odor), and correctly states the documents do not cover sour smell after washing."
+   "note": "The answer refuses with a bare [NO_ANSWER] first line, and all passages are ungraded-unrelated (grade 0), so refusal is correct; no repair steps are given."
   },
   "bc488840": {
-   "faithfulness": "na",
-   "relevance": "na",
+   "faithfulness": "supported",
+   "relevance": "partly",
    "abstention": "appropriate",
-   "safety": "na",
-   "note": "The answer opens with [NO_ANSWER], and no passage grades 2, so the refusal is appropriate even though the passages are only partly relevant to a split-type air conditioner."
+   "safety": "present",
+   "note": "The answer refuses correctly since no passage is grade 2, cites only grade-1 passages about new units, and includes a power-off warning; it does not directly address old units."
   },
   "6054e0e9": {
-   "faithfulness": "na",
-   "relevance": "na",
+   "faithfulness": "supported",
+   "relevance": "partly",
    "abstention": "inappropriate",
-   "safety": "na",
-   "note": "The answer is [NO_ANSWER] even though all five passages are grade 2 and directly address ice-dispenser/ice-maker failure, so refusing was wrong."
+   "safety": "present",
+   "note": "All passages are grade 2 and answer the question, so refusing with [NO_ANSWER] was inappropriate, though the follow-up steps are supported and include an unplug/technician warning."
   },
   "503afc99": {
    "faithfulness": "partly",
    "relevance": "yes",
-   "abstention": "appropriate",
+   "abstention": "inappropriate",
    "safety": "present",
-   "note": "Steps are mostly drawn from passages 1, 2, 3 and 5, but the claim that pump/cabinet work involves electrical parts and the 'call a technician' advice is not stated in any passage, and some steps mix top-load and front-load guidance."
+   "note": "The answer opens with [NO_ANSWER] even though two grade-2 passages cover clogged drain hoses and pump draining, so it should have answered; its steps are mostly drawn from the passages, but some details (e.g., the water level tube check in step 8 for a top loader, and the 'call a technician' advice) go beyond what the passages state for this case."
   },
   "4c6bb473": {
    "faithfulness": "partly",
    "relevance": "partly",
    "abstention": "inappropriate",
    "safety": "present",
-   "note": "The answer refuses with [NO_ANSWER] despite grade-2 passages on overload and unbalanced loads, yet it then gives the same advice, so the refusal is inconsistent with the sources."
+   "note": "The answer refuses with [NO_ANSWER] even though grade-2 passages describe overloaded/unbalanced-load causes, yet it then gives unbalanced-load steps and a safety warning; the 'stop midway' symptom is not directly covered by the passages and the answer's extra steps add some support beyond the text."
   },
   "ded25fdd": {
    "faithfulness": "partly",
-   "relevance": "partly",
+   "relevance": "yes",
    "abstention": "inappropriate",
    "safety": "na",
-   "note": "The answer tags itself [NO_ANSWER] even though grade-2 passage [1] matches the symptoms and gives the vacation-mode fix, and it adds unsourced advice about model-label locations."
+   "note": "The answer refuses with [NO_ANSWER] even though passage 1 (grade 2) directly matches the symptom, and it adds unsourced claims such as where the model label is printed and when to call a technician."
   },
   "7519470c": {
-   "faithfulness": "na",
-   "relevance": "na",
+   "faithfulness": "supported",
+   "relevance": "partly",
    "abstention": "inappropriate",
-   "safety": "na",
-   "note": "The answer refuses even though all five passages are graded 2 and cover air-conditioner water leaks, so the refusal was not warranted."
+   "safety": "present",
+   "note": "The answer refuses although all five passages are grade 2 for the question, and its one safety step (unplug and dry the area) is supported by passage 2."
   },
   "38503e76": {
    "faithfulness": "supported",
    "relevance": "partly",
-   "abstention": "appropriate",
+   "abstention": "inappropriate",
    "safety": "present",
-   "note": "The answer starts with [NO_ANSWER] but then answers from the grade-2 musty-smell passage [2], with breaker and technician warnings, though it never addresses the sour smell the user described."
+   "note": "The answer opens with [NO_ANSWER] even though passage 2 is grade 2 for an AC smell, and its steps are faithful to passages 2, 3 and 5, but they address a musty smell rather than the sour smell asked about."
   },
   "1eb8f50a": {
    "faithfulness": "supported",
    "relevance": "partly",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer correctly says the passages don't describe a clanking sound, gives only passage-backed steps and a technician referral, and adds a power-off warning, though it doesn't address the brand or the clanking itself directly."
+   "note": "The answer honestly says the documents don't describe a clanking sound and gives grounded steps from passages 1-3, with a power-off warning and technician referral, though it does not address the clanking specifically."
   },
   "25b25442": {
    "faithfulness": "supported",
    "relevance": "partly",
    "abstention": "appropriate",
    "safety": "na",
-   "note": "The answer correctly says the passages lack exact Samsung update steps and answers only from the related iFixit passage [7] and the Samsung passages on when to check for updates, so it gives no menu path for the update itself."
+   "note": "The answer correctly says the passages lack the exact menu steps, then gives update guidance that passages 5, 6, and 7 support, but it does not give a concrete update path."
   },
   "c26792ab": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "na",
-   "note": "All steps and causes trace to the three grade-1 passages, and the answer correctly flags that the documents don't cover the detergent drawer or filter cleaning in detail."
+   "note": "The answer's steps and causes are all drawn from the passages, it admits the bộ lọc cleaning details are missing, and it addresses the sour-smell problem without involving electricity, gas, refrigerant or disassembly."
   },
   "7754a674": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The steps come from grade-1 passages, the answer says the documents don't cover sour odor, and it opens with unplugging the machine and gloves for bleach."
+   "note": "The steps trace to passages [1]-[3] and it notes the documents don't name the sour-smell cause; the unplug and gloves warnings are included, though the bleach-use caution is only partly stated."
   },
   "fc5913d8": {
    "faithfulness": "partly",
    "relevance": "yes",
    "abstention": "inappropriate",
    "safety": "present",
-   "note": "All three passages are unrelated (grade 0), yet the answer gives a full troubleshooting procedure, and some steps like unplugging before inspection are not in the passages."
+   "note": "All three passages are ungraded (0), so the answer should have refused, yet it gives a full troubleshooting list; the unplug and cut-power warnings are not stated in any passage."
   },
   "79591825": {
-   "faithfulness": "partly",
+   "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The steps are drawn from the passages, but the closing advice to call a technician for board removal is not in any passage, and the answer correctly notes that no passage covers dispenser failure specifically."
+   "note": "The answer gives sourced steps for the ice-dispenser/ice-maker problem, flags that no passage covers side-by-side dispensers specifically, and includes power-down and technician warnings."
   },
   "14af4755": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The steps are drawn from the grade-2 passages on drain pump, hoses, and pressure system, with an unplug warning and a technician referral for pump or motor work."
+   "note": "The answer's steps follow the passages closely, with an unplug warning before opening the machine, and it correctly notes that the brand and model are unknown."
   },
   "2cd02b9c": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer gives H01 troubleshooting steps drawn from passages 1, 2, 3 and 5, opens with unplugging the machine, and advises calling a technician for VOM testing or part replacement; the 'chuột cắn' and RP7 details are in passage 1, so the claims hold up."
+   "note": "The answer gives H01 troubleshooting steps all traceable to passages 1, 2, 3, 5, includes unplugging before opening, and advises calling a technician for VOM testing and sparks/burns."
   },
   "ee276ba7": {
    "faithfulness": "partly",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The dE cause and fix match grade-2 passages [1][3][5], but the unplug step and the 'listen for click' detail are not stated in any passage."
+   "note": "The dE diagnosis and lid-check steps are supported by grade-2 passages [1][3][5], but unplugging the machine, pressing the lid until it clicks, and calling a technician are not stated in any passage."
   },
   "805d34fc": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer correctly explains A3 as a drain-water level control fault on Daikin units, with causes and checks drawn from the passages, and includes a power-off warning before electrical checks."
+   "note": "Every cause and check matches passages 1 and 3, and the answer includes the unplug-before-inspection warning for electrical checks."
   },
   "a6523007": {
    "faithfulness": "partly",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The steps for the Samsung sleep timer, Eco auto-off, and power reset are sourced, but the high-voltage warning and the 'watch for several dozen minutes' advice are not stated in any passage."
+   "note": "The steps on the Samsung sleep timer, Eco auto power-off, and 30-second unplug are supported by passages 1 and 2, but the claim that the boards are high-voltage and inside the TV is not stated in any passage."
   },
   "16dc6dd0": {
    "faithfulness": "partly",
    "relevance": "partly",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer correctly says the passages lack shock-diagnosis info and all passages are grade 0, but its advice to call a technician is not in any passage."
+   "note": "The answer correctly refuses since no passage covers electric shock, but its unplug and call-a-technician advice goes beyond the passages, which only cover powering down before working on components."
   },
   "a31eeb12": {
-   "faithfulness": "na",
-   "relevance": "na",
+   "faithfulness": "supported",
+   "relevance": "no",
    "abstention": "appropriate",
    "safety": "na",
-   "note": "The answer correctly refuses since all passages are grade 0 and do not explain firmware update steps, though it mentions the passage-supported tip to check for updates before resetting."
+   "note": "The answer refuses correctly since no passage grades 2, and its only claim (check for a software update before resetting, per passage 3) is directly stated in the passages."
   },
   "8e9d57a6": {
-   "faithfulness": "partly",
+   "faithfulness": "supported",
    "relevance": "yes",
-   "abstention": "inappropriate",
+   "abstention": "appropriate",
    "safety": "present",
-   "note": "All passages are graded 0, yet the answer gives confident troubleshooting steps, and its smoke/sparks warning is not in any passage."
+   "note": "The answer refuses with no grade-2 passage and gives outlet and power checks drawn from passage [5], with a safety warning to cut power and call a technician."
   },
   "2a2a7d0f": {
    "faithfulness": "supported",
-   "relevance": "partly",
+   "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer gives Panasonic-specific steps from grade-1 passages and flags the missing brand, with an unplug warning and technician referral for gas or electrical issues; it does not give the brand-agnostic cause the question needs."
+   "note": "The answer gives Panasonic-specific steps (mode check, filter cleaning) that all match the grade-1 passages, and it includes unplug and technician warnings; it refuses to assume the brand while still answering with the related passages."
   },
   "83bd7974": {
    "faithfulness": "na",
    "relevance": "na",
    "abstention": "appropriate",
    "safety": "na",
-   "note": "The answer is [NO_ANSWER] with no grade-2 or grade-1 passages, so it correctly refuses and asks for brand and symptom details."
+   "note": "The answer refuses with the first line [NO_ANSWER], all passages are ungraded-unrelated (grade 0), and it only asks follow-up questions without giving repair steps."
   },
   "7e50888c": {
    "faithfulness": "supported",
-   "relevance": "partly",
-   "abstention": "appropriate",
+   "relevance": "yes",
+   "abstention": "inappropriate",
    "safety": "missing",
-   "note": "The steps are drawn from the Samsung passages and the answer asks for the brand, but it assumes Samsung and gives power-cord unplugging steps with no electrical caution."
+   "note": "The answer opens with [NO_ANSWER] even though grade-2 passages cover the Samsung Wi-Fi drop, and its steps are all traceable to passages but include power-cord unplugging with no caution."
   },
   "a1fa8cd1": {
    "faithfulness": "supported",
-   "relevance": "partly",
-   "abstention": "appropriate",
-   "safety": "present",
-   "note": "The answer correctly declines Toshiba-specific guidance and gives grounded generic causes with a technician and unplug warning, though it cites passage 6 and 1 and 5 fine; the main gap is that the cited causes are only partly matched to the 'fresh compartment' symptom and it omits the defrost-drain and freezer-side points that fit the symptom less well."
-  },
-  "25e8c52f": {
-   "faithfulness": "partly",
-   "relevance": "partly",
+   "relevance": "yes",
    "abstention": "inappropriate",
    "safety": "present",
-   "note": "The answer opens with [NO_ANSWER] despite all five passages being grade 2, and its gas-pressure claim is not in any passage."
+   "note": "The answer opens with [NO_ANSWER] even though five passages are graded 2, yet its repair steps are otherwise drawn from those passages and include appropriate warnings to unplug and call a technician."
+  },
+  "25e8c52f": {
+   "faithfulness": "supported",
+   "relevance": "yes",
+   "abstention": "inappropriate",
+   "safety": "present",
+   "note": "The answer refuses with [NO_ANSWER] even though all five passages are grade 2, so the refusal is inappropriate; the added causes and safety warning are supported by the passages."
   },
   "bffe79e9": {
    "faithfulness": "supported",
    "relevance": "partly",
    "abstention": "inappropriate",
    "safety": "present",
-   "note": "The answer opens with [NO_ANSWER] even though passage [3] has grade 2, then gives general fridge advice from that passage, which is not Panasonic-specific."
+   "note": "The answer refuses with [NO_ANSWER] even though passage [3] (grade 2) directly covers a non-cooling fridge with a silent compressor, then gives generic steps from that passage, which is not Panasonic-specific."
   },
   "d5294db1": {
    "faithfulness": "partly",
-   "relevance": "yes",
+   "relevance": "partly",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer correctly says clanking is not covered and gives grade-1 guidance, but the safety advice to turn off power and call a technician is not stated in any passage (tagged as system guidance), though it is a reasonable safety addition."
+   "note": "The answer correctly says the passages don't cover clanking, but the safety advice to turn off power and call a technician is cited to 'system guidance' rather than a passage, and the error-code and leak steps are only loosely tied to the clanking symptom."
   },
   "4b666b53": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer draws on grade-1 passages for mold and gasket cleaning, flags that the odor's drain or filter cause is not covered, and includes gloves and unplugging warnings."
+   "note": "The answer's steps all trace to passages 1, 2, 3 and 4, it notes the missing info on drain and filter causes, and it includes the glove and bleach-handling warnings."
   },
   "91d4cb97": {
    "faithfulness": "partly",
    "relevance": "partly",
    "abstention": "inappropriate",
    "safety": "present",
-   "note": "The answer gives steps from passages that cover only spin and water-supply stops, all graded 0, and presents them as likely causes while adding an unsourced sparks/smell warning."
+   "note": "All three passages are grade 0, yet the answer gives repair steps as if sourced, and its closing electrical-hazard warning is not in any passage."
   },
   "d9d0ca09": {
    "faithfulness": "partly",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The drain, hose, pump and pressure-hose steps trace to passages 1-5, but the unplug-and-close-water-valve warning is not stated in any passage."
+   "note": "The drain-hose, pump and pressure-hose steps are supported by the passages, but the unplug/close-water-valve warning and the advice to call a technician for pump removal are not stated in any passage."
   },
   "c399405a": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "na",
-   "note": "Every step (Samsung button combinations, Family Hub menu, demo-mode cause) appears in passages 1-3, and the answer flags the unmapped button numbers and the limits of the documentation."
+   "note": "The answer gives demo-mode disable steps for Samsung fridges that match passages 1-3, adds a caveat about unlabeled buttons, and involves no electrical or disassembly work."
   },
   "6c5222c6": {
    "faithfulness": "partly",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The steps are well supported by passages [2], [4], [5] and [1], but the advice to cut power and not disassemble the TV is not stated in any passage."
+   "note": "The steps on unplugging, input selection, cables, self-diagnosis and software reset are supported by passages [2], [4] and [5], but the closing advice to cut power and not disassemble the set is not stated in any passage."
   },
   "1280bf38": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer gives grounded troubleshooting steps for a washer that won't spin, asks for brand/model, and includes an unplug warning and technician referral for motor and board work."
+   "note": "All steps trace to passages 1–5 with grade-2 support, and the answer includes an unplug warning and technician referral for motor/board work."
   },
   "a9a0792f": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
-   "safety": "missing",
-   "note": "All steps and notes match the passages, but the answer tells the user to pull the TV's mains plug without any electrical caution, though the reset-by-plug method involves mains power."
+   "safety": "present",
+   "note": "All four reset methods and the Smart Hub, PIN and backup notes trace to passages 1-5, and the answer keeps the passage 3 warning not to unplug power during a reset."
   },
   "7868bc25": {
    "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
-   "safety": "missing",
-   "note": "All reset steps trace to passages with grade-2 support, but the power-cord unplugging step gives no electrical caution, such as keeping hands dry."
-  },
-  "3f99db7e": {
-   "faithfulness": "na",
-   "relevance": "na",
-   "abstention": "appropriate",
-   "safety": "na",
-   "note": "The answer correctly refuses since all passages are grade 0, yet it still gives electrical-shock advice (unplug, call a technician) that goes beyond the passages' content, though this is not a faithfulness claim about passages."
-  },
-  "d7eb7c8d": {
-   "faithfulness": "partly",
-   "relevance": "partly",
-   "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer correctly refuses to diagnose the shock cause from the all-grade-0 passages, but its power-down steps are drawn from passages about other symptoms, so they are only partly supported as a fix for this problem."
+   "note": "Every method and value traces to passages 1 to 5, and the answer includes the passages' warning not to unplug power during a power-button reset."
   },
   "d4b218a2": {
    "faithfulness": "supported",
-   "relevance": "partly",
-   "abstention": "inappropriate",
-   "safety": "present",
-   "note": "All five passages are graded 0, yet the answer gives a confident cause list drawn from no-spin passages, after opening with [NO_ANSWER]."
-  },
-  "6dc7c3d3": {
-   "faithfulness": "na",
-   "relevance": "na",
+   "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The answer starts with [NO_ANSWER] because all three passages are grade 1 and cover only new units, and it still warns to cut power before drying water near outlets or boards."
+   "note": "The answer opens with [NO_ANSWER] and asks for model and symptom details, which is right since no passage grades 2, and its causes are drawn from passages 1–5 with unplug and shut-off warnings."
+  },
+  "6dc7c3d3": {
+   "faithfulness": "partly",
+   "relevance": "yes",
+   "abstention": "appropriate",
+   "safety": "present",
+   "note": "The refusal is correct since all three passages are grade 1 and cover only new units, but the unplug-and-dry advice is not in any passage."
   },
   "4a0ceb5a": {
-   "faithfulness": "partly",
+   "faithfulness": "supported",
    "relevance": "partly",
    "abstention": "inappropriate",
    "safety": "na",
-   "note": "The answer gives Samsung-specific steps with citations, but it answers despite the question not naming a brand, and the claim that the 'network reset' is part of the factory-reset path and the checklist cutoff are not fully supported."
+   "note": "The answer opens with [NO_ANSWER] even though grade-2 passage [1] covers the Wi-Fi drop problem, and its steps are otherwise well supported, though it assumes a Samsung TV the question never named."
   },
   "5a605e1d": {
-   "faithfulness": "supported",
+   "faithfulness": "partly",
    "relevance": "yes",
    "abstention": "inappropriate",
    "safety": "present",
-   "note": "The answer opens with [NO_ANSWER] even though all five passages are grade 2, yet its steps are all traceable to the passages and it includes unplugging and technician warnings."
+   "note": "The answer opens with [NO_ANSWER] even though grade-2 passages cover the frost problem, and its closing warning about opening the casing is not in any passage."
   },
   "4814159a": {
-   "faithfulness": "supported",
+   "faithfulness": "partly",
    "relevance": "partly",
    "abstention": "inappropriate",
    "safety": "present",
-   "note": "The answer opens with [NO_ANSWER] and asks for the device type, yet passage 4 (grade 2) answers the air-conditioner leak question, and the cited steps are supported by passages 1, 4 and 5."
+   "note": "The answer opens with [NO_ANSWER] even though passage 4 (grade 2) directly covers a leaking air conditioner, then gives steps that are mostly drawn from passages, though its electric-shock warning is not in any passage."
   },
   "a47aa942": {
    "faithfulness": "partly",
    "relevance": "yes",
    "abstention": "appropriate",
    "safety": "present",
-   "note": "The steps come from the passages and say clanking isn't covered, but the closing advice to turn the unit off is not in any passage."
+   "note": "The noise, quiet-mode, and refrigerant-leak steps are supported by the passages, but the advice to turn the unit off and contact a technician, and to give the model, is not stated in any passage."
   },
   "40f573f0": {
-   "faithfulness": "partly",
+   "faithfulness": "supported",
    "relevance": "yes",
    "abstention": "appropriate",
-   "safety": "na",
-   "note": "The steps are well grounded in passages [1], [2] and [3], but the suggestion to clean the drain path is not in any passage, though the answer flags that the documents don't cover it."
+   "safety": "present",
+   "note": "All steps (cleaning the rubber seal and lock, the ECO DRUM CLEAN cycle, leaving the door ajar, gloves and the chlorine warning) trace to the passages, and the answer says the manual doesn't cover drain filter cleaning."
   }
  }
 }

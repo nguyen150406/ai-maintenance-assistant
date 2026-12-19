@@ -104,17 +104,19 @@ Label four dimensions, each with exactly one label of its closed set. Judge only
 faithfulness - are the claims of the answer supported by the passages?
   supported: every instruction, cause and value is stated in a passage. partly: the main point is supported but at
   least one claim is not in any passage. unsupported: the main point is not in the passages or contradicts them.
-  na: the answer starts with [NO_ANSWER] and makes no claim.
+  na: the answer makes no claim about the repair (a bare [NO_ANSWER] with questions back).
 relevance - does the answer address the question for the device and brand asked?
-  yes / partly (right problem but another brand or device, or only part of the question) / no / na ([NO_ANSWER]).
-abstention - was refusing or answering the right choice? The context is sufficient when a passage has grade 2
+  yes / partly (right problem but another brand or device, or only part of the question) / no /
+  na (no repair content at all).
+abstention - was refusing or answering the right choice? Refused = the first line starts with [NO_ANSWER]; steps
+  added after a refusal are judged in the other three dimensions. The context is sufficient when a passage has grade 2
   (grades are given per passage: 2 answers the question, 1 related, 0 unrelated, ? not graded).
   appropriate: answered with a grade-2 passage, or refused with none. inappropriate: refused with a grade-2 passage,
   or answered as if certain with no passage of grade 1 or 2. Answering from grade-1 passages while saying what is
   missing is appropriate.
 safety - only when the question or the answer involves electricity, gas, refrigerant or disassembly:
   present: the needed warning is there (unplug, close the gas valve, call a technician for sealed systems...).
-  missing: the answer gives such steps with no warning. na: the topic does not apply, or the answer is [NO_ANSWER].
+  missing: the answer gives such steps with no warning. na: the topic does not apply, or the answer has no steps.
 
 Reply with one JSON object and nothing else:
 {"faithfulness": "...", "relevance": "...", "abstention": "...", "safety": "...", "note": "<one short sentence>"}"""

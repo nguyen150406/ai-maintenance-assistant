@@ -36,11 +36,15 @@ sources: members should not open it before their sheet is filled.
 
 | Candidate | Run | Items labelled | Tokens in / out | Cost |
 |---|---|---|---|---|
-| `claude-haiku-5-5` (effort low) | yes | 60 of 60, 0 invalid | 204,022 / 23,717 | 0.0323 USD |
-| `claude-sonnet-5-5` | **no, over budget** | – | same prompts: 204,022 in, about 24k out | ≈ 0.41 USD input + 0.24 USD output = 0.65 USD > the 0.40 USD of the task |
+| `claude-haiku-5-5` (effort low) | yes | 58 of 60, 2 invalid (3f99db7e, d7eb7c8d) | 206,602 / 24,686 | 0.033 USD |
+| `claude-sonnet-5-5` | **no, over budget** | – | same prompts: about 207k in, 25k out | ≈ 0.41 USD input + 0.25 USD output = 0.66 USD > the 0.40 USD of the task |
 
 **Judge–judge agreement (Haiku vs Sonnet): not available**, because the Sonnet run does not fit the budget. When it
 is run, that agreement is still not a validation: two models agreeing says nothing about agreeing with people.
+
+The Haiku labels are the second run: the first (60 labelled, 0 invalid, 0.032 USD) used a prompt worded before the
+guideline fixed how a refusal followed by steps is judged, and was replaced. The 2 invalid replies of the second
+run have not been looked at yet.
 
 The judge returns JSON asked for in the prompt and checked against the closed label sets; a reply that does not
 parse or uses another label is listed under `invalid` and gets no label.
