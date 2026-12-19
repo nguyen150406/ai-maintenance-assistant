@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/category.schema.json",
+  "title": "Device category",
+  "type": "object",
+  "properties": {
+    "category_id": {
+      "$ref": "common.schema.json#/$defs/categoryId"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "tier": {
+      "enum": [
+        1,
+        2,
+        3
+      ]
+    },
+    "user_scope": {
+      "$ref": "common.schema.json#/$defs/localizedText",
+      "description": "What a home user may do (from device-coverage.md)."
+    },
+    "technician_boundary": {
+      "$ref": "common.schema.json#/$defs/localizedText",
+      "description": "What always goes to a technician."
+    }
+  },
+  "required": [
+    "category_id",
+    "name",
+    "tier"
+  ],
+  "additionalProperties": false
+}

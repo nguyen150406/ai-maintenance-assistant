@@ -1,0 +1,429 @@
+{
+  "card_id": "card:washer:leaking",
+  "version": 1,
+  "status": "draft",
+  "category_id": "washer",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "washer.leaking"
+    ],
+    "error_code_ids": [
+      "lg:washer:FE",
+      "panasonic:washer:H43"
+    ]
+  },
+  "title": {
+    "vi": "Máy giặt rò rỉ nước ra sàn",
+    "en": "Washer leaking water"
+  },
+  "causes": [
+    {
+      "cause_id": "inlet_hose_connection",
+      "section_id": "card:washer:leaking#s0001",
+      "title": {
+        "vi": "Đầu nối ống cấp nước bị lỏng, hở hoặc ống nứt",
+        "en": "Loose or cracked inlet hose connection"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Nước rỉ ra ở phía sau máy kể cả khi máy không chạy; sờ quanh đầu ống cấp thấy ướt"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Ngắt điện trước: nếu sàn quanh ổ cắm bị ướt, tắt cầu dao/aptomat thay vì chạm vào phích; sau đó khóa vòi cấp nước."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "water_electricity"
+          ],
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:ifixit-wm-leaking",
+              "section_id": "src:ifixit-wm-leaking#s0001"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Lau khô sàn và thân máy để dễ thấy chỗ rỉ; xem nước rỉ ở phía trước hay phía sau, lúc máy cấp nước, giặt hay xả."
+          },
+          "safety_level": "safe",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:ifixit-wm-leaking",
+              "section_id": "src:ifixit-wm-leaking#s0002"
+            },
+            {
+              "document_id": "src:ifixit-wm-leaking",
+              "section_id": "src:ifixit-wm-leaking#s0003"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Siết chặt các đầu nối ống cấp nước ở vòi và ở máy; thay ống cấp nếu bị nứt."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-wm-leaking",
+              "section_id": "src:ifixit-wm-leaking#s0003"
+            },
+            {
+              "document_id": "src:fptshop-lg-washer-top-codes",
+              "section_id": "src:fptshop-lg-washer-top-codes#s0006"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-wm-leaking",
+          "section_id": "src:ifixit-wm-leaking#s0003"
+        },
+        {
+          "document_id": "src:dmx-lg-washer-codes",
+          "section_id": "src:dmx-lg-washer-codes#s0005",
+          "note": "LG FE: đầu ống nước nối với máy bị hở"
+        },
+        {
+          "document_id": "src:dmc-lg-washer-codes",
+          "section_id": "src:dmc-lg-washer-codes#s0009"
+        },
+        {
+          "document_id": "src:dmx-panasonic-washer-codes",
+          "section_id": "src:dmx-panasonic-washer-codes#s0003",
+          "note": "Panasonic H43: kiểm tra đường ống, ống xả, gioăng cửa"
+        }
+      ]
+    },
+    {
+      "cause_id": "drain_filter_not_sealed",
+      "section_id": "card:washer:leaking#s0002",
+      "title": {
+        "vi": "Nắp lưới lọc bơm xả hoặc nút ống xả khẩn cấp đóng không kín",
+        "en": "Drain filter or emergency drain cap not sealed"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Nước đọng ở góc dưới mặt trước máy, nhất là sau khi vừa vệ sinh lưới lọc"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích điện, lót khăn và đặt chậu dưới nắp lọc ở góc dưới mặt trước."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "hot_surface"
+          ],
+          "requires_power_off": true
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tháo lưới lọc ra rồi lắp lại đúng ren, vặn chặt theo chiều kim đồng hồ; kiểm tra nút ống xả khẩn cấp đậy kín, thay nếu bị mòn."
+          },
+          "safety_level": "safe",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-emergency-drain",
+              "section_id": "src:samsung-vn-wm-emergency-drain#s0001"
+            },
+            {
+              "document_id": "src:ifixit-wm-leaking",
+              "section_id": "src:ifixit-wm-leaking#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-emergency-drain",
+          "section_id": "src:samsung-vn-wm-emergency-drain#s0001",
+          "note": "Núm lọc đóng không đúng có thể gây rò rỉ"
+        },
+        {
+          "document_id": "src:ifixit-wm-leaking",
+          "section_id": "src:ifixit-wm-leaking#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "drain_hose_or_house_drain",
+      "section_id": "card:washer:leaking#s0003",
+      "title": {
+        "vi": "Ống xả nứt, tuột hoặc lỗ thoát nước của nhà bị tắc gây trào",
+        "en": "Drain hose cracked or house drain clogged"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Nước chỉ rỉ khi máy đang xả; chỗ ống xả cắm vào lỗ thoát bị trào hoặc tường phía sau bị ướt"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kiểm tra ống xả có vết nứt, chỗ tuột hoặc gập; thay ống nếu nứt."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-wm-leaking",
+              "section_id": "src:ifixit-wm-leaking#s0006"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kiểm tra lỗ thoát/ống thoát của nhà nơi cắm ống xả; thông tắc nếu nước thoát chậm hoặc trào ngược khi máy xả."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-wm-leaking",
+              "section_id": "src:ifixit-wm-leaking#s0006"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-wm-leaking",
+          "section_id": "src:ifixit-wm-leaking#s0003"
+        },
+        {
+          "document_id": "src:ifixit-wm-leaking",
+          "section_id": "src:ifixit-wm-leaking#s0006"
+        }
+      ]
+    },
+    {
+      "cause_id": "too_much_detergent",
+      "section_id": "card:washer:leaking#s0004",
+      "title": {
+        "vi": "Dùng quá nhiều hoặc sai loại bột/nước giặt làm bọt trào",
+        "en": "Too much or wrong detergent causing suds overflow"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Thấy nhiều bọt trong lồng hoặc bọt trào ra khay/cửa; máy Samsung có thể báo SUD/5UD"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Dùng loại bột/nước giặt dành cho máy giặt (máy cửa trước dùng loại cho cửa trước) với lượng đúng hướng dẫn."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-sud-5ud",
+              "section_id": "src:samsung-vn-wm-sud-5ud#s0001"
+            },
+            {
+              "document_id": "src:ifixit-wm-leaking",
+              "section_id": "src:ifixit-wm-leaking#s0014"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu máy Samsung báo SUD/5UD: rút điện, xả nước qua ống xả khẩn cấp ở góc dưới mặt trước, vệ sinh lưới lọc rồi giặt lại."
+          },
+          "safety_level": "caution",
+          "hazards": [
+            "hot_surface"
+          ],
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-sud-5ud",
+              "section_id": "src:samsung-vn-wm-sud-5ud#s0001"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-wm-sud-5ud",
+          "section_id": "src:samsung-vn-wm-sud-5ud#s0001"
+        },
+        {
+          "document_id": "src:ifixit-wm-leaking",
+          "section_id": "src:ifixit-wm-leaking#s0007"
+        },
+        {
+          "document_id": "src:ifixit-wm-leaking",
+          "section_id": "src:ifixit-wm-leaking#s0014"
+        }
+      ]
+    },
+    {
+      "cause_id": "door_seal",
+      "section_id": "card:washer:leaking#s0005",
+      "title": {
+        "vi": "Gioăng cao su cửa bẩn, lệch hoặc rách (máy cửa trước)",
+        "en": "Door seal dirty, misaligned or torn"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Nước rỉ ở mép cửa phía trước khi máy đang giặt; gioăng có cặn bẩn, bị cuộn hoặc có vết rách"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút điện, lau sạch gioăng cửa bằng khăn mềm hoặc bàn chải mềm và lấy hết vật lạ mắc dưới nếp gioăng; không xịt nước vào máy."
+          },
+          "safety_level": "safe",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-wm-clean-drum-seal",
+              "section_id": "src:samsung-vn-wm-clean-drum-seal#s0003"
+            },
+            {
+              "document_id": "src:ifixit-wm-leaking",
+              "section_id": "src:ifixit-wm-leaking#s0013"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Kiểm tra gioăng nằm đúng rãnh, kéo nhẹ xem có vết rách, thủng."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-wm-leaking",
+              "section_id": "src:ifixit-wm-leaking#s0013"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Thay gioăng cửa nếu bị rách hoặc thủng."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-wm-leaking",
+          "section_id": "src:ifixit-wm-leaking#s0013"
+        },
+        {
+          "document_id": "src:samsung-vn-wm-clean-drum-seal",
+          "section_id": "src:samsung-vn-wm-clean-drum-seal#s0003"
+        }
+      ]
+    },
+    {
+      "cause_id": "internal_part_leak",
+      "section_id": "card:washer:leaking#s0006",
+      "title": {
+        "vi": "Rò từ bơm xả, phớt lồng, van cấp nước, khay bột giặt hoặc ống bên trong",
+        "en": "Internal leak (pump, tub seal, inlet valve, dispenser hoses)"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Nước chảy ra từ gầm máy khi đang chạy dù ống ngoài, lưới lọc và gioăng đều kín; máy LG báo FE hoặc Panasonic báo H43 lặp lại"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Mở vỏ máy kiểm tra bơm xả, phớt lồng, van cấp nước và các ống bên trong; thay chi tiết bị nứt hoặc phớt hỏng."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "water_electricity",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-wm-leaking",
+          "section_id": "src:ifixit-wm-leaking#s0004"
+        },
+        {
+          "document_id": "src:ifixit-wm-leaking",
+          "section_id": "src:ifixit-wm-leaking#s0008"
+        },
+        {
+          "document_id": "src:ifixit-wm-leaking",
+          "section_id": "src:ifixit-wm-leaking#s0010"
+        },
+        {
+          "document_id": "src:ifixit-wm-leaking",
+          "section_id": "src:ifixit-wm-leaking#s0011"
+        },
+        {
+          "document_id": "src:dmx-lg-washer-codes",
+          "section_id": "src:dmx-lg-washer-codes#s0005",
+          "note": "LG FE do cảm biến hỏng thì cần kỹ thuật viên"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Nước tràn ra sàn tới gần ổ cắm, phích cắm hoặc dây điện"
+      },
+      "hazard": "water_electricity"
+    },
+    {
+      "condition": {
+        "vi": "Cầu dao/aptomat nhảy lặp lại hoặc thấy tê, giật khi chạm vào vỏ máy"
+      },
+      "hazard": "electrical"
+    },
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói hoặc tia lửa từ máy, phích cắm hay ổ điện"
+      },
+      "hazard": "smoke_fire"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

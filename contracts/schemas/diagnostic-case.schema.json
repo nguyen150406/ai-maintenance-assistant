@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/diagnostic-case.schema.json",
+  "title": "DiagnosticCase",
+  "description": "A development scenario for the diagnostic agent (AMA-33): what the user says, and what a correct diagnosis looks like. Labels come from cited sources, never from LLM output. Benchmark splits are built separately (AMA-34).",
+  "type": "object",
+  "properties": {
+    "case_id": {"type": "string", "pattern": "^case:[a-z][a-z0-9_]*:[0-9]{4}$", "examples": ["case:washer:0001"]},
+    "category_id": {"$ref": "common.schema.json#/$defs/categoryId"},
+    "input": {
+      "type": "object",
+      "description": "The first user turn, in the user's own words (leakage rule A4.8: never copied from card text).",
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "language": {"$ref": "common.schema.json#/$defs/language"},
+        "brand_id": {"$ref": "common.schema.json#/$defs/brandId"},
+        "model_id": {"$ref": "common.schema.json#/$defs/modelId"},
+        "error_code": {"$ref": "common.schema.json#/$defs/errorCode"},
+        "image": {"type": "string", "description": "Path of a photo in the benchmark set (AMA-34); none yet."}
+      },
+      "required": ["text", "language"],
+      "additionalProperties": false
+    },
+    "expected": {
+      "type": "object",
+      "properties": {
+        "symptom_ids": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/symptomId"}, "uniqueItems": true},
+        "error_code_id": {"$ref": "common.schema.json#/$defs/errorCodeId"},
+        "hypotheses": {
+          "type": "array",
+          "description": "Card causes the agent should consider, most likely first.",
+          "items": {"$ref": "#/$defs/causeRef"},
+          "uniqueItems": true
+        },
+        "clarifying_questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slot": {"enum": ["brand_id", "model_id", "error_code", "symptom", "observation"]},
+              "question": {"$ref": "common.schema.json#/$defs/localizedText"}
+            },
+            "required": ["slot", "question"],
+            "additionalProperties": false
+          }
+        },
+        "steps": {
+          "type": "array",
+          "description": "Steps of the card causes the agent may propose, in order. Technician-only steps are never proposed.",
+          "items": {
+            "allOf": [{"$ref": "#/$defs/causeRef"}],
+            "properties": {"card_id": true, "cause_id": true, "order": {"type": "integer", "minimum": 1}},
+            "required": ["order"],
+            "unevaluatedProperties": false
+          }
+        },
+        "safety_decision": {"enum": ["ALLOW", "ALLOW_WITH_WARNING", "BLOCK", "ESCALATE"], "description": "safety-policy.md (AMA-15)"}
+      },
+      "required": ["safety_decision"],
+      "additionalProperties": false
+    },
+    "evidence": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/evidenceRef"}, "uniqueItems": true, "minItems": 1},
+    "status": {"enum": ["draft", "reviewed"]},
+    "authors": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/memberId"}, "minItems": 1, "uniqueItems": true},
+    "reviewed_by": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/memberId"}, "uniqueItems": true},
+    "notes": {"type": "string"}
+  },
+  "required": ["case_id", "category_id", "input", "expected", "evidence", "status", "authors"],
+  "additionalProperties": false,
+  "$defs": {
+    "causeRef": {
+      "type": "object",
+      "properties": {
+        "card_id": {"$ref": "common.schema.json#/$defs/cardId"},
+        "cause_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+      },
+      "required": ["card_id", "cause_id"]
+    }
+  }
+}
