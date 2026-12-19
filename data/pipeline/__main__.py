@@ -111,6 +111,16 @@ def main() -> int:
                     help="G2 (AMA-140): the whole section, its best BM25 chunk, or that chunk and its neighbours (±1)")
     ge.add_argument("--order", default="best", choices=["best", "document"],
                     help="G2 (AMA-141): passages best first, or grouped by document and in its order")
+    no = sub.add_parser("noise", help="runs of one generate setting on the same contexts: how often each query abstains")
+    no.add_argument("--experiment", required=True, help="folder under eval/results/ that gets the report")
+    no.add_argument("--runs", nargs="+", required=True, help="every run by name, `<experiment>/<tag>`")
+    no.add_argument("--split", default="dev", choices=["dev", "test"])
+    cx = sub.add_parser("contexts", help="G2: the context variants of an experiment against their baseline")
+    cx.add_argument("--experiment", required=True)
+    cx.add_argument("--tags", nargs="+", required=True, help="generate settings of the experiment, the baseline first")
+    cx.add_argument("--runs", nargs="+", required=True,
+                    help="runs of the baseline setting, `<experiment>/<tag>`, the cached one first")
+    cx.add_argument("--split", default="dev", choices=["dev", "test"])
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -173,6 +183,14 @@ def main() -> int:
         generate.generate(args.experiment, args.system, args.model, args.prompt, args.k, args.split, args.variant,
                           args.version, effort=args.effort, thinking=args.thinking, live=args.live,
                           context_mode=args.context, order=args.order)
+        return 0
+    if args.cmd == "noise":
+        from . import answerdiff
+        answerdiff.noise(args.experiment, args.runs, args.split)
+        return 0
+    if args.cmd == "contexts":
+        from . import answerdiff
+        answerdiff.contexts(args.experiment, args.tags, args.runs, args.split)
         return 0
     if args.cmd == "validate":
         from . import validate_kb

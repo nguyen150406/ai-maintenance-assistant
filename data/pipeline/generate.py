@@ -85,6 +85,15 @@ def context(index: Index, sids: list[str], limit: int = 2000) -> str:
     return "\n\n".join(blocks)
 
 
+def build(index: Index, sids: list[str], query: str, context_mode: str = "full",
+          order: str = "best") -> tuple[list[str], str, list]:
+    """G2 (passages.py): (sids in the asked order, the context, what was kept of each section). A full section is cut
+    at 2000 characters as before; the chunk modes are bounded by their window and are not cut."""
+    sids, source = select(index, sids, query, context_mode, order)  # full and best = the index itself
+    block = context(source, sids) if source is index else context(source, sids, limit=None)
+    return sids, block, [source.sections[s].get("kept") for s in sids]
+
+
 def messages(prompt: str, query: str, block: str) -> list[dict]:
     p = PROMPTS[prompt]
     system = "\n".join(x for x in ([p["role"], p["rag"], p["always"]] if block else [p["role"], p["always"]]) if x)
@@ -126,19 +135,16 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
     setting = f"{prompt}-k{k}" + (f"-{llm.effort}" if llm.effort else "")  # Claude: effort is part of the setting
     setting += "-nothink" if getattr(llm, "thinking", None) == "disabled" else ""
     setting += ("" if context_mode == "full" else f"-{context_mode}") + ("-docorder" if order == "document" else "")
-    tag =f"{system}{suffix}.{model.replace('/', '--')}.{setting}"
+    tag = f"{system}{suffix}.{model.replace('/', '--')}.{setting}"
     rows, tokens, latency, stops = [], {"prompt_tokens": 0, "completion_tokens": 0}, [], {}
     for q in benchmark.queries(split, root, variant):
         sids = [s for s, _ in run.get(q["query_id"], [])[:k]]
-        sids, source = select(index, sids, q["text"], context_mode, order)  # G2; full and best = the index itself
-        # the chunk modes are bounded by the window, so they are not cut at 2000 characters as a full section is
-        block = context(source, sids) if source is index else context(source, sids, limit=None)
+        sids, block, kept = build(index, sids, q["text"], context_mode, order)  # G2
         out = llm.chat(messages(prompt, q["text"], block), max_tokens=max_tokens)
         grades = [qrels.get(q["query_id"], {}).get(s) for s in sids]  # None = not judged
         rows.append({"query_id": q["query_id"], "query": q["text"], "context": sids, "grades": grades,
                      "answer": out["content"], **read(out["content"], len(sids)), "context_chars": len(block),
-                     "prompt_tokens": out["usage"].get("prompt_tokens", 0),
-                     "kept": [source.sections[s].get("kept") for s in sids]})
+                     "prompt_tokens": out["usage"].get("prompt_tokens", 0), "kept": kept})
         for key in tokens:
             tokens[key] += out["usage"].get(key, 0)
         if out.get("latency_ms") is not None:
