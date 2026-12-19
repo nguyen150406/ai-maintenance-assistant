@@ -1,6 +1,6 @@
 # G5 combined gate: score threshold, the LLM's own abstention, and the sufficient-context judge (AMA-144)
 
-Status: first pass, written against a deadline (2026-12-19). Numbers are final for what was run; the "Not done" list is real.
+Status: three short passes on 2026-12-19. Numbers are final for what was run; the judge was run in two settings (thinking off, adaptive thinking) and every bullet below names the one it uses; the "Not done" list is real.
 
 **Question.** When should the assistant refuse because its context holds no answer? Is any gate built from the mMiniLM top score and the Haiku sufficiency judge better than the LLM's own `[NO_ANSWER]`?
 
@@ -63,13 +63,30 @@ Real dev + leave-relevant-out, 100 instances of 50 queries, 55 insufficient, **5
 
 - On the 50 synthetic contexts the adaptive judge says insufficient on 46 (30 with thinking off); on real dev it refuses 2 queries, both insufficient (thinking off: 4, one of them sufficient).
 - Cost per call: about 2,150 prompt and 180 output tokens, about 0.0003 USD at the prices the other cards use; p50 1.2–1.5 s, p95 2.4–2.6 s, not official (two runs at once, shared laptop, not `--live`).
-- The judge's verdict depends on the thinking setting more than on any threshold here: 33/55 against 48/55 insufficient refused. No paired test was run between the two settings or against (b).
+- The judge's verdict depends on the thinking setting more than on any threshold here: 33/55 against 48/55 insufficient refused (paired test below).
+
+**Paired tests** (exact McNemar over queries, two-sided, in both `gates-*.md` files; a query with a real and a synthetic instance counts once, for the gate that refuses more of them; p uncorrected). Dev + leave-relevant-out, the 55 insufficient instances:
+
+| A against B | Queries where A refuses more | Where B refuses more | p |
+|---|---|---|---|
+| judge, thinking off, against the LLM | 9 | 5 | 0.42 |
+| judge, adaptive, against the LLM | 22 | 3 | 0.0002 |
+| LLM OR judge, thinking off, against the LLM | 9 | 0 | 0.0039 |
+| LLM OR judge, adaptive, against the LLM | 22 | 0 | < 0.0001 |
+| judge, adaptive, against judge, thinking off | 17 | 2 | 0.0007 |
+
+- On the 45 sufficient queries no comparison has more than 1 discordant query (p = 1.0 each).
+- On real dev alone (5 insufficient) no comparison has more than 2 discordant queries on either side (p ≥ 0.5 each): no significant difference on real queries.
+- The four p values below 0.05 stay below it under Holm over the 12 tests of their file. They rest on the synthetic contexts.
 
 **Reading.**
-- Every gate that uses the score refuses more sufficient queries than the LLM does: 8/45 to 14/45 for (a) and (d), against 0/45. The score separates worse on the synthetic negatives (AUROC 0.750 against 0.889), which are near misses on the same topic, not off-topic questions.
-- (d) refuses the most insufficient contexts (50/55) at the price of 14/45 sufficient ones. (e) and (c) keep sufficient refusals at 1/45 and refuse 24/55 and 33/55.
-- (c) against (b): 33/55 against 30/55 insufficient refused, 1/45 against 0/45 sufficient refused, for one more call per query. The intervals overlap almost entirely; no paired test was run. No difference shown.
-- (g) against (b), second pass: the judge asked only when the LLM answered refuses 10 more insufficient contexts (40/55 against 30/55; all 5 of the real ones against 3) and 1 more sufficient one (1/45 against 0/45), for 0.70 judge calls per query (0.94 on real dev). As an OR it can only add refusals; the 10 added are 8 synthetic and 2 real.
+- Score gates, either judge setting: (a) and (d) refuse more sufficient queries than the LLM, 8/45 to 14/45 against 0/45. The score separates worse on the synthetic negatives (AUROC 0.750 against 0.889), which are near misses on the same topic, not off-topic questions.
+- (d): 50/55 insufficient refused with the thinking-off judge, 55/55 with the adaptive one, at 14/45 sufficient refused in both (the score's own refusals).
+- (e) and capped (f) hold sufficient refusals at 0–1/45 but refuse fewer insufficient contexts than the judge alone: 24/55 and 19/55 against 33/55 (thinking off), 34/55 and 22/55 against 48/55 (adaptive).
+- (c) against (b), judge with thinking off: 33/55 against 30/55 insufficient refused, 1/45 against 0/45 sufficient refused, one more call per query. No significant difference (9 against 5 discordant queries, p = 0.42).
+- (c) against (b), adaptive judge: 48/55 against 30/55 insufficient refused, 0/45 for both on sufficient ones (22 against 3 discordant queries, p = 0.0002).
+- (g) against (b), judge with thinking off: 40/55 against 30/55 insufficient refused (all 5 real ones against 3; of the 10 added, 8 are synthetic), 1/45 against 0/45 sufficient refused, 0.70 judge calls per query (0.94 on real dev). As an OR it can only add refusals (9 queries, p = 0.0039).
+- (g) against (b), adaptive judge: 53/55 against 30/55 insufficient refused (4 of the 5 real ones against 3), 0/45 for both on sufficient ones (22 queries, p < 0.0001).
 - With the threshold capped at 5 % sufficient refusals in training, the score alone refuses 15/55 and still 3/45 sufficient ones on the held-out queries; (d) capped refuses 41/55 and 4/45. Neither is ahead of (g) on both counts.
 - All recall figures other than the "/5" rows rest on synthetic negatives: 50 of the 55.
 
@@ -82,4 +99,4 @@ Real dev + leave-relevant-out, 100 instances of 50 queries, 55 insufficient, **5
 - The threshold criterion (Youden's J) is one choice; a cap on sufficient refusals would give other rows for (a), (d), (e), (f). The band rule is arbitrary.
 - The judge ran with thinking off; the setting of the answer-latency card was not checked against this one.
 
-**Not done.** `nodiac` variant; a paired test of (c) and (g) against (b) and of the two judge settings; `pipeline` subcommands for `leaveout.write` and `leaveout.compare` (called from Python for now).
+**Not done.** `nodiac` variant; real unanswerable queries (the paired differences above are on synthetic contexts); `pipeline` subcommands for `leaveout.write` and `leaveout.compare` (called from Python for now).
