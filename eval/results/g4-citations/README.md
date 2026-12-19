@@ -67,6 +67,11 @@ Abstentions against the context label (45 of 50 contexts hold a grade-2 section;
   0.029 USD for the 50 queries).
 - **Citation grade is about the same in all four settings** (grade ≥ 1: 0.88 to 0.91; grade 2: 0.68 to 0.71).
   No interval was computed; differences of this size on 170 to 200 citations should not be read as an effect.
+- **An abstention under `vi-cite` is a marker, not a short refusal.** All 5 abstentions of (c) and all 10 of (d)
+  start with `[NO_ANSWER]` and then go on with more than 400 characters of guidance that carries markers (in
+  (b): 3 of 4 are that long, 1 carries markers; in (a) the 3 abstentions carry 3 markers in all). The validator
+  counts such an answer as an abstention and does not check its sentences, and the sentence sheets leave them
+  out, so the coverage of (c) and (d) is over the 45 and 40 answers without the marker only.
 - No setting is proposed here: the abstention shift of (c) and (d) needs the members' sheets first.
 
 ## Faithfulness: pending the members' sheets

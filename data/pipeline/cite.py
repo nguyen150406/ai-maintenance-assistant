@@ -15,7 +15,6 @@ from pathlib import Path
 
 from . import benchmark
 from .analysis import run_of
-from .common import INDEXES
 from .evaluate import RESULTS, read_qrels
 from .generate import CITE, NO_ANSWER, PROMPTS, context, messages
 from .llm import LLM
