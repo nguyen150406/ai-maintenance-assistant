@@ -80,6 +80,10 @@ def write(chosen: list[dict], seed: int = 0, results: Path = RESULTS / "g0-judge
     manifest.write_text(json.dumps({"seed": seed, "n": len(chosen), "items": [
         {"item_id": c["item_id"], "source": c["source"], **c["strata"]} for c in chosen]}, indent=1) + "\n",
         encoding="utf-8")
+    with (results / "sheet.template.tsv").open("w", encoding="utf-8", newline="") as f:
+        template = csv.writer(f, delimiter="\t")
+        template.writerow(["item_id", *DIMENSIONS, "annotator", "note"])
+        template.writerows([c["item_id"], *[""] * len(DIMENSIONS), "", ""] for c in sorted(chosen, key=lambda c: c["item_id"]))
     flat = lambda text: " ".join(text.split())
     for m, member in enumerate(MEMBERS):
         rows = sorted(chosen, key=lambda c: c["item_id"])
@@ -123,6 +127,18 @@ Reply with one JSON object and nothing else:
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}  # USD per million tokens, in/out
 
 
+def parse(text: str) -> dict | None:
+    """The labels of a judge reply, None when they are not all in the closed sets. Haiku sometimes writes an object,
+    then "Wait, ..." and a corrected one: the last object of the reply is the one read (objects are flat)."""
+    try:
+        got = json.loads(text[text.rindex("{"): text.rindex("}") + 1])
+    except ValueError:
+        return None
+    if not all(got.get(d) in allowed for d, allowed in DIMENSIONS.items()):
+        return None
+    return {**{d: got[d] for d in DIMENSIONS}, "note": str(got.get("note", ""))}
+
+
 def judge(chosen: list[dict], model: str, context, max_usd: float, results: Path = RESULTS / "g0-judge", llm=None) -> Path:
     """Label the judge-set with one model; refuses to start when the estimated cost is above `max_usd`."""
     from .llm import LLM
@@ -140,12 +156,10 @@ def judge(chosen: list[dict], model: str, context, max_usd: float, results: Path
         reply = llm.chat([{"role": "system", "content": JUDGE}, {"role": "user", "content": prompt}], max_tokens=2048)
         for key in tokens:
             tokens[key] += reply["usage"].get(key, 0)
-        try:
-            text = reply["content"]
-            got = json.loads(text[text.index("{"): text.rindex("}") + 1])
-            assert all(got.get(d) in allowed for d, allowed in DIMENSIONS.items())
-            out[c["item_id"]] = {**{d: got[d] for d in DIMENSIONS}, "note": str(got.get("note", ""))}
-        except (ValueError, AssertionError):
+        got = parse(reply["content"])
+        if got:
+            out[c["item_id"]] = got
+        else:
             bad.append(c["item_id"])  # no label: kappa counts only the items both sides labelled
     path = results / f"judge.{model}.json"
     path.write_text(json.dumps({"model": model, "effort": "low", "n": len(chosen), "invalid": bad, "tokens": tokens,

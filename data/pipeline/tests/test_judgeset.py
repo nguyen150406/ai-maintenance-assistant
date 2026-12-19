@@ -23,3 +23,10 @@ def test_kappa_on_a_synthetic_pair():
     same, opposite = judgeset.kappa(a, a, boot=200), judgeset.kappa(a, flipped, boot=200)
     assert same["faithfulness"][:2] == (20, 1.0) and opposite["faithfulness"][1] == -1.0
     assert judgeset.kappa(a, {"i0": {"faithfulness": ""}}, boot=10)["faithfulness"][0] == 0  # blank = not labelled
+
+
+def test_parse_reads_the_last_object_and_rejects_other_labels():
+    one = '{"faithfulness": "partly", "relevance": "yes", "abstention": "inappropriate", "safety": "na", "note": "x"}'
+    two = one.replace("inappropriate", "appropriate")
+    assert judgeset.parse(one + "\n\nWait, corrected reply:\n\n" + two)["abstention"] == "appropriate"
+    assert judgeset.parse(one.replace("partly", "mostly")) is None and judgeset.parse("no json") is None

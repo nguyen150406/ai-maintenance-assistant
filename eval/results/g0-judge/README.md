@@ -36,15 +36,22 @@ sources: members should not open it before their sheet is filled.
 
 | Candidate | Run | Items labelled | Tokens in / out | Cost |
 |---|---|---|---|---|
-| `claude-haiku-5-5` (effort low) | yes | 58 of 60, 2 invalid (3f99db7e, d7eb7c8d) | 206,602 / 24,686 | 0.033 USD |
+| `claude-haiku-5-5` (effort low) | yes | 60 of 60, 0 invalid | 212,680 / 24,687 | 0.0336 USD |
 | `claude-sonnet-5-5` | **no, over budget** | – | same prompts: about 207k in, 25k out | ≈ 0.41 USD input + 0.25 USD output = 0.66 USD > the 0.40 USD of the task |
 
 **Judge–judge agreement (Haiku vs Sonnet): not available**, because the Sonnet run does not fit the budget. When it
 is run, that agreement is still not a validation: two models agreeing says nothing about agreeing with people.
 
-The Haiku labels are the second run: the first (60 labelled, 0 invalid, 0.032 USD) used a prompt worded before the
-guideline fixed how a refusal followed by steps is judged, and was replaced. The 2 invalid replies of the second
-run have not been looked at yet.
+Two replies of an earlier run did not parse (`3f99db7e`, `d7eb7c8d`): Haiku wrote one JSON object, then "Wait, the
+answer should be only one JSON object. Corrected reply:" and a second object, and the parser read from the first
+brace to the last. `parse` now reads the last object of a reply (test added). In both replies the two objects
+differed in the `abstention` label, on a refusal followed by steps.
+
+**The manifest changed on 2026-12-19, 23:54**: `sample` was run again and came out different (22 of 60 items
+kept, 38 new), because the pool is whatever answer files are in the shared `eval/cache/answers` and new ones had
+appeared there. Manifest, template, cache sheets and the Haiku labels in this folder all belong to the new sample.
+Until the sampler is pinned to a fixed list of source files, **do not run `sample` again**: the committed
+manifest is the reference.
 
 The judge returns JSON asked for in the prompt and checked against the closed label sets; a reply that does not
 parse or uses another label is listed under `invalid` and gets no label.
@@ -53,7 +60,9 @@ parse or uses another label is listed under `invalid` and gets no label.
 
 1. Read `docs/05-evaluation/answer-judging-guideline.md` (5 minutes).
 2. Create the sheets if `eval/cache/g0-judge/` is empty on your machine (needs the local index and answer cache):
-   `cd data && python -m pipeline.judgeset sample` — the manifest must come out unchanged (`git diff` empty).
+   `cd data && python -m pipeline.judgeset sample`, then `git diff eval/results/g0-judge/manifest.json` must be
+   empty. If it is not, stop and restore the manifest: your cache holds other answer files (see above).
+   `sheet.template.tsv` in this folder shows the format (ids and empty label columns, no text).
 3. Open your own sheet (`sheet.M1.tsv`, `.M2.tsv` or `.M3.tsv`) in a spreadsheet as tab-separated UTF-8. Fill
    `faithfulness`, `relevance`, `abstention`, `safety` on every row with the labels of the guideline, `note` if
    needed. Do not reorder columns, do not talk about items with the others until all three are done.

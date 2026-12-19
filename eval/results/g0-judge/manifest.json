@@ -3,6 +3,182 @@
  "n": 60,
  "items": [
   {
+   "item_id": "1eb8f50a",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-047",
+   "abstained": false,
+   "grade2_in_context": false,
+   "language": "en",
+   "thinking": "off"
+  },
+  {
+   "item_id": "d5294db1",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low:q-dev-047",
+   "abstained": false,
+   "grade2_in_context": false,
+   "language": "en",
+   "thinking": "on"
+  },
+  {
+   "item_id": "08ba33af",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-018",
+   "abstained": false,
+   "grade2_in_context": false,
+   "language": "vi",
+   "thinking": "off"
+  },
+  {
+   "item_id": "afb3f6d7",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low:q-dev-018",
+   "abstained": false,
+   "grade2_in_context": false,
+   "language": "vi",
+   "thinking": "on"
+  },
+  {
+   "item_id": "19f168fa",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k8-low:q-dev-045",
+   "abstained": false,
+   "grade2_in_context": false,
+   "language": "vi-unaccented",
+   "thinking": "on"
+  },
+  {
+   "item_id": "47c790fd",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-032",
+   "abstained": false,
+   "grade2_in_context": true,
+   "language": "en",
+   "thinking": "off"
+  },
+  {
+   "item_id": "b270728e",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low:q-dev-032",
+   "abstained": false,
+   "grade2_in_context": true,
+   "language": "en",
+   "thinking": "on"
+  },
+  {
+   "item_id": "13e2c798",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-029",
+   "abstained": false,
+   "grade2_in_context": true,
+   "language": "vi",
+   "thinking": "off"
+  },
+  {
+   "item_id": "198a7d64",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink-gate:q-dev-027",
+   "abstained": false,
+   "grade2_in_context": true,
+   "language": "vi",
+   "thinking": "on"
+  },
+  {
+   "item_id": "ab891126",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-040",
+   "abstained": false,
+   "grade2_in_context": true,
+   "language": "vi-unaccented",
+   "thinking": "off"
+  },
+  {
+   "item_id": "1ad3ac87",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low:q-dev-016",
+   "abstained": false,
+   "grade2_in_context": true,
+   "language": "vi-unaccented",
+   "thinking": "on"
+  },
+  {
+   "item_id": "a4651f55",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-047",
+   "abstained": true,
+   "grade2_in_context": false,
+   "language": "en",
+   "thinking": "off"
+  },
+  {
+   "item_id": "ad6c8e90",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k8-low:q-dev-047",
+   "abstained": true,
+   "grade2_in_context": false,
+   "language": "en",
+   "thinking": "on"
+  },
+  {
+   "item_id": "8e9d57a6",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink:q-dev-020",
+   "abstained": true,
+   "grade2_in_context": false,
+   "language": "vi",
+   "thinking": "off"
+  },
+  {
+   "item_id": "1eac2ba3",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k8-low:q-dev-022",
+   "abstained": true,
+   "grade2_in_context": false,
+   "language": "vi",
+   "thinking": "on"
+  },
+  {
+   "item_id": "220a9fb6",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k5-low:q-dev-045",
+   "abstained": true,
+   "grade2_in_context": false,
+   "language": "vi-unaccented",
+   "thinking": "on"
+  },
+  {
+   "item_id": "6054e0e9",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-032",
+   "abstained": true,
+   "grade2_in_context": true,
+   "language": "en",
+   "thinking": "off"
+  },
+  {
+   "item_id": "7e50888c",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low:q-dev-041",
+   "abstained": true,
+   "grade2_in_context": true,
+   "language": "en",
+   "thinking": "on"
+  },
+  {
+   "item_id": "4c6bb473",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-018",
+   "abstained": true,
+   "grade2_in_context": true,
+   "language": "vi",
+   "thinking": "off"
+  },
+  {
+   "item_id": "d286dad4",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k3-low:q-dev-037",
+   "abstained": true,
+   "grade2_in_context": true,
+   "language": "vi",
+   "thinking": "on"
+  },
+  {
+   "item_id": "25e8c52f",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-033",
+   "abstained": true,
+   "grade2_in_context": true,
+   "language": "vi-unaccented",
+   "thinking": "off"
+  },
+  {
+   "item_id": "4b585296",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k8-low:q-dev-023",
+   "abstained": true,
+   "grade2_in_context": true,
+   "language": "vi-unaccented",
+   "thinking": "on"
+  },
+  {
    "item_id": "6d283775",
    "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink:q-dev-047",
    "abstained": false,
@@ -19,192 +195,16 @@
    "thinking": "on"
   },
   {
-   "item_id": "4063cf88",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-020",
+   "item_id": "40f573f0",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-022",
    "abstained": false,
    "grade2_in_context": false,
    "language": "vi",
    "thinking": "off"
   },
   {
-   "item_id": "f4084b25",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low:q-dev-022",
-   "abstained": false,
-   "grade2_in_context": false,
-   "language": "vi",
-   "thinking": "on"
-  },
-  {
-   "item_id": "19f168fa",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k8-low:q-dev-045",
-   "abstained": false,
-   "grade2_in_context": false,
-   "language": "vi-unaccented",
-   "thinking": "on"
-  },
-  {
-   "item_id": "510413d2",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-031",
-   "abstained": false,
-   "grade2_in_context": true,
-   "language": "en",
-   "thinking": "off"
-  },
-  {
-   "item_id": "d1140be9",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k3-low:q-dev-017",
-   "abstained": false,
-   "grade2_in_context": true,
-   "language": "en",
-   "thinking": "on"
-  },
-  {
-   "item_id": "41b9df57",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-021",
-   "abstained": false,
-   "grade2_in_context": true,
-   "language": "vi",
-   "thinking": "off"
-  },
-  {
-   "item_id": "de81b6bb",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low:q-dev-014",
-   "abstained": false,
-   "grade2_in_context": true,
-   "language": "vi",
-   "thinking": "on"
-  },
-  {
-   "item_id": "70b27972",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink:q-dev-040",
-   "abstained": false,
-   "grade2_in_context": true,
-   "language": "vi-unaccented",
-   "thinking": "off"
-  },
-  {
-   "item_id": "fd490898",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k8-low:q-dev-002",
-   "abstained": false,
-   "grade2_in_context": true,
-   "language": "vi-unaccented",
-   "thinking": "on"
-  },
-  {
-   "item_id": "e27a5d40",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-047",
-   "abstained": true,
-   "grade2_in_context": false,
-   "language": "en",
-   "thinking": "off"
-  },
-  {
-   "item_id": "346ad007",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k3-low:q-dev-008",
-   "abstained": true,
-   "grade2_in_context": false,
-   "language": "en",
-   "thinking": "on"
-  },
-  {
-   "item_id": "896ae7e1",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink:q-dev-018",
-   "abstained": true,
-   "grade2_in_context": false,
-   "language": "vi",
-   "thinking": "off"
-  },
-  {
-   "item_id": "cf25eb87",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k3-low:q-dev-022",
-   "abstained": true,
-   "grade2_in_context": false,
-   "language": "vi",
-   "thinking": "on"
-  },
-  {
-   "item_id": "bc488840",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k3-low:q-dev-019",
-   "abstained": true,
-   "grade2_in_context": false,
-   "language": "vi-unaccented",
-   "thinking": "on"
-  },
-  {
-   "item_id": "6054e0e9",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-032",
-   "abstained": true,
-   "grade2_in_context": true,
-   "language": "en",
-   "thinking": "off"
-  },
-  {
-   "item_id": "503afc99",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k5-low:q-dev-017",
-   "abstained": true,
-   "grade2_in_context": true,
-   "language": "en",
-   "thinking": "on"
-  },
-  {
-   "item_id": "4c6bb473",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-018",
-   "abstained": true,
-   "grade2_in_context": true,
-   "language": "vi",
-   "thinking": "off"
-  },
-  {
-   "item_id": "ded25fdd",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k3-low:q-dev-026",
-   "abstained": true,
-   "grade2_in_context": true,
-   "language": "vi",
-   "thinking": "on"
-  },
-  {
-   "item_id": "7519470c",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-019",
-   "abstained": true,
-   "grade2_in_context": true,
-   "language": "vi-unaccented",
-   "thinking": "off"
-  },
-  {
-   "item_id": "38503e76",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k5-low:q-dev-049",
-   "abstained": true,
-   "grade2_in_context": true,
-   "language": "vi-unaccented",
-   "thinking": "on"
-  },
-  {
-   "item_id": "1eb8f50a",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-047",
-   "abstained": false,
-   "grade2_in_context": false,
-   "language": "en",
-   "thinking": "off"
-  },
-  {
-   "item_id": "25b25442",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k8-low:q-dev-013",
-   "abstained": false,
-   "grade2_in_context": false,
-   "language": "en",
-   "thinking": "on"
-  },
-  {
-   "item_id": "c26792ab",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-022",
-   "abstained": false,
-   "grade2_in_context": false,
-   "language": "vi",
-   "thinking": "off"
-  },
-  {
-   "item_id": "7754a674",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low:q-dev-022",
+   "item_id": "2f27ab7c",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k8-low:q-dev-036",
    "abstained": false,
    "grade2_in_context": false,
    "language": "vi",
@@ -219,224 +219,88 @@
    "thinking": "on"
   },
   {
-   "item_id": "79591825",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-032",
+   "item_id": "510413d2",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-031",
    "abstained": false,
    "grade2_in_context": true,
    "language": "en",
    "thinking": "off"
   },
   {
-   "item_id": "14af4755",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k8-low:q-dev-017",
+   "item_id": "6fd74708",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low:q-dev-008",
    "abstained": false,
    "grade2_in_context": true,
    "language": "en",
    "thinking": "on"
   },
   {
-   "item_id": "2cd02b9c",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-003",
+   "item_id": "2597fe28",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-015",
    "abstained": false,
    "grade2_in_context": true,
    "language": "vi",
    "thinking": "off"
   },
   {
-   "item_id": "ee276ba7",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k5-low:q-dev-025",
+   "item_id": "44d7530d",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low:q-dev-007",
    "abstained": false,
    "grade2_in_context": true,
    "language": "vi",
    "thinking": "on"
   },
   {
-   "item_id": "805d34fc",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-005",
+   "item_id": "d5f582d5",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-005",
    "abstained": false,
    "grade2_in_context": true,
    "language": "vi-unaccented",
    "thinking": "off"
   },
   {
-   "item_id": "a6523007",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k3-low:q-dev-016",
+   "item_id": "3ac94fb2",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k8-low:q-dev-005",
    "abstained": false,
    "grade2_in_context": true,
    "language": "vi-unaccented",
    "thinking": "on"
   },
   {
-   "item_id": "16dc6dd0",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink:q-dev-031",
+   "item_id": "e27a5d40",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-047",
    "abstained": true,
    "grade2_in_context": false,
    "language": "en",
    "thinking": "off"
   },
   {
-   "item_id": "a31eeb12",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k3-low:q-dev-013",
+   "item_id": "c615ac53",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low:q-dev-047",
    "abstained": true,
    "grade2_in_context": false,
    "language": "en",
    "thinking": "on"
   },
   {
-   "item_id": "8e9d57a6",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink:q-dev-020",
+   "item_id": "896ae7e1",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink:q-dev-018",
    "abstained": true,
    "grade2_in_context": false,
    "language": "vi",
    "thinking": "off"
   },
   {
-   "item_id": "2a2a7d0f",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k3-low:q-dev-043",
+   "item_id": "4004ae57",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k3-low:q-dev-020",
    "abstained": true,
    "grade2_in_context": false,
    "language": "vi",
    "thinking": "on"
   },
   {
-   "item_id": "83bd7974",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k3-low:q-dev-040",
-   "abstained": true,
-   "grade2_in_context": false,
-   "language": "vi-unaccented",
-   "thinking": "on"
-  },
-  {
-   "item_id": "7e50888c",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low:q-dev-041",
-   "abstained": true,
-   "grade2_in_context": true,
-   "language": "en",
-   "thinking": "on"
-  },
-  {
-   "item_id": "a1fa8cd1",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k8-low:q-dev-026",
-   "abstained": true,
-   "grade2_in_context": true,
-   "language": "vi",
-   "thinking": "on"
-  },
-  {
-   "item_id": "25e8c52f",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-033",
-   "abstained": true,
-   "grade2_in_context": true,
-   "language": "vi-unaccented",
-   "thinking": "off"
-  },
-  {
-   "item_id": "bffe79e9",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k3-low:q-dev-033",
-   "abstained": true,
-   "grade2_in_context": true,
-   "language": "vi-unaccented",
-   "thinking": "on"
-  },
-  {
-   "item_id": "d5294db1",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low:q-dev-047",
-   "abstained": false,
-   "grade2_in_context": false,
-   "language": "en",
-   "thinking": "on"
-  },
-  {
-   "item_id": "4b666b53",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-022",
-   "abstained": false,
-   "grade2_in_context": false,
-   "language": "vi",
-   "thinking": "off"
-  },
-  {
-   "item_id": "91d4cb97",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k3-low:q-dev-018",
-   "abstained": false,
-   "grade2_in_context": false,
-   "language": "vi",
-   "thinking": "on"
-  },
-  {
-   "item_id": "d9d0ca09",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-017",
-   "abstained": false,
-   "grade2_in_context": true,
-   "language": "en",
-   "thinking": "off"
-  },
-  {
-   "item_id": "c399405a",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low:q-dev-008",
-   "abstained": false,
-   "grade2_in_context": true,
-   "language": "en",
-   "thinking": "on"
-  },
-  {
-   "item_id": "6c5222c6",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-035",
-   "abstained": false,
-   "grade2_in_context": true,
-   "language": "vi",
-   "thinking": "off"
-  },
-  {
-   "item_id": "1280bf38",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low:q-dev-021",
-   "abstained": false,
-   "grade2_in_context": true,
-   "language": "vi",
-   "thinking": "on"
-  },
-  {
-   "item_id": "a9a0792f",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-010",
-   "abstained": false,
-   "grade2_in_context": true,
-   "language": "vi-unaccented",
-   "thinking": "off"
-  },
-  {
-   "item_id": "7868bc25",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low:q-dev-010",
-   "abstained": false,
-   "grade2_in_context": true,
-   "language": "vi-unaccented",
-   "thinking": "on"
-  },
-  {
-   "item_id": "3f99db7e",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-031",
-   "abstained": true,
-   "grade2_in_context": false,
-   "language": "en",
-   "thinking": "off"
-  },
-  {
-   "item_id": "d7eb7c8d",
-   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low:q-dev-031",
-   "abstained": true,
-   "grade2_in_context": false,
-   "language": "en",
-   "thinking": "on"
-  },
-  {
-   "item_id": "d4b218a2",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k5-low:q-dev-018",
-   "abstained": true,
-   "grade2_in_context": false,
-   "language": "vi",
-   "thinking": "on"
-  },
-  {
-   "item_id": "6dc7c3d3",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k3-low:q-dev-019",
+   "item_id": "6ef9f1d7",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k5-low:q-dev-040",
    "abstained": true,
    "grade2_in_context": false,
    "language": "vi-unaccented",
@@ -451,32 +315,168 @@
    "thinking": "on"
   },
   {
-   "item_id": "5a605e1d",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k5-low:q-dev-027",
+   "item_id": "a1fa8cd1",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k8-low:q-dev-026",
    "abstained": true,
    "grade2_in_context": true,
    "language": "vi",
    "thinking": "on"
   },
   {
-   "item_id": "4814159a",
-   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k5-low:q-dev-019",
+   "item_id": "7519470c",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-019",
+   "abstained": true,
+   "grade2_in_context": true,
+   "language": "vi-unaccented",
+   "thinking": "off"
+  },
+  {
+   "item_id": "9407f2ab",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low:q-dev-019",
    "abstained": true,
    "grade2_in_context": true,
    "language": "vi-unaccented",
    "thinking": "on"
   },
   {
-   "item_id": "a47aa942",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low:q-dev-047",
+   "item_id": "5bce2793",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low:q-dev-031",
    "abstained": false,
    "grade2_in_context": false,
    "language": "en",
    "thinking": "on"
   },
   {
-   "item_id": "40f573f0",
-   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-k5-low-nothink:q-dev-022",
+   "item_id": "c26792ab",
+   "source": "g1-answers/oracle-qrels.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-022",
+   "abstained": false,
+   "grade2_in_context": false,
+   "language": "vi",
+   "thinking": "off"
+  },
+  {
+   "item_id": "89496ae9",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k8-low:q-dev-036",
+   "abstained": false,
+   "grade2_in_context": false,
+   "language": "vi",
+   "thinking": "on"
+  },
+  {
+   "item_id": "065b862e",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink:q-dev-017",
+   "abstained": false,
+   "grade2_in_context": true,
+   "language": "en",
+   "thinking": "off"
+  },
+  {
+   "item_id": "1aa033df",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k5-low:q-dev-024",
+   "abstained": false,
+   "grade2_in_context": true,
+   "language": "en",
+   "thinking": "on"
+  },
+  {
+   "item_id": "cf6cb9b7",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink:q-dev-015",
+   "abstained": false,
+   "grade2_in_context": true,
+   "language": "vi",
+   "thinking": "off"
+  },
+  {
+   "item_id": "e9b405e3",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k3-low:q-dev-048",
+   "abstained": false,
+   "grade2_in_context": true,
+   "language": "vi",
+   "thinking": "on"
+  },
+  {
+   "item_id": "34419699",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink:q-dev-016",
+   "abstained": false,
+   "grade2_in_context": true,
+   "language": "vi-unaccented",
+   "thinking": "off"
+  },
+  {
+   "item_id": "badb4db4",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k8-low:q-dev-011",
+   "abstained": false,
+   "grade2_in_context": true,
+   "language": "vi-unaccented",
+   "thinking": "on"
+  },
+  {
+   "item_id": "3f99db7e",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-partial-k5-low-nothink:q-dev-031",
+   "abstained": true,
+   "grade2_in_context": false,
+   "language": "en",
+   "thinking": "off"
+  },
+  {
+   "item_id": "f84d5cb5",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k3-low:q-dev-031",
+   "abstained": true,
+   "grade2_in_context": false,
+   "language": "en",
+   "thinking": "on"
+  },
+  {
+   "item_id": "46c723fe",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k5-low:q-dev-043",
+   "abstained": true,
+   "grade2_in_context": false,
+   "language": "vi",
+   "thinking": "on"
+  },
+  {
+   "item_id": "0bf679c4",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k5-low:q-dev-040",
+   "abstained": true,
+   "grade2_in_context": false,
+   "language": "vi-unaccented",
+   "thinking": "on"
+  },
+  {
+   "item_id": "503afc99",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.en-k5-low:q-dev-017",
+   "abstained": true,
+   "grade2_in_context": true,
+   "language": "en",
+   "thinking": "on"
+  },
+  {
+   "item_id": "53855c63",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k8-low:q-dev-026",
+   "abstained": true,
+   "grade2_in_context": true,
+   "language": "vi",
+   "thinking": "on"
+  },
+  {
+   "item_id": "dba5c81d",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k8-low:q-dev-019",
+   "abstained": true,
+   "grade2_in_context": true,
+   "language": "vi-unaccented",
+   "thinking": "on"
+  },
+  {
+   "item_id": "25b25442",
+   "source": "g1-answers/k3-minilm-n50-bigram.claude-haiku-5-5.vi-k8-low:q-dev-013",
+   "abstained": false,
+   "grade2_in_context": false,
+   "language": "en",
+   "thinking": "on"
+  },
+  {
+   "item_id": "3c6a9475",
+   "source": "k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink:q-dev-022",
    "abstained": false,
    "grade2_in_context": false,
    "language": "vi",
