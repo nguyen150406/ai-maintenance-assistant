@@ -5,6 +5,7 @@ Only what the text states: no gold slots. Used by query-adaptive fusion and the 
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 from pathlib import Path
 
 from .common import read_jsonl
