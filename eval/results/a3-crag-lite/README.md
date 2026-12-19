@@ -65,3 +65,24 @@ the corrected run, against 13 ms and 8 ms for the baseline with cached reranker 
 - The sweep reuses one `always` run and the script that composed it is not in the repository yet.
 - `xl` queries are machine-made cross-language variants of the dev queries; a rewrite "in the other language" may
   simply restore the original wording.
+
+## Two rounds (AMA-160), added at 23:50: supersedes "two rounds were not run" above
+
+`a3-crag-always-r2`: a second corrective round on every query (the second rewrite sees the titles of the merged top
+5; alternatives accumulate). Against `g5-minilm-stage`, paired, n 50 each (Holm across the two CRAG systems in the
+compare files):
+
+| Split | Metric | Baseline | CRAG always, 2 rounds | Δ | 95% CI | p | W/T/L |
+|---|---|---|---|---|---|---|---|
+| dev | nDCG@10 | 0.5991 | 0.6081 | +0.0091 | [−0.0145, +0.0344] | 0.474 | 13/26/11 |
+| dev | MRR@10 | 0.8333 | 0.8200 | −0.0133 | [−0.0367, +0.0000] | 0.513 | 0/48/2 |
+| dev | recall@10 | 0.3677 | 0.3693 | +0.0016 | [−0.0203, +0.0225] | 0.894 | 9/34/7 |
+| xl | nDCG@10 | 0.5503 | 0.6091 | +0.0588 | [+0.0180, +0.1033] | 0.009 (Holm 0.018) | 22/14/14 |
+| xl | MRR@10 | 0.7925 | 0.8139 | +0.0214 | [−0.0306, +0.0797] | 0.510 | 5/40/5 |
+| xl | recall@10 | 0.3386 | 0.3711 | +0.0324 | [+0.0041, +0.0639] | 0.040 (Holm 0.079) | 16/27/7 |
+
+Dev: no significant difference, keep current-best. `xl`: nDCG@10 is significantly higher than the baseline; whether
+two rounds differ from one round was not tested (no paired comparison of r2 against r1 yet). Not yet done for the
+two-round runs: judged@10 and their unjudged pairs (`unjudged.tsv` covers the one-round runs only), the list of
+queries that lose, call counts (up to 2 calls per query). Unofficial latency p50 on `xl`: 1141 ms with the first
+round's rewrites already cached, so one live call per query.
