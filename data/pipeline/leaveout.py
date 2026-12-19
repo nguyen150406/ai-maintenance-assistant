@@ -135,6 +135,7 @@ def write(experiment: str, source: str, split: str = "dev", variant: str | None 
            "shortest_list": min(map(len, kept.values())), "unjudged_in_top_k": unjudged_in_top(kept, qrels, k),
            "unjudged_in_top_k_without_judged_only": unjudged_in_top(leave_relevant_out(run, qrels), qrels, k),
            "top_section_unchanged": sum(kept[q][:1] == run[q][:1] for q in run),
+           "top_k_unchanged": sum([s for s, _ in kept[q][:k]] == [s for s, _ in run[q][:k]] for q in run),
            "source_rank_of_kth": {"median": statistics.median(depth), "max": max(depth)}}
     tags = []
     for extra in ("", f"-{repeat}") if repeat else ("",):
@@ -210,7 +211,7 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", variant: s
     qrels = read_qrels(root / "qrels" / f"{split}.qrels")
     decisions = json.loads((folder / f"decisions.{split}.json").read_text(encoding="utf-8"))
     name, signal = SYSTEM.split("/")[1], SIGNAL.split("/")[1]
-    items, records = [], {}
+    items, records, real, same = [], {}, {}, 0
     for kind in ("", "-lro"):
         tag = f"{name}{kind}{suffix}"
         run, score = run_of(folder, tag, split), run_of(folder, f"{signal}{kind}{suffix}", split)
@@ -218,7 +219,13 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", variant: s
             records[bool(kind), gate] = json.loads(
                 (folder / f"{tag}.{MODEL}.{setting}.gen.{split}.json").read_text(encoding="utf-8"))
         for q, hits in run.items():
-            grades = [qrels.get(q, {}).get(s) for s, _ in hits[:k]]  # None = not judged
+            context = [s for s, _ in hits[:k]]
+            if not kind:
+                real[q] = context
+            elif context == real[q]:  # nothing graded >= 1 in the real top k: the same instance, counted once
+                same += 1
+                continue
+            grades = [qrels.get(q, {}).get(s) for s in context]  # None = not judged
             items.append({"q": q, "lro": bool(kind), "score": score[q][0][1], "ok": 2 in grades, "grades": grades,
                           **{gate: q in ids for gate, ids in decisions[tag].items()}})
     rerun = f"llm-{REPEAT}" in items[0]
@@ -243,7 +250,8 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", variant: s
         lat = [records[kind, gate]["latency_ms"] for kind in (False, True)]
         lines.append(f"| {gate} | {tin:.0f} | {tout:.0f} | {usd:.5f} | {'/'.join(str(x['p50']) for x in lat)} | "
                      f"{'/'.join(str(x['p95']) for x in lat)} |")
-    lines += ["", "p50 and p95: real list / leave-relevant-out list.", ""]
+    lines += ["", (f"p50 and p95: real list / leave-relevant-out list. {same} leave-relevant-out lists have the real "
+                   f"top {k} (it holds no section graded 1 or 2): the same instance, counted once, as real."), ""]
     rng = np.random.default_rng(seed)
     for what, rows in ((f"Real {title}", [i for i in items if not i["lro"]]),
                        (f"Real {title} + leave-relevant-out", items)):
@@ -298,7 +306,7 @@ def compare(experiment: str = "g5-combined-gate", split: str = "dev", variant: s
                 x, y = [decided[one][j] for j in sel], [decided[two][j] for j in sel]
                 more, less, pv = mcnemar(x, y, [rows[j]["q"] for j in sel])
                 lines.append(f"| {one} against {two} | {kind}, {len(sel)} | {sum(a != b for a, b in zip(x, y))} | "
-                             f"{more} | {less} | {pv:.4f} |")
+                             f"{more} | {less} | {f'{pv:.4f}' if pv >= 0.0001 else '< 0.0001'} |")
         lines.append("")
         if not any(i["lro"] for i in rows):  # the real insufficient queries, one by one
             names = list(decisions[name + suffix])
