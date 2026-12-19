@@ -1,0 +1,62 @@
+# G2: how the context of the answer is built (AMA-140, AMA-141)
+
+**Question.** Does the answer change, and does the prompt get cheaper, when the context holds the matched chunk(s) of
+each section instead of the whole section (AMA-140), or the same sections in document order (AMA-141)?
+
+**Status: draft, written at the 23:55 pause on 2026-12-19. Numbers are final for the three variants run; the
+combined variant and a noise rerun are not done. Which variant answers better is pending the members' sheets.**
+
+## Setup
+
+- Dev, 50 queries. Run of `k6-haiku-n20` (current-best), top 5 sections. Claude Haiku 5.5, prompt `vi`, effort low,
+  thinking off: the baseline setting proposed in `../g1-answers/README.md`. The baseline row is a cache replay of
+  `../k6-llm-rerank/k6-haiku-n20.claude-haiku-5-5.vi-k5-low-nothink.gen.dev.json` (same counts, 0 new calls).
+- `pipeline generate --context full|chunks|chunks+neighbours --order best|document` (`data/pipeline/passages.py`).
+  - `chunks`: the matched chunk of each section. `chunks+neighbours`: that chunk and the one before and after it in
+    the same section (fewer at a section edge).
+  - **Which chunk matched is recomputed.** Run files keep section ids and one score per section, not the chunk. The
+    matched chunk is the best BM25 chunk of the section for the query (the index's analyzer). It is not necessarily
+    the chunk that the dense or the rerank stage scored.
+  - `document`: grouped by source document (documents in the order of their best section), then by position.
+  - A full section is cut at 2000 characters, as in G1. The chunk modes are not cut: the window bounds them.
+- Index `kb-2026-12-10-53593f`: 1,349 chunks in 1,070 sections; 971 sections are a single chunk.
+
+## Result (n = 50, one run per setting)
+
+| Context | Order | Prompt tokens mean | p95 | Input vs baseline | Abstains on | Contexts that differ | Answers that differ | Jaccard of those, mean (min) | Answer chars mean |
+|---|---|---|---|---|---|---|---|---|---|
+| full (baseline) | best | 2,527 | 4,042 | – | 018, 020, 031 | – | – | – | 1,166 |
+| chunks | best | 2,237 | 3,103 | −11.5% | 018, 031 | 17 | 17 | 0.43 (0.28) | 1,178 |
+| chunks+neighbours | best | 2,498 | 3,967 | −1.1% | 018, 020, 031 | 10 | 10 | 0.42 (0.12) | 1,179 |
+| full | document | 2,527 | 4,042 | 0% | 018, 028, 031, 032, 047 | 34 | 34 | 0.49 (0.28) | 1,194 |
+
+- Input cost follows the prompt tokens (sum 126,352 → 111,854 / 124,901 / 126,352). Output tokens are in the
+  `*.gen.dev.json` files.
+- Jaccard = word-set overlap with the baseline answer, lower-cased, split on white space. An answer changes only
+  when its context changes (the cache replays the rest), and every changed context gave a different answer.
+- Only 27 of the 250 context slots are sections with more than one chunk, and 16 are longer than 2000 characters.
+  That is why `chunks+neighbours` changes 10 contexts and saves 1.1% of the input.
+- Grade-2 text in the context: 45 of 50 queries have a grade-2 section in the top 5 in every variant (same
+  sections). The matched (BM25) chunk of a section is always kept. Grade-2 sections that lost other chunks: 16 with
+  `chunks`, 7 with `chunks+neighbours`. Whether the dropped chunks held the answer is not measured.
+- Abstention changes against the baseline:
+  - `chunks`: answers 020 (all five sections grade 0; the baseline abstains).
+  - `chunks+neighbours`: none.
+  - `document`: answers 020; abstains on 028 and 032 (grade-2 sections in the context) and on 047 (grades 1, 1, 1, 0, 0).
+
+## Conclusion
+
+- Automatic, on cost: `chunks+neighbours` keeps the same three abstentions with 1.1% fewer input tokens; `chunks`
+  uses 11.5% fewer and drops the abstention on 020.
+- Document order costs the same input and changes four abstention decisions (three new: 028, 032, 047; one
+  dropped: 020). Two of the new ones have a grade-2 section in the context.
+- Which answers are better: **pending the members' sheets**
+  (`eval/cache/answers/g2-context/*.sheet.tsv`, one per setting, the G1 sheet format).
+
+## Limits
+
+- One run per setting and no rerun of the baseline with the cache off: the share of the answer changes that is
+  sampling noise of the model is unknown. An abstention flip on one run is not evidence of an effect.
+- n = 50, dev only. No bootstrap CI: the per-query differences are in 10 to 34 queries.
+- The matched chunk is a BM25 recomputation (see Setup).
+- `chunks+neighbours` with `--order document` was not run (38 contexts differ).
