@@ -103,7 +103,8 @@ def main() -> int:
     ge.add_argument("--cite", choices=["baseline", "section", "sentence", "repair"],
                     help="G4 (AMA-138), results in g4-citations: baseline = the vi prompt, section or sentence = "
                     "citation prompt at that level, repair = sentence + validator + one repair round")
-    ge.add_argument("--prompt", default="vi", choices=["vi", "vi-partial", "en", "judge"],
+    ge.add_argument("--gate", action="store_true", help="apply the Safety Gate to each answer (AMA-45)")
+    ge.add_argument("--prompt", default="vi", choices=["vi", "vi-partial", "vi-safety", "en", "judge"],
                     help="language of the system prompt; vi-partial = vi with a narrower abstention rule (AMA-166); "
                     "judge = G5 sufficient-context judge")
     ge.add_argument("-k", type=int, default=5, help="sections in the context; 0 = LLM only")
@@ -200,7 +201,7 @@ def main() -> int:
         from . import generate
         generate.generate(args.experiment, args.system, args.model, args.prompt, args.k, args.split, args.variant,
                           args.version, effort=args.effort, thinking=args.thinking, live=args.live,
-                          context_mode=args.context, order=args.order)
+                          context_mode=args.context, order=args.order, gate=args.gate)
         return 0
     if args.cmd == "noise":
         from . import answerdiff

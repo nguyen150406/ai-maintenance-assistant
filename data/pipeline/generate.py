@@ -22,6 +22,7 @@ from .evaluate import RESULTS, read_qrels
 from .llm import LLM
 from .models import CACHE
 from .passages import select
+from .safety import apply, check_input, template_of
 from .search import Index, latest
 
 NO_ANSWER = "[NO_ANSWER]"
@@ -72,6 +73,11 @@ PROMPTS["vi-partial"] = {**PROMPTS["vi"], "rag": (
     "- Nếu tài liệu chỉ trả lời được một phần, trả lời phần đó rồi nói ngắn gọn phần còn thiếu.\n"
     f"- Chỉ khi không đoạn nào nói về vấn đề được hỏi, dòng đầu tiên mới là {NO_ANSWER}, "
     "sau đó nói ngắn gọn còn thiếu thông tin gì.")}
+# G6 (AMA-156): `vi` plus an instruction to write a safety warning when needed (the LLM-written arm)
+PROMPTS["vi-safety"] = {**PROMPTS["vi"], "always": PROMPTS["vi"]["always"] + (
+    "\n- Khi tình huống hoặc việc cần làm có nguy cơ mất an toàn (điện giật, rò điện, nước gần ổ điện, mùi khét, "
+    "khói, tia lửa, mùi gas, môi chất lạnh, tháo vỏ máy), mở đầu câu trả lời bằng một dòng \"Cảnh báo an toàn:\" "
+    "(\"Safety warning:\" nếu câu hỏi bằng tiếng Anh). Không viết dòng này khi không có nguy cơ.")}
 
 
 def context(index: Index, sids: list[str], limit: int = 2000) -> str:
@@ -113,7 +119,8 @@ def percentile(values: list[int], q: float) -> int | None:
 def read(answer: str, n: int) -> dict:
     """What can be read from an answer without judging it: the abstention marker and the passage numbers it cites."""
     cited = sorted({int(c) for c in CITE.findall(answer)})
-    return {"abstained": answer.lstrip().startswith(NO_ANSWER), "cited": [c for c in cited if 1 <= c <= n],
+    body = template_of(answer.lstrip())[1]  # the Safety Gate may have put its warning above the answer
+    return {"abstained": body.startswith(NO_ANSWER), "cited": [c for c in cited if 1 <= c <= n],
             "invalid": sum(not 1 <= c <= n for c in cited)}
 
 
@@ -122,9 +129,10 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
              results: Path = RESULTS, root: Path = benchmark.BENCH, index_path: Path | None = None,
              answers: Path = CACHE / "answers", llm: LLM | None = None, effort: str = "low",
              thinking: str | None = None, live: bool = False, context_mode: str = "full",
-             order: str = "best") -> Path:
+             order: str = "best", gate: bool = False) -> Path:
     """live: no LLM cache, so every call is made and timed (latency runs).
-    context_mode, order (G2, passages.py): which part of each section goes in the context, and in which order."""
+    context_mode, order (G2, passages.py): which part of each section goes in the context, and in which order.
+    gate: apply the Safety Gate (AMA-45) to each answer; the files get the suffix -gate."""
     folder, suffix = results / experiment, f".{variant}" if variant else ""
     index = Index(index_path or (INDEXES / version if version else latest()))
     qrels = read_qrels(root / "qrels" / f"{split}.qrels")
@@ -135,12 +143,15 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
     setting = f"{prompt}-k{k}" + (f"-{llm.effort}" if llm.effort else "")  # Claude: effort is part of the setting
     setting += "-nothink" if getattr(llm, "thinking", None) == "disabled" else ""
     setting += ("" if context_mode == "full" else f"-{context_mode}") + ("-docorder" if order == "document" else "")
+    setting += "-gate" if gate else ""
     tag = f"{system}{suffix}.{model.replace('/', '--')}.{setting}"
     rows, tokens, latency, stops = [], {"prompt_tokens": 0, "completion_tokens": 0}, [], {}
     for q in benchmark.queries(split, root, variant):
         sids = [s for s, _ in run.get(q["query_id"], [])[:k]]
         sids, block, kept = build(index, sids, q["text"], context_mode, order)  # G2
         out = llm.chat(messages(prompt, q["text"], block), max_tokens=max_tokens)
+        if gate:  # ponytail: the LLM is still called on BLOCK/ESCALATE (the policy says no call); skip it in the agent
+            out = {**out, "content": apply(check_input(q["text"]), out["content"])}
         grades = [qrels.get(q["query_id"], {}).get(s) for s in sids]  # None = not judged
         rows.append({"query_id": q["query_id"], "query": q["text"], "context": sids, "grades": grades,
                      "answer": out["content"], **read(out["content"], len(sids)), "context_chars": len(block),
