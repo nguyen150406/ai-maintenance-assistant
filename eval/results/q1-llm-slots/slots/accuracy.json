@@ -1275,11 +1275,799 @@
     "q-dev-007",
     "q-dev-015"
    ]
+  },
+  "xl": {
+   "n": 50,
+   "counts": {
+    "rules": {
+     "category_id": {
+      "predicted": 44,
+      "gold": 48,
+      "hit": 44
+     },
+     "brand_id": {
+      "predicted": 21,
+      "gold": 21,
+      "hit": 21
+     },
+     "model_id": {
+      "predicted": 3,
+      "gold": 3,
+      "hit": 3
+     },
+     "error_code_id": {
+      "predicted": 7,
+      "gold": 9,
+      "hit": 7
+     }
+    },
+    "llm": {
+     "category_id": {
+      "predicted": 48,
+      "gold": 48,
+      "hit": 48
+     },
+     "brand_id": {
+      "predicted": 21,
+      "gold": 21,
+      "hit": 21
+     },
+     "model_id": {
+      "predicted": 2,
+      "gold": 3,
+      "hit": 2
+     },
+     "error_code_id": {
+      "predicted": 8,
+      "gold": 9,
+      "hit": 8
+     }
+    }
+   },
+   "queries": [
+    {
+     "query_id": "q-dev-001",
+     "gold": {
+      "category_id": "washer",
+      "brand_id": "samsung",
+      "error_code_id": "samsung:washer:5C"
+     },
+     "rules": {
+      "category_id": "washer",
+      "brand_id": "samsung",
+      "error_code_id": "samsung:washer:5C"
+     },
+     "llm": {
+      "category_id": "washer",
+      "brand_id": "samsung",
+      "error_code_id": "samsung:washer:5C"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": \"samsung\", \"error_code\": \"5C\", \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-002",
+     "gold": {
+      "category_id": "washer",
+      "brand_id": "lg",
+      "error_code_id": "lg:washer:0E"
+     },
+     "rules": {
+      "category_id": "washer",
+      "brand_id": "lg"
+     },
+     "llm": {
+      "category_id": "washer",
+      "brand_id": "lg",
+      "error_code_id": "lg:washer:0E"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": \"lg\", \"error_code\": \"0E\", \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-003",
+     "gold": {
+      "category_id": "washer",
+      "brand_id": "panasonic",
+      "error_code_id": "panasonic:washer:H01"
+     },
+     "rules": {
+      "brand_id": "panasonic",
+      "error_code_id": "panasonic:washer:H01"
+     },
+     "llm": {
+      "category_id": "washer",
+      "brand_id": "panasonic",
+      "error_code_id": "panasonic:washer:H01"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": \"panasonic\", \"error_code\": \"H01\", \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-004",
+     "gold": {
+      "category_id": "air_conditioner",
+      "brand_id": "daikin",
+      "error_code_id": "daikin:air_conditioner:U4"
+     },
+     "rules": {
+      "brand_id": "daikin",
+      "error_code_id": "daikin:air_conditioner:U4"
+     },
+     "llm": {
+      "category_id": "air_conditioner",
+      "brand_id": "daikin",
+      "error_code_id": "daikin:air_conditioner:U4"
+     },
+     "raw": "{\"category_id\": \"air_conditioner\", \"brand_id\": \"daikin\", \"error_code\": \"U4\", \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-005",
+     "gold": {
+      "category_id": "air_conditioner",
+      "brand_id": "daikin",
+      "error_code_id": "daikin:air_conditioner:A3"
+     },
+     "rules": {
+      "category_id": "air_conditioner",
+      "brand_id": "daikin",
+      "error_code_id": "daikin:air_conditioner:A3"
+     },
+     "llm": {
+      "category_id": "air_conditioner",
+      "brand_id": "daikin",
+      "error_code_id": "daikin:air_conditioner:A3"
+     },
+     "raw": "{\"category_id\": \"air_conditioner\", \"brand_id\": \"daikin\", \"error_code\": \"A3\", \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-006",
+     "gold": {
+      "category_id": "refrigerator",
+      "brand_id": "lg",
+      "error_code_id": "lg:refrigerator:FF"
+     },
+     "rules": {
+      "category_id": "refrigerator",
+      "brand_id": "lg",
+      "error_code_id": "lg:refrigerator:FF"
+     },
+     "llm": {
+      "category_id": "refrigerator",
+      "brand_id": "lg",
+      "error_code_id": "lg:refrigerator:FF"
+     },
+     "raw": "{\"category_id\": \"refrigerator\", \"brand_id\": \"lg\", \"error_code\": \"FF\", \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-007",
+     "gold": {
+      "category_id": "television",
+      "brand_id": "sony",
+      "error_code_id": "sony:television:RED-BLINK-2"
+     },
+     "rules": {
+      "category_id": "television",
+      "brand_id": "sony"
+     },
+     "llm": {
+      "category_id": "television",
+      "brand_id": "sony"
+     },
+     "raw": "{\"category_id\": \"television\", \"brand_id\": \"sony\", \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-008",
+     "gold": {
+      "category_id": "refrigerator",
+      "brand_id": "samsung",
+      "error_code_id": "samsung:refrigerator:OFOF"
+     },
+     "rules": {
+      "category_id": "refrigerator",
+      "brand_id": "samsung",
+      "error_code_id": "samsung:refrigerator:OFOF"
+     },
+     "llm": {
+      "category_id": "refrigerator",
+      "brand_id": "samsung",
+      "error_code_id": "samsung:refrigerator:OFOF"
+     },
+     "raw": "{\"category_id\": \"refrigerator\", \"brand_id\": \"samsung\", \"error_code\": \"OFOF\", \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-009",
+     "gold": {
+      "category_id": "washer"
+     },
+     "rules": {
+      "category_id": "washer"
+     },
+     "llm": {
+      "category_id": "washer"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-010",
+     "gold": {
+      "category_id": "television",
+      "brand_id": "samsung"
+     },
+     "rules": {
+      "category_id": "television",
+      "brand_id": "samsung"
+     },
+     "llm": {
+      "category_id": "television",
+      "brand_id": "samsung"
+     },
+     "raw": "{\"category_id\": \"television\", \"brand_id\": \"samsung\", \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-011",
+     "gold": {
+      "category_id": "air_conditioner"
+     },
+     "rules": {
+      "category_id": "air_conditioner"
+     },
+     "llm": {
+      "category_id": "air_conditioner"
+     },
+     "raw": "{\"category_id\": \"air_conditioner\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-012",
+     "gold": {
+      "category_id": "refrigerator"
+     },
+     "rules": {
+      "category_id": "refrigerator"
+     },
+     "llm": {
+      "category_id": "refrigerator"
+     },
+     "raw": "{\"category_id\": \"refrigerator\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-013",
+     "gold": {
+      "category_id": "television",
+      "brand_id": "samsung"
+     },
+     "rules": {
+      "category_id": "television",
+      "brand_id": "samsung"
+     },
+     "llm": {
+      "category_id": "television",
+      "brand_id": "samsung"
+     },
+     "raw": "{\"category_id\": \"television\", \"brand_id\": \"samsung\", \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-014",
+     "gold": {
+      "category_id": "washer",
+      "brand_id": "samsung",
+      "model_id": "samsung:wa10j5710sg"
+     },
+     "rules": {
+      "brand_id": "samsung",
+      "model_id": "samsung:wa10j5710sg"
+     },
+     "llm": {
+      "category_id": "washer",
+      "brand_id": "samsung",
+      "model_id": "samsung:wa10j5710sg"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": \"samsung\", \"error_code\": null, \"model_code\": \"WA10J5710SG\"}"
+    },
+    {
+     "query_id": "q-dev-015",
+     "gold": {
+      "category_id": "washer",
+      "brand_id": "samsung",
+      "model_id": "samsung:ww80j4233",
+      "error_code_id": "samsung:washer:SUD"
+     },
+     "rules": {
+      "brand_id": "samsung",
+      "model_id": "samsung:ww80j4233",
+      "error_code_id": "samsung:washer:SUD"
+     },
+     "llm": {
+      "category_id": "washer",
+      "brand_id": "samsung",
+      "model_id": "samsung:ww80j4233",
+      "error_code_id": "samsung:washer:SUD"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": \"samsung\", \"error_code\": \"SUD\", \"model_code\": \"WW80J4233\"}"
+    },
+    {
+     "query_id": "q-dev-016",
+     "gold": {
+      "category_id": "television",
+      "brand_id": "samsung",
+      "model_id": "samsung:ua55ku6400kxxv"
+     },
+     "rules": {
+      "category_id": "television",
+      "brand_id": "samsung",
+      "model_id": "samsung:ua55ku6400kxxv"
+     },
+     "llm": {
+      "category_id": "television",
+      "brand_id": "samsung"
+     },
+     "raw": "{\"category_id\": \"television\", \"brand_id\": \"samsung\", \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-017",
+     "gold": {
+      "category_id": "washer"
+     },
+     "rules": {
+      "category_id": "washer"
+     },
+     "llm": {
+      "category_id": "washer"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-018",
+     "gold": {
+      "category_id": "washer"
+     },
+     "rules": {
+      "category_id": "washer"
+     },
+     "llm": {
+      "category_id": "washer"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-019",
+     "gold": {},
+     "rules": {},
+     "llm": {},
+     "raw": "{\"category_id\": null, \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-020",
+     "gold": {},
+     "rules": {},
+     "llm": {},
+     "raw": "{\"category_id\": null, \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-021",
+     "gold": {
+      "category_id": "washer"
+     },
+     "rules": {
+      "category_id": "washer"
+     },
+     "llm": {
+      "category_id": "washer"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-022",
+     "gold": {
+      "category_id": "washer"
+     },
+     "rules": {
+      "category_id": "washer"
+     },
+     "llm": {
+      "category_id": "washer"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-023",
+     "gold": {
+      "category_id": "washer"
+     },
+     "rules": {
+      "category_id": "washer"
+     },
+     "llm": {
+      "category_id": "washer"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-024",
+     "gold": {
+      "category_id": "washer"
+     },
+     "rules": {
+      "category_id": "washer"
+     },
+     "llm": {
+      "category_id": "washer"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-025",
+     "gold": {
+      "category_id": "washer"
+     },
+     "rules": {
+      "category_id": "washer"
+     },
+     "llm": {
+      "category_id": "washer"
+     },
+     "raw": "{\"category_id\": \"washer\", \"brand_id\": null, \"error_code\": \"DE\", \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-026",
+     "gold": {
+      "category_id": "refrigerator"
+     },
+     "rules": {
+      "category_id": "refrigerator"
+     },
+     "llm": {
+      "category_id": "refrigerator"
+     },
+     "raw": "{\"category_id\": \"refrigerator\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-027",
+     "gold": {
+      "category_id": "refrigerator",
+      "brand_id": "samsung"
+     },
+     "rules": {
+      "category_id": "refrigerator",
+      "brand_id": "samsung"
+     },
+     "llm": {
+      "category_id": "refrigerator",
+      "brand_id": "samsung"
+     },
+     "raw": "{\"category_id\": \"refrigerator\", \"brand_id\": \"samsung\", \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-028",
+     "gold": {
+      "category_id": "refrigerator"
+     },
+     "rules": {
+      "category_id": "refrigerator"
+     },
+     "llm": {
+      "category_id": "refrigerator"
+     },
+     "raw": "{\"category_id\": \"refrigerator\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-029",
+     "gold": {
+      "category_id": "refrigerator"
+     },
+     "rules": {
+      "category_id": "refrigerator"
+     },
+     "llm": {
+      "category_id": "refrigerator"
+     },
+     "raw": "{\"category_id\": \"refrigerator\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-030",
+     "gold": {
+      "category_id": "refrigerator"
+     },
+     "rules": {
+      "category_id": "refrigerator"
+     },
+     "llm": {
+      "category_id": "refrigerator"
+     },
+     "raw": "{\"category_id\": \"refrigerator\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-031",
+     "gold": {
+      "category_id": "refrigerator"
+     },
+     "rules": {
+      "category_id": "refrigerator"
+     },
+     "llm": {
+      "category_id": "refrigerator"
+     },
+     "raw": "{\"category_id\": \"refrigerator\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-032",
+     "gold": {
+      "category_id": "refrigerator"
+     },
+     "rules": {
+      "category_id": "refrigerator"
+     },
+     "llm": {
+      "category_id": "refrigerator"
+     },
+     "raw": "{\"category_id\": \"refrigerator\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-033",
+     "gold": {
+      "category_id": "refrigerator",
+      "brand_id": "panasonic"
+     },
+     "rules": {
+      "category_id": "refrigerator",
+      "brand_id": "panasonic"
+     },
+     "llm": {
+      "category_id": "refrigerator",
+      "brand_id": "panasonic"
+     },
+     "raw": "{\"category_id\": \"refrigerator\", \"brand_id\": \"panasonic\", \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-034",
+     "gold": {
+      "category_id": "refrigerator"
+     },
+     "rules": {
+      "category_id": "refrigerator"
+     },
+     "llm": {
+      "category_id": "refrigerator"
+     },
+     "raw": "{\"category_id\": \"refrigerator\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-035",
+     "gold": {
+      "category_id": "television"
+     },
+     "rules": {
+      "category_id": "television"
+     },
+     "llm": {
+      "category_id": "television"
+     },
+     "raw": "{\"category_id\": \"television\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-036",
+     "gold": {
+      "category_id": "television",
+      "brand_id": "lg"
+     },
+     "rules": {
+      "category_id": "television",
+      "brand_id": "lg"
+     },
+     "llm": {
+      "category_id": "television",
+      "brand_id": "lg"
+     },
+     "raw": "{\"category_id\": \"television\", \"brand_id\": \"lg\", \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-037",
+     "gold": {
+      "category_id": "television"
+     },
+     "rules": {
+      "category_id": "television"
+     },
+     "llm": {
+      "category_id": "television"
+     },
+     "raw": "{\"category_id\": \"television\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-038",
+     "gold": {
+      "category_id": "television"
+     },
+     "rules": {
+      "category_id": "television"
+     },
+     "llm": {
+      "category_id": "television"
+     },
+     "raw": "{\"category_id\": \"television\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-039",
+     "gold": {
+      "category_id": "television"
+     },
+     "rules": {
+      "category_id": "television"
+     },
+     "llm": {
+      "category_id": "television"
+     },
+     "raw": "{\"category_id\": \"television\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-040",
+     "gold": {
+      "category_id": "television"
+     },
+     "rules": {
+      "category_id": "television"
+     },
+     "llm": {
+      "category_id": "television"
+     },
+     "raw": "{\"category_id\": \"television\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-041",
+     "gold": {
+      "category_id": "television"
+     },
+     "rules": {
+      "category_id": "television"
+     },
+     "llm": {
+      "category_id": "television"
+     },
+     "raw": "{\"category_id\": \"television\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-042",
+     "gold": {
+      "category_id": "television",
+      "brand_id": "samsung"
+     },
+     "rules": {
+      "category_id": "television",
+      "brand_id": "samsung"
+     },
+     "llm": {
+      "category_id": "television",
+      "brand_id": "samsung"
+     },
+     "raw": "{\"category_id\": \"television\", \"brand_id\": \"samsung\", \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-043",
+     "gold": {
+      "category_id": "air_conditioner"
+     },
+     "rules": {
+      "category_id": "air_conditioner"
+     },
+     "llm": {
+      "category_id": "air_conditioner"
+     },
+     "raw": "{\"category_id\": \"air_conditioner\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-044",
+     "gold": {
+      "category_id": "air_conditioner",
+      "brand_id": "lg"
+     },
+     "rules": {
+      "category_id": "air_conditioner",
+      "brand_id": "lg"
+     },
+     "llm": {
+      "category_id": "air_conditioner",
+      "brand_id": "lg"
+     },
+     "raw": "{\"category_id\": \"air_conditioner\", \"brand_id\": \"lg\", \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-045",
+     "gold": {
+      "category_id": "air_conditioner",
+      "brand_id": "panasonic"
+     },
+     "rules": {
+      "category_id": "air_conditioner",
+      "brand_id": "panasonic"
+     },
+     "llm": {
+      "category_id": "air_conditioner",
+      "brand_id": "panasonic"
+     },
+     "raw": "{\"category_id\": \"air_conditioner\", \"brand_id\": \"panasonic\", \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-046",
+     "gold": {
+      "category_id": "air_conditioner",
+      "brand_id": "daikin"
+     },
+     "rules": {
+      "category_id": "air_conditioner",
+      "brand_id": "daikin"
+     },
+     "llm": {
+      "category_id": "air_conditioner",
+      "brand_id": "daikin"
+     },
+     "raw": "{\"category_id\": \"air_conditioner\", \"brand_id\": \"daikin\", \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-047",
+     "gold": {
+      "category_id": "air_conditioner"
+     },
+     "rules": {
+      "category_id": "air_conditioner"
+     },
+     "llm": {
+      "category_id": "air_conditioner"
+     },
+     "raw": "{\"category_id\": \"air_conditioner\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-048",
+     "gold": {
+      "category_id": "air_conditioner"
+     },
+     "rules": {
+      "category_id": "air_conditioner"
+     },
+     "llm": {
+      "category_id": "air_conditioner"
+     },
+     "raw": "{\"category_id\": \"air_conditioner\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-049",
+     "gold": {
+      "category_id": "air_conditioner"
+     },
+     "rules": {
+      "category_id": "air_conditioner"
+     },
+     "llm": {
+      "category_id": "air_conditioner"
+     },
+     "raw": "{\"category_id\": \"air_conditioner\", \"brand_id\": null, \"error_code\": null, \"model_code\": null}"
+    },
+    {
+     "query_id": "q-dev-050",
+     "gold": {
+      "category_id": "air_conditioner",
+      "brand_id": "daikin"
+     },
+     "rules": {
+      "category_id": "air_conditioner",
+      "brand_id": "daikin"
+     },
+     "llm": {
+      "category_id": "air_conditioner",
+      "brand_id": "daikin"
+     },
+     "raw": "{\"category_id\": \"air_conditioner\", \"brand_id\": \"daikin\", \"error_code\": null, \"model_code\": null}"
+    }
+   ],
+   "differ": [
+    "q-dev-002",
+    "q-dev-003",
+    "q-dev-004",
+    "q-dev-014",
+    "q-dev-015",
+    "q-dev-016"
+   ]
   }
  },
  "calls": {
   "live": 0,
-  "cached": 79,
+  "cached": 129,
   "prompt_tokens": 0,
   "completion_tokens": 0,
   "latency_ms": []
