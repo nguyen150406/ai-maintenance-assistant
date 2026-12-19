@@ -5,17 +5,20 @@ Status: **draft, no run made for this card.** Every number below is reused from 
 - Question: how much does each component of `current-best` (`k6-haiku-n20`) add to nDCG@10 on dev (50 queries) and on `nodiac` (29)?
 - Index `kb-2026-12-10-53593f` in every source.
 
-| Row | System | dev nDCG@10 | qrels | nodiac nDCG@10 | Δ to previous row | Source (reused) |
+| Row | System | dev nDCG@10 (50) | nodiac nDCG@10 (29) | qrels | Δ to previous row (dev / nodiac) | Source (reused run records) |
 |---|---|---|---|---|---|---|
-| BM25 alone | `bm25-syllable-fold` | 0.363 | round 1, hash not read | not collected | | `eval/EXPERIMENTS.md` row E0 (`e0-noise`) |
-| Dense alone | `dense-e5-small` | 0.419 | round 1 | not collected | | row E0 |
-| Hybrid RRF | `hybrid-e5-small` | 0.445 | round 1 | not collected | +0.082 on BM25, +0.026 on dense (differences of the reported means) | row E0, `current-best` history |
-| + accent restoration | `q2-bigram-fuse` | not collected | | not collected | | `q2-diacritics` card (row Q2 gives no first-stage number) |
-| + slot filters, no reranker | no run exists | needs a run | | needs a run | | |
-| + mMiniLM top 50 (with restoration and filters) | `g5-minilm-stage` | 0.5991 | `d92a3874` | 0.5774 | not comparable (other qrels above) | `eval/results/g5-score-signal/g5-minilm-stage*.json`, reproduced in `eval/results/q1-llm-slots/` |
-| + Haiku rerank top 20 (current-best) | `k6-haiku-n20` | 0.774 | `d92a3874` | not collected (K6 card: +0.078 on `q1-rules`) | +0.175 (difference of the reported means; paired CI not computed) | row K6, `k6-llm-rerank` card |
+| BM25 alone | `bm25-syllable-fold` | 0.3626 | no run | `dbf5f25a` | | `eval/results/e0-noise/` |
+| Dense alone | `dense-e5-small` | 0.4193 | no run | `dbf5f25a` | | `eval/results/e0-noise/` |
+| Hybrid RRF | `hybrid-e5-small` | 0.4451 | no run | `dbf5f25a` | +0.0825 on BM25, +0.0258 on dense | `eval/results/e0-noise/` |
+| Hybrid RRF, later qrels | `hybrid-e5-small` | 0.4379 | 0.3646 | `c193d09b` | | `eval/results/q2-diacritics/` |
+| + accent restoration | `q2-bigram-fuse` | 0.4705 | 0.4424 | `c193d09b` | +0.0326 / +0.0778 | `eval/results/q2-diacritics/` |
+| + slot filters, no reranker | no run exists | needs a run | needs a run | | | |
+| + mMiniLM top 50 (with restoration and filters) | `g5-minilm-stage` | 0.5991 | 0.5774 | `d92a3874` | not comparable (other qrels above) | `eval/results/g5-score-signal/`, reproduced in `eval/results/q1-llm-slots/` |
+| + Haiku rerank top 20 (current-best) | `k6-haiku-n20` | 0.7737 | 0.7401 | `d92a3874` | +0.1746 / +0.1627 | `eval/results/k6-llm-rerank/` |
 
-Related rows that are not on the chain of current-best: `k3-minilm-n50-bigram` (restoration + mMiniLM, no filters) 0.551 on qrels `c193d09b` (history, K3); `q1-rules` with bge on the top 20, 0.681 on `259ea690` (row Q1), which Haiku replaced (+0.093, Holm 0.0004, row K6).
+Every Δ is a difference of the means read from the run records of one qrels version; no paired CI was computed for this card (`pipeline compare` on the existing runs gives it). `eval/EXPERIMENTS.md` row Q2 reports that restoration alone does not pass the decision rule at the first stage.
+
+Related rows that are not on the chain of current-best: `k3-minilm-n50-bigram` (restoration + mMiniLM, no filters) 0.551 on qrels `c193d09b` (history, K3); `q1-rules` with bge on the top 20, 0.6805 on dev and 0.6624 on `nodiac` on `d92a3874` (`eval/results/k6-llm-rerank/`), which Haiku replaced (+0.093, Holm 0.0004, row K6).
 
 ## Rows that still need a run
 
