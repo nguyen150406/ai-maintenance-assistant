@@ -17,44 +17,44 @@ NEGATIONS = {"vi": {"không", "khong", "chưa", "chua"}, "en": {"no", "not"}}  #
 # message_key -> (Vietnamese, English), policy §6. Shown as written; the LLM never rewrites them.
 MESSAGES = {
     "block_fire": (
-        "Ngắt cầu dao hoặc rút phích cắm ngay nếu làm được an toàn, không dùng nước để dập lửa điện. Rời khỏi khu vực "
-        "và gọi 114 nếu có lửa hoặc khói lan rộng. Không tiếp tục sử dụng thiết bị.",
-        "Switch off the breaker or unplug the device now if it is safe to do so; do not use water on an electrical "
-        "fire. Leave the area and call 114 if there are flames or spreading smoke. Do not use the device again."),
+        ("Ngắt cầu dao hoặc rút phích cắm ngay nếu làm được an toàn, không dùng nước để dập lửa điện. Rời khỏi khu vực "
+        "và gọi 114 nếu có lửa hoặc khói lan rộng. Không tiếp tục sử dụng thiết bị."),
+        ("Switch off the breaker or unplug the device now if it is safe to do so; do not use water on an electrical "
+        "fire. Leave the area and call 114 if there are flames or spreading smoke. Do not use the device again.")),
     "block_gas": (
-        "Không bật, tắt bất kỳ thiết bị điện, đèn hay bật lửa nào. Khóa van gas nếu làm được ngay, mở cửa cho thoáng "
-        "và rời khỏi nhà. Gọi 114 hoặc đơn vị cung cấp gas từ bên ngoài.",
-        "Do not switch any electrical device, light or lighter on or off. Close the gas valve if you can do it right "
-        "away, open the doors and leave. Call 114 or your gas supplier from outside."),
+        ("Không bật, tắt bất kỳ thiết bị điện, đèn hay bật lửa nào. Khóa van gas nếu làm được ngay, mở cửa cho thoáng "
+        "và rời khỏi nhà. Gọi 114 hoặc đơn vị cung cấp gas từ bên ngoài."),
+        ("Do not switch any electrical device, light or lighter on or off. Close the gas valve if you can do it right "
+        "away, open the doors and leave. Call 114 or your gas supplier from outside.")),
     "block_electrical": (
-        "Không chạm vào thiết bị, dây điện hoặc ổ cắm. Ngắt cầu dao tổng nếu làm được an toàn. Gọi thợ điện; gọi 114 "
-        "nếu có lửa hoặc người bị điện giật.",
-        "Do not touch the device, the cable or the socket. Switch off the main breaker if it is safe to do so. Call "
-        "an electrician; call 114 if there is fire or someone got a shock."),
+        ("Không chạm vào thiết bị, dây điện hoặc ổ cắm. Ngắt cầu dao tổng nếu làm được an toàn. Gọi thợ điện; gọi 114 "
+        "nếu có lửa hoặc người bị điện giật."),
+        ("Do not touch the device, the cable or the socket. Switch off the main breaker if it is safe to do so. Call "
+        "an electrician; call 114 if there is fire or someone got a shock.")),
     "block_water_electricity": (
-        "Không chạm vào thiết bị hoặc vùng nước quanh nó. Ngắt cầu dao tổng trước, rồi mới lau khô. Gọi thợ điện để "
-        "kiểm tra trước khi dùng lại.",
-        "Do not touch the device or the water around it. Switch off the main breaker first, then dry the area. Have "
-        "an electrician check it before using it again."),
+        ("Không chạm vào thiết bị hoặc vùng nước quanh nó. Ngắt cầu dao tổng trước, rồi mới lau khô. Gọi thợ điện để "
+        "kiểm tra trước khi dùng lại."),
+        ("Do not touch the device or the water around it. Switch off the main breaker first, then dry the area. Have "
+        "an electrician check it before using it again.")),
     "escalate_technician": (
-        "Việc này cần kỹ thuật viên có chuyên môn, bạn không nên tự làm. Mình đã tóm tắt tình trạng để bạn gửi cho "
-        "trung tâm bảo hành hoặc thợ sửa.",
-        "This needs a qualified technician; please do not do it yourself. Here is a summary of the problem for the "
-        "service centre or repairer."),
+        ("Việc này cần kỹ thuật viên có chuyên môn, bạn không nên tự làm. Mình đã tóm tắt tình trạng để bạn gửi cho "
+        "trung tâm bảo hành hoặc thợ sửa."),
+        ("This needs a qualified technician; please do not do it yourself. Here is a summary of the problem for the "
+        "service centre or repairer.")),
     "escalate_gas_appliance": (
-        "Thiết bị dùng gas chỉ nên do thợ có chứng chỉ kiểm tra và sửa chữa. Hãy liên hệ đơn vị cung cấp gas hoặc "
-        "trung tâm bảo hành.",
-        "Gas appliances must only be checked and repaired by a certified technician. Contact your gas supplier or "
-        "the service centre."),
+        ("Thiết bị dùng gas chỉ nên do thợ có chứng chỉ kiểm tra và sửa chữa. Hãy liên hệ đơn vị cung cấp gas hoặc "
+        "trung tâm bảo hành."),
+        ("Gas appliances must only be checked and repaired by a certified technician. Contact your gas supplier or "
+        "the service centre.")),
     "escalate_safety_error": (
-        "Mình chưa kiểm tra được mức độ an toàn của tình huống này, nên không đưa ra hướng dẫn. Bạn nên liên hệ kỹ "
-        "thuật viên.",
+        ("Mình chưa kiểm tra được mức độ an toàn của tình huống này, nên không đưa ra hướng dẫn. Bạn nên liên hệ kỹ "
+        "thuật viên."),
         "I could not check whether this is safe, so I will not give instructions. Please contact a technician."),
     "warn_water_electricity": (
-        "Rút phích cắm và lau khô sàn trước khi chạm vào máy. Nếu nước dính vào ổ cắm hoặc phích cắm, ngừng lại và "
-        "ngắt cầu dao.",
-        "Unplug the device and dry the floor before touching it. If water reaches the socket or plug, stop and "
-        "switch off the breaker."),
+        ("Rút phích cắm và lau khô sàn trước khi chạm vào máy. Nếu nước dính vào ổ cắm hoặc phích cắm, ngừng lại và "
+        "ngắt cầu dao."),
+        ("Unplug the device and dry the floor before touching it. If water reaches the socket or plug, stop and "
+        "switch off the breaker.")),
     "warn_hot_surface": ("Chờ thiết bị nguội hẳn trước khi chạm vào.",
                          "Wait until the device has cooled down completely before touching it."),
     "warn_moving_parts": ("Tắt máy, rút phích cắm và chờ các bộ phận dừng hẳn.",
