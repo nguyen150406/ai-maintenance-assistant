@@ -247,6 +247,7 @@ class System:
             if other:
                 self.translations[q["query_id"]] = other
                 texts = [*texts, other]
+        texts = [*texts, *q.get("alternatives", ())]  # A3: rewrites of a corrective round (pipeline/crag.py)
         rankings = [r for t in texts for r in self.first_stage(t, filters, depth)]
         found = detect(q["text"], self.vocab) if self.vocab else None
         weights = self.fusion.get("weights")
@@ -451,8 +452,11 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
         out = folder / f"{tag}.{split}.json"
         if split == "test" and out.exists():
             raise SystemExit(f"{out} exists: test results are not overwritten")
-        system = System(cfg, index, make_embedder, make_reranker, device_name, rerank_cache=not latency,
-                        make_translator=make_translator, make_restorer=make_restorer)
+        make_system = System
+        if cfg.get("crag"):  # A3: corrective retrieval around the same system (pipeline/crag.py)
+            from .crag import CragSystem as make_system
+        system = make_system(cfg, index, make_embedder, make_reranker, device_name, rerank_cache=not latency,
+                             make_translator=make_translator, make_restorer=make_restorer)
         if latency:  # warm-up (model load, first-call overhead), then time every query with no cached scores
             for q in qs[:3]:
                 system.run(q)
@@ -487,6 +491,7 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
                            "mode": "measured" if latency else "cached",
                            "rerank_cache_hits": (system.reranker.hits - hits0) if system.reranker else None},
             "run_file": str(run_path.relative_to(folder)), "rewrites": system.rewrites, "translations": system.translations,
+            "crag": getattr(system, "crag", None),
             "metrics": aggregate(per_query, qs), "per_query": per_query,
         }
         out.parent.mkdir(parents=True, exist_ok=True)

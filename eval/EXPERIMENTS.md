@@ -42,6 +42,7 @@ The qrels grew as pools were extended, so compare scores only within one card. T
 | — | 3 (19/12) | Error analysis on current-best: where does k6-haiku-n20 still lose the answer? | dev: 45 ok, 2 low (ambiguous `018`, `020`), 1 not retrieved (cross-language `031`), 2 KB gaps; `nodiac`: 26 of 29 ok, no unaccented-specific failure | Little left for rerankers on dev; next: clarifying questions, KB, test set | `error-analysis` (addendum) |
 | Q1-LLM | 4 (20/12) | Slots from one Haiku call instead of rules | Code recall 9/9 against 7/9, no wrong value; nDCG@10 Δ 0.000 on dev and `nodiac`, +0.005 [0.000, +0.016] on `xl` (1 query); +0.9 s and 0.00013 USD per query | Keep the rule slots | `q1-llm-slots` |
 | Q5 | 4 | Ablation of current-best (qrels `d92a3874`) | BM25 0.352 → hybrid 0.431 → + restoration 0.464 → + filters 0.502 → + mMiniLM 0.599 → + Haiku 0.774, each step p < 0.05 except hybrid over dense alone; without restoration −0.055 dev / −0.119 `nodiac`, without filters −0.055 dev (Holm ≤ 0.024) | Every component stays | `q5-ablation` |
+| A3 | 4 | CRAG-lite: Haiku rewrites the query when the mMiniLM top score is low | Dev: no gain at any threshold (q30 +0.016, Holm 0.58), cross-validated −0.005, with Haiku on top −0.011 (p 0.72); `xl` +0.061 with Haiku on top (p 0.0013); fixes none of the 5 failing queries; 2 rounds no better (`nodiac` −0.049, p 0.015); p95 +1.7 s | Keep current-best; `xl` is a lead for a language-mismatch trigger | `a3-crag-lite` |
 
 ## Answers (generation)
 
