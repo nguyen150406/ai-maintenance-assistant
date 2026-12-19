@@ -177,3 +177,53 @@ def sheet(rows: list[dict], path: Path) -> None:
                 cited = [r["context"][int(c) - 1] for c in CITE.findall(s) if 1 <= int(c) <= len(r["context"])]
                 if cited and not r["abstained"]:
                     w.writerow([r["query_id"], r["query"], i, s, " ".join(dict.fromkeys(cited)), "", "", ""])
+
+
+def load(source: Path) -> list[dict]:
+    """Rows of an answers jsonl, validated again (so a file written by `pipeline generate` works as well)."""
+    rows = [json.loads(line) for line in source.read_text(encoding="utf-8").splitlines()]
+    return [{**r, **validate(r["answer"], len(r["context"]))} for r in rows]
+
+
+def revalidate(source: Path, results: Path = RESULTS) -> Path:
+    """G4 setting (a): validate the answers that `pipeline generate` already wrote, no call. `source` is
+    eval/cache/answers/<experiment>/<tag>.<split>.jsonl; tokens come from that run's .gen record."""
+    rows, (tag, split) = load(source), source.name.removesuffix(".jsonl").rsplit(".", 1)
+    gen = json.loads((results / source.parent.name / f"{tag}.gen.{split}.json").read_text(encoding="utf-8"))
+    record = {**{key: gen[key] for key in ("system", "split", "model", "prompt", "k", "effort", "thinking")},
+              "run_from": source.parent.name, "mode": "revalidated (answers of pipeline generate, no new call)",
+              "queries": len(rows), "calls": len(rows), "tokens": gen["tokens"], "counts": summary(rows)}
+    sheet(rows, source.parent.parent / G4 / f"{tag}.{split}.sheet.tsv")
+    path = results / G4 / f"{tag}.gen.{split}.json"
+    path.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return path
+
+
+def paired(a: Path, b: Path) -> dict:
+    """b minus a per query, over the queries both answered, with a bootstrap 95 % interval of the mean difference.
+    Per-answer values (macro), so the means differ from the pooled shares of summary()."""
+    from .evaluate import bootstrap
+
+    def per_answer(r: dict) -> dict:
+        g = [r["grades"][c - 1] for c in r["cited"]]
+        return {"coverage": r["coverage"],
+                "grade_ge1": sum(x is not None and x >= 1 for x in g) / len(g) if g else None,
+                "grade2": sum(x == 2 for x in g) / len(g) if g else None}
+
+    A, B = ({r["query_id"]: per_answer(r) for r in load(p)} for p in (a, b))
+    out = {}
+    for m in ("coverage", "grade_ge1", "grade2"):
+        qs = [q for q in A if q in B and A[q][m] is not None and B[q][m] is not None]
+        d = [B[q][m] - A[q][m] for q in qs]
+        lo, hi = bootstrap(d)
+        out[m] = {"n": len(qs), "a": round(sum(A[q][m] for q in qs) / len(qs), 4),
+                  "b": round(sum(B[q][m] for q in qs) / len(qs), 4), "diff": round(sum(d) / len(d), 4),
+                  "ci95": [round(lo, 4), round(hi, 4)]}
+    return out
+
+
+if __name__ == "__main__":  # python -m pipeline.cite revalidate <answers.jsonl> | paired <a.jsonl> <b.jsonl>
+    import sys
+
+    cmd, *paths = sys.argv[1:]
+    print(revalidate(Path(paths[0])) if cmd == "revalidate" else json.dumps(paired(*map(Path, paths)), indent=1))

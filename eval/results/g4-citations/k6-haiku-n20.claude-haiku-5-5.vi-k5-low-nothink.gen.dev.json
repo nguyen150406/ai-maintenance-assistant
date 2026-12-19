@@ -1,13 +1,13 @@
 {
  "system": "k6-haiku-n20",
- "run_from": "k6-llm-rerank",
  "split": "dev",
  "model": "claude-haiku-5-5",
  "prompt": "vi",
- "mode": "baseline (answers of G1, validated only, no new call)",
  "k": 5,
  "effort": "low",
  "thinking": "disabled",
+ "run_from": "k6-llm-rerank",
+ "mode": "revalidated (answers of pipeline generate, no new call)",
  "queries": 50,
  "calls": 50,
  "tokens": {
