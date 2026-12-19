@@ -77,6 +77,22 @@ def extract(query: str, vocab: Vocab, cats: dict[str, str], llm) -> dict | None:
     return validate(out["content"], vocab, cats)
 
 
+LLM_FILTERS = ("llm", "llm-fallback")
+_CLIENTS: dict = {}
+
+
+def llm_filters(query: str, vocab: Vocab, vocab_path: Path, mode: str, model: str = "claude-haiku-5-5") -> dict | None:
+    """`filters: llm` = the LLM slots; `llm-fallback` = the rule slots, and the LLM only when the rules find none."""
+    from .detect import slot_filters
+    from .llm import LLM
+
+    if mode == "llm-fallback" and (f := slot_filters(query, vocab)):
+        return f
+    if vocab_path not in _CLIENTS:
+        _CLIENTS[vocab_path] = (categories(vocab_path), LLM(model, effort="low", thinking="disabled"))
+    return extract(query, vocab, *_CLIENTS[vocab_path])
+
+
 SLOTS = ("category_id", "brand_id", "model_id", "error_code_id")
 
 
