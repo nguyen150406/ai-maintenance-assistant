@@ -44,9 +44,9 @@
       "hit": 2
      },
      "error_code_id": {
-      "predicted": 8,
+      "predicted": 9,
       "gold": 9,
-      "hit": 8
+      "hit": 9
      }
     }
    },
@@ -177,7 +177,8 @@
      },
      "llm": {
       "category_id": "television",
-      "brand_id": "sony"
+      "brand_id": "sony",
+      "error_code_id": "sony:television:RED-BLINK-2"
      },
      "raw": "The question mentions a Sony TV (tivi sony) with a red light blinking twice then pausing, repeatedly. That matches RED-BLINK-2 for Sony television.\n\n{\"category_id\": \"television\", \"brand_id\": \"sony\", \"error_code\": \"RED-BLINK-2\", \"model_code\": null}"
     },
@@ -786,6 +787,7 @@
    ],
    "differ": [
     "q-dev-002",
+    "q-dev-007",
     "q-dev-015",
     "q-dev-016"
    ]
@@ -832,9 +834,9 @@
       "hit": 2
      },
      "error_code_id": {
-      "predicted": 5,
+      "predicted": 6,
       "gold": 6,
-      "hit": 5
+      "hit": 6
      }
     }
    },
@@ -928,7 +930,8 @@
      },
      "llm": {
       "category_id": "television",
-      "brand_id": "sony"
+      "brand_id": "sony",
+      "error_code_id": "sony:television:RED-BLINK-2"
      },
      "raw": "{\"category_id\": \"television\", \"brand_id\": \"sony\", \"error_code\": \"RED-BLINK-2\", \"model_code\": null}"
     },
@@ -1269,95 +1272,16 @@
     }
    ],
    "differ": [
+    "q-dev-007",
     "q-dev-015"
    ]
   }
  },
  "calls": {
-  "live": 79,
-  "cached": 0,
-  "prompt_tokens": 89138,
-  "completion_tokens": 3070,
-  "latency_ms": [
-   2048,
-   946,
-   727,
-   990,
-   736,
-   1036,
-   1200,
-   971,
-   936,
-   1172,
-   965,
-   996,
-   1095,
-   920,
-   1017,
-   1001,
-   853,
-   950,
-   934,
-   902,
-   968,
-   1021,
-   859,
-   877,
-   903,
-   794,
-   710,
-   948,
-   972,
-   933,
-   1073,
-   907,
-   1010,
-   1391,
-   990,
-   778,
-   874,
-   1108,
-   944,
-   895,
-   923,
-   958,
-   1016,
-   826,
-   905,
-   697,
-   880,
-   765,
-   1084,
-   870,
-   1117,
-   882,
-   773,
-   752,
-   983,
-   775,
-   831,
-   763,
-   809,
-   882,
-   835,
-   673,
-   913,
-   739,
-   705,
-   688,
-   893,
-   754,
-   694,
-   713,
-   788,
-   858,
-   828,
-   834,
-   785,
-   698,
-   701,
-   768,
-   782
-  ]
+  "live": 0,
+  "cached": 79,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "latency_ms": []
  }
 }

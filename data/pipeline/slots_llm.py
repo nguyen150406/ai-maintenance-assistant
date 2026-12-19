@@ -61,7 +61,7 @@ def validate(raw: str, vocab: Vocab, cats: set[str] | dict) -> dict | None:
     s = lambda k: d[k].strip() if isinstance(d, dict) and isinstance(d.get(k), str) else ""
     category = s("category_id") if s("category_id") in cats else None
     brand = s("brand_id").lower() if s("brand_id").lower() in vocab.brands else None
-    code = re.sub(r"[^A-Z0-9]", "", s("error_code").upper())
+    code = "".join(s("error_code").upper().split())  # case and spaces only: codes such as RED-BLINK-2 keep their hyphens
     entries = {e["error_code_id"] for e in vocab.codes.get(code, [])
                if (not brand or e["brand_id"] == brand) and (not category or e["category_id"] == category)}
     model = re.sub(r"\s", "", s("model_code").upper())

@@ -9,6 +9,8 @@ def vocab(tmp_path):
         "brands": [{"brand_id": "lg", "name": "LG"}, {"brand_id": "samsung", "name": "Samsung"}],
         "categories": [{"category_id": "washer", "name": {"vi": "Máy giặt", "en": "Washing machine"}}],
         "error_codes": [{"error_code_id": "lg:washer:0E", "brand_id": "lg", "category_id": "washer", "code": "0E"},
+                        {"error_code_id": "lg:washer:RED-BLINK-2", "brand_id": "lg", "category_id": "washer",
+                         "code": "RED-BLINK-2"},
                         {"error_code_id": "samsung:washer:5C", "brand_id": "samsung", "category_id": "washer",
                          "code": "5C"}],
         "models": [{"model_id": "samsung:ww90t554daw", "brand_id": "samsung", "category_id": "washer",
@@ -27,6 +29,7 @@ def test_validate_keeps_only_the_vocabulary(tmp_path):
     # code normalised (case, spaces) and resolved to its id; text around the JSON is ignored
     assert validate("Here: " + reply(brand_id="LG", error_code=" 0e "), v, cats) == {
         "brand_id": "lg", "error_code_id": "lg:washer:0E"}
+    assert validate(reply(error_code="red-blink-2"), v, cats) == {"error_code_id": "lg:washer:RED-BLINK-2"}
     # a code of another brand than the stated one is dropped, not trusted
     assert validate(reply(brand_id="samsung", error_code="0E"), v, cats) == {"brand_id": "samsung"}
     assert validate(reply(model_code="ww90t554daw"), v, cats) == {"model_id": "samsung:ww90t554daw"}
@@ -38,4 +41,4 @@ def test_validate_keeps_only_the_vocabulary(tmp_path):
 def test_prompt_lists_the_vocabulary(tmp_path):
     v, cats = vocab(tmp_path)
     p = prompt("may giat lg bao OE", v, cats)
-    assert "lg, washer: 0E" in p and "washer: Máy giặt / Washing machine" in p and "may giat lg bao OE" in p
+    assert "lg, washer: 0E, RED-BLINK-2" in p and "washer: Máy giặt / Washing machine" in p and "may giat lg bao OE" in p
