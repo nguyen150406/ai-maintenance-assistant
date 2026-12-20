@@ -91,6 +91,7 @@ def main() -> int:
     ga.add_argument("--split", default="dev", choices=["dev", "test"])
     ga.add_argument("--variants", nargs="*", default=[], choices=["nodiac", "xl"], help="variants to add as instances")
     ga.add_argument("--answers", type=Path, help="G1 answers (jsonl) on the same run: also gate on [NO_ANSWER]")
+    ga.add_argument("--signal", help="experiment/system whose top score is the signal (default: the system itself)")
     ge = sub.add_parser("generate", help="answer the queries from the top k of a run file with an LLM (M07.4)")
     ge.add_argument("--experiment", required=True, help="folder under eval/results/ that holds the run")
     ge.add_argument("--system", required=True, help="system name whose run gives the context")
@@ -99,8 +100,9 @@ def main() -> int:
     ge.add_argument("--effort", default="low", choices=["low", "medium", "high"], help="Claude only: output effort")
     ge.add_argument("--thinking", choices=["disabled"], help="Claude only: turn thinking off (default adaptive)")
     ge.add_argument("--live", action="store_true", help="skip the LLM cache: every call is made and timed")
-    ge.add_argument("--prompt", default="vi", choices=["vi", "en", "judge"],
-                    help="language of the system prompt; judge = G5 sufficient-context judge")
+    ge.add_argument("--prompt", default="vi", choices=["vi", "vi-partial", "en", "judge"],
+                    help="language of the system prompt; vi-partial = vi with a narrower abstention rule (AMA-166); "
+                    "judge = G5 sufficient-context judge")
     ge.add_argument("-k", type=int, default=5, help="sections in the context; 0 = LLM only")
     ge.add_argument("--split", default="dev", choices=["dev", "test"])
     ge.add_argument("--variant", choices=["nodiac", "xl"])
@@ -163,7 +165,8 @@ def main() -> int:
         return 0
     if args.cmd == "gate":
         from . import analysis
-        analysis.gate(args.experiment, args.system, args.k, args.split, tuple(args.variants), answers=args.answers)
+        analysis.gate(args.experiment, args.system, args.k, args.split, tuple(args.variants), answers=args.answers,
+                      signal=args.signal)
         return 0
     if args.cmd == "generate":
         from . import generate

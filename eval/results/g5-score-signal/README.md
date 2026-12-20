@@ -39,3 +39,22 @@ judged@5 = 1.00 for every run. Reports: `gate-*.md` (one per system and query se
 **Options for the gate experiment (not candidates of this card):**
 - other signals from the same run: the gap between the first and second score, the number of sections above a score, agreement between BM25 and the dense ranking;
 - an LLM check that the context answers the question, which needs LLM calls and human labels.
+
+## Addendum 2026-12-19: the signal for current-best (`k6-haiku-n20`)
+
+- Why: K6 made `k6-haiku-n20` current-best. Its last stage is Claude Haiku, whose run scores are only ranks (n − position), so its own top score cannot be a signal.
+- What was run: `g5-minilm-stage` (`eval/systems/g5-minilm-stage.yaml`) is current-best without the Haiku stage, so its top score is the mMiniLM score Haiku receives the list with. `pipeline gate --signal` (new) takes the score from that run and the label from `k6-haiku-n20`'s top 5. For comparison, the bge-reranker score of `q1-rules` (the previous current-best) as the signal for the same label.
+- Harness commit (after `--signal`), not dirty; qrels `d92a3874`. Reports: `../k6-llm-rerank/gate-k6-haiku-n20-top5-*-signal-*.md`.
+
+| Label from | Signal | Sufficient on dev | AUROC, dev | AUROC, dev + `nodiac` |
+|---|---|---|---|---|
+| `k6-haiku-n20` | mMiniLM top score (`g5-minilm-stage`) | 45 of 50 | 0.889 [0.775, 0.977] | 0.870 [0.758, 0.963] |
+| `k6-haiku-n20` | bge-reranker top score (`q1-rules`) | 45 of 50 | 0.818 [0.651, 0.955] | 0.836 [0.701, 0.942] |
+
+**Reading.**
+- By the card's rule (lower bound above 0.6) both signals are worth a threshold experiment, and the mMiniLM one needs no extra model: it is already computed in the pipeline.
+- **Only 5 of 50 dev queries are insufficient** under current-best: q-dev-031 (mMiniLM top score the lowest of the 50), q-dev-047 and q-dev-022 (no grade-2 section in the KB), q-dev-020 and q-dev-018 (ranks 11 and 13 of 50). The AUROC rests on 5 negatives; its CI is wide and the point value should not be quoted without it.
+- At the 10 % quantile the gate refuses 2 of the 5 insufficient queries and 3 of the 45 sufficient ones. At 30 % it refuses all 5 and 10 sufficient ones. Dev cannot choose between these; the test set or new queries with no answer in the KB are needed.
+- The earlier mMiniLM result (0.66 for `k3-minilm-n50-bigram`) is not contradicted: the label here is the Haiku ranking, which puts an answer in the top 5 for most queries where mMiniLM's top score is high, and fails where the whole list is weak.
+
+**Not done here.** No threshold is chosen (G5 threshold, AMA-144). The Haiku sufficiency judge (`g1-answers`) is still the other candidate and needs human labels first.

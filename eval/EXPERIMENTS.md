@@ -39,16 +39,19 @@ The qrels grew as pools were extended, so compare scores only within one card. T
 | Q1 | 3 | Filters from slots read by rules | +0.048 [+0.013, +0.090], Holm 0.012, identical to gold slots; English +0.206. Rules vs gold: device 47/48, brand 21/21, code 7/9 | `current-best` = `q1-rules` | `q1-slots` |
 | S1 | 3 | Official sources only | −0.340, 42/50 queries lose | Community sources and cards are needed | `q1-slots` |
 | K6 | 3 | Claude Haiku 5.5 as a listwise reranker | In place of bge on the top 20: 0.774 (+0.093, Holm 0.0004), p95 4.66 s; thinking off +0.044, p95 3.14 s; bge then Haiku top 10 +0.048, p95 5.61 s | `current-best` = `k6-haiku-n20` (team decision). Circularity caveat: Claude labels | `k6-llm-rerank`, `k6-llm-rerank-latency` |
+| — | 3 (19/12) | Error analysis on current-best: where does k6-haiku-n20 still lose the answer? | dev: 45 ok, 2 low (ambiguous `018`, `020`), 1 not retrieved (cross-language `031`), 2 KB gaps; `nodiac`: 26 of 29 ok, no unaccented-specific failure | Little left for rerankers on dev; next: clarifying questions, KB, test set | `error-analysis` (addendum) |
 
 ## Answers (generation)
 
 | ID | Question | Result | Decision | Card |
 |---|---|---|---|---|
 | G5 | Is the top score a signal that retrieval failed? | AUROC: RRF 0.53, bge 0.81, mMiniLM with the restorer 0.66 | The gate needs a reranker score; no threshold yet | `g5-score-signal` |
+| G5 for current-best (2026-12-19) | Haiku gives no score: is the mMiniLM score before it a signal for k6-haiku-n20's top 5? | AUROC mMiniLM 0.889 [0.775, 0.977], bge (q1-rules) 0.818 [0.651, 0.955]; only 5 of 50 dev queries insufficient | Both worth a threshold experiment; the mMiniLM score is free. No threshold on dev | `g5-score-signal` (addendum) |
 | G1 | Haiku 5.5 answers on the top k: prompt vi/en × k 3/5/8, LLM-only | 11–15 abstentions per setting, 4–7 of them with a grade-2 section in context | Quality waits for members' judgments | `g1-answers` |
 | O1 | Abstentions with oracle context | Still 8/50, all among G1's 15; 7 had a grade-2 section in context | About half the abstentions come from the prompt (AMA-166) | `g1-answers` |
 | G1 latency | Answer time, live | Thinking adaptive p50/p95 5.5/7.7 s, 13 abstentions; thinking off 3.4/4.9 s, 8 abstentions, 4 answers on irrelevant context | Not decided | `g1-latency` |
 | G5 judge | Haiku as a "is the context sufficient?" gate | Refuses 0–1 of 38–40 sufficient contexts, catches 6–8 of 10–12 insufficient ones; p95 2.8–3.2 s. The `[NO_ANSWER]` prompt: 4–7 wrong refusals, 7–10 caught | Not used before ≥ 50 human labels with kappa ≥ 0.6 | `g1-answers` |
+| G1 on current-best + AMA-166 (2026-12-19) | Answers on k6-haiku-n20's top 5: thinking on/off, a narrower abstention prompt (`vi-partial`) | `vi`, thinking off: refuses exactly the 3 all-grade-0 contexts, 0 of 45 sufficient; thinking on: refuses 7 contexts with a grade-2 section, answers 2 all-grade-0 contexts. `vi-partial` answers 2–3 all-grade-0 contexts | Propose `vi` + thinking off for the app (team decision); `vi-partial` not proposed; quality left to the members' sheets | `g1-answers` |
 
 ## OCR (not in `eval/results/`)
 

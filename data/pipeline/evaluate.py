@@ -205,6 +205,7 @@ class System:
             if rr := cfg.get(key):
                 if rr["model"].startswith("claude-"):  # K6: listwise LLM reranker, one call per query
                     model = LLMReranker(rr["model"], rr.get("effort", "low"), rr.get("thinking"),
+                                        **{k: rr[k] for k in ("timeout", "retries", "fallback") if k in rr},
                                         **({} if rerank_cache else {"cache": None}))
                 else:
                     kw = {k: rr[k] for k in RERANK_KEYS if k in rr}
