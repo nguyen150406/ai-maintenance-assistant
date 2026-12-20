@@ -1,0 +1,4 @@
+# BM25 with syllables and diacritic folding (the lexical branch of the pooled hybrid runs).
+name: bm25-syllable-fold
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}

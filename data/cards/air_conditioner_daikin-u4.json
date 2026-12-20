@@ -1,0 +1,363 @@
+{
+  "card_id": "card:air_conditioner:daikin-u4",
+  "version": 1,
+  "status": "draft",
+  "category_id": "air_conditioner",
+  "applies_to": {
+    "brand_ids": [
+      "daikin"
+    ],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "air_conditioner.error_code_blinking"
+    ],
+    "error_code_ids": [
+      "daikin:air_conditioner:U4"
+    ]
+  },
+  "title": {
+    "vi": "Máy lạnh Daikin báo lỗi U4 (mất tín hiệu giữa dàn lạnh và dàn nóng)",
+    "en": "Daikin AC error U4 (indoor–outdoor communication)"
+  },
+  "summary": {
+    "vi": "U4 nghĩa là dàn lạnh và dàn nóng mất liên lạc; nguyên nhân hay gặp nhất là dây nối và van điện từ. Việc sửa cần kỹ thuật viên.",
+    "en": "U4 means the indoor and outdoor units lost communication; wiring and solenoid valve are most common. Repair needs a technician."
+  },
+  "causes": [
+    {
+      "cause_id": "interconnect_wiring",
+      "section_id": "card:air_conditioner:daikin-u4#s0001",
+      "title": {
+        "vi": "Dây nối dàn nóng – dàn lạnh bị đứt, chập, đấu sai hoặc kém chất lượng",
+        "en": "Interconnecting cable broken, shorted, miswired or poor quality"
+      },
+      "likelihood": "common",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Xác nhận mã: hướng remote vào dàn lạnh, giữ nút CANCEL khoảng 5 giây, rồi bấm từng nhịp đến khi nghe tiếng bíp dài; ghi lại mã và báo trung tâm bảo hành.",
+            "en": "Confirm the code: point the remote at the indoor unit, hold CANCEL ~5 s, then tap until a long beep; note the code and tell the service centre."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0003"
+            },
+            {
+              "document_id": "src:fptshop-daikin-ac-codes",
+              "section_id": "src:fptshop-daikin-ac-codes#s0002"
+            },
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0011"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra và thay dây tín hiệu nối hai dàn, đấu lại đúng thứ tự.",
+            "en": "Check and replace the interconnecting cable, rewire in the right order."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0009"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmc-daikin-ac-u4",
+          "section_id": "src:dmc-daikin-ac-u4#s0004"
+        },
+        {
+          "document_id": "src:dmc-daikin-ac-u4",
+          "section_id": "src:dmc-daikin-ac-u4#s0008"
+        },
+        {
+          "document_id": "src:dmx-daikin-ac-codes",
+          "section_id": "src:dmx-daikin-ac-codes#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "solenoid_valve",
+      "section_id": "card:air_conditioner:daikin-u4#s0002",
+      "title": {
+        "vi": "Van điện từ (cuộn coil) hỏng",
+        "en": "Faulty solenoid valve (coil)"
+      },
+      "likelihood": "common",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Xác nhận mã: hướng remote vào dàn lạnh, giữ nút CANCEL khoảng 5 giây, rồi bấm từng nhịp đến khi nghe tiếng bíp dài; ghi lại mã và báo trung tâm bảo hành.",
+            "en": "Confirm the code: point the remote at the indoor unit, hold CANCEL ~5 s, then tap until a long beep; note the code and tell the service centre."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0003"
+            },
+            {
+              "document_id": "src:fptshop-daikin-ac-codes",
+              "section_id": "src:fptshop-daikin-ac-codes#s0002"
+            },
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0011"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra và thay van điện từ/cuộn coil.",
+            "en": "Test and replace the solenoid valve or coil."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "refrigerant",
+            "electrical"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmc-daikin-ac-u4",
+          "section_id": "src:dmc-daikin-ac-u4#s0006"
+        },
+        {
+          "document_id": "src:dmc-daikin-ac-u4",
+          "section_id": "src:dmc-daikin-ac-u4#s0008"
+        }
+      ]
+    },
+    {
+      "cause_id": "unit_not_powered",
+      "section_id": "card:air_conditioner:daikin-u4#s0003",
+      "title": {
+        "vi": "Dàn nóng hoặc dàn lạnh không được cấp điện (ví dụ hỏng tụ)",
+        "en": "Outdoor or indoor unit unpowered (e.g. failed capacitor)"
+      },
+      "likelihood": "occasional",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Xác nhận mã: hướng remote vào dàn lạnh, giữ nút CANCEL khoảng 5 giây, rồi bấm từng nhịp đến khi nghe tiếng bíp dài; ghi lại mã và báo trung tâm bảo hành.",
+            "en": "Confirm the code: point the remote at the indoor unit, hold CANCEL ~5 s, then tap until a long beep; note the code and tell the service centre."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0003"
+            },
+            {
+              "document_id": "src:fptshop-daikin-ac-codes",
+              "section_id": "src:fptshop-daikin-ac-codes#s0002"
+            },
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0011"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra nguồn cấp và tụ điện của dàn nóng, dàn lạnh.",
+            "en": "Check supply and capacitors of both units."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmc-daikin-ac-u4",
+          "section_id": "src:dmc-daikin-ac-u4#s0007"
+        },
+        {
+          "document_id": "src:dmx-daikin-ac-codes",
+          "section_id": "src:dmx-daikin-ac-codes#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "control_board",
+      "section_id": "card:air_conditioner:daikin-u4#s0004",
+      "title": {
+        "vi": "Bo mạch dàn lạnh hoặc dàn nóng hỏng",
+        "en": "Faulty indoor or outdoor control board"
+      },
+      "likelihood": "occasional",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Xác nhận mã: hướng remote vào dàn lạnh, giữ nút CANCEL khoảng 5 giây, rồi bấm từng nhịp đến khi nghe tiếng bíp dài; ghi lại mã và báo trung tâm bảo hành.",
+            "en": "Confirm the code: point the remote at the indoor unit, hold CANCEL ~5 s, then tap until a long beep; note the code and tell the service centre."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0003"
+            },
+            {
+              "document_id": "src:fptshop-daikin-ac-codes",
+              "section_id": "src:fptshop-daikin-ac-codes#s0002"
+            },
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0011"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra đường tín hiệu trên bo mạch, sửa hoặc thay bo.",
+            "en": "Check the signal path on the boards; repair or replace."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0011"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmc-daikin-ac-u4",
+          "section_id": "src:dmc-daikin-ac-u4#s0008"
+        },
+        {
+          "document_id": "src:dmc-daikin-ac-u4",
+          "section_id": "src:dmc-daikin-ac-u4#s0011"
+        },
+        {
+          "document_id": "src:dmx-daikin-ac-codes",
+          "section_id": "src:dmx-daikin-ac-codes#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "f1f2_miswired",
+      "section_id": "card:air_conditioner:daikin-u4#s0005",
+      "title": {
+        "vi": "Đấu sai dây điều khiển F1/F2 (máy âm trần, hệ VRV)",
+        "en": "F1/F2 control wiring miswired (ceiling or VRV systems)"
+      },
+      "likelihood": "rare",
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Xác nhận mã: hướng remote vào dàn lạnh, giữ nút CANCEL khoảng 5 giây, rồi bấm từng nhịp đến khi nghe tiếng bíp dài; ghi lại mã và báo trung tâm bảo hành.",
+            "en": "Confirm the code: point the remote at the indoor unit, hold CANCEL ~5 s, then tap until a long beep; note the code and tell the service centre."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0003"
+            },
+            {
+              "document_id": "src:fptshop-daikin-ac-codes",
+              "section_id": "src:fptshop-daikin-ac-codes#s0002"
+            },
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0011"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra và đấu lại đúng dây F1, F2.",
+            "en": "Check and correct the F1/F2 wiring."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:dmc-daikin-ac-u4",
+              "section_id": "src:dmc-daikin-ac-u4#s0010"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmc-daikin-ac-u4",
+          "section_id": "src:dmc-daikin-ac-u4#s0005"
+        },
+        {
+          "document_id": "src:dmc-daikin-ac-u4",
+          "section_id": "src:dmc-daikin-ac-u4#s0010"
+        },
+        {
+          "document_id": "src:dmx-daikin-ac-codes",
+          "section_id": "src:dmx-daikin-ac-codes#s0005"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Mùi khét hoặc khói ở dàn nóng, dàn lạnh",
+        "en": "Burning smell or smoke at either unit"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Dây nối giữa hai dàn bị đứt, hở lõi đồng",
+        "en": "Interconnecting cable cut or exposed"
+      },
+      "hazard": "electrical"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

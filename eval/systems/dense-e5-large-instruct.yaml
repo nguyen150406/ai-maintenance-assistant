@@ -1,0 +1,4 @@
+# R3 candidate: multilingual-e5-large-instruct (560M, MIT, 512 tokens); instruction on queries only.
+name: dense-e5-large-instruct
+retrievers:
+  - {mode: dense, model: intfloat/multilingual-e5-large-instruct, revision: 274baa43b0e13e37fafa6428dbc7938e62e5c439}

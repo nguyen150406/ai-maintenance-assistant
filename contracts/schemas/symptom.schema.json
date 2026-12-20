@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/symptom.schema.json",
+  "title": "Symptom (controlled vocabulary)",
+  "type": "object",
+  "properties": {
+    "symptom_id": {
+      "$ref": "common.schema.json#/$defs/symptomId",
+      "description": "category_id + '.' + snake_case name."
+    },
+    "category_id": {
+      "$ref": "common.schema.json#/$defs/categoryId"
+    },
+    "label": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "synonyms": {
+      "$ref": "common.schema.json#/$defs/localizedList",
+      "description": "How users actually say it; used for query expansion and test-query tagging."
+    },
+    "cue": {
+      "enum": [
+        "no_power",
+        "not_working",
+        "poor_performance",
+        "noise",
+        "vibration",
+        "leak",
+        "smell",
+        "display",
+        "other"
+      ]
+    },
+    "hazard_hints": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/hazard"
+      },
+      "uniqueItems": true,
+      "description": "Hazards this symptom may indicate; the Safety Gate checks them first."
+    }
+  },
+  "required": [
+    "symptom_id",
+    "category_id",
+    "label",
+    "synonyms",
+    "cue"
+  ],
+  "additionalProperties": false
+}
