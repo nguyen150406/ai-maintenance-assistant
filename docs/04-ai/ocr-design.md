@@ -103,6 +103,7 @@ A smoke test, not an evaluation: 15 CC-licensed web photos, one run, no tuning. 
 | PaddleOCR 3.8 (PP-OCRv6 medium det/rec, `lang="en"`) | **26/31 (84%)** | **12/15** | 9.2 s | CPU, oneDNN off |
 | EasyOCR 1.7.2 (`en`) | 15/31 (48%) | 6/15 | 7.2 s | CPU |
 | Qwen2-VL-2B-Instruct (local VLM, Apache-2.0) | 19/31 (61%) | 7/15 | 33.8 s | CPU, fp32, `max_pixels` 1024×28×28, load 140 s |
+| **PaddleOCR, then Qwen2-VL on the whole photo** | **30/31 (97%)** | **14/15** | 118.9 s | counts a string if **either** engine read it: an upper bound, not the accuracy after choosing |
 
 A hosted VLM (Groq) was not run: we kept to free, local options for now; `run.py groq` stays available.
 
@@ -139,8 +140,49 @@ Hardware: laptop CPU (Windows 11); all engines on CPU. Times are slow because Pa
   - **Privacy: user photos leave the device and the server**, to the Anthropic API. The upload screen says so, and the extracted values are still used only after the user confirms them (`needs_user_confirmation`, FR-03). EXIF is stripped before sending.
   - Cost and latency are per image (one API call), and an API outage gives `ENGINE_ERROR` (section 3): the user types the code or model instead.
 
+### Local alternative tried: PaddleOCR, then a VLM (not adopted)
+
+Recorded 2026-12-21 as the free option that keeps photos on our server, in case the API's cost, privacy or availability becomes a problem. **It does not change the decision above.** PaddleOCR reads the photo, then Qwen2-VL-2B re-reads the whole photo; on the first smoke set this reaches 30/31 (table above). It was not run on the owner's set, so it cannot be compared with Haiku's 33/35. Reproduce with `run.py paddle+vlm`; the threshold, per-box and alignment checks below were one-off local runs whose scripts are not in the repository.
+
+**Findings**
+
+- The two make different mistakes, so together they miss only the boiler's `68`. Alternatives tried on the same photos were worse: lowering PaddleOCR's `text_det_thresh`/`text_det_box_thresh` (down to 0.1/0.2) read 26–27/31, and having the VLM re-read each PaddleOCR box read 28/31. Re-reading boxes cannot recover text that has no box, and on small crops the VLM invented text (`62` → `System`, `194` → `12345678`).
+- PaddleOCR's scores separate noise only partly. Of its 137 lines, 11 score below 0.8 (mostly noise such as `cOo`, `WATEG`) and none holds a key string, so a 0.8 cut keeps 26/31; a 0.87 cut already loses `11221` (`12:21`). Wrong readings can still score high (`VIESMANN` 0.96). These are the same photos the threshold was picked on, so it is provisional.
+- Straightening or enlarging the photo before PaddleOCR (PaddleOCR alone, same 15 photos):
+
+  | Input | Key strings read | Images fully read | Median time / image | Change from the original |
+  |---|---|---|---|---|
+  | Original | 26/31 | 12/15 | 7.9 s | — |
+  | Rotated by the median box tilt | 27/31 | 12/15 | 7.6 s + the first pass | gains `68` |
+  | Enlarged ×1.5 | 27/31 | 12/15 | 16.1 s | gains `68`, `CLOCK`; loses `12:21` |
+  | Enlarged ×2 | 25/31 | 10/15 | 26.0 s | gains `68`; loses `12:21`, `3:36` |
+
+  Only one photo (the boiler) is tilted more than 3°, so this does not prove that rotation helps. On that photo the result is also unstable: `68` was read after rotating by 8.3° (canvas enlarged) and 12°, but not by 5°, 8° or 10° (canvas size kept), nor after a full perspective correction. Tilt is therefore not the only cause.
+
+**How it would work, if adopted.** Stages 3–5 run on each reading and compare them per field:
+
+| PaddleOCR | VLM | Result for the field |
+|---|---|---|
+| value A | value A | `A`, normal rules |
+| value A, score ≥ 0.8 | nothing | `A`, normal rules (the VLM often skips digits, so silence is not evidence against A) |
+| value A, score < 0.8 | nothing | `A` is a candidate, field is uncertain, `AMBIGUOUS_CHARACTERS` |
+| value A | value B | both are candidates, field is uncertain, `AMBIGUOUS_CHARACTERS` |
+| nothing | value B | `B` is a candidate, field is uncertain (the VLM can invent text) |
+
+- If the VLM fails, PaddleOCR is used alone; if PaddleOCR fails, the result is `failed` with `ENGINE_ERROR`.
+- Score: PaddleOCR lines under 0.8 (provisional) are marked uncertain, never deleted, so a faint error code becomes a question to the user instead of disappearing.
+- Icons: entity extraction skips lines with no Latin letter and no digit; they stay in `raw_text`. The score cannot do this: the wash-tub icon is read as `山` with 0.98. Japanese/Chinese labels are skipped too.
+- Alignment (not verified): if the median box tilt is above about 5°, rotate, read again and keep both readings.
+
+**Why it is not ready**
+
+- Latency: the VLM step is too slow on CPU for an interactive upload. Together the two take 118.9 s per photo, far more than the sum of the separate runs (43 s); the cause is not confirmed (possibly memory, with both models loaded on a 16 GB laptop). It needs a GPU or a hosted model; neither is measured yet.
+- The VLM can invent text, which adds confirmations.
+- None of the 15 photos has an error code as its target, so the gain on real codes (`5C`, `dE`) is unproven.
+
 ## 8. Open points
 
 - Confidence thresholds: AMA-36 (M03.3).
+- Tilted, glare, dark, blurred and distant photos, and real error codes (`5E`, `dE`, `E21`), are barely covered by the first smoke set (one tilted photo, no error code), and the second has one real error code: 20–30 phone photos, with the same display shot at 0°, 10°, 20° and 30°, are needed before AMA-53 whatever the engine.
 - Nameplate models with regional variants: AMA-41 (M03.4) returns several `model_id` candidates; no contract change expected.
 - The unsupported-device fixture uses a made-up brand (`ACME`); real out-of-scope brands come from the MVP coverage list (AMA-10).
