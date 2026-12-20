@@ -1,0 +1,4 @@
+# R3 candidate: BAAI/bge-m3 dense vectors (568M, MIT, 8192 tokens, no prompt).
+name: dense-bge-m3
+retrievers:
+  - {mode: dense, model: BAAI/bge-m3, revision: 5617a9f61b028005a4858fdac845db406aefb181}

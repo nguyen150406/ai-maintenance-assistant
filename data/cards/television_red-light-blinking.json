@@ -1,0 +1,412 @@
+{
+  "card_id": "card:television:red-light-blinking",
+  "version": 1,
+  "status": "draft",
+  "category_id": "television",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "television.red_light_blinking"
+    ],
+    "error_code_ids": [
+      "sony:television:RED-BLINK-1",
+      "sony:television:RED-BLINK-2",
+      "sony:television:RED-BLINK-6",
+      "sony:television:RED-BLINK-8",
+      "sony:television:RED-BLINK-13"
+    ]
+  },
+  "title": {
+    "vi": "Đèn đỏ tivi nhấp nháy",
+    "en": "TV red light blinking"
+  },
+  "summary": {
+    "vi": "Đèn chờ đỏ nhấp nháy thường báo lỗi nguồn. Thử cắm thẳng ổ tường và rút điện vài phút trước; tivi Sony báo lỗi bằng số lần nháy đỏ."
+  },
+  "causes": [
+    {
+      "cause_id": "outlet_or_surge_protector",
+      "section_id": "card:television:red-light-blinking#s0001",
+      "title": {
+        "vi": "Ổ cắm, ổ chia hoặc thiết bị chống sét không cấp đủ điện",
+        "en": "Outlet, power strip or surge protector not supplying enough power"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Cắm thẳng vào ổ tường khác thì đèn đỏ sáng đứng, hết nháy"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích tivi (và hộp One Connect nếu có) khoảng 30 giây, rồi cắm thẳng vào một ổ tường chắc chắn có điện, không qua ổ chia, dây nối dài hay thiết bị chống sét."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-tv-no-power",
+              "section_id": "src:samsung-vn-tv-no-power#s0001"
+            },
+            {
+              "document_id": "src:ifixit-tv-no-power",
+              "section_id": "src:ifixit-tv-no-power#s0003"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nhìn kiểm tra dây nguồn và ổ cắm có bị đứt, hở hay cháy sém không (không chạm vào chỗ hở); nên dùng ổ riêng cho tivi."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "hazards": [
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:fptshop-sony-tv-red-light",
+              "section_id": "src:fptshop-sony-tv-red-light#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-no-power",
+          "section_id": "src:samsung-vn-tv-no-power#s0001"
+        },
+        {
+          "document_id": "src:ifixit-tv-no-power",
+          "section_id": "src:ifixit-tv-no-power#s0003"
+        },
+        {
+          "document_id": "src:fptshop-sony-tv-red-light",
+          "section_id": "src:fptshop-sony-tv-red-light#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "software_or_connection_glitch",
+      "section_id": "card:television:red-light-blinking#s0002",
+      "title": {
+        "vi": "Lỗi phần mềm hoặc lỗi kết nối tạm thời",
+        "en": "Temporary software or connection fault"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Sau khi rút điện vài phút rồi cắm lại, đèn trở về bình thường"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tắt tivi, rút phích và rút luôn cáp nối đầu thu/thiết bị ngoài, đợi 2–3 phút rồi cắm lại và bật."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:dmx-sony-tv-power-led",
+              "section_id": "src:dmx-sony-tv-power-led#s0003"
+            },
+            {
+              "document_id": "src:fptshop-sony-tv-red-light",
+              "section_id": "src:fptshop-sony-tv-red-light#s0005"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu tivi lên hình, cập nhật phần mềm (Sony: Cài đặt > Trợ giúp > Cập nhật phần mềm hệ thống). Khi đèn cam/vàng báo đang cập nhật, không tắt hay rút điện cho đến khi xong."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-sony-tv-red-light",
+              "section_id": "src:fptshop-sony-tv-red-light#s0006"
+            },
+            {
+              "document_id": "src:dmx-sony-tv-power-led",
+              "section_id": "src:dmx-sony-tv-power-led#s0003"
+            },
+            {
+              "document_id": "src:dmx-sony-tv-power-led",
+              "section_id": "src:dmx-sony-tv-power-led#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmx-sony-tv-power-led",
+          "section_id": "src:dmx-sony-tv-power-led#s0002"
+        },
+        {
+          "document_id": "src:fptshop-sony-tv-red-light",
+          "section_id": "src:fptshop-sony-tv-red-light#s0005"
+        },
+        {
+          "document_id": "src:fptshop-sony-tv-red-light",
+          "section_id": "src:fptshop-sony-tv-red-light#s0006"
+        }
+      ]
+    },
+    {
+      "cause_id": "poor_ventilation",
+      "section_id": "card:television:red-light-blinking#s0003",
+      "title": {
+        "vi": "Tivi đặt chỗ bí, khe thông gió bám bụi",
+        "en": "Poor ventilation or dusty vents"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Tivi đặt sát tường hoặc trong hộc kín, lưng tivi nóng, khe thông gió bám bụi"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tắt và rút điện, lau bụi ở khe thông gió bên ngoài vỏ (không mở vỏ), rồi dời tivi ra chỗ thoáng."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:fptshop-sony-tv-red-light",
+              "section_id": "src:fptshop-sony-tv-red-light#s0007"
+            },
+            {
+              "document_id": "src:dmx-sony-tv-power-led",
+              "section_id": "src:dmx-sony-tv-power-led#s0003"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-sony-tv-red-light",
+          "section_id": "src:fptshop-sony-tv-red-light#s0007"
+        },
+        {
+          "document_id": "src:dmx-sony-tv-power-led",
+          "section_id": "src:dmx-sony-tv-power-led#s0003"
+        }
+      ]
+    },
+    {
+      "cause_id": "power_supply_board",
+      "section_id": "card:television:red-light-blinking#s0004",
+      "title": {
+        "vi": "Hỏng bo nguồn",
+        "en": "Power supply board failure"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Đèn vẫn nháy sau khi cắm thẳng ổ tường và rút điện khởi động lại; tivi Sony nháy đỏ 2 hoặc 8 lần"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra, sửa hoặc thay bo nguồn."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-tv-no-power",
+          "section_id": "src:samsung-vn-tv-no-power#s0001"
+        },
+        {
+          "document_id": "src:ifixit-tv-no-power",
+          "section_id": "src:ifixit-tv-no-power#s0001"
+        },
+        {
+          "document_id": "src:ifixit-tv-no-power",
+          "section_id": "src:ifixit-tv-no-power#s0008",
+          "note": "Nguồn này hướng dẫn người dùng tự mở vỏ/thay linh kiện; theo ranh giới an toàn của dự án (điện áp cao) việc này chỉ dành cho kỹ thuật viên."
+        },
+        {
+          "document_id": "src:dmc-sony-tv-codes",
+          "section_id": "src:dmc-sony-tv-codes#s0004",
+          "note": "Bài của nhà bán lẻ, không phải tài liệu chính hãng Sony; ý nghĩa số lần nháy có thể khác theo model."
+        },
+        {
+          "document_id": "src:dmc-sony-tv-codes",
+          "section_id": "src:dmc-sony-tv-codes#s0006",
+          "note": "Bài của nhà bán lẻ, không phải tài liệu chính hãng Sony; ý nghĩa số lần nháy có thể khác theo model."
+        }
+      ]
+    },
+    {
+      "cause_id": "backlight_board",
+      "section_id": "card:television:red-light-blinking#s0005",
+      "title": {
+        "vi": "Hỏng đèn nền hoặc bo cao áp",
+        "en": "Backlight or inverter board failure"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Màn hình sáng vài giây rồi tắt hoặc có tiếng không có hình; tivi Sony nháy đỏ 6 lần"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rọi đèn pin sát màn hình khi tivi đang bật; thấy hình mờ là đèn nền hỏng (chỉ quan sát, không mở vỏ)."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-tv-no-power",
+              "section_id": "src:ifixit-tv-no-power#s0007"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Thay đèn nền hoặc sửa, thay bo cao áp."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-tv-no-power",
+          "section_id": "src:ifixit-tv-no-power#s0007",
+          "note": "Nguồn này hướng dẫn người dùng tự mở vỏ/thay linh kiện; theo ranh giới an toàn của dự án (điện áp cao) việc này chỉ dành cho kỹ thuật viên."
+        },
+        {
+          "document_id": "src:dmc-sony-tv-codes",
+          "section_id": "src:dmc-sony-tv-codes#s0005",
+          "note": "Bài của nhà bán lẻ, không phải tài liệu chính hãng Sony; ý nghĩa số lần nháy có thể khác theo model."
+        },
+        {
+          "document_id": "src:fptshop-sony-tv-red-light",
+          "section_id": "src:fptshop-sony-tv-red-light#s0003"
+        }
+      ]
+    },
+    {
+      "cause_id": "tcon_or_panel",
+      "section_id": "card:television:red-light-blinking#s0006",
+      "title": {
+        "vi": "Lỗi bo T-con hoặc tấm nền",
+        "en": "T-Con board or panel failure"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Màn hình trắng, có sọc, bóng mờ, nhòe màu hoặc chỉ hiện một phần; tivi Sony nháy đỏ 13 lần"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra, thay bo T-con hoặc tấm nền."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmc-sony-tv-codes",
+          "section_id": "src:dmc-sony-tv-codes#s0007",
+          "note": "Bài của nhà bán lẻ, không phải tài liệu chính hãng Sony; ý nghĩa số lần nháy có thể khác theo model."
+        }
+      ]
+    },
+    {
+      "cause_id": "main_board",
+      "section_id": "card:television:red-light-blinking#s0007",
+      "title": {
+        "vi": "Lỗi bo mạch xử lý chính",
+        "en": "Main processing board failure"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Nút trên thân tivi và remote không tác dụng, không dò được kênh; tivi Sony nháy đỏ 1 lần"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra, sửa hoặc thay bo mạch chính."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "hazardous_disassembly"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:dmc-sony-tv-codes",
+          "section_id": "src:dmc-sony-tv-codes#s0003",
+          "note": "Bài của nhà bán lẻ, không phải tài liệu chính hãng Sony; ý nghĩa số lần nháy có thể khác theo model."
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Đèn đỏ vẫn nháy sau khi đã cắm thẳng ổ tường, rút điện vài phút và cập nhật phần mềm"
+      },
+      "hazard": "electrical"
+    },
+    {
+      "condition": {
+        "vi": "Dây nguồn hoặc ổ cắm bị đứt, hở hay cháy sém"
+      },
+      "hazard": "electrical"
+    },
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói, tia lửa hoặc tiếng nổ lách tách từ tivi: rút điện ngay nếu an toàn và không dùng tiếp"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Bước tiếp theo cần tháo nắp lưng tivi (bo nguồn, đèn nền, bo T-con, bo chính): có điện áp cao, gọi kỹ thuật viên hoặc bảo hành"
+      },
+      "hazard": "hazardous_disassembly"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}
