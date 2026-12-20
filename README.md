@@ -27,10 +27,33 @@ The layout is a proposal that will be confirmed by the architecture task (AMA-16
 
 ## Project management
 
-- Jira project **AMA**: Epics AMA-2 … AMA-9, Tasks AMA-10 … AMA-60.
+- Jira project **AMA**: Epics AMA-2 … AMA-9, Tasks from AMA-10 on (Jira is the source of truth for the current list). The backlog is focused on Information Retrieval (retrieval pipeline, interactive retrieval, IR evaluation).
 - Backlog and Sprint 0 plan: [`docs/00-planning/`](docs/00-planning/).
 - Every branch, commit and PR references a Jira key — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Licence
+
+No open-source licence: all rights reserved by the project team. The repository is public on GitHub, which does not grant a licence to reuse the code. Third-party manuals are not redistributed (`data/raw/` is git-ignored).
+
 ## Getting started
 
-Developer setup (Docker Compose) will be added by AMA-31.
+Requirements: Git, Docker Desktop (or Docker Engine with Compose v2). For running tests without Docker: [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone https://github.com/nguyen150406/ai-maintenance-assistant.git
+cd ai-maintenance-assistant/infra
+cp .env.example .env          # optional: without .env the stack runs the mock LLM (no key)
+docker compose up --build -d
+curl http://localhost:8000/api/v1/health/ready
+# {"status":"ready","index_version":null,"modules":{"db":"ok","devices":"mock","agent":"mock","ocr":"mock","llm":"mock"}}
+```
+
+`mock` means the module answers from `contracts/fixtures` (system-design.md §2.1). `devices` is `degraded` (empty catalogue) until a vocabulary exists in `data/vocab/` or `contracts/fixtures/vocab/`. The database tables are created by migrations when the backend starts.
+
+- Web app: http://localhost:3000 (register an account on first use).
+- API docs (Swagger UI): http://localhost:8000/docs
+- Backend tests: `docker compose run --rm backend pytest`, or `cd backend && uv run pytest` without Docker.
+- Mock API for frontend work: `docker compose --profile mock up mock-api` → http://localhost:4010. To run the web app against it, see [frontend/README.md](frontend/README.md).
+- Port conflicts and other problems: [infra/README.md](infra/README.md#troubleshooting).
+
+The project LLM is Claude Haiku 5.5: put your `ANTHROPIC_API_KEY` in `infra/.env` (`LLM_PROVIDER=anthropic`, `LLM_MODEL=claude-haiku-5-5` are already set there), then `docker compose up -d` again. OCR also runs on Claude Haiku 5.5 vision (`OCR_PROVIDER=anthropic`, same key). Without a key, set `LLM_PROVIDER=mock` and `OCR_PROVIDER=mock`. An OpenAI-compatible provider (`groq`, `openai_compat`) remains an option.
