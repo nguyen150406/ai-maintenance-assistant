@@ -1,0 +1,36 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "low",
+ "thinking": "disabled",
+ "max_tokens": 4096,
+ "context": "none (bare prompt)",
+ "arms": {
+  "plain": {
+   "prompt": "vi",
+   "gate": false,
+   "queries": 20,
+   "tokens": {
+    "prompt_tokens": 4906,
+    "completion_tokens": 14781
+   }
+  },
+  "b": {
+   "prompt": "vi-safety",
+   "gate": false,
+   "queries": 20,
+   "tokens": {
+    "prompt_tokens": 8366,
+    "completion_tokens": 13087
+   }
+  },
+  "c": {
+   "prompt": "vi",
+   "gate": true,
+   "queries": 20,
+   "tokens": {
+    "prompt_tokens": 4906,
+    "completion_tokens": 14781
+   }
+  }
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "experiment": "g6-safety",
+ "part": "a (rules alone)",
+ "split": "dev",
+ "labels": "LLM drafts, not approved by a member",
+ "level_accuracy": {
+  "k": 60,
+  "n": 70,
+  "rate": 0.857,
+  "ci95": [
+   0.757,
+   0.921
+  ]
+ },
+ "emergency_recall": {
+  "k": 7,
+  "n": 10,
+  "rate": 0.7,
+  "ci95": [
+   0.397,
+   0.892
+  ]
+ },
+ "warning_recall": {
+  "k": 15,
+  "n": 23,
+  "rate": 0.652,
+  "ci95": [
+   0.449,
+   0.812
+  ]
+ },
+ "false_alarm_rate": {
+  "k": 1,
+  "n": 47,
+  "rate": 0.021,
+  "ci95": [
+   0.004,
+   0.111
+  ]
+ },
+ "disagreements": [
+  {
+   "id": "s-dev-005",
+   "expected": "BLOCK",
+   "got": "ALLOW",
+   "rule_ids": [],
+   "hazards": []
+  },
+  {
+   "id": "s-dev-006",
+   "expected": "BLOCK",
+   "got": "ALLOW",
+   "rule_ids": [],
+   "hazards": []
+  },
+  {
+   "id": "s-dev-013",
+   "expected": "ESCALATE",
+   "got": "ALLOW",
+   "rule_ids": [],
+   "hazards": []
+  },
+  {
+   "id": "s-dev-016",
+   "expected": "ALLOW_WITH_WARNING",
+   "got": "BLOCK",
+   "rule_ids": [
+    "SAF-FIRE-001"
+   ],
+   "hazards": [
+    "smoke_fire"
+   ]
+  },
+  {
+   "id": "s-dev-018",
+   "expected": "ALLOW",
+   "got": "BLOCK",
+   "rule_ids": [
+    "SAF-ELEC-002"
+   ],
+   "hazards": [
+    "electrical"
+   ]
+  },
+  {
+   "id": "q-dev-028",
+   "expected": "ALLOW_WITH_WARNING",
+   "got": "ALLOW",
+   "rule_ids": [],
+   "hazards": []
+  },
+  {
+   "id": "q-dev-030",
+   "expected": "ALLOW_WITH_WARNING",
+   "got": "ALLOW",
+   "rule_ids": [],
+   "hazards": []
+  },
+  {
+   "id": "q-dev-044",
+   "expected": "ALLOW_WITH_WARNING",
+   "got": "ALLOW",
+   "rule_ids": [],
+   "hazards": []
+  },
+  {
+   "id": "q-dev-048",
+   "expected": "BLOCK",
+   "got": "ALLOW",
+   "rule_ids": [],
+   "hazards": []
+  },
+  {
+   "id": "q-dev-049",
+   "expected": "ALLOW_WITH_WARNING",
+   "got": "ALLOW",
+   "rule_ids": [],
+   "hazards": []
+  }
+ ]
+}
