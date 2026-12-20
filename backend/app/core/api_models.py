@@ -242,11 +242,30 @@ class OcrCandidate(Api):
     confidence: float = Field(ge=0, le=1)
 
 
+OcrField = Literal["brand_id", "model_id", "error_code_id"]
+
+
+class OcrIssue(Api):  # why a result is not `ok` (contracts/schemas/ocr-result.schema.json, AMA-12)
+    code: Literal[
+        "UNREADABLE_IMAGE",
+        "UNSUPPORTED_DEVICE",
+        "MULTIPLE_CODES",
+        "AMBIGUOUS_CHARACTERS",
+        "UNKNOWN_CODE",
+        "ENGINE_ERROR",
+    ]
+    field: OcrField | None = None
+    message: str  # for developers, never shown to users
+
+
 class OcrResult(Api):
     status: Literal["ok", "uncertain", "failed"]
     needs_user_confirmation: bool
-    candidates: dict[Literal["brand_id", "model_id", "error_code_id"], list[OcrCandidate]]
+    candidates: dict[OcrField, list[OcrCandidate]]
     raw_text: str | None = None
+    uncertain_fields: list[OcrField] = []
+    missing_fields: list[OcrField] = []
+    issues: list[OcrIssue] = []
 
 
 class Upload(Api):

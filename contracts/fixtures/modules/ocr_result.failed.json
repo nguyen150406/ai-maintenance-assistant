@@ -2,5 +2,10 @@
   "status": "failed",
   "needs_user_confirmation": true,
   "candidates": {},
-  "raw_text": null
+  "raw_text": null,
+  "uncertain_fields": [],
+  "missing_fields": ["brand_id", "model_id", "error_code_id"],
+  "issues": [
+    { "code": "UNREADABLE_IMAGE", "message": "Image too blurry; no text detected." }
+  ]
 }
