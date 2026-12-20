@@ -35,6 +35,7 @@ from . import benchmark
 from .analyze import fold, unaccented_vietnamese
 from .common import DATA, INDEXES, sha256_file
 from .detect import Vocab, crossing, detect, slot_filters
+from .llm import LLMReranker
 from .lexical import allowed
 from .models import BigramRestorer, Embedder, Reranker, Restorer, Translator, sha
 from .search import Index, latest
@@ -199,14 +200,19 @@ class System:
             for c in index.chunks:
                 for m in c["model_ids"]:
                     self.exact[m].add(c["section_id"])
-        self.reranker = self.reranker2 = None
-        for key in ("rerank", "rerank2"):  # K5: rerank2 reorders the top of the first reranker's ranking
+        self.stages = []  # (key, model) in order; K5: each stage reorders the top of the previous one's ranking
+        for key in ("rerank", "rerank2", "rerank3"):
             if rr := cfg.get(key):
-                kw = {k: rr[k] for k in RERANK_KEYS if k in rr}
-                model = make_reranker(**kw, device_name=device_name, **({} if rerank_cache else {"cache": None}))
-                setattr(self, "reranker" if key == "rerank" else "reranker2", model)
+                if rr["model"].startswith("claude-"):  # K6: listwise LLM reranker, one call per query
+                    model = LLMReranker(rr["model"], rr.get("effort", "low"), rr.get("thinking"),
+                                        **({} if rerank_cache else {"cache": None}))
+                else:
+                    kw = {k: rr[k] for k in RERANK_KEYS if k in rr}
+                    model = make_reranker(**kw, device_name=device_name, **({} if rerank_cache else {"cache": None}))
+                self.stages.append((key, model))
                 self.models[f"{key}:{model.model}"] = model.revision
                 self.devices.add(model.device)
+        self.reranker = self.stages[0][1] if self.stages else None
 
     def first_stage(self, text: str, filters: dict | None, depth: int, language: str | None = None) -> list:
         rankings = []
@@ -260,10 +266,8 @@ class System:
             # ponytail: boosted sections skip `filters`; check them with lexical.allowed if R6 runs with filters
             ranked = boost(ranked, {s for k in found["model_ids"] | found["error_code_ids"] for s in self.exact[k]},
                            b["bonus"])
-        if self.reranker:
-            ranked = self.rerank(query, ranked, rankings)  # the cross-encoder is multilingual: no translation
-        if self.reranker2:
-            ranked = self.rerank(query, ranked, rankings, "rerank2")
+        for key, _ in self.stages:  # the cross-encoders are multilingual: no translation
+            ranked = self.rerank(query, ranked, rankings, key)
         return ranked[: self.cfg["depth"]]
 
     def rerank(self, query: str, ranked: list[tuple], rankings: list[list[tuple]], key: str = "rerank") -> list[tuple]:
@@ -274,8 +278,12 @@ class System:
         for ranking in rankings:
             for sid, _, i in ranking:
                 chunks[sid].add(i)
+        model = dict(self.stages)[key]
+        if isinstance(model, LLMReranker):  # one passage per section: its winning chunks, in index order
+            texts = ["\n".join(self.index.chunks[i]["text"] for i in sorted(chunks[sid])) for sid, _ in ranked[:n]]
+            order = model.rank(query, texts)
+            return [(ranked[i][0], float(n - r)) for r, i in enumerate(order)] + ranked[n:]
         cands = [(sid, i) for sid, _ in ranked[:n] for i in sorted(chunks[sid])]
-        model = self.reranker if key == "rerank" else self.reranker2
         scores = model.score(query, [self.index.chunks[i]["text"] for _, i in cands])
         best: dict[str, float] = {}
         for (sid, _), s in zip(cands, scores):
@@ -449,8 +457,8 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
         if latency:  # warm-up (model load, first-call overhead), then time every query with no cached scores
             for q in qs[:3]:
                 system.run(q)
-            for model in (system.reranker, system.reranker2, system.restorer):
-                if model:
+            for model in [m for _, m in system.stages] + [system.restorer]:
+                if hasattr(model, "known"):
                     model.known.clear()
         hits0 = system.reranker.hits if system.reranker else 0
         ranked, times = {}, []

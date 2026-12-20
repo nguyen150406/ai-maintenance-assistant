@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -131,3 +132,33 @@ class LLM:
         out = {"content": payload["choices"][0]["message"]["content"], "model": payload.get("model", self.model),
                "usage": payload.get("usage", {}), "system_fingerprint": payload.get("system_fingerprint")}
         return out, headers, attempt + 1
+
+
+RANK_PROMPT = """Question from a home user about a household appliance:
+{query}
+
+Passages from the repair knowledge base:
+{passages}
+
+Rank the passages by how well they answer the question for the device and brand it names: first the passages that give the cause and the fix or check for this exact problem, last the ones about another device, brand or problem. Reply with the passage numbers only, most relevant first, separated by commas, every number once."""
+
+
+class LLMReranker:
+    """K6: listwise reranking by an LLM. One call per query sees all the passages and returns their order; a number it
+    leaves out keeps its place after the ranked ones, in the order it came in."""
+
+    def __init__(self, model: str, effort: str | None = "low", thinking: str | None = None,
+                 cache: Path | None = CACHE / "llm", passage_chars: int = 1200, llm: LLM | None = None):
+        self.llm = llm or LLM(model, effort=effort, thinking=thinking, cache=cache)
+        self.model, self.revision, self.device = model, model, "api"
+        self.passage_chars = passage_chars
+
+    def rank(self, query: str, passages: list[str]) -> list[int]:
+        block = "\n\n".join(f"[{n}] {' '.join(p.split())[: self.passage_chars]}" for n, p in enumerate(passages, 1))
+        out = self.llm.chat([{"role": "user", "content": RANK_PROMPT.format(query=query, passages=block)}],
+                            max_tokens=4096)["content"]
+        order = []
+        for n in map(int, re.findall(r"\d+", out)):
+            if 1 <= n <= len(passages) and n - 1 not in order:
+                order.append(n - 1)
+        return order + [i for i in range(len(passages)) if i not in order]

@@ -1,15 +1,16 @@
-# Current best retrieval system. Set by Q1 (eval/results/q1-slots): K5's system (BM25 syllable+fold + e5-small, RRF k=60
-# over the top 100 of each, the kb-bigram accent restorer, mMiniLM-L12 on the top 50, then bge-reranker-v2-m3 on mMiniLM's top 20),
-# with filters read from the query by rules (device words, brand, model, error code; pipeline/detect.py slot_filters).
-# Dev nDCG@10 0.681 against 0.634 for k5-cascade-bge-n20 (Holm p 0.012, qrels 259ea690). p95 at most 1.58 s on the M4 GPU,
-# where the team set the latency budget (2026-12-18). The experiment that beats it replaces this file in its own PR (decision rule
-# in eval/README.md); keep `name` equal to the system it copies, so run tags stay stable.
-name: q1-rules
+# Current best retrieval system. Set by K6 (eval/results/k6-llm-rerank): Q1's system (BM25 syllable+fold + e5-small, RRF k=60
+# over the top 100 of each, the kb-bigram accent restorer, filters read from the query by rules, mMiniLM-L12 on the top 50),
+# with Claude Haiku 5.5 (listwise, effort low, thinking adaptive) in place of bge-reranker-v2-m3 on mMiniLM's top 20.
+# Dev nDCG@10 0.774 against 0.681 for q1-rules (Holm p 0.0004, qrels d92a3874). p95 4.66 s on the M4 GPU with live API calls:
+# the team chose quality over the 2 s retrieval budget (2026-12-18). Dev labels are also Claude's; the test set confirms.
+# The experiment that beats it replaces this file in its own PR (decision rule in eval/README.md); keep `name` equal to the
+# system it copies, so run tags stay stable.
+name: k6-haiku-n20
 retrievers:
   - {mode: bm25, analyzer: syllable+fold}
   - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
 fusion: {method: rrf, k: 60, depth: 100}
 query: {restore: {model: kb-bigram, mode: fuse}}
 rerank: {model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, revision: 1427fd652930e4ba29e8149678df786c240d8825, top_n: 50, max_length: 256}
-rerank2: {model: BAAI/bge-reranker-v2-m3, revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e, top_n: 20, max_length: 256}
 filters: detected
+rerank2: {model: claude-haiku-5-5, top_n: 20, effort: low}
