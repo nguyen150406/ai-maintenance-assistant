@@ -144,6 +144,7 @@ def main() -> int:
                     "would send (those not in the cache) and send none")
     cr.add_argument("--split", default="dev", choices=["dev"])
     cr.add_argument("--variant", choices=["nodiac", "xl"], help="with --count")
+    sub.add_parser("check", help="CI checks of relevance judgments and experiment results (AMA-71)")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -187,6 +188,9 @@ def main() -> int:
         from . import evaluate
         evaluate.cv(args.experiment, args.family, args.baseline, args.metric, args.folds, args.split)
         return 0
+    if args.cmd == "check":
+        from . import checks
+        return checks.run()
     if args.cmd == "compare":
         from . import evaluate
         evaluate.compare(args.experiment, args.baseline, args.systems, args.metric, args.split, args.variant, args.by,
