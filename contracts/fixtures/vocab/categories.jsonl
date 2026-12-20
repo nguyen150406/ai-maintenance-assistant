@@ -1,0 +1,6 @@
+{"category_id": "washer", "name": {"vi": "Máy giặt", "en": "Washing machine"}, "tier": 1, "user_scope": {"vi": "Phân bổ đồ giặt, cân máy, bu lông vận chuyển, lưới lọc xả, ống cấp nước, reset mã lỗi"}, "technician_boundary": {"vi": "Giảm xóc, vòng bi, bo mạch, motor, bơm xả"}}
+{"category_id": "air_conditioner", "name": {"vi": "Máy lạnh", "en": "Air conditioner"}, "tier": 1, "user_scope": {"vi": "Chế độ, nhiệt độ, remote, vệ sinh lưới lọc, đọc mã lỗi"}, "technician_boundary": {"vi": "Gas lạnh, dàn nóng, bo mạch"}}
+{"category_id": "refrigerator", "name": {"vi": "Tủ lạnh", "en": "Refrigerator"}, "tier": 1}
+{"category_id": "television", "name": {"vi": "Tivi", "en": "Television"}, "tier": 1, "user_scope": {"vi": "Nguồn vào, cáp, cài đặt, tự chẩn đoán, reset"}, "technician_boundary": {"vi": "Mọi việc cần mở vỏ máy"}}
+{"category_id": "robot_vacuum", "name": {"vi": "Robot hút bụi", "en": "Robot vacuum"}, "tier": 2}
+{"category_id": "gas_appliance", "name": {"vi": "Thiết bị dùng gas", "en": "Gas appliance"}, "tier": 3}
