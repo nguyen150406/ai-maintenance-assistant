@@ -227,6 +227,9 @@ class OcrResult(BaseModel):            # exactly the openapi OcrResult
     needs_user_confirmation: bool
     candidates: dict[Literal["brand_id", "model_id", "error_code_id"], list[OcrCandidate]]
     raw_text: str | None
+    uncertain_fields: list[OcrField]   # AMA-12: read but ambiguous or not in the KB
+    missing_fields: list[OcrField]     # AMA-12: not in the image
+    issues: list[OcrIssue]             # AMA-12: {code, field?, message}; see docs/04-ai/ocr-design.md
 
 class OcrEngine(Protocol):
     def extract(self, image: bytes, hint: Slots) -> OcrResult: ...
@@ -234,7 +237,7 @@ class OcrEngine(Protocol):
 
 Rules: `extract` gets bytes already checked by `sessions` (type, size, EXIF stripped). Candidates that do not map to a KB id are left out of `candidates` but kept in `raw_text`. An engine crash returns `status="failed"`; `sessions` adds `ocr_unavailable` only when the engine is not loaded.
 
-Fixtures: `ocr_result.uncertain.json`, `ocr_result.failed.json`.
+Fixtures: `ocr_result.{ok,uncertain,failed,multiple_codes,unsupported_device}.json`, checked against `contracts/schemas/ocr-result.schema.json`.
 
 ## 8. `llm` — fixed here, implemented in AMA-29
 

@@ -947,6 +947,19 @@ components:
             model_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
             error_code_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
         raw_text: { type: string, description: "Text read from the image, for the correction field." }
+        uncertain_fields: { type: array, items: { $ref: "#/components/schemas/OcrField" } }
+        missing_fields: { type: array, items: { $ref: "#/components/schemas/OcrField" } }
+        issues:
+          type: array
+          description: "Why the result is not ok (docs/04-ai/ocr-design.md). message is for developers, not shown to users."
+          items:
+            type: object
+            required: [code, message]
+            properties:
+              code: { enum: [UNREADABLE_IMAGE, UNSUPPORTED_DEVICE, MULTIPLE_CODES, AMBIGUOUS_CHARACTERS, UNKNOWN_CODE, ENGINE_ERROR] }
+              field: { $ref: "#/components/schemas/OcrField" }
+              message: { type: string }
+    OcrField: { enum: [brand_id, model_id, error_code_id] }
     OcrCandidate:
       type: object
       required: [value, display, confidence]
