@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/brand.schema.json",
+  "title": "Brand",
+  "type": "object",
+  "properties": {
+    "brand_id": {
+      "$ref": "common.schema.json#/$defs/brandId"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "category_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/categoryId"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "support": {
+      "type": "object",
+      "description": "Official support channel shown on escalation (FR-11).",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "hotline": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "brand_id",
+    "name",
+    "category_ids"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/common.schema.json",
+  "title": "Shared definitions",
+  "description": "Identifier patterns, enums and small types shared by all AMA data schemas (AMA-11).",
+  "$defs": {
+    "categoryId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "examples": [
+        "washer"
+      ]
+    },
+    "brandId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "examples": [
+        "samsung"
+      ]
+    },
+    "modelId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*:[a-z0-9][a-z0-9-]*$",
+      "examples": [
+        "samsung:ww90t554daw"
+      ]
+    },
+    "symptomId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+      "examples": [
+        "washer.no_spin"
+      ]
+    },
+    "errorCode": {
+      "type": "string",
+      "pattern": "^[A-Z0-9-]+$",
+      "examples": [
+        "5C"
+      ]
+    },
+    "errorCodeId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*:[A-Z0-9-]+$",
+      "examples": [
+        "samsung:washer:5C"
+      ]
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^src:[a-z0-9][a-z0-9-]*$",
+      "examples": [
+        "src:samsung-vn-laundry-support"
+      ]
+    },
+    "cardId": {
+      "type": "string",
+      "pattern": "^card:[a-z][a-z0-9_]*:[a-z0-9][a-z0-9-]*$",
+      "examples": [
+        "card:washer:no-spin"
+      ]
+    },
+    "documentId": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sourceId"
+        },
+        {
+          "$ref": "#/$defs/cardId"
+        }
+      ]
+    },
+    "sectionId": {
+      "type": "string",
+      "pattern": "^(src:[a-z0-9][a-z0-9-]*|card:[a-z][a-z0-9_]*:[a-z0-9][a-z0-9-]*)#s[0-9]{4}$",
+      "examples": [
+        "src:samsung-vn-laundry-support#s0003"
+      ]
+    },
+    "memberId": {
+      "type": "string",
+      "pattern": "^M[1-3]$",
+      "description": "Team role, not a personal name."
+    },
+    "language": {
+      "enum": [
+        "vi",
+        "en"
+      ]
+    },
+    "localizedText": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "vi"
+      ],
+      "additionalProperties": false
+    },
+    "localizedList": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "en": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "trustLevel": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "sourceType": {
+      "enum": [
+        "manual",
+        "official_support_article",
+        "ifixit_guide",
+        "web_article",
+        "curated_repair_card"
+      ],
+      "description": "video_segment is reserved until the team decides on YouTube sources; adding it is a backward-compatible change."
+    },
+    "hazard": {
+      "enum": [
+        "electrical",
+        "smoke_fire",
+        "gas",
+        "water_electricity",
+        "hazardous_disassembly",
+        "moving_parts",
+        "hot_surface",
+        "refrigerant",
+        "uncertain_risk"
+      ],
+      "description": "Aligned with the hazard taxonomy of the safety policy (AMA-15)."
+    },
+    "safetyLevel": {
+      "enum": [
+        "safe",
+        "caution",
+        "technician_only"
+      ],
+      "description": "safe: user may do it; caution: user may do it after the listed precautions (e.g. power off); technician_only: never shown as an instruction, only as a reason to escalate."
+    },
+    "evidenceRef": {
+      "type": "object",
+      "description": "Pointer to the section of a registered source that supports a claim. Curated cards cannot be evidence.",
+      "properties": {
+        "document_id": {
+          "$ref": "#/$defs/sourceId"
+        },
+        "section_id": {
+          "$ref": "#/$defs/sectionId"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_id",
+        "section_id"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "card_id": "card:air_conditioner:noisy",
+  "version": 1,
+  "status": "draft",
+  "category_id": "air_conditioner",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "air_conditioner.noisy"
+    ]
+  },
+  "title": {
+    "vi": "Máy lạnh kêu to bất thường",
+    "en": "Air conditioner unusually noisy"
+  },
+  "causes": [
+    {
+      "cause_id": "refrigerant_leak",
+      "section_id": "card:air_conditioner:noisy#s0001",
+      "title": {
+        "vi": "Thiếu gas hoặc ống đồng dẫn gas bị xì, nứt",
+        "en": "Low refrigerant or leaking copper pipe"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Dàn nóng ồn hơn trước, có tiếng rít hoặc sủi bọt ở đường ống; máy lạnh yếu đi; dàn lạnh có lúc tự tắt",
+        "en": "Outdoor unit louder than before, hissing or bubbling in the pipes; weaker cooling; indoor unit sometimes stops"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra đường ống, xử lý chỗ xì và nạp bổ sung gas.",
+            "en": "Inspect the lines, repair the leak and recharge refrigerant."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "refrigerant",
+            "electrical"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:fptshop-lg-ac-water-leak",
+              "section_id": "src:fptshop-lg-ac-water-leak#s0007"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:panasonic-vn-ac-not-cooling",
+          "section_id": "src:panasonic-vn-ac-not-cooling#s0004"
+        },
+        {
+          "document_id": "src:fptshop-lg-ac-water-leak",
+          "section_id": "src:fptshop-lg-ac-water-leak#s0007"
+        }
+      ]
+    },
+    {
+      "cause_id": "overloaded_unit",
+      "section_id": "card:air_conditioner:noisy#s0002",
+      "title": {
+        "vi": "Máy chạy quá tải: công suất nhỏ so với phòng hoặc cài nhiệt độ quá thấp",
+        "en": "Unit overloaded: undersized for the room or set too cold"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Máy chạy liên tục, ì ạch mà phòng vẫn không mát; phòng rộng so với công suất máy",
+        "en": "Runs constantly and laboured while the room stays warm; room large for the unit"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đặt nhiệt độ khoảng 25–28°C, tránh để quá thấp trong thời gian dài.",
+            "en": "Set about 25–28°C and avoid very low settings for long periods."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:panasonic-vn-ac-not-cold-enough",
+              "section_id": "src:panasonic-vn-ac-not-cold-enough#s0013"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu remote có QUIET / OUTDOOR UNIT QUIET (ví dụ Daikin FTKF, FTKB), bật vào ban đêm để giảm ồn dàn nóng; máy sẽ làm lạnh chậm hơn.",
+            "en": "If the remote has QUIET / OUTDOOR UNIT QUIET (e.g. Daikin FTKF, FTKB), use it at night to lower outdoor noise; cooling will be slower."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:daikin-vn-remote-ftkf-ftkb",
+              "section_id": "src:daikin-vn-remote-ftkf-ftkb#s0004"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "user",
+          "instruction": {
+            "vi": "Nếu phòng quá rộng so với công suất máy, cân nhắc đổi máy phù hợp.",
+            "en": "If the room is too large for the unit, consider a correctly sized one."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:fptshop-lg-ac-not-cooling",
+              "section_id": "src:fptshop-lg-ac-not-cooling#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-lg-ac-not-cooling",
+          "section_id": "src:fptshop-lg-ac-not-cooling#s0004"
+        },
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0002"
+        },
+        {
+          "document_id": "src:panasonic-vn-ac-not-cold-enough",
+          "section_id": "src:panasonic-vn-ac-not-cold-enough#s0013"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Có mùi khét hoặc khói kèm tiếng kêu",
+        "en": "Burning smell or smoke with the noise"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Tiếng nổ lách tách kèm tia lửa ở dàn nóng hoặc ổ điện",
+        "en": "Crackling with sparks at the outdoor unit or socket"
+      },
+      "hazard": "electrical"
+    },
+    {
+      "condition": {
+        "vi": "Tiếng xì mạnh ở ống đồng",
+        "en": "Strong hissing from the copper pipes"
+      },
+      "hazard": "refrigerant"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}
