@@ -1,7 +1,10 @@
 import json
 
-from pipeline.detect import Vocab, detect, slot_filters
-from pipeline.evaluate import boost
+from pipeline.build import build
+from pipeline.detect import Vocab, crossing, detect, slot_filters
+from pipeline.evaluate import System, boost
+from pipeline.search import Index
+from pipeline.tests.conftest import CONFIG, fake_encoder
 
 
 def vocab(tmp_path):
@@ -41,3 +44,24 @@ def test_slot_filters(tmp_path):
     assert slot_filters("máy giặt cứ hiện dE", v) == {"category_id": "washer"}  # two brands' dE: no code slot
     assert slot_filters("tv hay tủ lạnh", v) is None  # two devices: no category slot
     assert slot_filters("nó không lên nguồn", v) is None
+
+
+def test_crossing_keeps_codes_numbers_and_brands(tmp_path):
+    v = vocab(tmp_path)
+    assert crossing("LG washer shows dE after 10 minutes", v) == "dE 10 lg"
+    assert crossing("máy giặt không xả nước", v) == ""
+
+
+def test_langfusion_limits_bm25_on_other_language_chunks(kb_root, tmp_path):
+    index = Index(build(CONFIG, kb_root, tmp_path / "idx", encoder=fake_encoder()))
+    q = {"query_id": "q", "text": "Samsung washer 5C drain", "language": "en"}
+
+    def run(mode):
+        cfg = {"retrievers": [{"mode": "bm25", "analyzer": "syllable+fold"}], "depth": 10,
+               **({"langfusion": mode} if mode else {})}
+        return {s for s, _ in System(cfg, index).run(q)}
+
+    vi_table = "src:t-samsung-wm#s0001"  # Vietnamese code table that states 5C
+    assert vi_table in run(None)
+    assert vi_table not in run("drop") and "src:t-ifixit-wm#s0001" in run("drop")
+    assert vi_table in run("tokens")  # reached through "5C" and "samsung" only
