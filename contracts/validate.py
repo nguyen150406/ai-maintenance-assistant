@@ -103,6 +103,8 @@ def main() -> int:
     for path in sorted((root / "sections").glob("*.jsonl")):
         sections.update(check(read_jsonl(path), "section.schema.json"))
     cards = check(read_cards(root / "cards"), "repair-card.schema.json")
+    ocr_files = sorted((root / "modules").glob("ocr_result.*.json"))
+    ocr = check([(str(p), json.loads(p.read_text(encoding="utf-8"))) for p in ocr_files], "ocr-result.schema.json")
     cases = {}
     for path in sorted((root / "cases").glob("*.jsonl")):
         cases.update(check(read_jsonl(path), "diagnostic-case.schema.json"))
@@ -266,7 +268,7 @@ def main() -> int:
             if "error_code_id" in q and not q["error_code_id"].endswith(":" + q["error_code"]):
                 errors.append(f"{where}: error_code {q['error_code']!r} does not match error_code_id")
 
-    total = sum(map(len, (cats, brands, models, symptoms, codes, sources, sections, cards, cases, queries, variants)))
+    total = sum(map(len, (cats, brands, models, symptoms, codes, sources, sections, cards, ocr, cases, queries, variants)))
     if errors:
         print("\n".join(errors))
         print(f"\nFAILED: {len(errors)} error(s) in {total} records under {root}")
