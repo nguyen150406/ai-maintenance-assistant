@@ -43,3 +43,6 @@ checkpoints/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Backend runtime files (uploads in local dev)
+backend/var/
