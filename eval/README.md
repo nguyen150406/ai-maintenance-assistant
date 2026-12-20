@@ -69,7 +69,7 @@ rerank: {model: ..., onnx_file: onnx/model_qint8_arm64.onnx}   # score with onnx
 | `summary.csv` | one row per system |
 | `compare-<baseline>-<metric>-<split>[-by-<stratum>].md` | the comparison table |
 
-Commit result folders: they hold IDs, scores and metrics, never KB text. Rerun before committing if `git.dirty` is true, so the commit in the file is the code that produced it.
+Commit result folders: they hold IDs, scores and metrics, never KB text. Rerun before committing if `git.dirty` is true, so the commit in the file is the code that produced it. A dirty result already cited by a card can instead be checked with `pipeline check --verify <result.json>...`: it reruns the recorded config from the commit on a clean tree, from the caches only, and lists the result in `results/verified.tsv` with the sha256 of its run file when the rerun ranks the same; `pipeline check` accepts such a dirty result while its run file keeps that hash.
 
 The `test` split needs `--final`, and its result files are never overwritten (evaluation-plan.md section 1).
 
