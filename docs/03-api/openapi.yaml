@@ -946,27 +946,26 @@ components:
             brand_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
             model_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
             error_code_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
-        raw_text: { type: string, description: "Text read from the image, for the correction field." }
-        uncertain_fields: { type: array, items: { $ref: "#/components/schemas/OcrField" } }
-        missing_fields: { type: array, items: { $ref: "#/components/schemas/OcrField" } }
+        raw_text: { type: [string, "null"], description: "Text read from the image, for the correction field; null when nothing was read." }
+        uncertain_fields: { type: array, items: { enum: [brand_id, model_id, error_code_id] }, description: "Read, but ambiguous or not in the KB (AMA-12)." }
+        missing_fields: { type: array, items: { enum: [brand_id, model_id, error_code_id] }, description: "Not found in the image (AMA-12)." }
         issues:
           type: array
-          description: "Why the result is not ok (docs/04-ai/ocr-design.md). message is for developers, not shown to users."
+          description: "Why the result is not ok (AMA-12). `message` is for developers, never shown to users."
           items:
             type: object
             required: [code, message]
             properties:
               code: { enum: [UNREADABLE_IMAGE, UNSUPPORTED_DEVICE, MULTIPLE_CODES, AMBIGUOUS_CHARACTERS, UNKNOWN_CODE, ENGINE_ERROR] }
-              field: { $ref: "#/components/schemas/OcrField" }
+              field: { enum: [brand_id, model_id, error_code_id] }
               message: { type: string }
-    OcrField: { enum: [brand_id, model_id, error_code_id] }
     OcrCandidate:
       type: object
       required: [value, display, confidence]
       properties:
         value: { type: string, description: "Normalised KB id (brand_id, model_id or error_code_id)." }
         display: { type: string, examples: ["5C"] }
-        confidence: { type: number, minimum: 0, maximum: 1 }
+        confidence: { type: [number, "null"], minimum: 0, maximum: 1, description: "null when the engine gives no meaningful score (a VLM usually gives none)." }
 
     # ---------- escalation and work orders
     EscalationSummary:
