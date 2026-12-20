@@ -49,6 +49,24 @@ def fold(term: str) -> str:
     return unicodedata.normalize("NFC", "".join(c for c in decomposed if not unicodedata.combining(c)))
 
 
+# A Vietnamese syllable without its diacritics: optional onset, a vowel nucleus, optional coda.
+VI_SYLLABLE = re.compile(
+    r"(?:ngh|ng|nh|ch|gh|gi|kh|ph|qu|th|tr|[bcdghklmnpqrstvx])?"
+    r"(?:uye|uya|uyu|uou|uoi|uay|uai|uao|oeo|oay|oao|oai|ieu|yeu|ai|ao|au|ay|eo|eu|ia|ie|iu|oa|oe|oi|oo|ua|ue|ui|uo|uu|uy"
+    r"|ye|[aeiouy])(?:ch|ng|nh|[cmnpt])?")
+
+
+def unaccented_vietnamese(text: str, share: float = 0.55, least: int = 3) -> bool:
+    """True for Vietnamese typed without diacritics ("may giat khong vat"): no diacritic at all, and at least `least`
+    words, `share` of the letter-only words, are possible Vietnamese syllables. English mostly fails the syllable
+    shape ("washer", "leaking"); codes and model numbers are not counted. Q2 restores diacritics only on these."""
+    if fold(text.lower()) != text.lower():
+        return False
+    words = [w for w in WORD.findall(text.lower()) if w.isalpha() and len(w) > 1]
+    hits = sum(bool(VI_SYLLABLE.fullmatch(w)) for w in words)
+    return hits >= least and hits >= share * len(words)
+
+
 def is_code(term: str) -> bool:
     return bool(HAS_LETTER.search(term) and HAS_DIGIT.search(term))
 

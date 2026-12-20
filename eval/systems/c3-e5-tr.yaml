@@ -1,0 +1,6 @@
+# C3: current-best whose BM25 also reads the Vietnamese translation of each English chunk (envit5, offline).
+name: c3-e5-tr
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold, translate: {model: VietAI/envit5-translation, revision: 840bc88104d5a4277af740eaedb024df8c3093e7, only: en}}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}

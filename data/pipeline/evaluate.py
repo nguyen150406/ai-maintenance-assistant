@@ -8,6 +8,10 @@
 Results: eval/results/<experiment>/{runs/<split>/<tag>-<index_version>.run, <tag>.<split>.json, summary.csv, compare-*.md}.
 A system is first-stage retrievers (bm25, tfidf, dense) -> fusion (rrf or cc) -> optional cross-encoder rerank, with
 optional filters; scores of chunks map to sections by MaxP (D2), so every system is judged on the same qrels (D1).
+
+Options for the language gap and for queries typed without diacritics (eval/README.md, "System files"):
+`split: language` (one ranking per chunk language), `center: language` and `folded: true` on a dense retriever,
+`translate:` on a lexical retriever, and `query: {restore: ...}` for the whole system.
 """
 from __future__ import annotations
 
@@ -31,17 +35,18 @@ from . import benchmark
 from .common import DATA, INDEXES, sha256_file
 from .detect import Vocab, crossing, detect
 from .lexical import allowed
-from .models import Embedder, Reranker, sha
+from .models import BigramRestorer, Embedder, Reranker, Restorer, Translator, sha
 from .search import Index, latest
 
 RESULTS = DATA.parent / "eval" / "results"
 METRICS = ("ndcg@10", "recall@10", "strict_recall@10", "mrr@10", "p@5", "judged@10", "recall@20", "recall@50",
-           "recall@100", "map@100")
+           "recall@100", "map@100", "xl_recall@10", "xl_recall@50")
 DEEP = (20, 50, 100)  # first-stage recall: the ceiling of a reranker that reads the top N (K2)
 STRATA = ("query_type", "language", "category")
 CUT, MDE_Z = 10, 2.8  # z(0.975) + z(0.80): smallest true difference detected 80% of the time at alpha 0.05
 EMBED_KEYS = ("model", "revision", "query_prefix", "passage_prefix", "max_seq_length", "batch_size")
-RERANK_KEYS = ("model", "revision", "max_length", "batch_size", "query_template", "passage_template")
+RERANK_KEYS = ("model", "revision", "max_length", "batch_size", "query_template", "passage_template", "onnx_file")
+SEQ2SEQ_KEYS = ("model", "revision", "max_length", "batch_size", "num_beams")
 
 
 # ---- systems -------------------------------------------------------------------------------------------------------
@@ -68,14 +73,16 @@ def filters_for(cfg: dict, q: dict) -> dict | None:
     raise SystemExit(f"unknown filters {f!r}: none, slots, official or a filter dict")
 
 
-def by_section(index: Index, scores: np.ndarray, depth: int, filters: dict | None, positive: bool) -> list[tuple]:
-    """MaxP like Index.rank, keeping the winning chunk: [(section_id, score, chunk index)]."""
+def by_section(index: Index, scores: np.ndarray, depth: int, filters: dict | None, positive: bool,
+               keep: np.ndarray | None = None) -> list[tuple]:
+    """MaxP like Index.rank, keeping the winning chunk: [(section_id, score, chunk index)]. `keep` is a boolean mask
+    over the chunks (L1: the chunks of one language)."""
     best: dict[str, tuple] = {}
     for i in np.argsort(-scores, kind="stable"):
         if len(best) >= depth or (positive and scores[i] <= 0):
             break
         c = index.chunks[i]
-        if c["section_id"] not in best and allowed(c, filters):
+        if c["section_id"] not in best and (keep is None or keep[i]) and allowed(c, filters):
             best[c["section_id"]] = (float(scores[i]), int(i))
     return [(s, v[0], v[1]) for s, v in best.items()]
 
@@ -105,25 +112,70 @@ def boost(ranked: list[tuple], sections: set[str], bonus: float) -> list[tuple]:
     return sorted(scores.items(), key=lambda x: (-x[1], x[0]))
 
 
+def language_offsets(vectors: np.ndarray, langs: np.ndarray) -> np.ndarray:
+    """L1, SHIFT without parallel pairs: per row, its language's centroid minus the mean of the centroids. Subtracting
+    it puts every language around the same point, so a query stops preferring the passages written in its language."""
+    mus = {lang: vectors[langs == lang].mean(axis=0) for lang in sorted(set(langs))}
+    mu = np.mean(list(mus.values()), axis=0)
+    return np.stack([mus[lang] - mu for lang in langs])
+
+
+def unit(vectors: np.ndarray) -> np.ndarray:
+    return vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+
+
 class System:
     def __init__(self, cfg: dict, index: Index, make_embedder=Embedder, make_reranker=Reranker,
-                 device_name: str = "auto", rerank_cache: bool = True):
+                 device_name: str = "auto", rerank_cache: bool = True, make_translator=Translator,
+                 make_restorer=Restorer):
         self.cfg, self.index = cfg, index
         self.retrievers, self.models, self.truncated, self.devices = [], {}, {}, set()
+        self.rewrites: dict[str, str] = {}  # query_id -> the restored query, when restoration changed it (Q2)
         texts = [c["text"] for c in index.chunks]
+        langs = np.array([c["language"] for c in index.chunks])
+        self.masks = [langs == lang for lang in sorted(set(langs))]
         for spec in cfg["retrievers"]:
             spec = dict(spec)
             mode = spec.pop("mode")
+            if spec.get("split") not in (None, "language") or spec.get("center") not in (None, "language"):
+                raise SystemExit("split and center take one value: language")
+            r = {"mode": mode, "split": bool(spec.get("split"))}
             if mode == "dense":
                 emb = make_embedder(**{k: spec[k] for k in EMBED_KEYS if k in spec}, device_name=device_name)
-                self.retrievers.append((mode, emb, emb.encode_passages(texts)))  # index time, not query latency
+                r["emb"], r["vectors"] = emb, emb.encode_passages(texts)  # index time, not query latency
+                offsets = float(spec.get("alpha", 1.0)) * language_offsets(r["vectors"], langs) \
+                    if spec.get("center") else None
+                if offsets is not None:
+                    r["vectors"] = unit(r["vectors"] - offsets)
+                if spec.get("folded"):  # Q2: a copy without diacritics of every chunk that has some, MaxP with it
+                    rows = np.array([i for i, t in enumerate(texts) if benchmark.nodiac(t) != t])
+                    folded = emb.encode_passages([benchmark.nodiac(texts[i]) for i in rows])
+                    r["folded"] = (rows, folded if offsets is None else unit(folded - offsets[rows]))
                 self.models[f"dense:{emb.model}"] = emb.revision
                 self.truncated[emb.model] = emb.truncated(texts)
                 self.devices.add(emb.device)
             elif mode in ("bm25", "tfidf"):
-                self.retrievers.append((mode, {k: v for k, v in spec.items() if k in ("analyzer", "k1", "b")}, None))
+                r["params"] = {k: v for k, v in spec.items() if k in ("analyzer", "k1", "b")}
+                if tr := spec.get("translate"):  # C3: index each chunk with its translation into the other language
+                    mt = make_translator(**{k: tr[k] for k in SEQ2SEQ_KEYS if k in tr}, device_name=device_name)
+                    other = mt.translate(texts, list(langs), tr.get("only"))
+                    r["params"]["texts"] = (f"translate:{mt.model}@{mt.revision}",
+                                            [t + "\n" + o if o else t for t, o in zip(texts, other)])
+                    self.models[f"translate:{mt.model}"] = mt.revision
             else:
                 raise SystemExit(f"unknown retriever mode {mode!r}: bm25, tfidf or dense")
+            self.retrievers.append(r)
+        self.restorer, self.restore_mode = None, None
+        if rs := (cfg.get("query") or {}).get("restore"):  # Q2: restore diacritics on queries typed without them
+            self.restore_mode = rs.get("mode", "fuse")
+            if self.restore_mode not in ("fuse", "replace"):
+                raise SystemExit("query.restore.mode: fuse or replace")
+            if rs["model"] == BigramRestorer.model:  # from this index's chunks: no model to load
+                self.restorer = BigramRestorer(texts, index.manifest["inputs"]["chunks"][:12])
+            else:
+                self.restorer = make_restorer(**{k: rs[k] for k in SEQ2SEQ_KEYS if k in rs}, device_name=device_name,
+                                              **({} if rerank_cache else {"cache": None}))
+            self.models[f"restore:{self.restorer.model}"] = self.restorer.revision
         self.fusion = {"method": "rrf", "k": 60, "depth": 100, **cfg.get("fusion", {})}
         self.vocab = None
         self.lang = np.array([c.get("language") for c in index.chunks])  # Q3: chunk language (vi, en)
@@ -145,22 +197,39 @@ class System:
             self.models[f"rerank:{self.reranker.model}"] = self.reranker.revision
             self.devices.add(self.reranker.device)
 
+    def first_stage(self, text: str, filters: dict | None, depth: int, language: str | None = None) -> list:
+        rankings = []
+        for r in self.retrievers:
+            if r["mode"] == "dense":
+                vector = r["emb"].encode_queries([text])[0]
+                scores = r["vectors"] @ vector
+                if "folded" in r:
+                    rows, folded = r["folded"]
+                    scores[rows] = np.maximum(scores[rows], folded @ vector)
+            else:
+                scores = self.index.scores(text, r["mode"], **r["params"])
+                if (lf := self.cfg.get("langfusion")) and language:  # Q3: other-language chunks: crossing words only
+                    cross = crossing(text, self.vocab) if lf == "tokens" else ""
+                    alt = self.index.scores(cross, r["mode"], **r["params"]) if cross else 0.0
+                    scores = np.where(self.lang != language, alt, scores)
+            for keep in (self.masks if r["split"] else [None]):  # L1: one ranking per language, fused like the others
+                rankings.append(by_section(self.index, scores, depth, filters, r["mode"] != "dense", keep))
+        return rankings
+
     def run(self, q: dict) -> list[tuple[str, float]]:
         filters = filters_for(self.cfg, q)
         depth = max(self.fusion["depth"], self.cfg["depth"])
-        rankings = []
-        for mode, spec, vectors in self.retrievers:
-            if mode == "dense":
-                scores = vectors @ spec.encode_queries([q["text"]])[0]
-            else:
-                scores = self.index.scores(q["text"], mode, **spec)
-                if lf := self.cfg.get("langfusion"):  # Q3: BM25 on other-language chunks sees only crossing words
-                    cross = crossing(q["text"], self.vocab) if lf == "tokens" else ""
-                    alt = self.index.scores(cross, mode, **spec) if cross else 0.0
-                    scores = np.where(self.lang != q["language"], alt, scores)
-            rankings.append(by_section(self.index, scores, depth, filters, positive=mode != "dense"))
+        texts = [q["text"]]
+        restored = self.restorer.restore(q["text"]) if self.restorer else None
+        if restored and restored != q["text"]:
+            self.rewrites[q["query_id"]] = restored
+            texts = [restored] if self.restore_mode == "replace" else [q["text"], restored]
+        rankings = [r for t in texts for r in self.first_stage(t, filters, depth, q["language"])]
         found = detect(q["text"], self.vocab) if self.vocab else None
         weights = self.fusion.get("weights")
+        if weights and len(weights) != len(rankings):
+            raise SystemExit(f"{self.cfg.get('name', 'system')}: {len(weights)} fusion weights for {len(rankings)} rankings "
+                             "(split and query.restore add rankings)")
         if (a := self.cfg.get("adaptive")) and found and (found["model_ids"] or found["error_code_ids"] and (
                 found["brand_ids"] or not a.get("require_brand"))):
             weights = a["weights"]  # R6: lean on BM25 when the query names a code or model
@@ -174,7 +243,7 @@ class System:
             ranked = boost(ranked, {s for k in found["model_ids"] | found["error_code_ids"] for s in self.exact[k]},
                            b["bonus"])
         if self.reranker:
-            ranked = self.rerank(q["text"], ranked, rankings)
+            ranked = self.rerank(texts[-1], ranked, rankings)  # the restored query, when there is one
         return ranked[: self.cfg["depth"]]
 
     def rerank(self, query: str, ranked: list[tuple], rankings: list[list[tuple]]) -> list[tuple]:
@@ -205,12 +274,15 @@ def read_qrels(path: Path) -> dict[str, dict[str, int]]:
     return out
 
 
-def query_metrics(ranked: list[str], rels: dict[str, int]) -> dict:
+def query_metrics(ranked: list[str], rels: dict[str, int], other: set[str] = frozenset()) -> dict:
     """trec_eval conventions: graded gains with a log2 discount, relevant = grade >= 1, strict = grade 2. A query
     with no relevant section gets None (excluded from means); judged@10 is the share of the top 10 that is judged.
-    recall@20/50/100 and map@100 count only sections judged relevant: the pool is depth 10, so read them as bounds."""
+    recall@20/50/100 and map@100 count only sections judged relevant: the pool is depth 10, so read them as bounds.
+    xl_recall@10/50: recall over the relevant sections in `other`, the sections written in another language than the
+    query (None when the query has none): the language gap, which the overall mean hides."""
     top = ranked[:CUT]
     rel = {s for s, g in rels.items() if g >= 1}
+    xl = rel & other
     strict = {s for s, g in rels.items() if g >= 2}
     judged = sum(s in rels for s in top) / CUT
     if not rel:
@@ -223,6 +295,7 @@ def query_metrics(ranked: list[str], rels: dict[str, int]) -> dict:
             "mrr@10": next((1 / (i + 1) for i, s in enumerate(top) if s in rel), 0.0),
             "p@5": sum(s in rel for s in ranked[:5]) / 5, "judged@10": judged,
             **{f"recall@{n}": len(rel & set(ranked[:n])) / len(rel) for n in DEEP},
+            **{f"xl_recall@{n}": len(xl & set(ranked[:n])) / len(xl) if xl else None for n in (10, 50)},
             "map@100": sum(hits / (i + 1) for hits, i in
                            zip(range(1, len(rel) + 1), (i for i, s in enumerate(ranked[:100]) if s in rel))) / len(rel)}
 
@@ -334,7 +407,8 @@ def write_summary(folder: Path) -> Path:
 def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None = None, experiment: str = "scratch",
              version: str | None = None, root: Path = benchmark.BENCH, results: Path = RESULTS,
              device_name: str = "auto", latency: bool = False, final: bool = False, index_path: Path | None = None,
-             make_embedder=Embedder, make_reranker=Reranker) -> list[dict]:
+             make_embedder=Embedder, make_reranker=Reranker, make_translator=Translator,
+             make_restorer=Restorer) -> list[dict]:
     if split == "test" and not final:
         raise SystemExit("test is scored once, with frozen configurations (evaluation-plan.md 1): add --final")
     index = Index(index_path or (INDEXES / version if version else latest()))
@@ -349,12 +423,14 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
         out = folder / f"{tag}.{split}.json"
         if split == "test" and out.exists():
             raise SystemExit(f"{out} exists: test results are not overwritten")
-        system = System(cfg, index, make_embedder, make_reranker, device_name, rerank_cache=not latency)
+        system = System(cfg, index, make_embedder, make_reranker, device_name, rerank_cache=not latency,
+                        make_translator=make_translator, make_restorer=make_restorer)
         if latency:  # warm-up (model load, first-call overhead), then time every query with no cached scores
             for q in qs[:3]:
                 system.run(q)
-            if system.reranker:
-                system.reranker.known.clear()
+            for model in (system.reranker, system.restorer):
+                if model:
+                    model.known.clear()
         hits0 = system.reranker.hits if system.reranker else 0
         ranked, times = {}, []
         for q in qs:
@@ -363,7 +439,11 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
             times.append((time.perf_counter() - t) * 1000)
         run_path = folder / "runs" / split / f"{tag}-{index.manifest['index_version']}.run"
         write_run(run_path, tag, ranked)
-        per_query = {qid: query_metrics([s for s, _ in hits], qrels.get(qid, {})) for qid, hits in ranked.items()}
+        per_query = {}
+        for q in qs:  # sections in another language than the query, as worded in this split or variant
+            rels = qrels.get(q["query_id"], {})
+            other = {s for s in rels if index.sections[s]["language"] != q["language"]}
+            per_query[q["query_id"]] = query_metrics([s for s, _ in ranked[q["query_id"]]], rels, other)
         record = {
             "tag": tag, "system": cfg["name"], "split": split, "variant": variant, "experiment": experiment,
             "config": cfg, "config_hash": sha(json.dumps(cfg, sort_keys=True, ensure_ascii=False)),
@@ -378,7 +458,7 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
                            "p95": round(float(np.percentile(times, 95)), 1),
                            "mode": "measured" if latency else "cached",
                            "rerank_cache_hits": (system.reranker.hits - hits0) if system.reranker else None},
-            "run_file": run_path.relative_to(folder).as_posix(),
+            "run_file": run_path.relative_to(folder).as_posix(), "rewrites": system.rewrites,
             "metrics": aggregate(per_query, qs), "per_query": per_query,
         }
         out.parent.mkdir(parents=True, exist_ok=True)

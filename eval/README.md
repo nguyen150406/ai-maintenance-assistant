@@ -32,6 +32,24 @@ filters: none                           # none | slots (the query's gold slots, 
 depth: 100                              # sections kept per query in the run file
 ```
 
+Options for the language and diacritics experiments (L1, C3, Q2, K3):
+
+```yaml
+retrievers:
+  - {mode: dense, model: ..., split: language}     # one ranking per chunk language, all fused (equal weights)
+  - {mode: dense, model: ..., center: language, alpha: 1.0}  # subtract each language's centroid offset, then renormalize
+  - {mode: dense, model: ..., folded: true}        # also index a copy without diacritics of every accented chunk (MaxP)
+  - {mode: bm25, analyzer: syllable+fold,          # BM25 also reads a machine translation of the chunks
+     translate: {model: VietAI/envit5-translation, revision: <commit>, only: en}}   # only: translate these chunk languages
+query: {restore: {model: nrl-ai/vn-diacritic-vit5-base, revision: <commit>, mode: fuse}}  # fuse | replace; model: kb-bigram needs no download
+rerank: {model: ..., onnx_file: onnx/model_qint8_arm64.onnx}   # score with onnxruntime on CPU instead of torch
+```
+
+- `query.restore` runs only on queries that `analyze.unaccented_vietnamese` detects (no diacritics, mostly Vietnamese syllables). `fuse` searches both wordings and fuses all rankings; `replace` searches the restored wording only. The reranker reads the restored wording. A restorer may change diacritics only: any other change is dropped word by word. The rewrites are saved in the result file (`rewrites`).
+- `kb-bigram` restores diacritics from unigram and bigram counts of the index's own chunks (Viterbi, no model, under 1 ms). It only knows words the KB contains.
+- `center` changes the chunk vectors only (the query is not moved) and needs no parallel text. `alpha` scales the offset.
+- With `split` or `fuse`, `cc` fusion needs one weight per ranking; the run stops with the count when they differ.
+
 - Pin `revision` for every model. The result file records the revision actually loaded either way.
 - Prompts for known embedders are in `data/pipeline/models.py` (`EMBEDDERS`). A wrong prompt does not fail, it lowers the scores; the harness warns when a model ships a query prompt that differs from the config.
 - The reranker scores, for each of the top-N sections, the chunks that won each retriever, and the section keeps its best chunk score. Sections below N keep the fused order.
@@ -55,7 +73,8 @@ The `test` split needs `--final`, and its result files are never overwritten (ev
 
 ## Metrics and statistics
 
-- Per query, trec_eval conventions, checked against `pytrec_eval`: nDCG@10 (graded, primary), recall@10, strict recall@10 (grade 2), MRR@10, P@5, judged@10, recall@20/50/100 and MAP@100. Pools are depth 10, so the deep metrics count only judged sections: read them as bounds, useful to compare first stages before a reranker.
+- Per query, trec_eval conventions, checked against `pytrec_eval`: nDCG@10 (graded, primary), recall@10, strict recall@10 (grade 2), MRR@10, P@5, judged@10, recall@20/50/100 and MAP@100.
+- `xl_recall@10` and `xl_recall@50`: recall over the relevant sections written in another language than the query (None, and left out of the mean, for a query without one). They show cross-language retrieval apart from the same-language sections that dominate nDCG@10. The same pooling caveat applies. Pools are depth 10, so the deep metrics count only judged sections: read them as bounds, useful to compare first stages before a reranker.
 - A query without any relevant section is left out of the means (`n` in the tables). Report `judged@10`. Below 0.9, pool the system (`pipeline pool --runs`) and judge the new pairs before trusting its score.
 - Strata: `query_type`, `language` (`vi+` with diacritics, `vi-` without, `en`), `category`. Strata are descriptive: no tests per stratum.
 - `compare`: two-sided paired randomization test (10,000 sign flips, seed 0), Holm across the systems in the table, 95% bootstrap CI of the mean difference, win/tie/loss, and MDE = 2.8 · SD(Δ) / √n, the smallest true difference the test finds 80% of the time at α = 0.05.
@@ -67,6 +86,25 @@ The `test` split needs `--final`, and its result files are never overwritten (ev
 3. Otherwise keep the simpler or cheaper option, and report the difference as "not significant", with the MDE. With 50 dev queries the MDE measured in E0 is 0.09–0.10 nDCG@10 (`eval/results/e0-noise`).
 4. A candidate that breaks the latency budget (retrieval ≤ 2 s p95 on a laptop CPU, NFR-06) is not adopted, whatever its score.
 5. Dev numbers choose configurations. Only the single test run is reported as a result.
+
+## Reports from run files
+
+```bash
+uv run python -m pipeline errors --experiment k3-small-reranker --stages hybrid-e5-small k3-minilm-n50 --depth 50
+uv run python -m pipeline gate --experiment k3-small-reranker --system k3-minilm-n50 -k 5 --variants nodiac
+```
+
+- `errors` writes `errors-<last stage>[.variant]-<split>.md`: for each query, the rank of its first grade-2 section after each stage, and an outcome (`ok` rank ≤ 3, `low` ≤ 10, `ranked low` when the first stage had it within `--depth` and the last stage left it below 10, `too deep`, `not retrieved`, `no answer in the KB` when no section has grade 2). It needs no model: it reads the run files and the qrels.
+- `gate` writes `gate-<system>-top<k>-<split>[+variant].md`: how well the top score of a run separates the queries with a grade-2 section in the top k from the others (AUROC with a bootstrap CI over queries), and what answering only above a score threshold would give (coverage, share of answered queries with a grade-2 section in the top k). Scores of different systems are not comparable; pick the threshold per system.
+
+## Answers from a frozen run (`pipeline generate`)
+
+```bash
+uv run python -m pipeline generate --experiment g1-answers --system hybrid-e5-small --version kb-2026-12-10-53593f \
+    --model <llm id> --prompt vi -k 5        # --prompt vi | en; -k 0 = LLM only
+```
+
+The context is the top k sections of a run file the experiment folder already holds, so generation settings are compared on identical retrieval. The command writes the counts that need no judging to `<system>.<model>.<prompt>-k<k>.gen.<split>.json` (abstentions, citations, the retrieval grade of the cited sections), and the answers with a judging sheet to `eval/cache/answers/<experiment>/` (git-ignored: answers repeat KB text). Groundedness and citation quality come from the members' judgments on that sheet. It needs `GROQ_API_KEY` (LLM client below).
 
 ## Posting results to Jira
 
@@ -100,6 +138,7 @@ Copy into `eval/results/<experiment>/README.md` and commit it before the first r
 |---|---|---|
 | `embeddings/<model>@<rev12>-<hash>/` | model revision, passage prefix, max length; one vector per passage text SHA-256 | query vectors are never cached: they are part of query latency |
 | `rerank/<model>@<rev12>-<hash>.jsonl` | model revision, max length, templates; one score per (query, passage) | `--latency` bypasses it |
+| `seq2seq/<model>@<rev12>-<hash>.jsonl` | model revision, max length, beams; one output per input text | chunk translations (C3) and restored queries (Q2); `--latency` bypasses it for queries |
 | `llm/<sha[:2]>/<sha>.json` | SHA-256 of the whole request (model, messages, parameters) | `usage.jsonl` logs tokens, attempts and rate-limit headers of every live call |
 
 A rerun from the caches gives identical runs. Vectors computed on another device (CUDA, MPS, CPU) differ in the last digits and can swap near ties, so share the cache folder with the team rather than recompute it.
@@ -143,3 +182,12 @@ Latency from Colab is not the laptop budget: measure it on a laptop with `--devi
 - `eval/results/e0-noise/`: E0, the noise floor. With 50 dev queries the MDE is 0.09–0.10 nDCG@10; `eval/systems/current-best.yaml` = `hybrid-e5-small`.
 - `eval/results/r1-analyzers/`: R1, BM25 analyzers. No analyzer beats `bm25-v1` on dev nDCG@10; accent folding gains +0.21 on the `nodiac` variant and +0.13 recall@100.
 - `eval/results/r2-bm25/`: R2, BM25 k1 and b with 5-fold cross-validation (`pipeline cv`). `syllable+fold` alone gains +0.025 with k1 0.9, b 0.4, a borderline pass that depends on the fold seed; inside the hybrid it changes nothing, so `current-best` keeps the defaults.
+- Round 2 (L1, C3, Q2, K3, K4, G5, error analysis, G1). All on qrels `c193d09b` (4,502 pairs), where `hybrid-e5-small` is 0.438 and the bge-reranker reference `hybrid-e5-small-k2-n50-l256` is 0.590. System files: `l1-*`, `c3-*`, `q2-*`, `k3-*`, `k4-*`. `current-best` is unchanged; the cards propose.
+  - `eval/results/error-analysis/`: where the answer is lost, per dev query. Under bge-reranker 37 of 50 queries have a grade-2 section in the top 3; the 13 others are unaccented queries the reranker misranks (6), English queries whose answers are Vietnamese (3), KB gaps (2), one ambiguous query and one reranker error.
+  - `eval/results/l1-language-balance/`: L1, the dense retriever's language bias. bge-m3 and Qwen3 raise cross-language recall@50 from 0.07 to 0.24–0.26 (significant); nDCG@10 does not change significantly, with or without the reference reranker. The gain is in the 8 English queries.
+  - `eval/results/c3-translated-field/`: C3, a Vietnamese translation of the English chunks for BM25. Cross-language recall@50 doubles (0.07 → 0.14, p 0.011); nDCG@10 −0.009 alone and +0.034 through the reference reranker (p 0.060).
+  - `eval/results/q2-diacritics/`: Q2, accent restoration of the query. No first stage passes on dev. Through bge-reranker, `q2-bigram-fuse-rr50` gains +0.077 (Holm p 0.017) and +0.173 on `nodiac`: a reranker needs the restorer in front. `kb-bigram` (counts from the KB, no model) does as well as ViT5 at under 1 ms.
+  - `eval/results/k3-small-reranker/`: K3, mMiniLM-L12 as the reranker. Alone it does not pass (+0.052 at top 50). With the `kb-bigram` restorer, `k3-minilm-n50-bigram` gains +0.113 (Holm p 0.0005) at 0.8–0.9 s p95 on an Apple M4 CPU; about 4.4 s is estimated on the Ryzen laptop of K1 and K2, which has to be measured.
+  - `eval/results/k4-combined/`: K4. Top 20 (`k4-minilm-n20-bigram`) gains +0.075 at 0.39 s p95 on the M4 and is 0.038 below top 50 (CI excludes 0). bge-m3 or the translated field under the small reranker add +0.020 and +0.005, not significant.
+  - `eval/results/g5-score-signal/`: G5 groundwork, the top score as a signal that retrieval failed. AUROC 0.53 for the RRF score, 0.81 for the bge-reranker score, 0.66 for the mMiniLM score with the restorer in front. No threshold is chosen.
+  - `eval/results/g1-answers/`: G1, answer generation (prompt language, LLM, context size). The harness is built (`pipeline generate`); not run.

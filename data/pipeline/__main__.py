@@ -76,6 +76,29 @@ def main() -> int:
     cv.add_argument("--metric", default="ndcg@10")
     cv.add_argument("--folds", type=int, default=5)
     cv.add_argument("--split", default="dev", choices=["dev", "test"])
+    er = sub.add_parser("errors", help="where each query loses its answer, from the runs of an experiment (M07.8)")
+    er.add_argument("--experiment", required=True)
+    er.add_argument("--stages", nargs="+", required=True, help="system names in pipeline order; the last is analysed")
+    er.add_argument("--first", help="the stage the last one reranks (default: the one before it)")
+    er.add_argument("--depth", type=int, default=50, help="how many sections the last stage reads")
+    er.add_argument("--split", default="dev", choices=["dev", "test"])
+    er.add_argument("--variant", choices=["nodiac", "xl"])
+    er.add_argument("--version", help="index version (default: latest build)")
+    ga = sub.add_parser("gate", help="does a system's top score tell when its top k holds no answer? (RQ6)")
+    ga.add_argument("--experiment", required=True)
+    ga.add_argument("--system", required=True)
+    ga.add_argument("-k", type=int, default=5)
+    ga.add_argument("--split", default="dev", choices=["dev", "test"])
+    ga.add_argument("--variants", nargs="*", default=[], choices=["nodiac", "xl"], help="variants to add as instances")
+    ge = sub.add_parser("generate", help="answer the queries from the top k of a run file with an LLM (M07.4)")
+    ge.add_argument("--experiment", required=True, help="folder under eval/results/ that holds the run")
+    ge.add_argument("--system", required=True, help="system name whose run gives the context")
+    ge.add_argument("--model", required=True, help="LLM id at the endpoint, e.g. a Groq model id")
+    ge.add_argument("--prompt", default="vi", choices=["vi", "en"], help="language of the system prompt")
+    ge.add_argument("-k", type=int, default=5, help="sections in the context; 0 = LLM only")
+    ge.add_argument("--split", default="dev", choices=["dev", "test"])
+    ge.add_argument("--variant", choices=["nodiac", "xl"])
+    ge.add_argument("--version", help="index version (default: latest build)")
     sub.add_parser("check", help="CI checks of relevance judgments and experiment results (AMA-71)")
     args = p.parse_args()
 
@@ -127,6 +150,19 @@ def main() -> int:
         from . import evaluate
         evaluate.compare(args.experiment, args.baseline, args.systems, args.metric, args.split, args.variant, args.by,
                          jira=args.jira)
+        return 0
+    if args.cmd == "errors":
+        from . import analysis
+        analysis.errors(args.experiment, args.stages, args.first, args.depth, args.split, args.variant, args.version)
+        return 0
+    if args.cmd == "gate":
+        from . import analysis
+        analysis.gate(args.experiment, args.system, args.k, args.split, tuple(args.variants))
+        return 0
+    if args.cmd == "generate":
+        from . import generate
+        generate.generate(args.experiment, args.system, args.model, args.prompt, args.k, args.split, args.variant,
+                          args.version)
         return 0
     if args.cmd == "validate":
         from . import validate_kb

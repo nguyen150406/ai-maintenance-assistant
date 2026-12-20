@@ -1,0 +1,8 @@
+# L1: BM25 syllable+fold + Qwen3-Embedding-0.6B, RRF k=60.
+# -rr50: the same first stage read by the reference reranker (bge-reranker-v2-m3, top 50, length 256; K2's best).
+name: l1-qwen3-rr50
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: Qwen/Qwen3-Embedding-0.6B, revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3, max_seq_length: 1024}
+fusion: {method: rrf, k: 60, depth: 100}
+rerank: {model: BAAI/bge-reranker-v2-m3, revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e, top_n: 50, max_length: 256}
