@@ -54,7 +54,8 @@ def main() -> int:
     ev = sub.add_parser("eval", help="run systems (eval/systems/*.yaml) on a split, write runs and metrics (AMA-30)")
     ev.add_argument("--system", nargs="+", required=True, help="system YAML files")
     ev.add_argument("--split", default="dev", choices=["dev", "test"])
-    ev.add_argument("--variant", choices=["nodiac", "xl"], help="score a query variant (same qrels)")
+    ev.add_argument("--variant", choices=["nodiac", "xl", "minus-brand", "minus-category", "minus-code"],
+                    help="score a query variant (same qrels)")
     ev.add_argument("--experiment", default="scratch", help="folder under eval/results/")
     ev.add_argument("--version", help="index version (default: latest build)")
     ev.add_argument("--device", default="auto", help="auto, cpu, mps or cuda")
@@ -144,6 +145,10 @@ def main() -> int:
                     "would send (those not in the cache) and send none")
     cr.add_argument("--split", default="dev", choices=["dev"])
     cr.add_argument("--variant", choices=["nodiac", "xl"], help="with --count")
+    a1 = sub.add_parser("a1", help="clarifying-question agent against single-shot retrieval, simulated user (A1)")
+    a1.add_argument("--users", nargs="+", default=["lookup", "haiku"], choices=["lookup", "haiku"],
+                    help="simulated users; haiku phrases its replies with Claude Haiku 5.5 (cached)")
+    a1.add_argument("--seed", type=int, default=0, help="seed of the haiku user (part of its cache key)")
     sub.add_parser("check", help="CI checks of relevance judgments and experiment results (AMA-71)")
     args = p.parse_args()
 
@@ -240,6 +245,10 @@ def main() -> int:
             crag.new_calls([Path(p) for p in args.count], args.split, args.variant)
         else:
             crag.report(args.experiment, args.baseline, args.split, args.since, args.detail)
+        return 0
+    if args.cmd == "a1":
+        from . import agent
+        agent.a1(tuple(args.users), seed=args.seed)
         return 0
     if args.cmd == "validate":
         from . import validate_kb

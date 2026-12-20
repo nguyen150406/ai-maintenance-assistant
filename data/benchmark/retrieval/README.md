@@ -7,6 +7,7 @@ Queries, pools, relevance judgments and qrels for the retrieval experiments. Pro
 | `dev.jsonl` | 50 dev queries, LLM-drafted, approved by M1 (`status: approved`) | yes |
 | `test.jsonl` | 100 test queries, written by members before they see any system output | not yet |
 | `variants/<split>.<variant>.jsonl` | the same queries reworded, sharing their qrels: `nodiac` (diacritics removed by `pipeline variants`, 29 dev queries) and `xl` (Vietnamese ↔ English, 50 dev queries, LLM-drafted, `status: draft` until a member approves) | yes |
+| `variants/dev.minus-<brand\|category\|code>.jsonl` | A1 first turns (AMA-87): a dev query with one slot cut out by rules (`python -m pipeline.simulator`, no LLM, rows failing the leak check dropped), the cut value added to `hidden_facts` as an id and the cut words kept in `removed`, `origin: derived`; 18, 47 and 6 dev queries, scored against the original query's qrels | yes |
 | `pools/<split>.tsv` | pooled (query, section) pairs and the runs that retrieved them (`run@rank`) | yes, IDs only |
 | `judgments/<split>.<M1\|M2\|M3\|adj>.tsv` | one file per annotator, plus adjudications | yes, IDs and grades |
 | `judgments/<split>.claude.tsv` | LLM labels with a short reason (dev only); they fill the dev qrels where no member judged | yes, IDs, grades, notes |

@@ -425,6 +425,8 @@ def write_summary(folder: Path) -> Path:
     rows = []
     for p in sorted(folder.glob("*.json")):
         r = json.loads(p.read_text(encoding="utf-8"))
+        if "metrics" not in r or "latency_ms" not in r:  # generate/gate records share the folder: not runs
+            continue
         rows.append({"tag": r["tag"], "split": r["split"], "variant": r["variant"] or "",
                      "index": r["index"]["version"],
                      **{m: r["metrics"]["all"].get(m, {}).get("mean") for m in METRICS},  # older files lack new metrics
