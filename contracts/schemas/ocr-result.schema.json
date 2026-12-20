@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/ocr-result.schema.json",
+  "title": "OcrResult",
+  "description": "Output of the OCR module (AMA-12). See docs/04-ai/ocr-design.md. needs_user_confirmation is true unless status is ok.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "needs_user_confirmation",
+    "candidates",
+    "raw_text",
+    "uncertain_fields",
+    "missing_fields",
+    "issues"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "uncertain",
+        "failed"
+      ]
+    },
+    "needs_user_confirmation": {
+      "type": "boolean"
+    },
+    "candidates": {
+      "description": "Readings that match a KB id, best first. A field without a match is left out.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "brand_id": {
+          "$ref": "#/$defs/brandCandidates"
+        },
+        "model_id": {
+          "$ref": "#/$defs/modelCandidates"
+        },
+        "error_code_id": {
+          "$ref": "#/$defs/errorCodeCandidates"
+        }
+      }
+    },
+    "raw_text": {
+      "description": "All text read from the image; null when nothing was read.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "uncertain_fields": {
+      "description": "Read, but ambiguous or not found in the KB.",
+      "$ref": "#/$defs/fieldList"
+    },
+    "missing_fields": {
+      "description": "Not found in the image.",
+      "$ref": "#/$defs/fieldList"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "UNREADABLE_IMAGE",
+              "UNSUPPORTED_DEVICE",
+              "MULTIPLE_CODES",
+              "AMBIGUOUS_CHARACTERS",
+              "UNKNOWN_CODE",
+              "ENGINE_ERROR"
+            ]
+          },
+          "field": {
+            "$ref": "#/$defs/fieldName"
+          },
+          "message": {
+            "description": "For developers, not shown to users.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "fieldName": {
+      "enum": [
+        "brand_id",
+        "model_id",
+        "error_code_id"
+      ]
+    },
+    "fieldList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/fieldName"
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "display",
+        "confidence"
+      ],
+      "properties": {
+        "value": {
+          "description": "KB id.",
+          "type": "string"
+        },
+        "display": {
+          "description": "Text shown to the user, e.g. 5C.",
+          "type": "string",
+          "minLength": 1
+        },
+        "confidence": {
+          "description": "0..1, or null when the engine gives no meaningful score.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "brandCandidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/candidate",
+        "properties": {
+          "value": {
+            "$ref": "common.schema.json#/$defs/brandId"
+          }
+        }
+      }
+    },
+    "modelCandidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/candidate",
+        "properties": {
+          "value": {
+            "$ref": "common.schema.json#/$defs/modelId"
+          }
+        }
+      }
+    },
+    "errorCodeCandidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/candidate",
+        "properties": {
+          "value": {
+            "$ref": "common.schema.json#/$defs/errorCodeId"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "needs_user_confirmation": {
+            "const": false
+          },
+          "uncertain_fields": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "needs_user_confirmation": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "uncertain"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "uncertain_fields": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "issues": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "status": "uncertain",
+  "needs_user_confirmation": true,
+  "candidates": {
+    "brand_id": [{ "value": "samsung", "display": "SAMSUNG", "confidence": 0.95 }],
+    "error_code_id": [
+      { "value": "samsung:washer:DE", "display": "dE", "confidence": 0.88 },
+      { "value": "samsung:washer:CL", "display": "CL", "confidence": 0.86 }
+    ]
+  },
+  "raw_text": "SAMSUNG dE CL",
+  "uncertain_fields": ["error_code_id"],
+  "missing_fields": ["model_id"],
+  "issues": [
+    { "code": "MULTIPLE_CODES", "field": "error_code_id", "message": "Two codes on the display; the user picks the one to diagnose." }
+  ]
+}
