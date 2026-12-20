@@ -149,6 +149,7 @@ def main() -> int:
     a1.add_argument("--users", nargs="+", default=["lookup", "haiku"], choices=["lookup", "haiku"],
                     help="simulated users; haiku phrases its replies with Claude Haiku 5.5 (cached)")
     a1.add_argument("--seed", type=int, default=0, help="seed of the haiku user (part of its cache key)")
+    sub.add_parser("check", help="CI checks of relevance judgments and experiment results (AMA-71)")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -192,6 +193,9 @@ def main() -> int:
         from . import evaluate
         evaluate.cv(args.experiment, args.family, args.baseline, args.metric, args.folds, args.split)
         return 0
+    if args.cmd == "check":
+        from . import checks
+        return checks.run()
     if args.cmd == "compare":
         from . import evaluate
         evaluate.compare(args.experiment, args.baseline, args.systems, args.metric, args.split, args.variant, args.by,
