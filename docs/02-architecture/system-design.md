@@ -40,7 +40,7 @@ flowchart LR
     AG --> LLMA
   end
 
-  APP --> DB[(PostgreSQL + pgvector<br/>app schema · kb schema)]
+  APP --> DB[(PostgreSQL + pgvector<br/>public schema: app · kb schema)]
   KB --> DB
   KB --> IDX[/lexical index files<br/>versioned/]
   OCR --> UP[/uploads volume/]
@@ -156,11 +156,11 @@ All ADRs are **Proposed**. They become **Accepted** when this PR is approved by 
 
 | Data | Store | Written by | Retention / versioning |
 |---|---|---|---|
-| Users (email, password hash) | PostgreSQL `app` schema | `auth` | until the user deletes the account |
-| Sessions, turns, FSM state, slots (category, brand, model, error code, symptoms) | `app` schema | `sessions` | deleted with the session (FR-12) |
-| Retrieval trace per turn (query, rewritten query, filters, top-k `section_id` with scores per stage, index version) | `app` schema | `sessions` (from the agent result) | deleted with the session. Kept for error analysis (AMA-58) and RQ5 |
-| Safety decisions (rule ID, decision, input hash) | `app` schema, `audit_log` | `sessions` (from the safety result) | kept anonymised after session delete (NFR-01 needs every decision logged) |
-| Escalation summaries, work orders | `app` schema | `work_orders` | work orders are Could |
+| Users (email, password hash) | PostgreSQL `public` schema (app tables) | `auth` | until the user deletes the account |
+| Sessions, turns, FSM state, slots (category, brand, model, error code, symptoms) | `public` schema | `sessions` | deleted with the session (FR-12) |
+| Retrieval trace per turn (query, rewritten query, filters, top-k `section_id` with scores per stage, index version) | `public` schema | `sessions` (from the agent result) | deleted with the session. Kept for error analysis (AMA-58) and RQ5 |
+| Safety decisions (rule ID, decision, input hash) | `public` schema, `audit_log` | `sessions` (from the safety result) | kept anonymised after session delete (NFR-01 needs every decision logged) |
+| Escalation summaries, work orders | `public` schema | `work_orders` | work orders are Could |
 | Uploaded photos | `uploads` volume (`UPLOAD_DIR`); DB row stores path and hash | `sessions` | deleted with the session or after 30 days (NFR-04) |
 | Sources, sections, chunks, embeddings (`vector`), vocabularies, cards | PostgreSQL `kb` schema | offline KB pipeline only | tagged with `index_version`; old versions kept while referenced |
 | Lexical (BM25) index | files under `data/indexes/<index_version>/` (git-ignored) | offline KB pipeline | rebuilt deterministically from `kb` + tokenizer config |
@@ -169,7 +169,7 @@ All ADRs are **Proposed**. They become **Accepted** when this PR is approved by 
 | LLM response cache | `eval/cache/` (git-ignored) | `llm` adapter | key = hash(provider, model, prompt, params); makes eval reruns deterministic |
 | Experiment runs and tables | `eval/results/` (git) | eval harness | stored with config hash, index version, model versions |
 
-The `app` and `kb` schemas share **natural keys only**. Sessions and citations store `section_id`, `model_id`, etc. as text, so a citation stays valid across KB rebuilds (data-knowledge-base.md D1, A2). The detailed tables are owned by AMA-18 (app) and AMA-24 (kb).
+The app tables (`public` schema, database-erd.md) and the `kb` schema share **natural keys only**. Sessions and citations store `section_id`, `model_id`, etc. as text, so a citation stays valid across KB rebuilds (data-knowledge-base.md D1, A2). The detailed tables are owned by AMA-18 (app) and AMA-24 (kb).
 
 ### 4.2 One diagnostic turn (online)
 
@@ -187,8 +187,8 @@ Turns are **synchronous** request/response in the MVP (NFR-06: ≤ 10 s p95). St
 
 ### 4.3 Offline flows
 
-- **KB build:** `python -m data.pipeline build --config data/configs/kb.yaml` registers sources → extracts sections (stable IDs) → chunks (strategy from config, RQ4) → embeds → writes the `kb` schema + lexical index under a new `index_version`.
-- **Evaluation:** `python -m eval.run --config eval/configs/<exp>.yaml` loads a fixed `index_version`, calls `retrieval` / `rag` / `agent` in-process, writes TREC runs and metric tables to `eval/results/`. The LLM cache and fixed seeds make reruns identical (NFR-05).
+- **KB build:** `uv run python -m pipeline build` in `data/` (config `data/configs/kb.yaml`) registers sources → extracts sections (stable IDs) → chunks (strategy from config, RQ4) → embeds → writes the lexical index and vectors under a new `index_version`; `pipeline load-db` copies that version into the `kb` schema (ADR-0007).
+- **Evaluation:** `uv run python -m pipeline eval --version <index_version> --system ../eval/systems/<name>.yaml` (eval/README.md) loads a fixed `index_version`, calls `retrieval` / `rag` / `agent` in-process, writes TREC runs and metric tables to `eval/results/`. The LLM cache and fixed seeds make reruns identical (NFR-05).
 
 ### 4.4 Latency budget (NFR-06, laptop CPU)
 

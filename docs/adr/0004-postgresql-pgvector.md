@@ -17,10 +17,10 @@ We store relational app data (users, sessions, turns, traces, audit log, work or
 
 ## Decision
 
-PostgreSQL 16 with pgvector holds both the `app` and the `kb` schemas. Dense search uses pgvector (exact search first, HNSW only if latency requires it). The **lexical index is built offline into versioned files** (for example `bm25s` or Pyserini) from the `kb` tables with our own tokenizer config, and loaded by the `retrieval` module. Final details are in AMA-24 (KB architecture) and AMA-13 (RAG design).
+PostgreSQL 16 with pgvector holds both the app tables (default `public` schema, database-erd.md) and the `kb` schema. Dense search uses pgvector (exact search first, HNSW only if latency requires it). The **lexical index is built offline into versioned files** (for example `bm25s` or Pyserini) from the `kb` tables with our own tokenizer config, and loaded by the `retrieval` module. Final details are in AMA-24 (KB architecture) and AMA-13 (RAG design).
 
 ## Consequences
 
 - One database to run, with consistent metadata filters for dense search.
 - The lexical index has its own lifecycle and is tagged with `index_version`. The pipeline must build the lexical index and the vectors in the same run, so that experiments always pair matching versions.
-- The `app` and `kb` schemas share natural keys only (`section_id`, `model_id`, …), not foreign keys. Rebuilding the KB does not break stored citations.
+- The app tables and the `kb` schema share natural keys only (`section_id`, `model_id`, …), not foreign keys. Rebuilding the KB does not break stored citations.
