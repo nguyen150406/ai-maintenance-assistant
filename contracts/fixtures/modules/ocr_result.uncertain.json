@@ -2,20 +2,13 @@
   "status": "uncertain",
   "needs_user_confirmation": true,
   "candidates": {
-    "brand_id": [
-      {
-        "value": "samsung",
-        "display": "SAMSUNG",
-        "confidence": 0.91
-      }
-    ],
-    "error_code_id": [
-      {
-        "value": "samsung:washer:5C",
-        "display": "5C",
-        "confidence": 0.62
-      }
-    ]
+    "brand_id": [{ "value": "samsung", "display": "SAMSUNG", "confidence": 0.91 }],
+    "error_code_id": [{ "value": "samsung:washer:5C", "display": "5C", "confidence": 0.62 }]
   },
-  "raw_text": "SAMSUNG 5C"
+  "raw_text": "SAMSUNG SC",
+  "uncertain_fields": ["error_code_id"],
+  "missing_fields": ["model_id"],
+  "issues": [
+    { "code": "AMBIGUOUS_CHARACTERS", "field": "error_code_id", "message": "Read as SC; S and 5 look alike on a seven-segment display." }
+  ]
 }
