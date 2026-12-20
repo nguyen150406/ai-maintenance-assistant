@@ -135,6 +135,7 @@ def main() -> int:
     gs.add_argument("--variant", choices=["nodiac"])
     gs.add_argument("--collect", action="store_true",
                     help="first read the refusal decisions from the answer files into decisions.dev.json")
+    sub.add_parser("check", help="CI checks of relevance judgments and experiment results (AMA-71)")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -178,6 +179,9 @@ def main() -> int:
         from . import evaluate
         evaluate.cv(args.experiment, args.family, args.baseline, args.metric, args.folds, args.split)
         return 0
+    if args.cmd == "check":
+        from . import checks
+        return checks.run()
     if args.cmd == "compare":
         from . import evaluate
         evaluate.compare(args.experiment, args.baseline, args.systems, args.metric, args.split, args.variant, args.by,

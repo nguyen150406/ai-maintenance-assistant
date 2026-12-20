@@ -10,8 +10,8 @@ lexical:
   b: 0.75
 dense:
   enabled: true
-  model: intfloat/multilingual-e5-small   # placeholder until AMA-37 picks the model
-  revision: null              # pin a commit hash for experiments; null = latest, recorded in the manifest
+  model: intfloat/multilingual-e5-small   # kept by R3 (AMA-37, ADR-0008)
+  revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
   query_prefix: "query: "
   passage_prefix: "passage: "
   batch_size: 32
