@@ -16,7 +16,9 @@ from app.core.db import make_engine
 from app.core.settings import FIXTURES_DIR, Settings, get_settings
 from app.modules.agent.mock import MockAgent
 from app.modules.devices.service import FileCatalog
+from app.modules.llm.providers.anthropic import AnthropicClient
 from app.modules.ocr.mock import MockOcrEngine
+from app.modules.ocr.service import ClaudeOcrEngine
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -28,11 +30,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     state.sessionmaker = sessionmaker(state.engine, expire_on_commit=False)
     state.catalog = FileCatalog(settings.vocab_dir, FIXTURES_DIR / "vocab")
     state.agent = MockAgent()
-    state.ocr = MockOcrEngine()
+    if settings.ocr_provider == "anthropic":
+        claude = AnthropicClient(
+            api_key=settings.anthropic_api_key.get_secret_value(),
+            effort=settings.llm_effort,
+            timeout_s=settings.llm_timeout_s,
+            max_retries=settings.llm_max_retries,
+        )
+        state.ocr = ClaudeOcrEngine(claude, state.catalog)
+    else:
+        state.ocr = MockOcrEngine()
     state.module_status = {
         "devices": state.catalog.status,
         "agent": "mock",
-        "ocr": "mock",
+        "ocr": "mock" if settings.ocr_provider == "mock" else "ok",
         "llm": "mock" if settings.llm_provider == "mock" else "ok",
     }
 
