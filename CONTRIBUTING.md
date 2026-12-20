@@ -40,6 +40,8 @@ The repository is connected to Jira through the *GitHub for Atlassian* app. Jira
 | AMA: PR opened → In Review | Pull request opened referencing `AMA-<n>` | Issue is not **Done** and not already **In Review** | Move to **In Review** |
 | AMA: PR merged → comment (Done stays manual) | Pull request merged | Issue is not **Done** | Add a comment linking the PR; status unchanged |
 
+The PR-opened rule moves **every** issue key written in the PR title or body, not only the PR's own Task (seen 2026-12-06: a key mentioned in a PR body moved an untouched Task to In Review). Name other Tasks in words, not by key.
+
 Rules only fire for events that happen after they were enabled. Branches created earlier (e.g. the Sprint 0 `docs/AMA-*` branches) need a manual move to In Progress.
 
 Merging does **not** move an issue to Done. The Task owner moves it to **Done** after checking the Definition of Done (integration tests, evaluation results, docs).
