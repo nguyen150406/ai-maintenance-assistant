@@ -1,0 +1,8 @@
+# Current best retrieval system, starting point of the next experiments. Set by E0 (eval/results/e0-noise):
+# BM25 syllable+fold + e5-small, RRF k=60 over the top 100 of each. The experiment that beats it replaces this file
+# in its own PR (decision rule in eval/README.md); keep `name` equal to the system it copies, so run tags stay stable.
+name: hybrid-e5-small
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}

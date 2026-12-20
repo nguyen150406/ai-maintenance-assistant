@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ama.example/schemas/source.schema.json",
+  "title": "Source registry row",
+  "description": "One row of data/registry/sources.csv. List columns are ';'-separated in the CSV. Curated repair cards are not registered here.",
+  "type": "object",
+  "properties": {
+    "source_id": {
+      "$ref": "common.schema.json#/$defs/sourceId"
+    },
+    "source_type": {
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/sourceType"
+        },
+        {
+          "not": {
+            "const": "curated_repair_card"
+          }
+        }
+      ]
+    },
+    "trust_level": {
+      "$ref": "common.schema.json#/$defs/trustLevel"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "language": {
+      "$ref": "common.schema.json#/$defs/language"
+    },
+    "brand_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/brandId"
+      },
+      "uniqueItems": true
+    },
+    "category_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/categoryId"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "model_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/modelId"
+      },
+      "uniqueItems": true
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "retrieved_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "version": {
+      "type": "string"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "status": {
+      "enum": [
+        "registered",
+        "collected",
+        "ingested",
+        "excluded",
+        "superseded"
+      ]
+    },
+    "excluded_reason": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_id",
+    "source_type",
+    "trust_level",
+    "title",
+    "publisher",
+    "url",
+    "language",
+    "category_ids",
+    "licence",
+    "status"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "collected",
+              "ingested"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "sha256",
+          "retrieved_at"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "excluded"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "excluded_reason"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false
+}

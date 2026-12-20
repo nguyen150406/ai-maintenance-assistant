@@ -1,0 +1,7 @@
+# K1 baseline reranker: hybrid-bge-m3, then bge-reranker-v2-m3 (568M, Apache-2.0) on the top 20 sections.
+name: hybrid-bge-m3-rerank20
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: BAAI/bge-m3, revision: 5617a9f61b028005a4858fdac845db406aefb181}
+fusion: {method: rrf, k: 60, depth: 100}
+rerank: {model: BAAI/bge-reranker-v2-m3, revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e, top_n: 20, max_length: 512}
