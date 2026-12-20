@@ -1,3 +1,11 @@
 # Frozen index versions that committed result files may use, one per line (checked by `pipeline check`, AMA-71).
 # Add a version in the PR that first commits results on it, for example a chunking experiment, and say what it is.
 kb-2026-12-10-53593f  # frozen KB of all dev experiments: 132 documents, 1,070 sections, 1,349 chunks (table_rows)
+# C1/C2 (eval/results/c1-chunking): eval-only builds of the same 1,070 sections of kb-2026-12-10-53593f, only the
+# chunking differs; never served by the app.
+kb-2026-12-10-53593f+c1-fixed200  # 200-word windows, 40-word overlap (1,284 chunks)
+kb-2026-12-10-53593f+c1-section  # one chunk per section (1,070)
+kb-2026-12-10-53593f+c1-rows600  # table_rows up to 600 characters (1,721)
+kb-2026-12-10-53593f+c2-noprefix  # no heading path in front of the chunk (1,349)
+kb-2026-12-10-53593f+c2-meta  # device names and brand line before the heading path (1,349)
+kb-2026-12-10-53593f+c2-ctx  # one Claude Haiku 5.5 context sentence before the chunk (1,349)

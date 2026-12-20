@@ -149,7 +149,9 @@ def main() -> int:
     a1.add_argument("--users", nargs="+", default=["lookup", "haiku"], choices=["lookup", "haiku"],
                     help="simulated users; haiku phrases its replies with Claude Haiku 5.5 (cached)")
     a1.add_argument("--seed", type=int, default=0, help="seed of the haiku user (part of its cache key)")
-    sub.add_parser("check", help="CI checks of relevance judgments and experiment results (AMA-71)")
+    ch = sub.add_parser("check", help="CI checks of relevance judgments and experiment results (AMA-71)")
+    ch.add_argument("--verify", nargs="+", metavar="RESULT_JSON",
+                    help="rerun these dirty results from the commit; list the ones that reproduce in verified.tsv")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -195,7 +197,7 @@ def main() -> int:
         return 0
     if args.cmd == "check":
         from . import checks
-        return checks.run()
+        return checks.verify(args.verify) if args.verify else checks.run()
     if args.cmd == "compare":
         from . import evaluate
         evaluate.compare(args.experiment, args.baseline, args.systems, args.metric, args.split, args.variant, args.by,
