@@ -15,7 +15,7 @@ The system is one **Next.js** web app, one **FastAPI** backend built as a modula
 - the rule-based Safety Gate;
 - OCR.
 
-Only the LLM is an external call, made through a provider-agnostic adapter (Groq baseline). Embedding, reranker and OCR models run locally on CPU behind adapters.
+Only the LLM is an external call, made through a provider-agnostic adapter. The LLM is **Claude Haiku 5.5** (`claude-haiku-5-5`, Anthropic API, chosen 2026-12-18; Groq was the early candidate). The same model also reranks the top retrieved sections and, since 2026-12-20, reads photos for OCR (vision). Embedding and cross-encoder reranker models run locally on CPU behind adapters.
 
 Two **offline tools** reuse the same Python packages without going through HTTP:
 - the **KB pipeline** (ingest → extract → chunk → index);
@@ -44,9 +44,9 @@ flowchart LR
   KB --> DB
   KB --> IDX[/lexical index files<br/>versioned/]
   OCR --> UP[/uploads volume/]
-  LLMA -->|HTTPS| LLM[(LLM provider<br/>Groq baseline)]
+  LLMA -->|HTTPS| LLM[(LLM provider<br/>Claude Haiku 5.5)]
   RET -. local CPU .-> M[/embedding + reranker models/]
-  OCR -. local CPU .-> M
+  OCR --> LLMA
 
   subgraph OFF[Offline tools - same packages]
     PIPE[KB pipeline CLI<br/>data/ → kb] --> KB
@@ -91,7 +91,7 @@ flowchart TD
   agent --> safety & retrieval & rag & ocr & llm
   rag --> llm
   retrieval --> kb
-  retrieval -. optional rewrite .-> llm
+  retrieval -. rewrite + LLM rerank .-> llm
   devices --> kb
   safety --> kb
 ```
@@ -143,8 +143,8 @@ Modules: `auth`, `devices`, `sessions`, `work_orders`, `ocr`, `kb`, `retrieval`,
 | Backend | Python 3.11, FastAPI, Pydantic v2, SQLAlchemy 2 + Alembic | [ADR-0002](../adr/0002-fastapi-backend.md) |
 | Frontend | Next.js (App Router, TypeScript), API client generated from OpenAPI | [ADR-0003](../adr/0003-nextjs-frontend.md) |
 | Database and vectors | PostgreSQL 16 + pgvector; lexical index as versioned files | [ADR-0004](../adr/0004-postgresql-pgvector.md) |
-| LLM | Provider-agnostic adapter, Groq as baseline; model names pinned in config | [ADR-0005](../adr/0005-llm-provider-adapter.md) |
-| Embeddings, reranker, OCR | Pretrained models run locally on CPU behind adapters; specific models chosen in AMA-37, AMA-67, AMA-26 | [ADR-0006](../adr/0006-local-models-behind-adapters.md) |
+| LLM | Provider-agnostic adapter; Claude Haiku 5.5 (`claude-haiku-5-5`) chosen 2026-12-18; model names pinned in config | [ADR-0005](../adr/0005-llm-provider-adapter.md) |
+| Embeddings, reranker, OCR | Embedder `intfloat/multilingual-e5-small` and cross-encoder reranker (mMiniLM, top 50) run locally on CPU behind adapters; the top 20 are reranked again by Claude Haiku 5.5 (current-best `k6-haiku-n20`). OCR uses Claude Haiku 5.5 vision (AMA-26, decided 2026-12-20) | [ADR-0006](../adr/0006-local-models-behind-adapters.md) |
 | Packaging and tooling | `uv` + `ruff` + `pytest` (Python); `pnpm` + `eslint` + `prettier` (TypeScript) | decided in AMA-31 / AMA-32 |
 
 All ADRs are **Proposed**. They become **Accepted** when this PR is approved by M1 and M2.
@@ -197,10 +197,11 @@ Turns are **synchronous** request/response in the MVP (NFR-06: ≤ 10 s p95). St
 | Lexical retrieval | 0.1 s |
 | Dense: query embedding + pgvector search | 0.4 s |
 | RRF fusion | < 0.01 s |
-| Cross-encoder rerank of top-20 | 1.2 s |
+| Cross-encoder rerank (mMiniLM, top 50) | 1.2 s |
 | **Retrieval total (no LLM)** | **≤ 2 s** |
+| LLM listwise rerank of the top 20 (Haiku, current-best `k6-haiku-n20`) | outside the 2 s budget: the owner chose it over the budget (2026-12-18) |
 | Safety checks | 0.05 s |
-| LLM generation (Groq) | ≤ 6 s |
+| LLM generation (Claude Haiku 5.5) | ≤ 6 s |
 | **Turn total** | **≤ 10 s** |
 
 If reranking breaks the budget, the reranker depth (top-k) is reduced in config. RQ3 reports the latency trade-off.
@@ -217,14 +218,14 @@ If reranking breaks the budget, the reranker depth (top-k) is reduced in config.
 | `DATABASE_URL` | `postgresql+psycopg://ama:ama@db:5432/ama` | database |
 | `AUTH_SECRET` | *(secret)* | signs the session token |
 | `CORS_ORIGINS` | `http://localhost:3000` | frontend origin |
-| `LLM_PROVIDER` | `groq` / `mock` | adapter selection (ADR-0005) |
+| `LLM_PROVIDER` | `anthropic` / `openai_compat` / `mock` | adapter selection (ADR-0005) |
 | `LLM_MODEL` | pinned model id | no "latest" aliases |
-| `GROQ_API_KEY` | *(secret)* | only read by the Groq adapter |
+| `ANTHROPIC_API_KEY` | *(secret)* | only read by the LLM adapter |
 | `LLM_TIMEOUT_S`, `LLM_MAX_RETRIES` | `20`, `2` | resilience |
 | `LLM_CACHE` | `off` / `read_write` / `read_only` | `read_only` in CI and for reported experiments |
 | `EMBEDDING_MODEL`, `RERANKER_MODEL` | pinned HF ids | chosen in AMA-37 / AMA-67 |
 | `RERANK_TOP_K` | `20` | latency knob |
-| `OCR_ENGINE` | `mock` / engine id | chosen in AMA-26 |
+| `OCR_ENGINE` | `mock` / engine id | Claude Haiku 5.5 vision, chosen in AMA-26 |
 | `INDEX_VERSION` | `kb-2026-12-10-a` | which KB build the API serves |
 | `UPLOAD_DIR`, `UPLOAD_RETENTION_DAYS`, `UPLOAD_MAX_MB` | `/data/uploads`, `30`, `8` | NFR-04 |
 | `MOCK_MODULES` | `ocr,agent` | modules served by `mock.py` (parallel development) |
@@ -246,7 +247,7 @@ flowchart LR
   be --- v2[(volume uploads)]
   be --- v3[(volume models<br/>HF cache)]
   be --- v4[(bind data/indexes)]
-  be -->|HTTPS| groq[(LLM provider)]
+  be -->|HTTPS| llm[(LLM provider<br/>Anthropic API)]
 ```
 
 | Profile | Command | Use |
@@ -283,7 +284,7 @@ Errors use one JSON shape (`code`, `message`, `request_id`, `details`), defined 
 Baseline decisions now; implementation and verification in AMA-52 (optional, lean).
 
 - [ ] **Input validation:** Pydantic models on every request; message length limit; upload type sniffing (JPEG/PNG only) and size limit (`UPLOAD_MAX_MB`).
-- [ ] **Safe uploads:** random file names outside the web root; never served directly; EXIF stripped; deleted with the session or after 30 days.
+- [ ] **Safe uploads:** random file names outside the web root; never served directly; EXIF stripped; deleted with the session or after 30 days. OCR sends the photo to the Anthropic API, so the upload screen tells the user the photo leaves the device before it is sent.
 - [ ] **AuthN/AuthZ for demo:** email + password, Argon2id hash; session token in an `HttpOnly`, `SameSite=Lax` cookie; every session query is filtered by `user_id`; rate limit on login.
 - [ ] **Audit log:** every safety decision and every escalation recorded with rule ID (NFR-01).
 - [ ] **Secrets management:** env vars only, `.env` git-ignored, CI secret scanning, the LLM key only read by the adapter.

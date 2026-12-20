@@ -1,8 +1,9 @@
-# ADR-0005: Provider-agnostic LLM adapter (Groq baseline)
+# ADR-0005: Provider-agnostic LLM adapter
 
 - **Status:** Proposed
 - **Date:** 2026-11-29
 - **Jira:** AMA-16 (implemented in AMA-29)
+- **Update 2026-12-18:** the LLM is **Claude Haiku 5.5** (`claude-haiku-5-5`, Anthropic API), for generation, reranking and judging; since 2026-12-20 also for OCR (vision). Groq, the baseline below, was the early candidate and is no longer the plan. The adapter design is unchanged: the Anthropic provider is one more class behind the same interface, and an OpenAI-compatible provider stays available.
 
 ## Context
 

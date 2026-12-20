@@ -3,6 +3,7 @@
 - **Status:** Proposed
 - **Date:** 2026-11-29
 - **Jira:** AMA-16 (models chosen in AMA-37, AMA-67, AMA-26)
+- **Update 2026-12-20:** embeddings stay local (`intfloat/multilingual-e5-small`), and so does the cross-encoder reranker (mMiniLM, top 50). Two exceptions were decided later and go through the LLM adapter (ADR-0005), not a local model: the top 20 are reranked by Claude Haiku 5.5 (current-best `k6-haiku-n20`, 2026-12-18), and **OCR uses Claude Haiku 5.5 vision** (AMA-26, 2026-12-20: 33/35 printed targets vs PaddleOCR 30/35 on a 15-image smoke test labelled by Claude, not yet member-verified). Option 1's drawbacks then apply to those two: user photos leave the device, so the upload flow asks the user to confirm.
 
 ## Context
 

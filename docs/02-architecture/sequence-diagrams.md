@@ -103,6 +103,7 @@ sequenceDiagram
   Note over API: Check type and size, strip EXIF, random file name
   API->>DB: save upload row (path, sha256, expires_at = now + 30 days)
   API->>OCR: extract(image)
+  Note over OCR: Claude Haiku 5.5 vision via the LLM adapter: the photo leaves the server
   OCR-->>API: OcrResult {brand samsung 0.91, error_code 5C 0.62, needs_user_confirmation true}
   API-->>FE: 200 {upload_id, candidates}
   FE-->>U: "Mã lỗi là 5C phải không?" [Đúng] [Sửa]
