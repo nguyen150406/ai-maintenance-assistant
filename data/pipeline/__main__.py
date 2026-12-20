@@ -121,6 +121,7 @@ def main() -> int:
     cx.add_argument("--runs", nargs="+", required=True,
                     help="runs of the baseline setting, `<experiment>/<tag>`, the cached one first")
     cx.add_argument("--split", default="dev", choices=["dev", "test"])
+    sub.add_parser("check", help="CI checks of relevance judgments and experiment results (AMA-71)")
     args = p.parse_args()
 
     if args.cmd == "collect":
@@ -164,6 +165,9 @@ def main() -> int:
         from . import evaluate
         evaluate.cv(args.experiment, args.family, args.baseline, args.metric, args.folds, args.split)
         return 0
+    if args.cmd == "check":
+        from . import checks
+        return checks.run()
     if args.cmd == "compare":
         from . import evaluate
         evaluate.compare(args.experiment, args.baseline, args.systems, args.metric, args.split, args.variant, args.by,
