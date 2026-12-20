@@ -34,7 +34,7 @@ import yaml
 from . import benchmark
 from .analyze import fold, unaccented_vietnamese
 from .common import DATA, INDEXES, sha256_file
-from .detect import Vocab, detect, slot_filters
+from .detect import Vocab, crossing, detect, slot_filters
 from .llm import LLMReranker
 from .lexical import allowed
 from .models import BigramRestorer, Embedder, Reranker, Restorer, Translator, sha
@@ -188,7 +188,9 @@ class System:
             self.models[f"query-translate:{self.query_translator.model}"] = self.query_translator.revision
         self.fusion = {"method": "rrf", "k": 60, "depth": 100, **cfg.get("fusion", {})}
         self.vocab = None
-        if cfg.get("adaptive") or cfg.get("boost") or cfg.get("filters") == "detected":  # R6: codes and models named in the query (pipeline/detect.py)
+        self.lang = np.array([c.get("language") for c in index.chunks])  # Q3: chunk language (vi, en)
+        if cfg.get("adaptive") or cfg.get("boost") or cfg.get("langfusion") or cfg.get("filters") == "detected":
+            # R6, Q1, Q3: codes, models and slots named in the query (pipeline/detect.py)
             self.vocab = Vocab(index.path / "vocab")
             self.exact = defaultdict(set)  # error_code_id or model_id -> sections that state it
             for entries in self.vocab.codes.values():
@@ -212,7 +214,7 @@ class System:
                 self.devices.add(model.device)
         self.reranker = self.stages[0][1] if self.stages else None
 
-    def first_stage(self, text: str, filters: dict | None, depth: int) -> list[list[tuple]]:
+    def first_stage(self, text: str, filters: dict | None, depth: int, language: str | None = None) -> list:
         rankings = []
         for r in self.retrievers:
             if r["mode"] == "dense":
@@ -223,6 +225,10 @@ class System:
                     scores[rows] = np.maximum(scores[rows], folded @ vector)
             else:
                 scores = self.index.scores(text, r["mode"], **r["params"])
+                if (lf := self.cfg.get("langfusion")) and language:  # Q3: other-language chunks: crossing words only
+                    cross = crossing(text, self.vocab) if lf == "tokens" else ""
+                    alt = self.index.scores(cross, r["mode"], **r["params"]) if cross else 0.0
+                    scores = np.where(self.lang != language, alt, scores)
             for keep in (self.masks if r["split"] else [None]):  # L1: one ranking per language, fused like the others
                 rankings.append(by_section(self.index, scores, depth, filters, r["mode"] != "dense", keep))
         return rankings
@@ -242,7 +248,7 @@ class System:
             if other:
                 self.translations[q["query_id"]] = other
                 texts = [*texts, other]
-        rankings = [r for t in texts for r in self.first_stage(t, filters, depth)]
+        rankings = [r for t in texts for r in self.first_stage(t, filters, depth, q["language"])]
         found = detect(q["text"], self.vocab) if self.vocab else None
         weights = self.fusion.get("weights")
         if weights and len(weights) != len(rankings):
@@ -378,7 +384,7 @@ def git_info() -> dict:
 
     try:
         # an uncommitted system file is dirty too: the run could not be reproduced from the commit
-        dirty = git("status", "--porcelain", "--untracked-files=no") or git("ls-files", "--others", "--", "eval/systems")
+        dirty = git("status", "--porcelain", "--untracked-files=no") or git("ls-files", "--others", "--exclude-standard", "--", "eval/systems")
         return {"commit": git("rev-parse", "HEAD"), "dirty": bool(dirty)}
     except OSError:
         return {"commit": None, "dirty": None}
@@ -481,7 +487,8 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
                            "p95": round(float(np.percentile(times, 95)), 1),
                            "mode": "measured" if latency else "cached",
                            "rerank_cache_hits": (system.reranker.hits - hits0) if system.reranker else None},
-            "run_file": str(run_path.relative_to(folder)), "rewrites": system.rewrites, "translations": system.translations,
+            "run_file": run_path.relative_to(folder).as_posix(), "rewrites": system.rewrites,
+            "translations": system.translations,
             "metrics": aggregate(per_query, qs), "per_query": per_query,
         }
         out.parent.mkdir(parents=True, exist_ok=True)
