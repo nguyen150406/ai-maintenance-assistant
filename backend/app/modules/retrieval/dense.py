@@ -92,13 +92,20 @@ class DenseRetriever:
         if not manifest.get("embedding"):
             raise ModuleUnavailable("dense", f"{self.index_version} was built without embeddings")
         self.engine, self.model = engine, manifest["embedding"]["model"]
-        self.encode = make_encoder(manifest)
+        try:
+            self.encode = make_encoder(manifest)
+        except Exception as e:  # `dense` extra not installed, model download or load error
+            raise ModuleUnavailable("dense", f"query encoder: {e!r}") from e
 
     def search(self, query: str, filters: Filters, k: int = 100) -> list[RetrievedSection]:
         params = sql_filters(filters)
         if params is None:
             return []
-        vector = "[" + ",".join(repr(float(x)) for x in self.encode(query)) + "]"
+        try:
+            embedding = self.encode(query)
+        except Exception as e:
+            raise ModuleUnavailable("dense", f"query encoder: {e!r}") from e
+        vector = "[" + ",".join(repr(float(x)) for x in embedding) + "]"
         try:
             with self.engine.connect() as conn:
                 rows = conn.execute(
