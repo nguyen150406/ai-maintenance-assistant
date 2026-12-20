@@ -21,15 +21,18 @@ Provider-agnostic chat and tool-calling client (ADR-0005, module-interfaces.md Â
 | `interface.py` | DTOs (`ChatRequest`, `ChatResponse`, â€¦), `LlmClient` Protocol, errors. The only import for other modules |
 | `service.py` | `LlmConfig`, `build_llm_client(config)`, response cache |
 | `providers/openai_compat.py` | OpenAI-compatible chat completions (Groq baseline); retries, timeouts, `Retry-After` |
+| `providers/anthropic.py` | Claude via the official `anthropic` SDK (Messages API); the SDK does the retries |
 | `mock.py` | `MockLlmClient`, answers by `request.purpose` |
 
 Configuration (read by `core/settings.py` in AMA-28 and passed in as `LlmConfig`):
 
 | Variable | Values | Notes |
 |---|---|---|
-| `LLM_PROVIDER` | `mock` (default), `groq`, `openai_compat` | `openai_compat` = any OpenAI-compatible server, e.g. a local llama-server |
-| `LLM_MODEL` | pinned model id | required except for `mock`; no "latest" aliases |
+| `LLM_PROVIDER` | `mock` (default), `groq`, `openai_compat`, `anthropic` | `openai_compat` = any OpenAI-compatible server, e.g. a local llama-server |
+| `LLM_MODEL` | pinned model id | required except for `mock` and `anthropic` (defaults to `claude-haiku-5-5`); no "latest" aliases |
 | `GROQ_API_KEY` | secret | only the adapter reads it |
+| `ANTHROPIC_API_KEY` | secret | for `anthropic`; passed in as `LlmConfig.api_key` |
+| `LLM_EFFORT` | `low` (default), `medium`, `high` | `anthropic` only; part of the cache key. `temperature` is ignored for Claude (Haiku 5.5 rejects non-default sampling params) |
 | `LLM_BASE_URL` | URL | overrides the provider default; required for `openai_compat` |
 | `LLM_TIMEOUT_S`, `LLM_MAX_RETRIES` | `20`, `2` | retries on timeouts, 408/409/429/5xx with backoff |
 | `LLM_CACHE` | `off`, `read_write`, `read_only` | `read_only` raises `LlmCacheMiss` instead of calling the network (CI, reported experiments) |
