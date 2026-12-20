@@ -1,0 +1,15 @@
+{"id": "842fa78a", "targets": ["40", "End", "1000"], "found": ["40", "End", "1000"], "lines": ["40", "End", "1000"], "error": null, "seconds": 8.228}
+{"id": "fc3c78c7", "targets": ["1400", "cotton", "2:28"], "found": ["cotton"], "lines": ["cotton(85,412),(236,574)"], "error": null, "seconds": 19.392}
+{"id": "d7cc7206", "targets": ["3:36"], "found": [], "lines": ["(597,212),(757,306)(600,212),(757,299)(600,396),(757,484)(600,400),(757,498)(600,484),(757,570)(600,490),(757,579)(600,544),(757,639)(600,620),(757,710)(600,710),(757,800)(600,800),(757,890)(600,890),("], "error": null, "seconds": 83.621}
+{"id": "2ff3ef79", "targets": ["38", "21"], "found": ["38", "21"], "lines": ["adjust temperature", "38°F", "37°F IS RECOMMENDED", "38°F", "21°F", "0°F IS RECOMMENDED", "COLDER", "REFRIGERATOR", "COLDER", "FREEZER", "WARMER", "ICE DISPENSER", "CUBED", "QUICK ICE", "WATER", "CRUSHED", "RESISTALARM", "ALARM"], "error": null, "seconds": 58.543}
+{"id": "6e6ba6de", "targets": ["60"], "found": [], "lines": ["(191,171),(899,596)"], "error": null, "seconds": 9.492}
+{"id": "a57af25e", "targets": ["72"], "found": [], "lines": ["Power", "Auto", "High", "Med", "Low", "Cool", "Energy Saver", "Fan Only", "Mode", "Delay", "1-24hr"], "error": null, "seconds": 7.475}
+{"id": "2255d475", "targets": ["68", "VIESSMANN"], "found": ["VIESSMANN"], "lines": ["VIESSMANN"], "error": null, "seconds": 42.294}
+{"id": "d1f8e2c4", "targets": ["22.5", "12:21", "Vaillant"], "found": ["Vaillant"], "lines": ["Vaillant"], "error": null, "seconds": 40.019}
+{"id": "c3c5bef5", "targets": ["62", "12:33", "Honeywell"], "found": ["Honeywell"], "lines": ["Honeywell"], "error": null, "seconds": 33.769}
+{"id": "608f004c", "targets": ["3:30", "SHARP"], "found": [], "lines": ["(799,221),(929,301)"], "error": null, "seconds": 14.467}
+{"id": "63d59ffe", "targets": ["CLOCK"], "found": ["CLOCK"], "lines": ["clock"], "error": null, "seconds": 7.706}
+{"id": "7efd18f9", "targets": ["7:32"], "found": ["7:32"], "lines": ["7:32"], "error": null, "seconds": 39.772}
+{"id": "dfaa9fe1", "targets": ["TANK", "XFER", "ROOF", "124.6"], "found": ["TANK", "XFER", "ROOF", "124.6"], "lines": ["tank", "xfer", "roof", "124.6", "72.5", "108.7", "-11.3", "92.8", "-34.7", "83.8", "0"], "error": null, "seconds": 44.727}
+{"id": "b14db5ef", "targets": ["SHARP"], "found": ["SHARP"], "lines": ["Sharp"], "error": null, "seconds": 6.157}
+{"id": "527f1698", "targets": ["INTERNATIONAL", "BUSINESS", "MACHINES"], "found": ["INTERNATIONAL", "BUSINESS", "MACHINES"], "lines": ["international", "business machines", "corporation", "60 broad st. new york city", "manufactured by", "dayton scale company", "division dayton o. w. a.", "business", "international", "machines"], "error": null, "seconds": 43.826}
