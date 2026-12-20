@@ -2,6 +2,7 @@
 
 `build_llm_client(config)` is the only constructor other code uses. Swapping provider
 = config (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_BASE_URL`) + at most one adapter class.
+`LLM_PROVIDER=anthropic` uses the Messages API adapter (not OpenAI-compatible, so not in PROVIDERS).
 """
 
 from __future__ import annotations
@@ -18,6 +19,8 @@ from pydantic import BaseModel
 
 from app.modules.llm.interface import ChatRequest, ChatResponse, LlmCacheMiss, LlmClient, LlmError
 from app.modules.llm.mock import MockLlmClient
+from app.modules.llm.providers.anthropic import DEFAULT_MODEL as ANTHROPIC_DEFAULT_MODEL
+from app.modules.llm.providers.anthropic import AnthropicClient, Effort
 from app.modules.llm.providers.openai_compat import OpenAICompatClient
 
 log = logging.getLogger(__name__)
@@ -40,6 +43,7 @@ class LlmConfig(BaseModel):
     base_url: str | None = None
     timeout_s: float = 20.0
     max_retries: int = 2
+    effort: Effort = "low"  # LLM_EFFORT; anthropic only (Claude's output_config.effort)
     cache: CacheMode = "off"
     cache_dir: Path = Path("eval/cache/llm")
 
@@ -47,8 +51,27 @@ class LlmConfig(BaseModel):
 def build_llm_client(config: LlmConfig) -> LlmClient:
     if config.provider == "mock":
         return MockLlmClient()
+    if config.provider == "anthropic":
+        model = config.model or ANTHROPIC_DEFAULT_MODEL
+        inner = AnthropicClient(
+            api_key=config.api_key,
+            model=model,
+            effort=config.effort,
+            timeout_s=config.timeout_s,
+            max_retries=config.max_retries,
+        )
+        # Effort changes the answer, so it is part of the cache key (via the model string).
+        return CachedLlmClient(
+            inner,
+            provider="anthropic",
+            model=f"{model}:effort={config.effort}",
+            mode=config.cache,
+            cache_dir=config.cache_dir,
+        )
     if config.provider not in PROVIDERS:
-        raise LlmError(f"unknown LLM_PROVIDER {config.provider!r}; known: mock, {', '.join(PROVIDERS)}")
+        raise LlmError(
+            f"unknown LLM_PROVIDER {config.provider!r}; known: mock, anthropic, {', '.join(PROVIDERS)}"
+        )
     base_url = config.base_url or PROVIDERS[config.provider]
     if not base_url:
         raise LlmError(f"LLM_BASE_URL is required for provider {config.provider!r}")

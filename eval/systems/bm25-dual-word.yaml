@@ -1,0 +1,6 @@
+# R1 (AMA-64): dual-field BM25, the word analyzer with and without accents, fused by RRF k=60.
+name: bm25-dual-word
+retrievers:
+  - {mode: bm25, analyzer: word}
+  - {mode: bm25, analyzer: word+fold}
+fusion: {method: rrf, k: 60, depth: 100}

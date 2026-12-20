@@ -1,0 +1,3 @@
+# Frozen index versions that committed result files may use, one per line (checked by `pipeline check`, AMA-71).
+# Add a version in the PR that first commits results on it, for example a chunking experiment, and say what it is.
+kb-2026-12-10-53593f  # frozen KB of all dev experiments: 132 documents, 1,070 sections, 1,349 chunks (table_rows)

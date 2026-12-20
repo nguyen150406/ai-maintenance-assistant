@@ -1,4 +1,4 @@
-"""Adapter for OpenAI-compatible chat-completions APIs (Groq baseline, ADR-0005).
+"""Adapter for OpenAI-compatible chat-completions APIs (optional provider, e.g. Groq; ADR-0005).
 
 The only file that knows the provider wire format. Another provider with a different
 API gets its own class next to this one and an entry in `service.PROVIDERS`.

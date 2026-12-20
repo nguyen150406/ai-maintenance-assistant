@@ -47,3 +47,11 @@ def test_settings_from_env(monkeypatch):
     cfg = s.llm_config()
     assert (cfg.provider, cfg.model, cfg.api_key) == ("groq", "pinned", "sk-test-secret")
     assert "sk-test-secret" not in repr(s)  # the key never shows up in logs or tracebacks
+
+
+def test_settings_anthropic_key(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
+    monkeypatch.setenv("GROQ_API_KEY", "sk-groq-test")
+    cfg = Settings().llm_config()
+    assert (cfg.provider, cfg.api_key, cfg.effort) == ("anthropic", "sk-ant-test", "low")

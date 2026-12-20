@@ -38,7 +38,7 @@ Requirements: Git, Docker Desktop (or Docker Engine with Compose v2). For runnin
 ```bash
 git clone https://github.com/nguyen150406/ai-maintenance-assistant.git
 cd ai-maintenance-assistant/infra
-cp .env.example .env          # optional: defaults work; LLM_PROVIDER=mock needs no key
+cp .env.example .env          # optional: without .env the stack runs the mock LLM (no key)
 docker compose up --build -d
 curl http://localhost:8000/api/v1/health/ready
 # {"status":"ready","index_version":null,"modules":{"db":"ok","devices":"mock","agent":"mock","ocr":"mock","llm":"mock"}}
@@ -51,4 +51,4 @@ curl http://localhost:8000/api/v1/health/ready
 - Mock API for frontend work: `docker compose --profile mock up mock-api` → http://localhost:4010.
 - Port conflicts and other problems: [infra/README.md](infra/README.md#troubleshooting).
 
-To use a real LLM, set `LLM_PROVIDER=groq`, `LLM_MODEL` (pinned id) and `GROQ_API_KEY` in `infra/.env`, then `docker compose up -d` again.
+The project LLM is Claude Haiku 5.5: put your `ANTHROPIC_API_KEY` in `infra/.env` (`LLM_PROVIDER=anthropic`, `LLM_MODEL=claude-haiku-5-5` are already set there), then `docker compose up -d` again. Without a key, set `LLM_PROVIDER=mock`. An OpenAI-compatible provider (`groq`, `openai_compat`) remains an option.

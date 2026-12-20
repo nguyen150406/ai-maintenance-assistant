@@ -13,6 +13,7 @@ from typing import Annotated, Literal
 from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+from app.modules.llm.providers.anthropic import Effort
 from app.modules.llm.service import LlmConfig
 
 # backend/app/core/settings.py -> repository root. The Docker image keeps the same layout
@@ -33,10 +34,12 @@ class Settings(BaseSettings):
     upload_max_mb: int = 8
     upload_retention_days: int = 30
 
-    llm_provider: str = "mock"
-    llm_model: str = ""
+    llm_provider: str = "mock"  # the project runs "anthropic" (infra/.env.example); mock = tests and CI
+    llm_model: str = ""  # empty = the provider default (claude-haiku-5-5 for anthropic)
     llm_base_url: str | None = None
+    anthropic_api_key: SecretStr = SecretStr("")
     groq_api_key: SecretStr = SecretStr("")
+    llm_effort: Effort = "low"
     llm_timeout_s: float = 20.0
     llm_max_retries: int = 2
     llm_cache: Literal["off", "read_write", "read_only"] = "off"
@@ -48,13 +51,15 @@ class Settings(BaseSettings):
         return [s.strip() for s in v.split(",") if s.strip()] if isinstance(v, str) else v
 
     def llm_config(self) -> LlmConfig:
+        key = self.anthropic_api_key if self.llm_provider == "anthropic" else self.groq_api_key
         return LlmConfig(
             provider=self.llm_provider,
             model=self.llm_model,
-            api_key=self.groq_api_key.get_secret_value(),
+            api_key=key.get_secret_value(),
             base_url=self.llm_base_url,
             timeout_s=self.llm_timeout_s,
             max_retries=self.llm_max_retries,
+            effort=self.llm_effort,
             cache=self.llm_cache,
             cache_dir=self.llm_cache_dir,
         )
