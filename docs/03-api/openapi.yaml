@@ -940,7 +940,7 @@ components:
             brand_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
             model_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
             error_code_id: { type: array, items: { $ref: "#/components/schemas/OcrCandidate" } }
-        raw_text: { type: string, description: "Text read from the image, for the correction field." }
+        raw_text: { type: [string, "null"], description: "Text read from the image, for the correction field; null when nothing was read." }
     OcrCandidate:
       type: object
       required: [value, display, confidence]
