@@ -100,6 +100,9 @@ def main() -> int:
     ge.add_argument("--effort", default="low", choices=["low", "medium", "high"], help="Claude only: output effort")
     ge.add_argument("--thinking", choices=["disabled"], help="Claude only: turn thinking off (default adaptive)")
     ge.add_argument("--live", action="store_true", help="skip the LLM cache: every call is made and timed")
+    ge.add_argument("--cite", choices=["baseline", "section", "sentence", "repair"],
+                    help="G4 (AMA-138), results in g4-citations: baseline = the vi prompt, section or sentence = "
+                    "citation prompt at that level, repair = sentence + validator + one repair round")
     ge.add_argument("--prompt", default="vi", choices=["vi", "vi-partial", "en", "judge"],
                     help="language of the system prompt; vi-partial = vi with a narrower abstention rule (AMA-166); "
                     "judge = G5 sufficient-context judge")
@@ -181,6 +184,11 @@ def main() -> int:
         from . import analysis
         analysis.gate(args.experiment, args.system, args.k, args.split, tuple(args.variants), answers=args.answers,
                       signal=args.signal)
+        return 0
+    if args.cmd == "generate" and args.cite:
+        from . import cite
+        cite.run(args.experiment, args.system, args.model, args.cite, args.k, args.split, args.effort, args.thinking,
+                 live=args.live)
         return 0
     if args.cmd == "generate":
         from . import generate

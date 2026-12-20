@@ -1,0 +1,60 @@
+{
+ "system": "k6-haiku-n20",
+ "run_from": "k6-llm-rerank",
+ "split": "dev",
+ "model": "claude-haiku-5-5",
+ "prompt": "vi-cite",
+ "mode": "sentence",
+ "live": true,
+ "k": 5,
+ "effort": "low",
+ "thinking": "disabled",
+ "index_version": "kb-2026-12-10-53593f",
+ "queries": 50,
+ "calls": 50,
+ "tokens": {
+  "prompt_tokens": 133102,
+  "completion_tokens": 28067
+ },
+ "counts": {
+  "abstained": [
+   "q-dev-018",
+   "q-dev-027",
+   "q-dev-028",
+   "q-dev-033"
+  ],
+  "abstained_marker_first": [],
+  "abstained_with_other_text": [
+   "q-dev-018",
+   "q-dev-027",
+   "q-dev-028",
+   "q-dev-033"
+  ],
+  "abstained_with_grade2_in_context": [
+   "q-dev-027",
+   "q-dev-028",
+   "q-dev-033"
+  ],
+  "answered_without_relevant_context": [
+   "q-dev-020",
+   "q-dev-031"
+  ],
+  "invalid_citations": 0,
+  "invalid_citation_rate": 0.0,
+  "sentences": 400,
+  "sentence_coverage": 0.7325,
+  "answers_fully_cited": 9,
+  "answered": 46,
+  "citation_grade": {
+   "citations": 178,
+   "grade_ge1": 0.9326,
+   "grade2": 0.7079,
+   "unjudged": 0
+  }
+ },
+ "repair": {
+  "triggered": 0,
+  "ok_after": 0,
+  "rows": []
+ }
+}
