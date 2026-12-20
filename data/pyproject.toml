@@ -23,6 +23,9 @@ dense = [
     "sentencepiece>=0.2.3",
 ]
 db = ["psycopg[binary]>=3.2", "pgvector>=0.3"]
+llm = [
+    "anthropic>=2.22.0",
+]
 
 [dependency-groups]
 dev = ["pytest>=8"]

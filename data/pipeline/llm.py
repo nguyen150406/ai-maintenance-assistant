@@ -1,7 +1,9 @@
 """AMA-30: LLM calls for experiments (translation, rewriting, contextual chunk headers, answers, judging).
 
-One OpenAI-compatible chat endpoint (Groq by default), temperature 0, and a disk cache keyed by the full request, so
-a rerun costs nothing and returns the same text. Rate limits (HTTP 429) are retried with the server's Retry-After or
+Two providers behind one `chat`: Claude models (`claude-*`) through the Anthropic SDK (optional extra `llm`), and any
+OpenAI-compatible chat endpoint (Groq by default) at temperature 0. Claude Haiku 5.5 rejects sampling parameters, so
+Claude requests send none and set the effort instead. A disk cache keyed by the full request means a rerun costs
+nothing and returns the same text. Rate limits (HTTP 429) are retried with the server's Retry-After or
 exponential backoff. Every live call is logged with its token usage and the rate-limit headers, which is how the team
 learns the real free-tier limits. The API key comes from the environment or the repository's .env file and is
 never written anywhere.
@@ -15,6 +17,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 from .common import DATA
 from .models import CACHE, sha
@@ -44,22 +47,76 @@ def http(url: str, body: dict, key: str) -> tuple[int, dict, dict | str]:
         return e.code, {k.lower(): v for k, v in e.headers.items()}, e.read().decode(errors="replace")
 
 
+def claude_body(model: str, messages: list[dict], effort: str | None, params: dict) -> dict:
+    """Messages API request: system turns go to the top-level `system`; no temperature (Haiku 5.5 returns 400)."""
+    system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+    body: dict[str, Any] = {"model": model, "max_tokens": params.pop("max_tokens", 4096),
+                            "messages": [{"role": m["role"], "content": m["content"]}
+                                         for m in messages if m["role"] != "system"], **params}
+    if system:
+        body["system"] = system
+    if effort:
+        body["output_config"] = {"effort": effort}
+    return body
+
+
 class LLM:
-    def __init__(self, model: str, base_url: str = GROQ, key_name: str = "GROQ_API_KEY",
-                 cache: Path | None = CACHE / "llm", transport=http, sleep=time.sleep, max_retries: int = 6):
-        self.model, self.url, self.key_name = model, base_url.rstrip("/") + "/chat/completions", key_name
+    def __init__(self, model: str, base_url: str = GROQ, key_name: str | None = None,
+                 cache: Path | None = CACHE / "llm", transport=http, sleep=time.sleep, max_retries: int = 6,
+                 effort: str | None = "low", client=None):
+        self.claude = model.startswith("claude-")
+        self.model, self.url = model, base_url.rstrip("/") + "/chat/completions"
+        self.key_name = key_name or ("ANTHROPIC_API_KEY" if self.claude else "GROQ_API_KEY")
         self.cache, self.transport, self.sleep, self.max_retries = cache, transport, sleep, max_retries
+        self.effort, self.client = (effort if self.claude else None), client  # client: tests pass a fake SDK client
 
     def chat(self, messages: list[dict], **params) -> dict:
-        """{"content", "model", "usage", "cached"}; params go to the API as they are (max_tokens, seed, ...)."""
-        body = {"model": self.model, "messages": messages, "temperature": 0, **params}
+        """{"content", "model", "usage", "cached", ...}; params go to the API as they are (max_tokens, seed, ...).
+
+        usage is {"prompt_tokens", "completion_tokens"} for both providers; a live call also reports latency_ms."""
+        body = (claude_body(self.model, messages, self.effort, dict(params)) if self.claude
+                else {"model": self.model, "messages": messages, "temperature": 0, **params})
         key = sha(json.dumps(body, sort_keys=True, ensure_ascii=False))
         path = self.cache / key[:2] / f"{key}.json" if self.cache else None
         if path and path.exists():
             return {**json.loads(path.read_text(encoding="utf-8")), "cached": True}
-        secret = api_key(self.key_name)
-        if not secret:
+        secret = None if self.client else api_key(self.key_name)
+        if not (secret or self.client):
             raise SystemExit(f"{self.key_name} is not set; put it in the environment or in .env (see .env.example)")
+        start = time.perf_counter()
+        out, headers, attempt = self._claude(body, secret) if self.claude else self._openai(body, secret)
+        out["latency_ms"] = round((time.perf_counter() - start) * 1000)
+        if path:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({**out, "request": body}, ensure_ascii=False), encoding="utf-8")
+            with (self.cache / "usage.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), "key": key,
+                                    "model": out["model"], "usage": out["usage"], "attempts": attempt,
+                                    "latency_ms": out["latency_ms"],
+                                    "limits": {k: v for k, v in headers.items()
+                                               if k.startswith(("x-ratelimit", "anthropic-ratelimit"))}})
+                        + "\n")
+        return {**out, "cached": False}
+
+    def _claude(self, body: dict, secret: str | None) -> tuple[dict, dict, int]:
+        if self.client is None:
+            import anthropic  # optional extra `llm`
+
+            self.client = anthropic.Anthropic(api_key=secret, max_retries=self.max_retries, timeout=120)
+        try:
+            raw = self.client.messages.with_raw_response.create(**body)
+        except Exception as e:  # the SDK has already retried 429, 5xx and timeouts
+            raise RuntimeError(f"{self.model}: {type(e).__name__}: {str(e)[:300]}") from e
+        response = raw.parse()
+        refused = response.stop_reason == "refusal"  # recorded, not raised: a refusal is a result of the setting
+        text = "" if refused else "".join(b.text for b in response.content if b.type == "text")
+        out = {"content": text, "model": response.model, "stop_reason": response.stop_reason,
+               "refusal_category": getattr(response.stop_details, "category", None) if refused else None,
+               "usage": {"prompt_tokens": response.usage.input_tokens,
+                         "completion_tokens": response.usage.output_tokens}}
+        return out, {k.lower(): v for k, v in raw.headers.items()}, 1
+
+    def _openai(self, body: dict, secret: str) -> tuple[dict, dict, int]:
         for attempt in range(self.max_retries + 1):
             status, headers, payload = self.transport(self.url, body, secret)
             if status == 200:
@@ -70,12 +127,4 @@ class LLM:
             raise RuntimeError(f"{self.model}: HTTP {status}: {str(payload)[:300]}")
         out = {"content": payload["choices"][0]["message"]["content"], "model": payload.get("model", self.model),
                "usage": payload.get("usage", {}), "system_fingerprint": payload.get("system_fingerprint")}
-        if path:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({**out, "request": body}, ensure_ascii=False), encoding="utf-8")
-            with (self.cache / "usage.jsonl").open("a", encoding="utf-8") as f:
-                f.write(json.dumps({"at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), "key": key,
-                                    "model": out["model"], "usage": out["usage"], "attempts": attempt + 1,
-                                    "limits": {k: v for k, v in headers.items() if k.startswith("x-ratelimit")}})
-                        + "\n")
-        return {**out, "cached": False}
+        return out, headers, attempt + 1

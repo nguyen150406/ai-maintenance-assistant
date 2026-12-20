@@ -93,7 +93,9 @@ def main() -> int:
     ge = sub.add_parser("generate", help="answer the queries from the top k of a run file with an LLM (M07.4)")
     ge.add_argument("--experiment", required=True, help="folder under eval/results/ that holds the run")
     ge.add_argument("--system", required=True, help="system name whose run gives the context")
-    ge.add_argument("--model", required=True, help="LLM id at the endpoint, e.g. a Groq model id")
+    ge.add_argument("--model", required=True, help="LLM id: claude-* through the Anthropic SDK (extra `llm`), "
+                    "anything else at the OpenAI-compatible endpoint (Groq)")
+    ge.add_argument("--effort", default="low", choices=["low", "medium", "high"], help="Claude only: output effort")
     ge.add_argument("--prompt", default="vi", choices=["vi", "en"], help="language of the system prompt")
     ge.add_argument("-k", type=int, default=5, help="sections in the context; 0 = LLM only")
     ge.add_argument("--split", default="dev", choices=["dev", "test"])
@@ -162,7 +164,7 @@ def main() -> int:
     if args.cmd == "generate":
         from . import generate
         generate.generate(args.experiment, args.system, args.model, args.prompt, args.k, args.split, args.variant,
-                          args.version)
+                          args.version, effort=args.effort)
         return 0
     if args.cmd == "validate":
         from . import validate_kb
