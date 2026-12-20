@@ -197,6 +197,14 @@ def test_language_and_diacritics_options(setup):
     assert crossed.run({"query_id": "q2", "text": "bơm xả tắc", "language": "vi"})[0][0] == "src:t-ifixit-wm#s0001"
     assert crossed.translations == {"q2": "drain pump"}
     assert crossed.run({"query_id": "q3", "text": "drain pump", "language": "en"}) and "q3" not in crossed.translations
+    # rerank2: a second cross-encoder reorders only the top of the first one's ranking
+    bm25 = {"mode": "bm25", "analyzer": "syllable+fold"}
+    one = system({"retrievers": [bm25], "rerank": {"model": "fake-ce", "top_n": 5}})
+    two = system({"retrievers": [bm25], "rerank": {"model": "fake-ce", "top_n": 5},
+                  "rerank2": {"model": "fake-ce", "top_n": 2}})
+    q = {"query_id": "q2", "text": "bơm xả tắc", "language": "vi"}
+    first, second = one.run(q), two.run(q)
+    assert set(two.models) == {"rerank:fake-ce", "rerank2:fake-ce"} and first[2:] == second[2:]
     # restore: the query gets its diacritics back; both wordings are searched (fuse) or only the restored one
     text = "đồ giặt dồn một phía làm máy không vắt"
     rs = Restorer("fake-vit5", revision="test", cache=None, generator=lambda texts: [text for _ in texts])

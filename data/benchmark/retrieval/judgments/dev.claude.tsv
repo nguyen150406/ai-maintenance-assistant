@@ -4646,3 +4646,28 @@ q-dev-049	src:ifixit-tv-sound-no-picture#s0013	0	claude	2026-12-18T08:55:00+00:0
 q-dev-049	src:samsung-vn-ref-frost-leak#s0002	0	claude	2026-12-18T08:55:00+00:00	Khác thiết bị
 q-dev-049	src:samsung-vn-wm-cl-icon#s0001	0	claude	2026-12-18T08:55:00+00:00	Khác thiết bị
 q-dev-050	card:air_conditioner:noisy#s0001	1	claude	2026-12-18T08:55:00+00:00	Thiếu gas làm dàn lạnh có lúc tự tắt; dấu hiệu khác một phần
+q-dev-006	card:refrigerator:fridge-warm-freezer-ok#s0001	0	claude	2026-12-18T12:00:00+00:00	Ngăn mát ấm, ngăn đá lạnh: ngược với ngăn đá không đông
+q-dev-015	src:samsung-vn-tv-no-power#s0001	0	claude	2026-12-18T12:00:00+00:00	Khác thiết bị
+q-dev-031	src:ifixit-ref-freezer-ice-buildup#s0010	0	claude	2026-12-18T12:00:00+00:00	Xả đá, không phải rò điện ở cửa
+q-dev-041	src:samsung-vn-tv-audio-delay#s0002	0	claude	2026-12-18T12:00:00+00:00	Trễ âm thanh, không phải mất wifi
+q-dev-003	src:ifixit-wm-not-spinning#s0013	0	claude	2026-12-18T13:00:00+00:00	Hệ treo lồng giặt, không liên quan mã H01
+q-dev-006	src:ifixit-ref-freezer-ice-buildup#s0016	0	claude	2026-12-18T13:00:00+00:00	Bo điều khiển nhiệt độ, không liên quan mã FF
+q-dev-013	card:television:apps-no-internet#s0003	2	claude	2026-12-18T13:00:00+00:00	Có đường dẫn Cài đặt > Hỗ trợ > Cập nhật phần mềm
+q-dev-015	src:ifixit-tv-no-power#s0008	0	claude	2026-12-18T13:00:00+00:00	Khác thiết bị
+q-dev-018	src:ifixit-wm-not-spinning#s0013	1	claude	2026-12-18T13:00:00+00:00	Hệ treo hỏng gây đồ dồn lệch, máy không vắt; một nguyên nhân
+q-dev-022	src:ifixit-wm-locked#s0006	0	claude	2026-12-18T13:00:00+00:00	Tay nắm cửa, không liên quan mùi hôi
+q-dev-024	src:dmx-washer-no-spin#s0003	0	claude	2026-12-18T13:00:00+00:00	Tắc ống xả làm không vắt, không nói khóa cửa
+q-dev-027	src:ifixit-ref-compressor-running-not-cooling#s0010	2	claude	2026-12-18T13:00:00+00:00	Cùng nội dung freezer-ice-buildup#s0010: kiểm tra hệ thống xả đá
+q-dev-029	src:ifixit-ref-light-flicker#s0003	0	claude	2026-12-18T13:00:00+00:00	Đèn tủ nhấp nháy, khác vấn đề
+q-dev-029	src:ifixit-ref-compressor-running-not-cooling#s0015	0	claude	2026-12-18T13:00:00+00:00	Cảm biến nhiệt khi không lạnh, không nói tiếng ồn
+q-dev-029	src:ifixit-ref-fridge-warm-freezer-ok#s0015	0	claude	2026-12-18T13:00:00+00:00	Rò gas hệ kín, không nói tiếng ồn
+q-dev-030	src:ifixit-ref-compressor-running-not-cooling#s0015	0	claude	2026-12-18T13:00:00+00:00	Cảm biến nhiệt, không nói vỏ tủ nóng
+q-dev-030	src:ifixit-ref-freezer-ice-buildup#s0016	0	claude	2026-12-18T13:00:00+00:00	Bo điều khiển xả đá, không nói vỏ tủ nóng
+q-dev-033	src:ifixit-ref-compressor-running-not-cooling#s0005	1	claude	2026-12-18T13:00:00+00:00	Chỉ một bước reset nguồn
+q-dev-037	src:ifixit-tv-lines#s0011	1	claude	2026-12-18T13:00:00+00:00	Bài sọc: chỉ bước mở vỏ lau bụi
+q-dev-038	src:ifixit-tv-sound-no-picture#s0013	0	claude	2026-12-18T13:00:00+00:00	Bo T-con khi mất hình, khác triệu chứng
+q-dev-043	src:ifixit-ref-compressor-running-not-cooling#s0009	0	claude	2026-12-18T13:00:00+00:00	Khác thiết bị (tủ lạnh)
+q-dev-043	src:ifixit-ref-fridge-warm-freezer-ok#s0014	0	claude	2026-12-18T13:00:00+00:00	Khác thiết bị (tủ lạnh)
+q-dev-048	src:ifixit-ref-compressor-not-running#s0014	0	claude	2026-12-18T13:00:00+00:00	Khác thiết bị (tủ lạnh)
+q-dev-049	src:ifixit-wm-leaking#s0007	0	claude	2026-12-18T13:00:00+00:00	Khác thiết bị
+q-dev-049	src:ifixit-tv-no-power#s0002	0	claude	2026-12-18T13:00:00+00:00	Khác thiết bị

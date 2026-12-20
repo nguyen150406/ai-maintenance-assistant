@@ -1,6 +1,6 @@
 # g1-answers (G1, answer generation: prompt language, LLM, context size; RQ6)
 
-**Status: answers generated with Claude Haiku 5.5 (2026-12-18); waiting for the members' judgments.** The counts below need no judging; the quality metrics do.
+**Status: answers generated with Claude Haiku 5.5 (2026-12-18), plus the O1 oracle-context run; waiting for the members' judgments.** The counts below need no judging; the quality metrics do.
 
 - Question: with retrieval frozen, which system-prompt language, which LLM and how many sections in the context give answers that are grounded in the cited sections, and abstain when the context does not answer?
 - Retrieval, fixed: the top k sections of the `k3-minilm-n50-bigram` run (`current-best` since 2026-12-18) on dev, read from the run file in this folder (nDCG@10 0.551). Every setting sees the same sections in the same order.
@@ -60,3 +60,18 @@ uv run --extra llm python -m pipeline generate --experiment g1-answers --system 
 - **Reading: the LLM's own abstention is the better gate, and a score threshold on top adds little.** At about the same coverage (70–78 %) the LLM refuses more of the insufficient queries than the score does (7–10 against 6) and fewer of the sufficient ones (4–7 against 9). Adding the threshold refuses 0–1 more insufficient query and 6–8 more sufficient ones.
 - So the app should keep `[NO_ANSWER]` as the gate and not add a score threshold now (descriptive, n = 50, no test; no threshold chosen on dev).
 - Open: the 4–7 sufficient queries the LLM refuses. They may be right refusals (a grade-2 section that does not cover the whole question) or over-caution; the members' sheets decide. The 1–3 insufficient queries it still answers are the ones to read for invented answers.
+
+## O1: oracle context (dev, 2026-12-18, qrels 9e90df70)
+
+- Question: how much of G1's abstention and citation picture is retrieval, and how much is the LLM? Give Haiku the best context the labels allow and look at the same counts.
+- Context: `oracle-qrels`, not a retrieval system. Per query, the sections judged ≥ 1 in the dev qrels, grade 2 first, then a fixed hash order (no system's ranking); the top 5 go to the LLM, prompt `vi`, as in the `vi, k = 5` setting. Run file `runs/dev/oracle-qrels-kb-2026-12-10-53593f.run`, record `oracle-qrels.dev.json`. Every dev query has a section ≥ 1, 48 of 50 a grade-2 one.
+
+| Context (prompt `vi`, k = 5) | Abstained | … with a grade-2 section in context | Answered, no section ≥ 1 | No citation | Citations | Cited grade 2 / 1 / 0 | Latency p50 / p95 |
+|---|---|---|---|---|---|---|---|
+| `k3-minilm-n50-bigram` (G1) | 15 | 7 | 1 | 0 | 160 | 93 / 35 / 32 | 5.5 / 8.1 s |
+| oracle | 8 | 7 | 0 | 0 | 202 | 173 / 29 / 0 | 6.5 / 9.4 s |
+
+- Every answer ended normally (`end_turn`), no invalid citation. 0.13 M tokens in, 0.07 M out.
+- **Reading: half of G1's abstentions are retrieval, the other half are the LLM.** With perfect context Haiku abstains on 8 questions instead of 15, all 8 among G1's 15 (`q-dev-018`, `019`, `023`, `026`, `027`, `033`, `040`, `047`), and 7 of those 8 had a grade-2 section in front of it. Those 7 are either right refusals (a grade-2 section that does not answer the whole question) or over-caution in the prompt's abstention rule; the members' sheet for this file decides which. If most are over-caution, the prompt is the fix, not retrieval.
+- The retrieval side is the 7 abstentions that go away with better context, and the 32 citations of grade-0 sections that become 0: what a better reranker would buy in the answers (K5, F1).
+- Descriptive, n = 50, no test. The oracle is an upper bound the app cannot reach; it is not a candidate.

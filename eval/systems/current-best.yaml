@@ -1,13 +1,14 @@
-# Current best retrieval system, starting point of the next experiments. Set by K3 (eval/results/k3-small-reranker),
-# confirmed by K4: the hybrid first stage (BM25 syllable+fold + e5-small, RRF k=60 over the top 100 of each), Q2's
-# kb-bigram accent restorer in front (fuse mode), and mMiniLM-L12 reranking the top 50 sections. Dev nDCG@10 0.551
-# against 0.438 for hybrid-e5-small (Holm p 0.0005); p95 0.82-0.91 s on an Apple M4 CPU. The team set the latency
-# budget on the M4 class of laptop (2026-12-18), so top 50 is kept over top 20. The experiment that beats it replaces
-# this file in its own PR (decision rule in eval/README.md); keep `name` equal to the system it copies, so run tags stay stable.
-name: k3-minilm-n50-bigram
+# Current best retrieval system, starting point of the next experiments. Set by K5 (eval/results/k5-cascade): the K3
+# system (BM25 syllable+fold + e5-small, RRF k=60 over the top 100 of each, the kb-bigram accent restorer in front,
+# mMiniLM-L12 reranking the top 50), then bge-reranker-v2-m3 reorders mMiniLM's top 20. Dev nDCG@10 0.643 against
+# 0.551 for k3-minilm-n50-bigram (Holm p 0.0003). p95 1.58 s on the Apple M4 GPU (MPS); 3.42 s on its CPU, so the app
+# runs the rerankers on the GPU. The team set the latency budget on the M4 GPU (2026-12-18). The experiment that beats
+# it replaces this file in its own PR (decision rule in eval/README.md); keep `name` equal to the system it copies, so run tags stay stable.
+name: k5-cascade-bge-n20
 retrievers:
   - {mode: bm25, analyzer: syllable+fold}
   - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
 fusion: {method: rrf, k: 60, depth: 100}
 query: {restore: {model: kb-bigram, mode: fuse}}
 rerank: {model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, revision: 1427fd652930e4ba29e8149678df786c240d8825, top_n: 50, max_length: 256}
+rerank2: {model: BAAI/bge-reranker-v2-m3, revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e, top_n: 20, max_length: 256}
