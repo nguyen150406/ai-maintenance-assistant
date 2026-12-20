@@ -36,6 +36,7 @@ from .analyze import fold, unaccented_vietnamese
 from .common import DATA, INDEXES, sha256_file
 from .detect import Vocab, crossing, detect, slot_filters
 from .llm import LLMReranker
+from .slots_llm import LLM_FILTERS, llm_filters
 from .lexical import allowed
 from .models import BigramRestorer, Embedder, Reranker, Restorer, Translator, sha
 from .search import Index, latest
@@ -189,7 +190,8 @@ class System:
         self.fusion = {"method": "rrf", "k": 60, "depth": 100, **cfg.get("fusion", {})}
         self.vocab = None
         self.lang = np.array([c.get("language") for c in index.chunks])  # Q3: chunk language (vi, en)
-        if cfg.get("adaptive") or cfg.get("boost") or cfg.get("langfusion") or cfg.get("filters") == "detected":
+        if (cfg.get("adaptive") or cfg.get("boost") or cfg.get("langfusion")
+                or cfg.get("filters") in ("detected", *LLM_FILTERS)):
             # R6, Q1, Q3: codes, models and slots named in the query (pipeline/detect.py)
             self.vocab = Vocab(index.path / "vocab")
             self.exact = defaultdict(set)  # error_code_id or model_id -> sections that state it
@@ -235,7 +237,10 @@ class System:
         return rankings
 
     def run(self, q: dict) -> list[tuple[str, float]]:
-        filters = slot_filters(q["text"], self.vocab) if self.cfg.get("filters") == "detected" else filters_for(self.cfg, q)
+        if self.cfg.get("filters") in LLM_FILTERS:  # Q1 (AMA-131): slots from an LLM (pipeline/slots_llm.py)
+            filters = llm_filters(q["text"], self.vocab, self.index.path / "vocab", self.cfg["filters"])
+        else:
+            filters = slot_filters(q["text"], self.vocab) if self.cfg.get("filters") == "detected" else filters_for(self.cfg, q)
         depth = max(self.fusion["depth"], self.cfg["depth"])
         texts = [q["text"]]
         restored = self.restorer.restore(q["text"]) if self.restorer else None

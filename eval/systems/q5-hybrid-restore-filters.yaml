@@ -1,0 +1,8 @@
+# Q5 (AMA-137): the ablation row between q2-bigram-fuse and g5-minilm-stage: hybrid, accent restoration and the rule filters, no reranker
+name: q5-hybrid-restore-filters
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}
+query: {restore: {model: kb-bigram, mode: fuse}}
+filters: detected
