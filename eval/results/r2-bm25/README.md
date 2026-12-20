@@ -54,6 +54,6 @@ The classic reference of RQ1, not a candidate. Same analyzer as the BM25 default
 - **By language:** the loss is on Vietnamese queries (−0.06 `vi+`, −0.10 `vi-`); English is even (−0.001).
 - **judged@10:** 1.00.
 
-TF-IDF has neither term-frequency saturation nor BM25's length normalisation, so short sections that repeat a symptom word outrank the right device. For `q-dev-048` (air conditioner smells of burning wire), TF-IDF puts two refrigerator bad-smell card sections first, while BM25 puts the air-conditioner burning-smell card first.
+This TF-IDF dampens term frequency only by a log (sublinear tf) and scores by cosine, so each section vector is normalised to unit length. It has no tunable saturation (k1) or length normalisation (b) as BM25 does, and in a short section a repeated symptom word dominates the vector, so short sections that repeat a symptom word outrank the right device. For `q-dev-048` (air conditioner smells of burning wire), TF-IDF puts two refrigerator bad-smell card sections first, while BM25 puts the air-conditioner burning-smell card first.
 
 Tables: `compare-r2-syllable-fold-k1.5-b0.75-*-dev*.md`.
