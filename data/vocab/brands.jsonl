@@ -1,0 +1,13 @@
+{"brand_id": "samsung", "name": "Samsung", "category_ids": ["washer", "refrigerator", "television"], "support": {"url": "https://www.samsung.com/vn/support/", "hotline": "1800-588-889"}}
+{"brand_id": "lg", "name": "LG", "category_ids": ["washer", "air_conditioner", "refrigerator", "television"], "support": {"url": "https://www.lg.com/vn/support"}}
+{"brand_id": "panasonic", "name": "Panasonic", "category_ids": ["washer", "air_conditioner", "refrigerator", "fan"]}
+{"brand_id": "daikin", "name": "Daikin", "category_ids": ["air_conditioner"], "support": {"url": "https://www.daikin.com.vn/dich-vu-sau-ban-hang/support-center"}}
+{"brand_id": "sony", "name": "Sony", "category_ids": ["television"]}
+{"brand_id": "karofi", "name": "Karofi", "category_ids": ["ro_purifier"]}
+{"brand_id": "kangaroo", "name": "Kangaroo", "category_ids": ["ro_purifier", "cooktop"]}
+{"brand_id": "xiaomi", "name": "Xiaomi", "aliases": ["Mi"], "category_ids": ["robot_vacuum"]}
+{"brand_id": "roborock", "name": "Roborock", "category_ids": ["robot_vacuum"]}
+{"brand_id": "sunhouse", "name": "Sunhouse", "category_ids": ["cooktop", "rice_cooker"]}
+{"brand_id": "philips", "name": "Philips", "category_ids": ["air_fryer"]}
+{"brand_id": "senko", "name": "Senko", "category_ids": ["fan"]}
+{"brand_id": "ariston", "name": "Ariston", "category_ids": ["water_heater"]}

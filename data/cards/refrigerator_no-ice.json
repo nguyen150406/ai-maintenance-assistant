@@ -1,0 +1,404 @@
+{
+  "card_id": "card:refrigerator:no-ice",
+  "version": 1,
+  "status": "draft",
+  "category_id": "refrigerator",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "refrigerator.no_ice"
+    ]
+  },
+  "title": {
+    "vi": "Máy làm đá tự động không ra đá",
+    "en": "Ice maker not making ice"
+  },
+  "summary": {
+    "vi": "Áp dụng cho tủ có máy làm đá tự động: kiểm tra công tắc, cần gạt, nhiệt độ ngăn đá, đá kẹt và nguồn nước trước; van cấp nước, mô tơ, bo mạch do kỹ thuật viên xử lý."
+  },
+  "causes": [
+    {
+      "cause_id": "ice_maker_off",
+      "section_id": "card:refrigerator:no-ice#s0001",
+      "title": {
+        "vi": "Máy làm đá đang tắt",
+        "en": "Ice maker switched off"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Màn hình hiện ICE OFF hoặc công tắc máy làm đá (sau hộp đá) ở vị trí tắt"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Bật lại máy làm đá trên màn hình hoặc công tắc phía sau hộp chứa đá, chờ khoảng 12 giờ để máy bắt đầu làm đá."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0002"
+            },
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0004"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0002"
+        },
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "control_arm_raised",
+      "section_id": "card:refrigerator:no-ice#s0002",
+      "title": {
+        "vi": "Cần gạt báo đầy của máy làm đá đang bị nâng lên",
+        "en": "Shut-off arm raised"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Cần kim loại ở máy làm đá dựng đứng dù hộp đá chưa đầy"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Hạ cần gạt xuống để máy làm đá hoạt động lại."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0008"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0008"
+        }
+      ]
+    },
+    {
+      "cause_id": "freezer_too_warm",
+      "section_id": "card:refrigerator:no-ice#s0003",
+      "title": {
+        "vi": "Ngăn đá không đủ lạnh",
+        "en": "Freezer too warm"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Nhiệt độ ngăn đá cao hơn khoảng -12°C"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Đặt ngăn đá khoảng -18 đến -15°C (mặc định của tủ Samsung là -19°C) và chờ nhiệt độ ổn định."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0006"
+            },
+            {
+              "document_id": "src:samsung-vn-ref-ideal-temp",
+              "section_id": "src:samsung-vn-ref-ideal-temp#s0002"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút điện và vệ sinh dàn ngưng ở mặt sau/dưới tủ nếu bám bụi."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0006"
+            },
+            {
+              "document_id": "src:samsung-vn-ref-not-working",
+              "section_id": "src:samsung-vn-ref-not-working#s0004"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0006"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-ideal-temp",
+          "section_id": "src:samsung-vn-ref-ideal-temp#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "ice_jammed",
+      "section_id": "card:refrigerator:no-ice#s0004",
+      "title": {
+        "vi": "Đá bị kẹt ở máng hoặc khuôn làm đá",
+        "en": "Ice jammed in the chute or mold"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Máy làm đá kêu lạch xạch nhưng không ra đá; thấy cục đá dính ở máng hoặc khuôn"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Tắt máy làm đá hoặc rút điện, gỡ cục đá kẹt bằng khăn ấm hoặc nước ấm, không dùng vật nhọn làm gãy chi tiết nhựa; đổ nước ấm qua khuôn để tan đá cũ."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0005"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0005"
+        }
+      ]
+    },
+    {
+      "cause_id": "water_supply_issue",
+      "section_id": "card:refrigerator:no-ice#s0005",
+      "title": {
+        "vi": "Nước cấp yếu, van đóng, ống gập hoặc lõi lọc nước bị tắc",
+        "en": "Water supply problem or clogged filter"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Vòi lấy nước ngoài cửa không ra nước hoặc ra yếu; đèn báo thay lõi lọc sáng"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Thử lấy nước ở vòi ngoài cửa; nếu không ra nước, kiểm tra van nước cấp đã mở và ống không bị gập."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0014"
+            },
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0003"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "user",
+          "instruction": {
+            "vi": "Thay lõi lọc nước nếu đã dùng quá 6 tháng hoặc đèn báo thay lõi lọc đang sáng."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0009"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra áp lực nước và van cấp nước điện từ của tủ."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "water_electricity"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0011"
+            },
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0012"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0009"
+        },
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0011"
+        },
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0014"
+        }
+      ]
+    },
+    {
+      "cause_id": "door_seal_frozen_tube",
+      "section_id": "card:refrigerator:no-ice#s0006",
+      "title": {
+        "vi": "Cửa không tự đóng kín làm ống cấp nước máy làm đá bị đóng băng",
+        "en": "Poor door seal freezing the fill tube"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Cửa ngăn mát không tự khép, gioăng nứt; ngăn đá lạnh quá mức"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Chỉnh chân đế cho tủ hơi ngả về sau để cửa tự đóng, kiểm tra gioăng bằng tờ giấy; khi cửa đã kín, chờ khoảng 24 giờ để ống nước tan băng."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0007"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0007"
+        }
+      ]
+    },
+    {
+      "cause_id": "ice_maker_component_failure",
+      "section_id": "card:refrigerator:no-ice#s0007",
+      "title": {
+        "vi": "Bộ phận máy làm đá hỏng (mô tơ, cảm biến, van cấp nước, bo mạch, công tắc cửa)",
+        "en": "Ice maker component failure"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Đã loại trừ các nguyên nhân trên; tủ LG có thể hiện mã lỗi Er 15 (theo bài FPT Shop)"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Ngắt điện tủ khoảng 2 giờ để đá tan rồi cắm lại; đặt lại máy làm đá trên bảng điều khiển nếu có."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:fptshop-lg-ref-repair",
+              "section_id": "src:fptshop-lg-ref-repair#s0004"
+            },
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0018"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra và thay mô tơ, cảm biến, van cấp nước, công tắc cửa hoặc cụm máy làm đá."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "water_electricity"
+          ],
+          "evidence": [
+            {
+              "document_id": "src:ifixit-ref-ice-maker",
+              "section_id": "src:ifixit-ref-ice-maker#s0015"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:fptshop-lg-ref-repair",
+          "section_id": "src:fptshop-lg-ref-repair#s0004"
+        },
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0010"
+        },
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0012"
+        },
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0015"
+        },
+        {
+          "document_id": "src:ifixit-ref-ice-maker",
+          "section_id": "src:ifixit-ref-ice-maker#s0016"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Nước chảy tới ổ cắm, phích cắm, dây điện hoặc tủ đứng trong vũng nước"
+      },
+      "hazard": "water_electricity"
+    },
+    {
+      "condition": {
+        "vi": "Có mùi khét, khói hoặc tia lửa ở phía sau hay dưới tủ"
+      },
+      "hazard": "smoke_fire"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

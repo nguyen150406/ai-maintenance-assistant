@@ -1,0 +1,271 @@
+{
+  "card_id": "card:refrigerator:hot-sides",
+  "version": 1,
+  "status": "draft",
+  "category_id": "refrigerator",
+  "applies_to": {
+    "brand_ids": [],
+    "model_ids": []
+  },
+  "trigger": {
+    "symptom_ids": [
+      "refrigerator.hot_sides"
+    ]
+  },
+  "title": {
+    "vi": "Thành bên tủ lạnh bị nóng",
+    "en": "Refrigerator side walls are hot"
+  },
+  "summary": {
+    "vi": "Hai bên hông ấm hoặc nóng là bình thường vì có ống tản nhiệt trong vỏ; chỉ cần kiểm tra khi rất nóng, kèm tủ kém lạnh dù đã chỉnh khoảng cách, vị trí và vệ sinh."
+  },
+  "causes": [
+    {
+      "cause_id": "normal_heat_dissipation",
+      "section_id": "card:refrigerator:hot-sides#s0001",
+      "title": {
+        "vi": "Hiện tượng bình thường: ống tản nhiệt nằm trong hai thành bên",
+        "en": "Normal: heat pipes run inside the side walls"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Hai bên hông ấm hoặc nóng nhưng bên trong tủ vẫn lạnh bình thường; nóng hơn vào mùa hè hoặc khi mới lắp đặt"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Không cần sửa; tiếp tục theo dõi, nhiệt sẽ giảm dần khi tủ chạy ổn định."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-side-heat",
+              "section_id": "src:samsung-vn-ref-side-heat#s0001"
+            },
+            {
+              "document_id": "src:samsung-vn-ref-side-heat",
+              "section_id": "src:samsung-vn-ref-side-heat#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-side-heat",
+          "section_id": "src:samsung-vn-ref-side-heat#s0001"
+        }
+      ]
+    },
+    {
+      "cause_id": "insufficient_clearance",
+      "section_id": "card:refrigerator:hot-sides#s0002",
+      "title": {
+        "vi": "Tủ đặt quá sát tường, hai bên hoặc nóc bị che",
+        "en": "Too little clearance around the fridge"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Khe hở giữa tủ và tường hoặc tủ bếp chỉ vài cm, nóc tủ bị phủ đồ"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Chừa khoảng trống quanh tủ: tối thiểu 5 cm hai bên và phía sau, 2,5 cm phía trên, tốt nhất khoảng 10 cm phía sau và hai bên; không phủ đồ lên nóc tủ."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-side-heat",
+              "section_id": "src:samsung-vn-ref-side-heat#s0002",
+              "note": "Hai trang Samsung VN ghi khoảng cách khác nhau: 5 cm/2,5 cm (side-heat) và 10 cm/5 cm (not-working); card khuyên mức lớn hơn."
+            },
+            {
+              "document_id": "src:samsung-vn-ref-not-working",
+              "section_id": "src:samsung-vn-ref-not-working#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-side-heat",
+          "section_id": "src:samsung-vn-ref-side-heat#s0002"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-not-working",
+          "section_id": "src:samsung-vn-ref-not-working#s0002"
+        },
+        {
+          "document_id": "src:fptshop-ref-warm-leaking",
+          "section_id": "src:fptshop-ref-warm-leaking#s0023"
+        }
+      ]
+    },
+    {
+      "cause_id": "hot_surroundings",
+      "section_id": "card:refrigerator:hot-sides#s0003",
+      "title": {
+        "vi": "Tủ bị nắng chiếu hoặc đặt gần nguồn nhiệt",
+        "en": "Direct sun or heat source nearby"
+      },
+      "likelihood": "common",
+      "confirm_by": {
+        "vi": "Tủ gần bếp, lò nướng hoặc cửa sổ có nắng"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Dời tủ tránh ánh nắng trực tiếp, không đặt bếp hay thiết bị sưởi cạnh tủ."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-side-heat",
+              "section_id": "src:samsung-vn-ref-side-heat#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-side-heat",
+          "section_id": "src:samsung-vn-ref-side-heat#s0002"
+        },
+        {
+          "document_id": "src:dmc-ref-lower-not-cold",
+          "section_id": "src:dmc-ref-lower-not-cold#s0012"
+        }
+      ]
+    },
+    {
+      "cause_id": "dirty_back",
+      "section_id": "card:refrigerator:hot-sides#s0004",
+      "title": {
+        "vi": "Mặt sau tủ bám bụi",
+        "en": "Dusty back of the fridge"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Mặt sau tủ phủ bụi dày, lâu chưa vệ sinh"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Rút phích cắm rồi vệ sinh mặt sau tủ định kỳ."
+          },
+          "safety_level": "caution",
+          "requires_power_off": true,
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-side-heat",
+              "section_id": "src:samsung-vn-ref-side-heat#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-side-heat",
+          "section_id": "src:samsung-vn-ref-side-heat#s0002"
+        },
+        {
+          "document_id": "src:samsung-vn-ref-not-working",
+          "section_id": "src:samsung-vn-ref-not-working#s0004"
+        }
+      ]
+    },
+    {
+      "cause_id": "heavy_use",
+      "section_id": "card:refrigerator:hot-sides#s0005",
+      "title": {
+        "vi": "Tủ quá đầy, cài quá lạnh khi trời nóng hoặc mở cửa nhiều",
+        "en": "Overfilled, set too cold in hot weather or door opened often"
+      },
+      "likelihood": "occasional",
+      "confirm_by": {
+        "vi": "Tủ chứa hơn khoảng 80% dung tích, cửa mở thường xuyên hoặc lâu, nhiệt độ cài rất thấp trong mùa nóng"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "user",
+          "instruction": {
+            "vi": "Không chất đồ quá khoảng 80% dung tích, hạn chế mở cửa lâu; mùa hè có thể đặt ngăn mát khoảng 7°C như Samsung gợi ý thay vì cài quá lạnh."
+          },
+          "safety_level": "safe",
+          "evidence": [
+            {
+              "document_id": "src:samsung-vn-ref-side-heat",
+              "section_id": "src:samsung-vn-ref-side-heat#s0002"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-side-heat",
+          "section_id": "src:samsung-vn-ref-side-heat#s0002"
+        }
+      ]
+    },
+    {
+      "cause_id": "abnormal_overheating",
+      "section_id": "card:refrigerator:hot-sides#s0006",
+      "title": {
+        "vi": "Nóng bất thường do lỗi bên trong",
+        "en": "Abnormal overheating from an internal fault"
+      },
+      "likelihood": "rare",
+      "confirm_by": {
+        "vi": "Đã làm hết các bước trên mà một bên vẫn rất nóng, hoặc tủ đồng thời kém lạnh"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "technician",
+          "instruction": {
+            "vi": "Kiểm tra hệ thống làm lạnh và block."
+          },
+          "safety_level": "technician_only",
+          "hazards": [
+            "electrical",
+            "refrigerant"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "document_id": "src:samsung-vn-ref-side-heat",
+          "section_id": "src:samsung-vn-ref-side-heat#s0002"
+        }
+      ]
+    }
+  ],
+  "escalate_if": [
+    {
+      "condition": {
+        "vi": "Vỏ tủ nóng kèm mùi khét hoặc khói"
+      },
+      "hazard": "smoke_fire"
+    },
+    {
+      "condition": {
+        "vi": "Chạm vào vỏ tủ thấy tê hoặc bị giật điện"
+      },
+      "hazard": "electrical"
+    }
+  ],
+  "authors": [
+    "M1"
+  ],
+  "reviewed_by": [],
+  "updated": "2026-12-06"
+}

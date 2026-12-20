@@ -1,0 +1,14 @@
+{"category_id": "washer", "name": {"vi": "Máy giặt", "en": "Washing machine"}, "tier": 1, "user_scope": {"vi": "Phân bổ đồ giặt, cân máy, lưới lọc xả, ống cấp/xả nước, khóa trẻ em, reset"}, "technician_boundary": {"vi": "Giảm xóc, vòng bi, dây curoa, motor, bơm xả, bo mạch, mọi việc cần mở vỏ máy"}}
+{"category_id": "air_conditioner", "name": {"vi": "Máy lạnh", "en": "Air conditioner"}, "tier": 1, "user_scope": {"vi": "Chế độ, nhiệt độ, pin remote, vệ sinh lưới lọc, đọc mã lỗi, kiểm tra aptomat"}, "technician_boundary": {"vi": "Gas lạnh, dàn nóng, ống đồng, bơm nước xả, quạt, bo mạch"}}
+{"category_id": "refrigerator", "name": {"vi": "Tủ lạnh", "en": "Refrigerator"}, "tier": 1, "user_scope": {"vi": "Cài đặt nhiệt độ, sắp xếp thực phẩm, gioăng cửa, xả đá, vệ sinh khay nước và dàn ngưng (đã rút điện)"}, "technician_boundary": {"vi": "Gas lạnh, máy nén (block), quạt, bộ xả đá, bo mạch"}}
+{"category_id": "television", "name": {"vi": "Tivi", "en": "Television"}, "tier": 1, "user_scope": {"vi": "Nguồn vào, cáp, cài đặt, tự chẩn đoán, cập nhật phần mềm, reset"}, "technician_boundary": {"vi": "Mọi việc cần mở vỏ máy: đèn nền, bo nguồn, màn hình"}}
+{"category_id": "ro_purifier", "name": {"vi": "Máy lọc nước RO", "en": "RO water purifier"}, "tier": 2}
+{"category_id": "robot_vacuum", "name": {"vi": "Robot hút bụi", "en": "Robot vacuum"}, "tier": 2}
+{"category_id": "cooktop", "name": {"vi": "Bếp từ / bếp hồng ngoại", "en": "Induction / infrared cooktop"}, "tier": 2}
+{"category_id": "rice_cooker", "name": {"vi": "Nồi cơm điện", "en": "Rice cooker"}, "tier": 2}
+{"category_id": "air_fryer", "name": {"vi": "Nồi chiên không dầu", "en": "Air fryer"}, "tier": 2}
+{"category_id": "fan", "name": {"vi": "Quạt điện", "en": "Electric fan"}, "tier": 2}
+{"category_id": "water_heater", "name": {"vi": "Máy nước nóng", "en": "Electric water heater"}, "tier": 2}
+{"category_id": "lighting", "name": {"vi": "Bóng đèn, công tắc, ổ cắm, aptomat", "en": "Lighting, switches, sockets, breakers"}, "tier": 3}
+{"category_id": "microwave", "name": {"vi": "Lò vi sóng", "en": "Microwave oven"}, "tier": 3}
+{"category_id": "gas_appliance", "name": {"vi": "Thiết bị dùng gas", "en": "Gas appliance"}, "tier": 3}
