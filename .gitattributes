@@ -1,0 +1,6 @@
+# Keep line endings stable on Windows: qrels hashes and run files must not change on checkout (AMA-71).
+*.qrels text eol=lf
+*.tsv text eol=lf
+*.run text eol=lf
+*.jsonl text eol=lf
+*.json text eol=lf
