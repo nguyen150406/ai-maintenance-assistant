@@ -56,7 +56,7 @@ migrations/              # Alembic; versions/NNNN_<slug>.py
 | `sessions` | real | Lifecycle, turns, traces, audit log, uploads (JPEG/PNG sniffed, size limit, random names). EXIF is not stripped yet |
 | `work_orders` | real | Status machine OPEN → IN_PROGRESS → DONE, or → CANCELLED |
 | `agent` | **mock** | Replays the fixtures: hazard words → BLOCKED, first turn → question, then a step; choice `resolved` / `not_resolved` ends the session |
-| `ocr` | **mock** | Every photo reads as an uncertain Samsung 5C |
+| `ocr` | real / mock | `OCR_PROVIDER=anthropic`: Claude Haiku 5.5 vision reads the photo (structured output), then the readings are mapped to KB ids with the catalogue (`ocr/service.py`, docs/04-ai/ocr-design.md). `mock` (default, tests): every photo reads as an uncertain Samsung 5C |
 | `safety`, `retrieval`, `rag` | interface + mock | Not called yet: the real agent will call them |
 | `retrieval/dense.py` | real (AMA-65) | Dense first stage over `kb.chunks` (pgvector), for the retrieval facade. Needs the `dense` extra and a loaded KB index (below) |
 | `llm` | real | See below |

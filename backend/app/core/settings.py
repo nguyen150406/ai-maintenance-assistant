@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     llm_cache: Literal["off", "read_write", "read_only"] = "off"
     llm_cache_dir: Path = Path("eval/cache/llm")
 
+    # OCR engine (AMA-12): Claude Haiku 5.5 vision through the anthropic provider, same key and effort.
+    ocr_provider: Literal["mock", "anthropic"] = "mock"
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _comma_list(cls, v):
