@@ -23,6 +23,15 @@ uv run pytest        # offline: SQLite, no network, no API key
 uv run ruff check . && uv run ruff format --check .
 ```
 
+The dense retriever tests (`app/tests/test_dense.py`) need PostgreSQL with pgvector and the `dense` extra; they are skipped otherwise:
+
+```bash
+docker compose -f ../infra/docker-compose.yml up -d db
+KB_TEST_DATABASE_URL=postgresql+psycopg://ama:ama@localhost:5432/ama uv run --extra dense pytest app/tests/test_dense.py
+```
+
+They check that its filters and MaxP ranking equal the data pipeline's (`data/pipeline/lexical.allowed`).
+
 The tests check these contracts:
 - **API contract.** Every API test response is validated against `openapi.yaml` (`app/tests/contract.py`): status code, body schema and `X-Request-ID`. A test also checks that the app serves exactly the documented operations.
 - **Module fixtures.** Every file in `contracts/fixtures/modules/` must load into its module DTO.
@@ -49,7 +58,21 @@ migrations/              # Alembic; versions/NNNN_<slug>.py
 | `agent` | **mock** | Replays the fixtures: hazard words → BLOCKED, first turn → question, then a step; choice `resolved` / `not_resolved` ends the session |
 | `ocr` | real / mock | `OCR_PROVIDER=anthropic`: Claude Haiku 5.5 vision reads the photo (structured output), then the readings are mapped to KB ids with the catalogue (`ocr/service.py`, docs/04-ai/ocr-design.md). `mock` (default, tests): every photo reads as an uncertain Samsung 5C |
 | `safety`, `retrieval`, `rag` | interface + mock | Not called yet: the real agent will call them |
+| `retrieval/dense.py` | real (AMA-65) | Dense first stage over `kb.chunks` (pgvector), for the retrieval facade. Needs the `dense` extra and a loaded KB index (below) |
 | `llm` | real | See below |
+
+### Knowledge base index (dense retrieval)
+
+The backend reads the `kb` schema; the data pipeline writes it. Re-indexing is reproducible from the committed `data/configs/kb.yaml`: `build` makes an immutable index version (chunks, BM25, embeddings) and `load-db` loads it, replacing only that version's rows.
+
+```bash
+cd data
+uv sync --extra dense --extra db
+uv run python -m pipeline build                       # or reuse a shared frozen version in data/indexes/
+DATABASE_URL=postgresql://ama:ama@localhost:5432/ama uv run python -m pipeline load-db --version <index_version>
+```
+
+`DenseRetriever(engine, index_version)` takes the embedding model, revision and query prefix from that version's manifest; with no version it uses the latest loaded one.
 
 To replace a mock, implement the Protocol in `service.py` and change one line in `main.py`. Readiness then reports the module as `ok`.
 

@@ -4,7 +4,8 @@ Docker Compose for local development (AMA-31) and demo deployment config (AMA-59
 
 | File | Content |
 |---|---|
-| `docker-compose.yml` | `db` (PostgreSQL 16 + pgvector), `backend` (FastAPI, hot reload), `mock-api` (Prism, profile `mock`) |
+| `docker-compose.yml` | `db` (PostgreSQL 16 + pgvector), `backend` (FastAPI, hot reload), `frontend` (Next.js dev server on :3000, hot reload), `mock-api` (Prism, profile `mock`) |
+| `../frontend/Dockerfile` | frontend dev image |
 | `.env.example` | every variable with a safe default; copy to `.env` (git-ignored) |
 | `db/init/` | SQL run once when the database volume is created (enables `vector`). Tables come from Alembic migrations, applied at every backend start |
 | `../backend/Dockerfile` | backend image, also used for tests |
@@ -13,7 +14,9 @@ Docker Compose for local development (AMA-31) and demo deployment config (AMA-59
 
 | Goal | Command |
 |---|---|
-| Start db + backend | `docker compose up --build` (add `-d` to run in the background) |
+| Start db + backend + frontend | `docker compose up --build` (add `-d` to run in the background) |
+| Frontend against the mock server | `FRONTEND_API_URL=http://mock-api:4010 FRONTEND_API_MOCK=1 docker compose --profile mock up --build frontend mock-api` |
+| Frontend tests | `cd ../frontend && npm ci && npm test` |
 | Run the backend tests in the image | `docker compose run --rm backend pytest` |
 | Mock API for frontend work | `docker compose --profile mock up mock-api` → http://localhost:4010 |
 | Open a SQL shell | `docker compose exec db psql -U ama -d ama` |

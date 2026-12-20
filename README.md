@@ -50,9 +50,10 @@ curl http://localhost:8000/api/v1/health/ready
 
 `mock` means the module answers from `contracts/fixtures` (system-design.md §2.1). `devices` is `degraded` (empty catalogue) until a vocabulary exists in `data/vocab/` or `contracts/fixtures/vocab/`. The database tables are created by migrations when the backend starts.
 
+- Web app: http://localhost:3000 (register an account on first use).
 - API docs (Swagger UI): http://localhost:8000/docs
 - Backend tests: `docker compose run --rm backend pytest`, or `cd backend && uv run pytest` without Docker.
-- Mock API for frontend work: `docker compose --profile mock up mock-api` → http://localhost:4010.
+- Mock API for frontend work: `docker compose --profile mock up mock-api` → http://localhost:4010. To run the web app against it, see [frontend/README.md](frontend/README.md).
 - Port conflicts and other problems: [infra/README.md](infra/README.md#troubleshooting).
 
 The project LLM is Claude Haiku 5.5: put your `ANTHROPIC_API_KEY` in `infra/.env` (`LLM_PROVIDER=anthropic`, `LLM_MODEL=claude-haiku-5-5` are already set there), then `docker compose up -d` again. OCR also runs on Claude Haiku 5.5 vision (`OCR_PROVIDER=anthropic`, same key). Without a key, set `LLM_PROVIDER=mock` and `OCR_PROVIDER=mock`. An OpenAI-compatible provider (`groq`, `openai_compat`) remains an option.
