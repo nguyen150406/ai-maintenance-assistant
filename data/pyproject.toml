@@ -10,12 +10,17 @@ dependencies = [
     "lxml>=5",
     "numpy>=1.26",
     "pymupdf>=1.24",
+    "pyvi>=0.1.1",
     "pyyaml>=6",
+    "scikit-learn>=1.4",
     "trafilatura>=1.12",
 ]
 
 [project.optional-dependencies]
-dense = ["sentence-transformers>=3"]
+dense = [
+    "sentence-transformers>=3",
+    "sentencepiece>=0.2.3",
+]
 db = ["psycopg[binary]>=3.2", "pgvector>=0.3"]
 
 [dependency-groups]

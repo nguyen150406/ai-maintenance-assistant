@@ -36,7 +36,7 @@ def test_index_content_and_provenance(kb_root, tmp_path):
     assert hit["section_id"] == "src:t-samsung-wm#s0001" and hit["url"] == "https://example.com/samsung-wm"
     assert "| 4C | Không cấp nước |" in hit["text"]
     # B5: a source that lists other models does not match; a source with no model list does
-    docs = {h["document_id"] for h in index.search("nước drain", "bm25", k=10, model="samsung:other")}
+    docs = {h["document_id"] for h in index.search("nước drain", "bm25", k=10, filters={"model_id": "samsung:other"})}
     assert "src:t-samsung-wm" not in docs and "src:t-ifixit-wm" in docs
     qv = fake_encoder()[0](["drain pump filter"])[0]
     assert index.search("", "dense", k=1, query_vector=qv)[0]["document_id"] == "src:t-ifixit-wm"

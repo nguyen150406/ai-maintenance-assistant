@@ -5,7 +5,7 @@ chunking:
   overlap_words: 40           # fixed: overlap between windows
   max_chars: 1200             # table_rows: grouping of the lines outside tables
 lexical:
-  tokenizer: v1               # NFC, lower-case, \w+ syllables
+  analyzer: v1                # v1 | syllable | word, optionally +fold +stop (pipeline/analyze.py); chosen on dev queries
   k1: 1.5
   b: 0.75
 dense:

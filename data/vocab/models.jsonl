@@ -1,4 +1,4 @@
 {"model_id": "samsung:wa10j5710sg", "brand_id": "samsung", "category_id": "washer", "model_code": "WA10J5710SG", "variants": ["WA10J5710SG/SV"], "markets": ["VN"], "notes": "Top loader; listed on Samsung VN support pages"}
 {"model_id": "samsung:wa90j5710sg", "brand_id": "samsung", "category_id": "washer", "model_code": "WA90J5710SG", "variants": ["WA90J5710SG/SV"], "markets": ["VN"], "notes": "Top loader; listed on Samsung VN support pages"}
 {"model_id": "samsung:ww80j4233", "brand_id": "samsung", "category_id": "washer", "model_code": "WW80J4233", "markets": ["VN"], "notes": "Front loader; Samsung VN SUD/5UD article"}
-{"model_id": "samsung:ua55ku6400kxxv", "brand_id": "samsung", "category_id": "television", "model_code": "UA55KU6400KXXV", "markets": ["VN"], "notes": "Listed on Samsung VN picture-quality article"}
+{"model_id": "samsung:ua55ku6400kxxv", "brand_id": "samsung", "category_id": "television", "model_code": "UA55KU6400KXXV", "variants": ["UA55KU6400"], "markets": ["VN"], "notes": "Listed on Samsung VN picture-quality article"}
