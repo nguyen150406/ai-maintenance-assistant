@@ -13,6 +13,7 @@ Each document has one owner task in Jira. Create the file when the task starts; 
 | `02-architecture/database-erd.md` | ERD and table definitions | AMA-18 |
 | `03-api/openapi.yaml` | External HTTP API contract | AMA-17 |
 | `03-api/module-interfaces.md` | OCR / retrieval / agent / safety contracts | AMA-17 |
+| `03-api/README.md` | Contract checks, mock server | AMA-17 |
 | `04-ai/data-knowledge-base.md` | Data schema, KB architecture | AMA-11, AMA-24 |
 | `04-ai/ocr-design.md` | OCR pipeline and candidates | AMA-12, AMA-26 |
 | `04-ai/rag-design.md` | Retrieval and grounded generation | AMA-13 |
