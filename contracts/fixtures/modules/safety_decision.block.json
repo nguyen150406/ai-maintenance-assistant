@@ -1,0 +1,13 @@
+{
+  "check": "input",
+  "decision": "BLOCK",
+  "rule_ids": [
+    "SAF-ELEC-001"
+  ],
+  "hazards": [
+    "electrical"
+  ],
+  "message_key": "block_electrical",
+  "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "rules_version": "fixture"
+}
