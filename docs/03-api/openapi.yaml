@@ -184,6 +184,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Brand" }
+        "422": { $ref: "#/components/responses/ValidationError" }
   /catalog/models:
     get:
       tags: [catalog]
@@ -206,6 +207,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/DeviceModel" }
+        "422": { $ref: "#/components/responses/ValidationError" }
   /catalog/symptoms:
     get:
       tags: [catalog]
@@ -222,6 +224,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Symptom" }
+        "422": { $ref: "#/components/responses/ValidationError" }
   /catalog/error-codes:
     get:
       tags: [catalog]
@@ -243,6 +246,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/ErrorCode" }
+        "422": { $ref: "#/components/responses/ValidationError" }
 
   # ---------------------------------------------------------------- sessions
   /sessions:
@@ -260,6 +264,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/SessionPage" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationError" }
     post:
       tags: [sessions]
       operationId: createSession
@@ -457,6 +462,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/WorkOrderPage" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationError" }
     post:
       tags: [work-orders]
       operationId: createWorkOrder

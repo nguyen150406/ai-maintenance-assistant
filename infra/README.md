@@ -6,7 +6,7 @@ Docker Compose for local development (AMA-31) and demo deployment config (AMA-59
 |---|---|
 | `docker-compose.yml` | `db` (PostgreSQL 16 + pgvector), `backend` (FastAPI, hot reload), `mock-api` (Prism, profile `mock`) |
 | `.env.example` | every variable with a safe default; copy to `.env` (git-ignored) |
-| `db/init/` | SQL run once when the database volume is created (enables `vector`). Tables come from migrations |
+| `db/init/` | SQL run once when the database volume is created (enables `vector`). Tables come from Alembic migrations, applied at every backend start |
 | `../backend/Dockerfile` | backend image, also used for tests |
 
 ## Commands (run inside `infra/`)
@@ -17,10 +17,11 @@ Docker Compose for local development (AMA-31) and demo deployment config (AMA-59
 | Run the backend tests in the image | `docker compose run --rm backend pytest` |
 | Mock API for frontend work | `docker compose --profile mock up mock-api` → http://localhost:4010 |
 | Open a SQL shell | `docker compose exec db psql -U ama -d ama` |
+| Apply migrations by hand / see the current revision | `docker compose exec backend alembic upgrade head` / `alembic current` |
 | Stop | `docker compose down` |
 | Stop and delete the database | `docker compose down -v` |
 
-Code under `backend/app/` is mounted into the container and reloads on save. Rebuild (`--build`) only after changing `pyproject.toml` / `uv.lock`.
+Code under `backend/app/` and `backend/migrations/` is mounted into the container and reloads on save. `contracts/`, `data/` and `docs/` are mounted read-only (module mocks, catalogue vocabulary, contract tests). Uploaded photos live in the `uploads` volume. Rebuild (`--build`) only after changing `pyproject.toml` / `uv.lock`.
 
 ## Troubleshooting
 
