@@ -1,7 +1,7 @@
 # Sprint 0 Plan & Dependency Map (v0.2, IR-focused)
 
-> Status: **Sprint 0 is active in Jira** (sprint id 1). It holds AMA-10, 11, 14, 15, 16, 19, 20, 21, 22. No dates are planned beyond the sprint itself.
-> v0.2 adds the IR pipeline Tasks (AMA-61 … AMA-67) to the dependency map. See `backlog.md` → Conventions for the IR focus and RQ1–RQ6.
+> Status: **Sprint 0** (Jira sprint id 1, closed 2026-12-11; Sprint 1 followed) held AMA-10, 11, 14, 15, 16, 19, 20, 21, 22. No dates are planned beyond the sprint itself.
+> v0.2 adds the IR pipeline Tasks (AMA-61 … AMA-67) to the dependency map. See `backlog.md` → Conventions for the IR focus and RQ1–RQ7.
 
 ## 1. Dependency map
 
@@ -72,7 +72,7 @@ The data pipeline is still the longest chain, so M01.2 (document collection) sho
 
 ## 2. Sprint 0 — Project Foundation
 
-**In Jira (active):** AMA-20 (M08.1), AMA-10 (M01.1), AMA-11 (M01.3), AMA-14 (M05.2), AMA-15 (M05.3), AMA-16 (M06.1), AMA-19 (M07.1, added in v0.2), AMA-21 (M08.2), AMA-22 (M08.3). The table below is the original 13-task proposal; Tasks not in the Jira sprint move to Sprint 1.
+**In Jira:** AMA-20 (M08.1), AMA-10 (M01.1), AMA-11 (M01.3), AMA-14 (M05.2), AMA-15 (M05.3), AMA-16 (M06.1), AMA-19 (M07.1, added in v0.2), AMA-21 (M08.2), AMA-22 (M08.3). The table below is the original 13-task proposal; Tasks not in the Jira sprint move to Sprint 1.
 
 **Sprint goal:** *The team agrees on MVP scope, architecture and all module contracts, and has a working repository/workflow, so that Sprint 1 implementation can proceed in parallel without blocking.*
 

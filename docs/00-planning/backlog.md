@@ -3,6 +3,7 @@
 > Status: **v0.2 — 58 Tasks in Jira (AMA-10 … AMA-67), unassigned.** v0.1 created AMA-10 … AMA-60 on 2026-11-24. v0.2 (2026-11-24) refocused the backlog on Information Retrieval: 7 new Tasks (AMA-61 … AMA-67), 13 Tasks edited. Sprint 0 (active) holds AMA-10, 11, 14, 15, 16, 19, 20, 21, 22.
 > Priority in this file is the *proposed* priority; the Jira Priority field is not yet on the Task screen, so Jira still shows Medium.
 > Jira project: `AMA` (team-managed, site `nguyentd06.atlassian.net`), verified 2026-11-24.
+> This file is the v0.2 planning snapshot of 2026-11-24. Jira is the source of truth for status, assignees, sprints and the Tasks added since (AMA-68 on). Decisions taken after v0.2: LLM = **Claude Haiku 5.5** (2026-12-18, replaces the Groq baseline); OCR = **Claude Haiku 5.5 vision** (2026-12-20, AMA-26); embedder = `intfloat/multilingual-e5-small`; retrieval current-best = `k6-haiku-n20` (BM25 + e5-small, RRF, mMiniLM top 50, Haiku rerank of the top 20); dev qrels = Claude labels, test qrels = members only (2026-12-11).
 > Local task IDs (`M01.1`, …) are planning IDs. Jira key shown next to each planning ID.
 
 ## 0. Conventions
@@ -18,7 +19,7 @@
 - **Knowledge sources (v0.2):** diagnosis must work from free-text symptom descriptions, not only error codes. The corpus is multi-source: official manuals, official support articles (VI/EN), iFixit guides (CC BY-NC-SA), selected reputable web articles and team-curated repair cards (M01.4), each tagged with source_type and trust_level. Forums are used only as inspiration for test queries. **YouTube repair videos: pending team decision** (schema keeps room for a video_segment source type).
 - **Learning rules:** PRs in the retrieval pipeline are reviewed by a member who does not own that layer; each weekly meeting has a 15-minute tech share on one layer.
 - **Architecture default:** modular monolith — one FastAPI backend whose AI modules (`ocr`, `kb`, `retrieval`, `agent`, `safety`, `llm`) are Python packages behind typed interfaces; one Next.js frontend; one PostgreSQL + pgvector database. No microservices, no Kubernetes, no multi-agent orchestration.
-- **LLM:** provider-agnostic adapter; Groq is the initial baseline candidate (not final). Embeddings are planned to run locally (assumption to verify: Groq does not offer an embeddings API).
+- **LLM:** provider-agnostic adapter; Groq was the initial baseline candidate, replaced by Claude Haiku 5.5 on 2026-12-18. Embeddings run locally.
 
 ### Proposed monorepo layout (finalised in M08.2)
 

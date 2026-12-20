@@ -27,13 +27,13 @@ The layout is a proposal that will be confirmed by the architecture task (AMA-16
 
 ## Project management
 
-- Jira project **AMA**: Epics AMA-2 … AMA-9, Tasks AMA-10 … AMA-67. The backlog is focused on Information Retrieval (retrieval pipeline, interactive retrieval, IR evaluation).
+- Jira project **AMA**: Epics AMA-2 … AMA-9, Tasks from AMA-10 on (Jira is the source of truth for the current list). The backlog is focused on Information Retrieval (retrieval pipeline, interactive retrieval, IR evaluation).
 - Backlog and Sprint 0 plan: [`docs/00-planning/`](docs/00-planning/).
 - Every branch, commit and PR references a Jira key — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-No open-source licence: private repository, all rights reserved by the project team. Revisit before making the repository public. Third-party manuals are not redistributed (`data/raw/` is git-ignored).
+No open-source licence: all rights reserved by the project team. The repository is public on GitHub, which does not grant a licence to reuse the code. Third-party manuals are not redistributed (`data/raw/` is git-ignored).
 
 ## Getting started
 
