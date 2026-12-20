@@ -96,7 +96,7 @@ Full rationale in [device-coverage.md](device-coverage.md) (AMA-10).
 | FR-10 | After guidance, the system asks whether the problem is solved. It then marks the session resolved, tries the next likely cause, or escalates. | Must | AMA-6 (AMA-46) |
 | FR-11 | On escalation, the system produces a summary (device, model, symptoms, codes, steps tried, reason) that the user can copy or download, plus the brand's official support link or hotline. Saving it as a work order with status is Could. | Should (summary) / Could (work order) | AMA-6 (AMA-47), AMA-7 |
 | FR-12 | Users register and log in with email and password, see a list of their past diagnosis sessions, and can delete their history. | Must | AMA-7 (AMA-17, AMA-18, AMA-28, AMA-52) |
-| FR-13 | The LLM is called through a provider-agnostic adapter (Groq as baseline), so the provider can change without touching other modules. | Must | AMA-7 (AMA-29) |
+| FR-13 | The LLM is called through a provider-agnostic adapter (Claude Haiku 5.5, chosen 2026-12-18), so the provider can change without touching other modules. | Must | AMA-7 (AMA-29) |
 | FR-14 | The evaluation harness runs every RQ experiment from a committed config and writes TREC-format runs and result tables to `eval/results/`. | Must | AMA-8 (AMA-19, AMA-30, AMA-62, AMA-48) |
 | FR-15 | A new developer can start the full stack with one Docker Compose command, and CI checks every PR. | Must | AMA-9 (AMA-31, AMA-32) |
 | FR-16 | The user can rate an answer as helpful or not helpful. Ratings are stored for error analysis. | Could | AMA-7, AMA-8 (AMA-58) |
@@ -120,19 +120,19 @@ Full rationale in [device-coverage.md](device-coverage.md) (AMA-10).
 | NFR-01 | Safety | The Safety Gate is rule-based and works with the LLM disabled. On the safety test set (AMA-56), every hazardous case is blocked or escalated (target recall 100%). Every block or escalate decision is logged with its triggering rule. |
 | NFR-02 | Grounding | Every technical claim shown to the user cites a retrieved source. A step without a citation is not shown. Web articles with `trust_level` medium never override official sources when they conflict. |
 | NFR-03 | Language | UI, questions and answers are in Vietnamese. Sources may be Vietnamese or English (cross-lingual retrieval). Error codes and model numbers are matched exactly. |
-| NFR-04 | Privacy & security | Passwords are hashed (Argon2 or bcrypt). Only the email and diagnosis sessions are stored. Uploaded photos are deleted when the session is deleted or after 30 days. Users can delete their history. No secrets in the repository. Basic protection against common web risks (input validation, rate limiting on login), as defined in AMA-52. |
+| NFR-04 | Privacy & security | Passwords are hashed (Argon2 or bcrypt). Only the email and diagnosis sessions are stored. Uploaded photos are deleted when the session is deleted or after 30 days. OCR sends the photo to the Anthropic API (Claude Haiku 5.5 vision, decided 2026-12-20), so the user is told before upload that the photo leaves the device. Users can delete their history. No secrets in the repository. Basic protection against common web risks (input validation, rate limiting on login), as defined in AMA-52. |
 | NFR-05 | Reproducibility | Every reported number can be regenerated from committed configs, fixed seeds and versioned indexes. Results are stored under `eval/results/`. |
-| NFR-06 | Performance | Retrieval (without LLM) p95 ≤ 2 s on a laptop CPU. One diagnostic turn including the LLM p95 ≤ 10 s with the Groq baseline. |
+| NFR-06 | Performance | Retrieval (without LLM) p95 ≤ 2 s on a laptop CPU. One diagnostic turn including the LLM p95 ≤ 10 s with Claude Haiku 5.5. The LLM rerank of the top 20 in the current-best retrieval system (`k6-haiku-n20`) is outside the 2 s budget, by the owner's choice (2026-12-18). |
 | NFR-07 | Copyright & licences | Raw manuals are not committed or redistributed. Answers show short excerpts with a link to the original. iFixit content (CC BY-NC-SA) is attributed. |
 | NFR-08 | Maintainability | FastAPI modular monolith with module contracts in `contracts/`. LLM, embedding and OCR models are swappable behind adapters. |
 
 ## 8. Assumptions and constraints
-- The LLM provider is not final. Groq API is the initial candidate behind a provider-agnostic adapter.
+- The LLM is Claude Haiku 5.5 (`claude-haiku-5-5`, Anthropic API, decided 2026-12-18) behind a provider-agnostic adapter. Groq was the initial candidate.
 - No model fine-tuning in the initial version.
 - 3-person team; Docker Compose deployment; no Kubernetes or microservices.
-- Pretrained multilingual embedding, reranker and OCR models run locally on CPU or free tiers.
+- Pretrained multilingual embedding and cross-encoder reranker models run locally on CPU (`intfloat/multilingual-e5-small`, mMiniLM). OCR (Haiku vision) and the final rerank of the top 20 use the LLM API.
 - Most official manuals are in English; Vietnamese official content is uneven across brands (see device-coverage.md, findings).
-- Test queries are written by the team, inspired by real forum questions, and labelled by at least two members (AMA-62).
+- Test queries are written by the team, inspired by real forum questions, and labelled by at least two members (AMA-62). Dev labels come from Claude where no member judged the pair (evaluation plan 4.4, decided 2026-12-11).
 
 ## 9. Risks
 | Risk | Impact | Mitigation |
@@ -140,15 +140,15 @@ Full rationale in [device-coverage.md](device-coverage.md) (AMA-10).
 | Few official documents for chosen devices | High | Devices chosen by document availability (AMA-10); multi-source corpus and curated repair cards (AMA-33) |
 | Sources contradict each other, or web articles give unsafe DIY advice | High | `trust_level` ranking, official sources win; Safety Gate also screens ingested content |
 | LLM hallucinates steps or citations | High | Citation-required generation, abstention rules (AMA-44), groundedness evaluation (RQ6) |
-| Groq free-tier rate limits or provider change | Medium | Provider-agnostic adapter (AMA-29); cache LLM calls during evaluation |
+| LLM API rate limits, cost or provider change | Medium | Provider-agnostic adapter (AMA-29); cache LLM calls during evaluation |
 | Qrels annotation takes longer than planned | Medium | Pooling from several systems, start labelling early, split work across all three members |
 | Scope creep from accounts, OCR and UI features | Medium | Accounts kept minimal (section 4); OCR is Should; IR work takes priority |
 | Vietnamese tokenisation and diacritics hurt lexical retrieval | Medium | Dedicated text processing task (AMA-64), evaluated in RQ1/RQ2 |
 
 ## 10. Open questions
 - YouTube repair videos as a knowledge source: pending team decision.
-- Final LLM provider and model (decided in AMA-29 and the related ADR).
-- Embedding and reranker models (AMA-37, AMA-67).
+- ~~Final LLM provider and model~~: Claude Haiku 5.5, decided 2026-12-18.
+- ~~Embedding and reranker models (AMA-37, AMA-67)~~: `intfloat/multilingual-e5-small`; mMiniLM top 50, then Haiku rerank of the top 20 (current-best `k6-haiku-n20`).
 - Demo hosting, if any (AMA-59).
 
 ## Approval
