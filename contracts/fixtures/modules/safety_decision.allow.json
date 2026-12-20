@@ -1,0 +1,9 @@
+{
+  "check": "input",
+  "decision": "ALLOW",
+  "rule_ids": [],
+  "hazards": [],
+  "message_key": null,
+  "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "rules_version": "fixture"
+}
