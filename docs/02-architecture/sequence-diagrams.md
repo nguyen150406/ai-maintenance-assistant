@@ -69,7 +69,7 @@ sequenceDiagram
   RAG-->>AG: steps + citations
   AG->>SAF: check_step(step) for each step
   SAF-->>AG: ALLOW_WITH_WARNING (requires_power_off)
-  AG-->>API: TurnResult {state GUIDE, step 1 + warning + citation}
+  AG-->>API: TurnResult {state VERIFY, step 1 + warning + citation}
   API->>DB: save turn
   API-->>FE: 200 {step, citation}
   FE-->>U: Step 1 with source link, then "Đã khắc phục được chưa?"
@@ -139,7 +139,8 @@ sequenceDiagram
   participant RAG as RAG
   participant LLM as LLM adapter
 
-  API->>AG: handle_turn(state RETRIEVE, message)
+  API->>AG: handle_turn(state, message)
+  Note over AG: FSM reaches RETRIEVE in this turn
   AG->>RET: search(q0, filters)
   RET-->>AG: sections, top score below threshold
   AG->>RAG: assess_evidence(q0, sections)
@@ -189,18 +190,18 @@ sequenceDiagram
   API->>AG: handle_turn(state, message)
   AG->>SAF: check_input(message, slots)
   Note over SAF: Rules from rules.yaml: keywords VI/EN, symptom hazard hints, category tier 3
-  SAF-->>AG: BLOCK {rule SAF-ELEC-001, message_key block_electrical}
+  SAF-->>AG: BLOCK {rules SAF-FIRE-001, SAF-ELEC-001, message_key block_fire}
   Note over AG: Any state goes to BLOCKED. No retrieval, no LLM call
   AG-->>API: TurnResult {state BLOCKED, emergency message}
   API->>DB: save turn + audit_log(rule_id, decision)
   API-->>FE: 200 {blocked, message}
-  FE-->>U: "Ngắt cầu dao ngay, không chạm vào ổ cắm. Gọi thợ điện hoặc 114 nếu có cháy"
+  FE-->>U: block_fire template: "Ngắt cầu dao hoặc rút phích cắm ngay nếu làm được an toàn, … gọi 114 …"
 
   Note over AG,SAF: Output check on a normal turn
   AG->>RAG: generate_steps(...)
   RAG-->>AG: steps [s1 user-level, s2 open the back cover]
   AG->>SAF: check_step(s2)
-  SAF-->>AG: ESCALATE {rule SAF-DIS-002, technician_only}
+  SAF-->>AG: ESCALATE {rule SAF-OUT-001, hazardous_disassembly}
   Note over AG: s2 is never shown as an instruction. It becomes "cần thợ kỹ thuật" (data-knowledge-base A4.4)
 ```
 

@@ -34,7 +34,7 @@ flowchart LR
     AG --> SAF[safety gate<br/>rules only]
     AG --> RET[retrieval<br/>QU · lexical · dense · fusion · rerank]
     AG --> RAG[rag<br/>grounded generation · abstention]
-    AG --> OCR[ocr]
+    APP --> OCR[ocr]
     RET --> KB[kb read API]
     RAG --> LLMA[llm adapter]
     AG --> LLMA
@@ -76,7 +76,7 @@ Owners are roles from the backlog conventions: M1 = data/KB, lexical; M2 = dense
 | `kb` | Read API over sources, sections, chunks, vectors and vocabularies; index versioning. Write side used only by the offline pipeline | M1 | `kb.*` tables, lexical index files | data-knowledge-base.md |
 | `retrieval` | Query understanding (entities, filters, rewrite, cross-lingual), lexical retrieval, dense retrieval, fusion (RRF), cross-encoder rerank. Returns ranked **sections** with scores and a trace | M1 (facade, lexical) · M2 (dense, rerank) · M3 (QU, fusion) | none | module-interfaces.md, rag-design.md |
 | `rag` | Grounded answer and step generation with citations; citation validation; abstention when evidence is insufficient | M3 | none | module-interfaces.md, rag-design.md |
-| `agent` | One diagnostic agent: runs the FSM, calls tools (retrieval, rag, ocr, safety), asks clarifying questions, corrective retrieval (≤ 2 rounds) | M2 | none (state persisted by `sessions`) | agent-design.md |
+| `agent` | One diagnostic agent: runs the FSM, calls tools (retrieval, rag, safety), asks clarifying questions, corrective retrieval (≤ 2 rounds) | M2 | none (state persisted by `sessions`) | agent-design.md |
 | `safety` | Deterministic Safety Gate: checks user input, FSM transitions and proposed steps. Returns `ALLOW / ALLOW_WITH_WARNING / BLOCK / ESCALATE` with rule IDs. **No LLM dependency** | M2 | `rules.yaml` (versioned in git) | safety-policy.md |
 | `llm` | Provider-agnostic chat and tool-calling adapter: retries, timeouts, rate limits, response cache, mock provider | M3 | LLM cache (`eval/cache/`, git-ignored) | module-interfaces.md |
 | `core` (shared kernel) | Settings, DB engine/session, logging, error types, request IDs. Contains no business logic | M3 | — | this document |
@@ -86,9 +86,10 @@ Owners are roles from the backlog conventions: M1 = data/KB, lexical; M2 = dense
 ```mermaid
 flowchart TD
   api[api routers] --> auth & devices & sessions & work_orders
-  sessions --> agent
+  sessions --> agent & ocr
   work_orders --> sessions
-  agent --> safety & retrieval & rag & ocr & llm
+  agent --> safety & retrieval & rag & llm
+  ocr --> llm
   rag --> llm
   retrieval --> kb
   retrieval -. rewrite + LLM rerank .-> llm
@@ -293,6 +294,6 @@ Baseline decisions now; implementation and verification in AMA-52 (optional, lea
 ## 9. Open points for reviewers
 
 1. **Retrieval facade owner** (M1) and the split of the internal stages between M1, M2 and M3: agree in AMA-13.
-2. **Lexical index storage:** this document proposes versioned files (e.g. `bm25s` / Pyserini) instead of PostgreSQL full-text search, which has no Vietnamese word segmentation. To be confirmed in AMA-24.
-3. **Session token format** (server-side session row vs signed token): decide in AMA-17.
+2. ~~**Lexical index storage:** this document proposes versioned files (e.g. `bm25s` / Pyserini) instead of PostgreSQL full-text search, which has no Vietnamese word segmentation. To be confirmed in AMA-24.~~ Answered by [ADR-0007](../adr/0007-knowledge-storage.md): `bm25s` files per index version.
+3. ~~**Session token format** (server-side session row vs signed token): decide in AMA-17.~~ Answered by AMA-17: an opaque token in the `ama_session` cookie, stored as a sha256 in `auth_tokens` (database-erd.md).
 4. Whether `retrieval` may call the LLM for query rewriting outside the agent loop (RQ2). The default here is: only when the agent asks for it.
