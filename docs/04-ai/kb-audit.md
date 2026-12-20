@@ -3,6 +3,7 @@
 - KB: `kb-2026-12-10-53593f` (132 documents, 1,070 sections, 1,349 chunks).
 - Qrels: `data/benchmark/retrieval/qrels/dev.qrels` after the R1/R2 pool extension (3,555 judged pairs from 71 runs, Claude's labels).
 - E0 runs: `eval/results/e0-noise`.
+- Snapshot: these are the KB, qrels (sha256 `dbf5f25a…`, the file on `main` and the one the E0 results record) and current-best (`hybrid-e5-small`) of 2026-12-11. Later qrels extensions and current-best changes are not reflected here.
 - Owner M1, reviewer M2. Date: 2026-12-11.
 - No KB text is copied here. Sections are named by ID (source sections without their `src:` prefix), and their content is paraphrased.
 
@@ -36,7 +37,7 @@ No dev query is left without any relevant section.
 
 ## 2. Queries current-best misses
 
-These are the queries where `hybrid-e5-small` (current-best) gets nDCG@10 = 0. The table gives the rank of the first relevant section in three E0 runs (top 100).
+These are the queries where `hybrid-e5-small` (current-best at the time of this audit) gets nDCG@10 = 0. The table gives the rank of the first relevant section in three E0 runs (top 100).
 
 | Query | Text (paraphrased) | Relevant (2 / 1) | Hybrid | Dense | BM25 syllable+fold | Classification |
 |---|---|---|---|---|---|---|
@@ -124,7 +125,7 @@ The six labelling passes over the 3,555 pooled pairs noted these. They are examp
   - 42 pairs include a section judged relevant for some dev query.
   - Effect: copies fill several of the top 10 with the same text. Both copies carry the same grade, so nDCG is not distorted, but the generator would get repeated context.
 - **Section length.** Minimum 48 characters, median 365, maximum 6,601.
-  - 227 sections (21%) are under 200 characters: 88 error-code entries (60 of them Daikin), and short troubleshooting sub-sections from retailers, cards and iFixit.
+  - 227 sections (21%) are under 200 characters: 88 error-code entries (59 of them Daikin), and short troubleshooting sub-sections from retailers, cards and iFixit.
   - 14 sections are over 3,000 characters.
 - **Language.**
   - Sections: 782 Vietnamese and 288 English.
