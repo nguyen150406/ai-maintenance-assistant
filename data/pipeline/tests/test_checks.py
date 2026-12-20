@@ -108,3 +108,6 @@ def test_dirty_result_passes_only_when_verified_with_the_same_run_file(tmp_path)
     assert checks.ranking_diff(run, same) == ""
     same.write_text("q-1 Q0 s:a 1 1.0 b\n")
     assert checks.ranking_diff(run, same).startswith("1 of 1 queries rank differently (1 in the top 10): q-1")
+    run.write_text("q-1 Q0 s:a 1 2.0 a\nq-1 Q0 s:b 2 1.0 a\nq-1 Q0 s:c 3 0.5 a\n")
+    same.write_text("q-1 Q0 s:b 1 2.0 b\nq-1 Q0 s:a 2 1.0 b\nq-1 Q0 s:c 3 0.5 b\n")  # a live LLM swapped its top 2
+    assert checks.ranking_diff(run, same, head=2) == "" and checks.ranking_diff(run, same, head=1) != ""

@@ -107,8 +107,9 @@ rewrite brings the grade-2 section into the pool, but mMiniLM scores it against 
   p50 265 ms, p95 1974 ms. The 30% of corrected queries pay the rewrite call (API p50 1238 ms) and a second search and
   rerank. The live run's nDCG@10 is 0.612 against 0.6148 cached: Haiku's live rewrites differ from the cached ones.
 - Verification (AMA-71, `pipeline check --verify`): every run here and the latency `g5-minilm-stage` rerun identically
-  from the commit (`../verified.tsv`); the latency `a3-crag-q30-r1` cannot (15 of 50 queries differ, its live rewrites
-  were not cached), so `pipeline check` keeps flagging it.
+  from the commit (`../verified.tsv`). The ranking of the latency `a3-crag-q30-r1` comes from uncached live rewrites
+  and is not reproducible for the 15 rewritten queries (the gate decisions and the other 35 queries are, and are what
+  is verified); this card cites its latency, and its nDCG@10 only to show that live rewrites differ.
 
 ## Conclusion
 

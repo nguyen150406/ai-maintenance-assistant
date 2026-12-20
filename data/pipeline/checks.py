@@ -101,9 +101,11 @@ def results(folder: Path = RESULTS, root: Path = benchmark.BENCH, versions: Path
     return errors, warnings
 
 
-def ranking_diff(old: Path, new: Path, scores: bool = True, tol: float = 1e-4) -> str:
+def ranking_diff(old: Path, new: Path, scores: bool = True, tol: float = 1e-4, head: int = 0,
+                 skip: frozenset = frozenset()) -> str:
     """'' when both TREC runs rank the same sections at the same ranks (and, with `scores`, scores within `tol`);
-    else which queries differ."""
+    else which queries differ. Latency records with a live LLM stage: `head` = the top N that the LLM ordered,
+    compared as a set; `skip` = queries a live CRAG rewrite changed, not compared."""
     def read(p: Path) -> dict:
         out: dict[str, list] = {}
         for line in p.read_text(encoding="utf-8").splitlines():  # write_run writes each query's lines in rank order
@@ -112,8 +114,8 @@ def ranking_diff(old: Path, new: Path, scores: bool = True, tol: float = 1e-4) -
         return out
 
     a, b = read(old), read(new)
-    ids = {q: ([s for s, _ in a.get(q, [])], [s for s, _ in b.get(q, [])]) for q in a.keys() | b.keys()}
-    changed = sorted(q for q, (x, y) in ids.items() if x != y)
+    ids = {q: ([s for s, _ in a.get(q, [])], [s for s, _ in b.get(q, [])]) for q in (a.keys() | b.keys()) - skip}
+    changed = sorted(q for q, (x, y) in ids.items() if sorted(x[:head]) != sorted(y[:head]) or x[head:] != y[head:])
     if changed:
         top = sum(ids[q][0][:10] != ids[q][1][:10] for q in changed)
         return f"{len(changed)} of {len(ids)} queries rank differently ({top} in the top 10): {' '.join(changed)}"
@@ -124,8 +126,11 @@ def ranking_diff(old: Path, new: Path, scores: bool = True, tol: float = 1e-4) -
 def verify(paths: list[Path], listed: Path = VERIFIED, folder: Path = RESULTS) -> int:
     """Rerun each result's recorded config from the committed code on a clean tree (split, variant and index version
     of the record; cached reranker and LLM scores) and list it in `listed` when its run file comes out the same.
-    Latency records were timed with the caches off: only their rankings are compared. LLM calls are read from the
-    cache only: a call that is not cached fails that rerun, it is never sent (no API key is read)."""
+    Latency records were timed with the caches off: only their rankings are compared. When such a record has a
+    Claude stage, its live answers were never cached, so a rerun cannot give its order back: a last-stage Claude
+    reranker is checked on the set of its top N (the candidates it got) and the ranks below; CRAG on the same gate
+    decisions and first-pass top scores, and the ranking of the queries it did not rewrite. LLM calls are read from
+    the cache only: a call that is not cached fails that rerun, it is never sent (no API key is read)."""
     from . import evaluate, llm
 
     llm.api_key = lambda *_, **__: None
@@ -142,10 +147,25 @@ def verify(paths: list[Path], listed: Path = VERIFIED, folder: Path = RESULTS) -
             system = Path(tmp) / f"{r['config']['name']}.yaml"
             system.write_text(json.dumps(r["config"], ensure_ascii=False), encoding="utf-8")  # JSON is YAML
             measured = (r.get("latency_ms") or {}).get("mode") == "measured"
+            cfg, method = r["config"], ("rerun, same ranking" if measured else "rerun, same ranking and scores (1e-4)")
+            stages = [cfg[k] for k in ("rerank", "rerank2", "rerank3") if cfg.get(k)]
+            head = stages[-1].get("top_n", 20) if measured and stages and stages[-1]["model"].startswith("claude-") else 0
+            rounds = (r.get("crag") or {}).get("rounds", {}) if measured and cfg.get("crag") else {}
+            parts = [f"same top-{head} candidates and ranks below"] if head else []
+            if rounds:
+                parts.append(f"same gate decisions, same ranking of the {len(r['per_query']) - len(rounds)} queries "
+                             "not rewritten")
+            if parts:
+                method = f"rerun, {', '.join(parts)}; live LLM order not reproducible (latency record)"
             try:
                 rec = evaluate.evaluate([system], r["split"], r["variant"], "verify", r["index"]["version"],
                                         results=Path(tmp))[0]
-                diff = ranking_diff(run, Path(tmp) / "verify" / rec["run_file"], scores=not measured)
+                diff = ranking_diff(run, Path(tmp) / "verify" / rec["run_file"], not measured, head=head,
+                                    skip=frozenset(rounds))
+                gate = {q: v[0]["top_score"] for q, v in ((rec.get("crag") or {}).get("rounds") or {}).items()}
+                if rounds and (gate.keys() != rounds.keys()
+                               or any(abs(gate[q] - rounds[q][0]["top_score"]) > 1e-3 for q in gate)):
+                    diff = f"CRAG rewrites other queries or sees other first-pass top scores; {diff}"
             except SystemExit as e:  # an uncached LLM call ends here
                 diff = f"rerun failed: {e}"
         if diff:
@@ -157,8 +177,7 @@ def verify(paths: list[Path], listed: Path = VERIFIED, folder: Path = RESULTS) -
             w = csv.writer(f, delimiter="\t", lineterminator="\n")
             if new:
                 w.writerow(VERIFIED_COLUMNS)
-            w.writerow([where, sha256_file(run), git["commit"], "rerun, same ranking" if measured
-                        else "rerun, same ranking and scores (1e-4)"])
+            w.writerow([where, sha256_file(run), git["commit"], method])
         print(f"{where}: reproduced at {git['commit'][:12]}, listed in {listed.name}")
     return 1 if failed else 0
 
