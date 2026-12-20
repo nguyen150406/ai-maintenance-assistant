@@ -90,6 +90,8 @@ class OcrEngine(Protocol):                      # backend/app/modules/ocr/interf
 
 The contract has no serial-number field. `raw_text` may still contain one from a nameplate, so it is kept only in the session and must not be written to application logs.
 
+With the engine chosen in section 7 (Claude Haiku 5.5 vision), the photo itself is sent to the Anthropic API; the user is told before upload.
+
 ## 7. Candidate comparison (AMA-26)
 
 A smoke test, not an evaluation: 15 CC-licensed web photos, one run, no tuning. The formal comparison on the frozen OCR test split is AMA-53 (M07.2).
@@ -113,7 +115,7 @@ Hardware: laptop CPU (Windows 11); all engines on CPU. Times are slow because Pa
 - The local VLM read three things PaddleOCR missed (fridge `38`/`21`, `VIESSMANN`, `CLOCK`) and gave clean text on labels and nameplates. But it failed on four seven-segment displays (`60`, `72`, `3:36`, `3:30`): on three of them it returned box coordinates instead of text, and elsewhere it often skipped the digits and kept only words (`22.5`, `12:21`, `62`, `68`, `1400` missed). It is also about 4× slower on CPU.
 - Both OCR engines add noise lines (button labels, symbols); entity extraction (stage 3) has to pick the code by brand pattern, not by position.
 
-**Decision**
+**Decision (2026-12-17, superseded on 2026-12-20: see the next section)**
 
 - **PaddleOCR is the stage-2 engine for the MVP** (decided 2026-12-17): best accuracy here, runs locally, Apache-2.0, no per-image cost, no image leaves the server.
 - Drop EasyOCR as a candidate (same Apache-2.0 licence, clearly lower accuracy).
@@ -125,6 +127,17 @@ Hardware: laptop CPU (Windows 11); all engines on CPU. Times are slow because Pa
 - Seven-segment `5/S`, `1/7`, `K/1` errors remain: the normalisation rules (stage 4) and user confirmation are still required.
 - PaddlePaddle on Windows needs oneDNN off; deployment should run on Linux.
 - Recognition models are general text models; if AMA-53 shows seven-segment accuracy is too low, a fine-tuning decision is taken there.
+
+### Decision (2026-12-20)
+
+**Stage 2 uses Claude Haiku 5.5 vision** (`claude-haiku-5-5`, Anthropic API, through the LLM adapter), not PaddleOCR. Decided by the repo owner; the comparison above stays as measured.
+
+- **Basis: a second smoke run by the owner** on a different set: 15 in-scope appliance photos (washer, air-conditioner and remote displays, an error display, model and service labels), 35 printed targets, the same image for both engines. Haiku vision read **33/35** (13/15 images fully), PaddleOCR **30/35** (10/15). PaddleOCR missed the only real error code (`Err` on a washer display) and read large LCD / seven-segment digits poorly: **3/7**, against 27/28 for the other printed targets. Haiku read all 7 digit targets and missed 2 nameplate strings.
+- **Caveats.** The targets are Claude's readings of the photos, not verified by a member, so these numbers are not a benchmark and the images must not go into `data/benchmark/ocr` as labelled. That run's outputs are not in this repository: the files in `eval/results/ocr_smoke/` are the first run above (31 key strings; `vlm.jsonl` is the local Qwen2-VL-2B, not Haiku). The formal comparison stays AMA-53.
+- **What changes.**
+  - No PaddleOCR (or PaddlePaddle) dependency in the backend, and no local OCR model to load. Stages 1 and 3–5 do not change; the VLM still goes through the ambiguity rules, because it can invent characters, and `confidence` is `null` (section 2).
+  - **Privacy: user photos leave the device and the server**, to the Anthropic API. The upload screen says so, and the extracted values are still used only after the user confirms them (`needs_user_confirmation`, FR-03). EXIF is stripped before sending.
+  - Cost and latency are per image (one API call), and an API outage gives `ENGINE_ERROR` (section 3): the user types the code or model instead.
 
 ## 8. Open points
 
