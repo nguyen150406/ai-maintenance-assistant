@@ -32,6 +32,7 @@ import numpy as np
 import yaml
 
 from . import benchmark
+from .analyze import fold, unaccented_vietnamese
 from .common import DATA, INDEXES, sha256_file
 from .detect import Vocab, crossing, detect
 from .lexical import allowed
@@ -131,6 +132,7 @@ class System:
         self.cfg, self.index = cfg, index
         self.retrievers, self.models, self.truncated, self.devices = [], {}, {}, set()
         self.rewrites: dict[str, str] = {}  # query_id -> the restored query, when restoration changed it (Q2)
+        self.translations: dict[str, str] = {}  # query_id -> the query in the other language (T1)
         texts = [c["text"] for c in index.chunks]
         langs = np.array([c["language"] for c in index.chunks])
         self.masks = [langs == lang for lang in sorted(set(langs))]
@@ -176,6 +178,13 @@ class System:
                 self.restorer = make_restorer(**{k: rs[k] for k in SEQ2SEQ_KEYS if k in rs}, device_name=device_name,
                                               **({} if rerank_cache else {"cache": None}))
             self.models[f"restore:{self.restorer.model}"] = self.restorer.revision
+        self.query_translator = None
+        if qt := (cfg.get("query") or {}).get("translate"):  # T1: the query in the other language, its rankings fused
+            self.query_translator = make_translator(**{k: qt[k] for k in SEQ2SEQ_KEYS if k in qt},
+                                                    device_name=device_name,
+                                                    **({} if rerank_cache else {"cache": None}))
+            self.translate_only = qt.get("only")  # translate only queries in this language (en or vi)
+            self.models[f"query-translate:{self.query_translator.model}"] = self.query_translator.revision
         self.fusion = {"method": "rrf", "k": 60, "depth": 100, **cfg.get("fusion", {})}
         self.vocab = None
         self.lang = np.array([c.get("language") for c in index.chunks])  # Q3: chunk language (vi, en)
@@ -224,12 +233,19 @@ class System:
         if restored and restored != q["text"]:
             self.rewrites[q["query_id"]] = restored
             texts = [restored] if self.restore_mode == "replace" else [q["text"], restored]
+        query = texts[-1]  # the restored query, when there is one
+        if self.query_translator:
+            lang = "vi" if fold(query.lower()) != query.lower() or unaccented_vietnamese(query) else "en"
+            other = self.query_translator.translate([query], [lang], self.translate_only)[0].strip()
+            if other:
+                self.translations[q["query_id"]] = other
+                texts = [*texts, other]
         rankings = [r for t in texts for r in self.first_stage(t, filters, depth, q["language"])]
         found = detect(q["text"], self.vocab) if self.vocab else None
         weights = self.fusion.get("weights")
         if weights and len(weights) != len(rankings):
             raise SystemExit(f"{self.cfg.get('name', 'system')}: {len(weights)} fusion weights for {len(rankings)} rankings "
-                             "(split and query.restore add rankings)")
+                             "(split, query.restore and query.translate add rankings)")
         if (a := self.cfg.get("adaptive")) and found and (found["model_ids"] or found["error_code_ids"] and (
                 found["brand_ids"] or not a.get("require_brand"))):
             weights = a["weights"]  # R6: lean on BM25 when the query names a code or model
@@ -243,7 +259,7 @@ class System:
             ranked = boost(ranked, {s for k in found["model_ids"] | found["error_code_ids"] for s in self.exact[k]},
                            b["bonus"])
         if self.reranker:
-            ranked = self.rerank(texts[-1], ranked, rankings)  # the restored query, when there is one
+            ranked = self.rerank(query, ranked, rankings)  # the cross-encoder is multilingual: no translation
         return ranked[: self.cfg["depth"]]
 
     def rerank(self, query: str, ranked: list[tuple], rankings: list[list[tuple]]) -> list[tuple]:
@@ -459,6 +475,7 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
                            "mode": "measured" if latency else "cached",
                            "rerank_cache_hits": (system.reranker.hits - hits0) if system.reranker else None},
             "run_file": run_path.relative_to(folder).as_posix(), "rewrites": system.rewrites,
+            "translations": system.translations,
             "metrics": aggregate(per_query, qs), "per_query": per_query,
         }
         out.parent.mkdir(parents=True, exist_ok=True)
