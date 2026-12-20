@@ -90,8 +90,57 @@ class OcrEngine(Protocol):                      # backend/app/modules/ocr/interf
 
 The contract has no serial-number field. `raw_text` may still contain one from a nameplate, so it is kept only in the session and must not be written to application logs.
 
-## 7. Open points
+With the engine chosen in section 7 (Claude Haiku 5.5 vision), the photo itself is sent to the Anthropic API; the user is told before upload.
 
-- Engine choice and confidence thresholds: AMA-26 (M03.1) and AMA-36 (M03.3).
+## 7. Candidate comparison (AMA-26)
+
+A smoke test, not an evaluation: 15 CC-licensed web photos, one run, no tuning. The formal comparison on the frozen OCR test split is AMA-53 (M07.2).
+
+**Setup.** 13 appliance displays (LED/LCD/VFD, including seven-segment digits and letters), 1 printed remote label, 1 worn metal nameplate; 31 key strings in total. Labels, licences and URLs: [`eval/ocr_smoke/items.jsonl`](../../eval/ocr_smoke/items.jsonl). Images are downloaded to `eval/cache/` and not committed. Run: see [`eval/ocr_smoke/run.py`](../../eval/ocr_smoke/run.py). Raw outputs: [`eval/results/ocr_smoke/`](../../eval/results/ocr_smoke/). A key string counts as read if it appears in the engine output after upper-casing and removing everything but letters and digits; this is lenient (`11221` counts as `12:21`).
+
+| Engine | Key strings read | Images fully read | Median time / image | Notes |
+|---|---|---|---|---|
+| PaddleOCR 3.8 (PP-OCRv6 medium det/rec, `lang="en"`) | **26/31 (84%)** | **12/15** | 9.2 s | CPU, oneDNN off |
+| EasyOCR 1.7.2 (`en`) | 15/31 (48%) | 6/15 | 7.2 s | CPU |
+| Qwen2-VL-2B-Instruct (local VLM, Apache-2.0) | 19/31 (61%) | 7/15 | 33.8 s | CPU, fp32, `max_pixels` 1024×28×28, load 140 s |
+
+A hosted VLM (Groq) was not run: we kept to free, local options for now; `run.py groq` stays available.
+
+Hardware: laptop CPU (Windows 11); all engines on CPU. Times are slow because PaddlePaddle 3.3 on Windows crashes with oneDNN on and runs without it; they are not representative of a Linux server.
+
+**What we saw**
+
+- PaddleOCR read the washing-machine LCD (`40 End 1000`), the seven-segment clock (`7:32`), mixed Japanese/digit panels (`3:36`) and the worn embossed nameplate. EasyOCR failed on most seven-segment text (`40 End 1000` → `Koeociioo`, `CLOCK` → `ELQEK`).
+- PaddleOCR's misses are the seven-segment risk named in the backlog: yellow LED digits on a fridge (`38`, `21` not read), the segmented `K` in `CLOCK` read as `1`, and the boiler's `68` skipped. Its brand reading also dropped a letter (`VIESMANN`).
+- The local VLM read three things PaddleOCR missed (fridge `38`/`21`, `VIESSMANN`, `CLOCK`) and gave clean text on labels and nameplates. But it failed on four seven-segment displays (`60`, `72`, `3:36`, `3:30`): on three of them it returned box coordinates instead of text, and elsewhere it often skipped the digits and kept only words (`22.5`, `12:21`, `62`, `68`, `1400` missed). It is also about 4× slower on CPU.
+- Both OCR engines add noise lines (button labels, symbols); entity extraction (stage 3) has to pick the code by brand pattern, not by position.
+
+**Decision (2026-12-17, superseded on 2026-12-20: see the next section)**
+
+- **PaddleOCR is the stage-2 engine for the MVP** (decided 2026-12-17): best accuracy here, runs locally, Apache-2.0, no per-image cost, no image leaves the server.
+- Drop EasyOCR as a candidate (same Apache-2.0 licence, clearly lower accuracy).
+- **No VLM in the MVP.** The small local VLM is weakest exactly where a fallback was wanted (seven-segment digits), and it is slow on CPU. Revisit in AMA-53 if PaddleOCR's seven-segment accuracy is too low (a larger or hosted VLM, or fine-tuning); any VLM must still go through the ambiguity rules (it can invent characters).
+
+**Risks**
+
+- 15 web photos are cleaner and better framed than user photos; real accuracy will be lower.
+- Seven-segment `5/S`, `1/7`, `K/1` errors remain: the normalisation rules (stage 4) and user confirmation are still required.
+- PaddlePaddle on Windows needs oneDNN off; deployment should run on Linux.
+- Recognition models are general text models; if AMA-53 shows seven-segment accuracy is too low, a fine-tuning decision is taken there.
+
+### Decision (2026-12-20)
+
+**Stage 2 uses Claude Haiku 5.5 vision** (`claude-haiku-5-5`, Anthropic API, through the LLM adapter), not PaddleOCR. Decided by the repo owner; the comparison above stays as measured.
+
+- **Basis: a second smoke run by the owner** on a different set: 15 in-scope appliance photos (washer, air-conditioner and remote displays, an error display, model and service labels), 35 printed targets, the same image for both engines. Haiku vision read **33/35** (13/15 images fully), PaddleOCR **30/35** (10/15). PaddleOCR missed the only real error code (`Err` on a washer display) and read large LCD / seven-segment digits poorly: **3/7**, against 27/28 for the other printed targets. Haiku read all 7 digit targets and missed 2 nameplate strings.
+- **Caveats.** The targets are Claude's readings of the photos, not verified by a member, so these numbers are not a benchmark and the images must not go into `data/benchmark/ocr` as labelled. That run's outputs are not in this repository: the files in `eval/results/ocr_smoke/` are the first run above (31 key strings; `vlm.jsonl` is the local Qwen2-VL-2B, not Haiku). The formal comparison stays AMA-53.
+- **What changes.**
+  - No PaddleOCR (or PaddlePaddle) dependency in the backend, and no local OCR model to load. Stages 1 and 3–5 do not change; the VLM still goes through the ambiguity rules, because it can invent characters, and `confidence` is `null` (section 2).
+  - **Privacy: user photos leave the device and the server**, to the Anthropic API. The upload screen says so, and the extracted values are still used only after the user confirms them (`needs_user_confirmation`, FR-03). EXIF is stripped before sending.
+  - Cost and latency are per image (one API call), and an API outage gives `ENGINE_ERROR` (section 3): the user types the code or model instead.
+
+## 8. Open points
+
+- Confidence thresholds: AMA-36 (M03.3).
 - Nameplate models with regional variants: AMA-41 (M03.4) returns several `model_id` candidates; no contract change expected.
 - The unsupported-device fixture uses a made-up brand (`ACME`); real out-of-scope brands come from the MVP coverage list (AMA-10).
