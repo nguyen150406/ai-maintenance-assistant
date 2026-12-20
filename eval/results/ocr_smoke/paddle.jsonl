@@ -1,0 +1,15 @@
+{"id": "842fa78a", "targets": ["40", "End", "1000"], "found": ["40", "End", "1000"], "lines": ["40|End|1000", "sense"], "error": null, "seconds": 2.599}
+{"id": "fc3c78c7", "targets": ["1400", "cotton", "2:28"], "found": ["1400", "cotton", "2:28"], "lines": ["+A", "90°", "1400", "1-1", "2:28", "cotton", "ECO", "TIME", "2", "ECO", "C", "山", "TIME"], "error": null, "seconds": 9.222}
+{"id": "d7cc7206", "targets": ["3:36"], "found": ["3:36"], "lines": ["15", "省工ネ", "ふんわりキープ", "予約(時間後)", "10", "しっかり", "残り(約)分", "6", "(点滅:見直し中)", "3:36", "2", "3", "1", "1"], "error": null, "seconds": 14.734}
+{"id": "2ff3ef79", "targets": ["38", "21"], "found": [], "lines": ["ADJUSTTEMPERATURE", "COLDER", "WARMER", "HO", "REFRIGERATOR", "37° F IS RECOMMENDED", "3", "TO", "COLDER", "WARMER", "7", "PLAY", "FREEZER", "0°F IS RECOMMENDED", "EMP", "L", "ICE DISPENSER", "R ALARM", "WATER", "CRUSHED", "CUBED", "QUICK ICE", "RESE", "194"], "error": null, "seconds": 20.066}
+{"id": "6e6ba6de", "targets": ["60"], "found": ["60"], "lines": ["Coole", "60", "Dr", "Timer", "TEMP", "MODE", "TIMER", "SPEED", "FAN", "POWER"], "error": null, "seconds": 5.238}
+{"id": "a57af25e", "targets": ["72"], "found": ["72"], "lines": ["Power", "72", "Set", "Temp/Delay", "Auto", "High", "Cool", "Med", "Energy Saver", "Low", "Fan Only", "Speed", "Fan", "Mode", "1-24hr", "Delay"], "error": null, "seconds": 7.637}
+{"id": "2255d475", "targets": ["68", "VIESSMANN"], "found": [], "lines": ["VIESMANN", "MODE", "C", "OK", "ECO"], "error": null, "seconds": 10.781}
+{"id": "d1f8e2c4", "targets": ["22.5", "12:21", "Vaillant"], "found": ["22.5", "12:21", "Vaillant"], "lines": ["Vaillant", "22.5", "11221", "①一+", "P", "calorMATIC"], "error": null, "seconds": 12.183}
+{"id": "c3c5bef5", "targets": ["62", "12:33", "Honeywell"], "found": ["62", "12:33", "Honeywell"], "lines": ["Honeywell", "62", "Set To", "12:33", "Sat", "AM", "Heat On", "System", "Fan Auto", "Heat", "Permanent Hold", "Use", "System & Fan", "Schedule", "Clock & More"], "error": null, "seconds": 13.571}
+{"id": "608f004c", "targets": ["3:30", "SHARP"], "found": ["3:30", "SHARP"], "lines": ["SHARP Corousel", "3:30", "3"], "error": null, "seconds": 2.829}
+{"id": "63d59ffe", "targets": ["CLOCK"], "found": [], "lines": ["CLOC1"], "error": null, "seconds": 2.305}
+{"id": "7efd18f9", "targets": ["7:32"], "found": ["7:32"], "lines": ["7:32"], "error": null, "seconds": 9.092}
+{"id": "dfaa9fe1", "targets": ["TANK", "XFER", "ROOF", "124.6"], "found": ["TANK", "XFER", "ROOF", "124.6"], "lines": ["TANK", "XFER", "ROOF", "124.6\"", "72.5°", "73.9\"", "108.7", "-11.3", "-34.7°", "92.8\"", "83.8\""], "error": null, "seconds": 13.008}
+{"id": "b14db5ef", "targets": ["SHARP"], "found": ["SHARP"], "lines": ["TEMP/TIUER", "FANWEN", "FAN FAS", "cOo", "SHARP"], "error": null, "seconds": 2.843}
+{"id": "527f1698", "targets": ["INTERNATIONAL", "BUSINESS", "MACHINES"], "found": ["INTERNATIONAL", "BUSINESS", "MACHINES"], "lines": ["INTERNATIONAL", "BUSINESS MACHINES", "CORPORATION", "SO GROAD SI NEW YORA CUY", "W ", "DEYYON SEALE COMPANT", "DVGIONA", "6AV1GR O-05A", "INTERNATIONAL", "MACHINES", "WATEG"], "error": null, "seconds": 14.451}

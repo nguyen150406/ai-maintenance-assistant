@@ -1,0 +1,13 @@
+{
+  "status": "ok",
+  "needs_user_confirmation": false,
+  "candidates": {
+    "brand_id": [{ "value": "samsung", "display": "SAMSUNG", "confidence": 0.98 }],
+    "model_id": [{ "value": "samsung:ww90t554daw", "display": "WW90T554DAW", "confidence": 0.95 }],
+    "error_code_id": [{ "value": "samsung:washer:5C", "display": "5C", "confidence": 0.96 }]
+  },
+  "raw_text": "SAMSUNG WW90T554DAW 5C",
+  "uncertain_fields": [],
+  "missing_fields": [],
+  "issues": []
+}

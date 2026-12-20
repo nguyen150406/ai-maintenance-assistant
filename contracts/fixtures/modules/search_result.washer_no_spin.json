@@ -1,0 +1,78 @@
+{
+  "sections": [
+    {
+      "section_id": "src:samsung-vn-laundry-support#s0002",
+      "document_id": "src:samsung-vn-laundry-support",
+      "rank": 1,
+      "score": 0.91,
+      "stage_scores": {
+        "lexical": 7.2,
+        "dense": 0.63,
+        "rrf": 0.032,
+        "rerank": 0.91
+      },
+      "title": "Samsung VN laundry troubleshooting",
+      "heading_path": [
+        "Máy giặt không vắt"
+      ],
+      "page": null,
+      "url": "https://www.samsung.com/vn/support/category/home-appliances/laundry/",
+      "source_type": "official_support_article",
+      "trust_level": "high",
+      "text": "(Fixture placeholder — no copyrighted text.) Đồ giặt dồn một phía làm máy không vắt; trải đều đồ rồi vắt lại."
+    },
+    {
+      "section_id": "src:ifixit-washer-guides#s0001",
+      "document_id": "src:ifixit-washer-guides",
+      "rank": 2,
+      "score": 0.74,
+      "stage_scores": {
+        "lexical": 7.2,
+        "dense": 0.63,
+        "rrf": 0.032,
+        "rerank": 0.74
+      },
+      "title": "iFixit washing machine guides",
+      "heading_path": [
+        "Unbalanced load"
+      ],
+      "page": null,
+      "url": null,
+      "source_type": "ifixit_guide",
+      "trust_level": "medium",
+      "text": "(Fixture placeholder.) Redistribute the load and run spin again."
+    }
+  ],
+  "trace": {
+    "round": 0,
+    "query": "máy giặt samsung không vắt",
+    "rewritten_query": null,
+    "filters": {
+      "category_id": "washer",
+      "brand_id": "samsung",
+      "model_id": null,
+      "error_code_id": null,
+      "source_types": null
+    },
+    "index_version": "kb-fixture",
+    "config_hash": "fixture",
+    "top": [
+      [
+        "src:samsung-vn-laundry-support#s0002",
+        0.91
+      ],
+      [
+        "src:ifixit-washer-guides#s0001",
+        0.74
+      ]
+    ],
+    "latency_ms": {
+      "qu": 4,
+      "lexical": 12,
+      "dense": 180,
+      "rrf": 1,
+      "rerank": 640
+    },
+    "degraded": []
+  }
+}
