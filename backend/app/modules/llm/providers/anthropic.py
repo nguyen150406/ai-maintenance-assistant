@@ -42,8 +42,13 @@ class AnthropicClient:
     def chat(self, request: ChatRequest) -> ChatResponse:
         params = self._params(request)
         started = time.monotonic()
+        response = self.create(params)
+        return self._parse(response, request, int((time.monotonic() - started) * 1000))
+
+    def create(self, params: dict) -> Any:
+        """Raw Messages API call with errors mapped; also used by the OCR engine (image input)."""
         try:
-            response = self._client.messages.create(**params)
+            return self._client.messages.create(**params)
         except anthropic.APIStatusError as e:
             if e.status_code in (408, 409, 429) or e.status_code >= 500:
                 raise LlmUnavailable(f"HTTP {e.status_code}") from e
@@ -53,7 +58,6 @@ class AnthropicClient:
             raise LlmUnavailable(type(e).__name__) from e
         except anthropic.APIError as e:  # e.g. APIResponseValidationError
             raise LlmError(f"unparsable provider response: {e!r}") from e
-        return self._parse(response, request, int((time.monotonic() - started) * 1000))
 
     def _params(self, req: ChatRequest) -> dict:
         system = [m.content for m in req.messages if m.role == "system"]
