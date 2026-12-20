@@ -50,6 +50,16 @@ PROMPTS = {
                   "- Answer in the language of the question, briefly, step by step when it is a procedure.",
         "user": "Passages:\n{context}\n\nQuestion: {query}", "bare": "Question: {query}",
     },
+    # G5 (AMA-143): a sufficient-context judge instead of an answer; read() takes its [NO_ANSWER] as "insufficient"
+    "judge": {
+        "role": "You check whether numbered passages from a home-appliance repair knowledge base are enough to answer "
+                "a user's question.",
+        "rag": f"- Sufficient means the passages give the cause and the fix or check for this problem, on the device "
+               f"and brand the question names (a passage for all brands counts).\n"
+               f"- Reply with exactly one line: {NO_ANSWER} if they are not sufficient, otherwise [SUFFICIENT].",
+        "always": "",
+        "user": "Passages:\n{context}\n\nQuestion: {query}", "bare": "Question: {query}",
+    },
 }
 
 
@@ -66,7 +76,7 @@ def context(index: Index, sids: list[str], limit: int = 2000) -> str:
 
 def messages(prompt: str, query: str, block: str) -> list[dict]:
     p = PROMPTS[prompt]
-    system = "\n".join([p["role"], p["rag"], p["always"]] if block else [p["role"], p["always"]])
+    system = "\n".join(x for x in ([p["role"], p["rag"], p["always"]] if block else [p["role"], p["always"]]) if x)
     return [{"role": "system", "content": system},
             {"role": "user", "content": p["user"].format(context=block, query=query) if block
              else p["bare"].format(query=query)}]
@@ -90,15 +100,18 @@ def read(answer: str, n: int) -> dict:
 def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: int = 5, split: str = "dev",
              variant: str | None = None, version: str | None = None, max_tokens: int | None = None,
              results: Path = RESULTS, root: Path = benchmark.BENCH, index_path: Path | None = None,
-             answers: Path = CACHE / "answers", llm: LLM | None = None, effort: str = "low") -> Path:
+             answers: Path = CACHE / "answers", llm: LLM | None = None, effort: str = "low",
+             thinking: str | None = None, live: bool = False) -> Path:
+    """live: no LLM cache, so every call is made and timed (latency runs)."""
     folder, suffix = results / experiment, f".{variant}" if variant else ""
     index = Index(index_path or (INDEXES / version if version else latest()))
     qrels = read_qrels(root / "qrels" / f"{split}.qrels")
     run = run_of(folder, system + suffix, split)
-    llm = llm or LLM(model, effort=effort)
+    llm = llm or LLM(model, effort=effort, thinking=thinking, **({"cache": None} if live else {}))
     # Claude thinks before it answers (adaptive, even at effort low): 700 cut 45 of 50 answers short in the first run
     max_tokens = max_tokens or (4096 if getattr(llm, "claude", False) else 700)
     setting = f"{prompt}-k{k}" + (f"-{llm.effort}" if llm.effort else "")  # Claude: effort is part of the setting
+    setting += "-nothink" if getattr(llm, "thinking", None) == "disabled" else ""
     tag = f"{system}{suffix}.{model.replace('/', '--')}.{setting}"
     rows, tokens, latency, stops = [], {"prompt_tokens": 0, "completion_tokens": 0}, [], {}
     for q in benchmark.queries(split, root, variant):
@@ -129,7 +142,8 @@ def generate(experiment: str, system: str, model: str, prompt: str = "vi", k: in
     answered = [r for r in rows if not r["abstained"]]
     record = {
         "system": system, "variant": variant, "split": split, "model": model, "prompt": prompt, "k": k,
-        "max_tokens": max_tokens, "effort": llm.effort, "index_version": index.manifest["index_version"],
+        "max_tokens": max_tokens, "effort": llm.effort, "thinking": getattr(llm, "thinking", None) or "adaptive",
+        "live": live, "index_version": index.manifest["index_version"],
         "queries": len(rows), "tokens": tokens, "stop_reasons": stops,
         # wall time of each call when it was made (the cache keeps it); network to the provider included
         "latency_ms": {"p50": percentile(latency, 50), "p95": percentile(latency, 95), "n": len(latency)},

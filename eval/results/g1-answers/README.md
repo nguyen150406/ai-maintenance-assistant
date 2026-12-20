@@ -75,3 +75,21 @@ uv run --extra llm python -m pipeline generate --experiment g1-answers --system 
 - **Reading: half of G1's abstentions are retrieval, the other half are the LLM.** With perfect context Haiku abstains on 8 questions instead of 15, all 8 among G1's 15 (`q-dev-018`, `019`, `023`, `026`, `027`, `033`, `040`, `047`), and 7 of those 8 had a grade-2 section in front of it. Those 7 are either right refusals (a grade-2 section that does not answer the whole question) or over-caution in the prompt's abstention rule; the members' sheet for this file decides which. If most are over-caution, the prompt is the fix, not retrieval.
 - The retrieval side is the 7 abstentions that go away with better context, and the 32 citations of grade-0 sections that become 0: what a better reranker would buy in the answers (K5, F1).
 - Descriptive, n = 50, no test. The oracle is an upper bound the app cannot reach; it is not a candidate.
+
+## G5 judge: a separate sufficient-context call (AMA-143; dev, 2026-12-18, qrels 259ea690)
+
+- Question: instead of the answer prompt's own `[NO_ANSWER]`, does a separate Haiku call that only judges whether the passages are sufficient make a better gate?
+- How: `pipeline generate --prompt judge` (new): same context as G1 (top k of `k3-minilm-n50-bigram`), a prompt that asks only for `[NO_ANSWER]` or `[SUFFICIENT]`; effort low, adaptive thinking. Label as in G5: sufficient = a grade-2 section in the top k. Both gates counted on the same qrels.
+
+| k | Gate | Answered | Sufficient among answered | Insufficient refused | Sufficient refused |
+|---|---|---|---|---|---|
+| 3 | judge | 84 % | 90 % | 8 of 12 | 0 of 38 |
+| 3 | answer prompt `[NO_ANSWER]` (vi) | 70 % | 94 % | 10 of 12 | 5 of 38 |
+| 5 | judge | 84 % | 90 % | 7 of 11 | 1 of 39 |
+| 5 | answer prompt `[NO_ANSWER]` (vi) | 70 % | 91 % | 8 of 11 | 7 of 39 |
+| 8 | judge | 86 % | 91 % | 6 of 10 | 1 of 40 |
+| 8 | answer prompt `[NO_ANSWER]` (vi) | 78 % | 92 % | 7 of 10 | 4 of 40 |
+
+- **Reading: the judge almost never refuses a sufficient context (0–1 against 4–7), and refuses 1–2 fewer insufficient ones.** It agrees with O1: the answer prompt is over-cautious, and a question that asks only about sufficiency is answered more like the labels.
+- Cost: one more call per question, p50 1.3–1.5 s, p95 2.8–3.2 s, about 70–160 k prompt tokens per 50 questions. Run before the answer, it adds that time; run in parallel with it, it only decides whether to show the answer.
+- Descriptive, n = 50, labels from retrieval grades (not answer quality). Next: the members' sheets for the 4–7 sufficient questions the answer prompt refuses; then choose between rewording the `[NO_ANSWER]` rule (AMA-166) and the judge.

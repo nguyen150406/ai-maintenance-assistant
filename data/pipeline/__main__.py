@@ -97,7 +97,10 @@ def main() -> int:
     ge.add_argument("--model", required=True, help="LLM id: claude-* through the Anthropic SDK (extra `llm`), "
                     "anything else at the OpenAI-compatible endpoint (Groq)")
     ge.add_argument("--effort", default="low", choices=["low", "medium", "high"], help="Claude only: output effort")
-    ge.add_argument("--prompt", default="vi", choices=["vi", "en"], help="language of the system prompt")
+    ge.add_argument("--thinking", choices=["disabled"], help="Claude only: turn thinking off (default adaptive)")
+    ge.add_argument("--live", action="store_true", help="skip the LLM cache: every call is made and timed")
+    ge.add_argument("--prompt", default="vi", choices=["vi", "en", "judge"],
+                    help="language of the system prompt; judge = G5 sufficient-context judge")
     ge.add_argument("-k", type=int, default=5, help="sections in the context; 0 = LLM only")
     ge.add_argument("--split", default="dev", choices=["dev", "test"])
     ge.add_argument("--variant", choices=["nodiac", "xl"])
@@ -165,7 +168,7 @@ def main() -> int:
     if args.cmd == "generate":
         from . import generate
         generate.generate(args.experiment, args.system, args.model, args.prompt, args.k, args.split, args.variant,
-                          args.version, effort=args.effort)
+                          args.version, effort=args.effort, thinking=args.thinking, live=args.live)
         return 0
     if args.cmd == "validate":
         from . import validate_kb
