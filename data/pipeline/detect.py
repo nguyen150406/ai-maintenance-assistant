@@ -1,10 +1,12 @@
 """R6 (AMA-49): find the error codes, models and brands a query names, from the vocab frozen with the index.
 
-Only what the text states: no gold slots. Used by query-adaptive fusion and the exact-match boost in evaluate.py.
+Only what the text states: no gold slots. Used by query-adaptive fusion and the exact-match boost in evaluate.py,
+and by language-aware fusion (Q3, AMA-85) for the words that read the same in Vietnamese and English.
 """
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 from pathlib import Path
 
 from .common import read_jsonl
@@ -30,7 +32,7 @@ def detect(text: str, vocab: Vocab) -> dict[str, set[str]]:
     low = text.lower()
     brands = {b for b, name in vocab.brands.items() if re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", low)}
     toks = [t if any(c.isdigit() for c in t) or not t.islower() else None for t in TOKEN.findall(text)]
-    cands = {t.upper() for t in toks if t} | {(a + b).upper() for a, b in zip(toks, toks[1:]) if a and b}
+    cands = {t.upper() for t in toks if t} | {(a + b).upper() for a, b in pairwise(toks) if a and b}
     models = set()
     for t in cands:
         if len(t) >= 6 and re.search(r"\d", t) and re.search(r"[A-Z]", t):
@@ -66,3 +68,12 @@ def slot_filters(text: str, vocab: Vocab) -> dict | None:
     f = {"category_id": one(cats), "brand_id": one(found["brand_ids"]), "model_id": one(found["model_ids"]),
          "error_code_id": one(found["error_code_ids"])}
     return {k: v for k, v in f.items() if v} or None
+
+
+def crossing(text: str, vocab: Vocab) -> str:
+    """Q3: the query words that read the same in Vietnamese and English: tokens with a digit (codes, model numbers,
+    numbers), vocab error codes ("dE", "OE") and brand names. Empty if there are none."""
+    low = text.lower()
+    out = [t for t in TOKEN.findall(text) if any(c.isdigit() for c in t) or (not t.islower() and t.upper() in vocab.codes)]
+    out += [n for n in vocab.brands.values() if re.search(rf"(?<![a-z0-9]){re.escape(n)}(?![a-z0-9])", low)]
+    return " ".join(out)
