@@ -151,7 +151,7 @@ def sheets(chosen: list[dict], seed: int, results: Path = FOLDER, cache: Path = 
     cache.mkdir(parents=True, exist_ok=True)
     rows = sorted(chosen, key=lambda c: c["item_id"])
     with (results / "sheet.template.tsv").open("w", encoding="utf-8", newline="") as f:
-        template = csv.writer(f, delimiter="\t")
+        template = csv.writer(f, delimiter="\t", lineterminator="\n")  # .gitattributes: eol=lf
         template.writerow(["item_id", *DIMENSIONS, "annotator", "note"])
         template.writerows([c["item_id"], *[""] * len(DIMENSIONS), "", ""] for c in rows)
     flat = lambda value: " ".join(value.split())

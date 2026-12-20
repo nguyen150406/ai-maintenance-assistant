@@ -35,11 +35,11 @@ from . import benchmark
 from .analyze import fold, unaccented_vietnamese
 from .common import DATA, INDEXES, sha256_file
 from .detect import Vocab, crossing, detect, slot_filters
-from .llm import LLMReranker
-from .slots_llm import LLM_FILTERS, llm_filters
 from .lexical import allowed
+from .llm import LLMReranker
 from .models import BigramRestorer, Embedder, Reranker, Restorer, Translator, sha
 from .search import Index, latest
+from .slots_llm import LLM_FILTERS, llm_filters
 
 RESULTS = DATA.parent / "eval" / "results"
 METRICS = ("ndcg@10", "recall@10", "strict_recall@10", "mrr@10", "p@5", "judged@10", "recall@20", "recall@50",

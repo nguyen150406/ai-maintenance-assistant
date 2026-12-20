@@ -38,6 +38,7 @@ Variants (Holm across the four, descriptive):
 - **Caveats.**
   - Circularity: the dev labels are Claude's and the reranker is Claude. The labels were given without seeing the runs, but the two may share preferences, so the gain may be inflated. Only the test set (members' labels) can confirm it.
   - Repeated calls differ: the live latency run and the cached run of `k6-haiku-n20` scored 0.776 and 0.772 on the earlier qrels.
+  - Verification (AMA-71, `pipeline check --verify`): the cached runs here and `k6-llm-rerank-latency/q1-rules` rerun identically from the commit (`../verified.tsv`). The rankings of the four Haiku latency runs come from uncached live calls and are not reproducible (a rerun reorders the same top N; the ranks below N match, which is what is verified for them); what this card cites from them is their latency.
   - The latency includes the API round trip, measured on one connection on one evening (2026-12-18); it depends on the network and the API load.
 
 ```bash
