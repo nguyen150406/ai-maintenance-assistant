@@ -99,7 +99,8 @@ export function PhotoUpload({
                     checked={picked[s] === cand.value}
                     onChange={() => setPicked({ ...picked, [s]: cand.value })}
                   />
-                  {cand.display} <span className="muted">({Math.round(cand.confidence * 100)}%)</span>
+                  {cand.display}{" "}
+                  {cand.confidence != null && <span className="muted">({Math.round(cand.confidence * 100)}%)</span>}
                 </label>
               ))}
               <label className="check">

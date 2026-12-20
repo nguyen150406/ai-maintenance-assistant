@@ -650,15 +650,28 @@ export interface components {
                 model_id?: components["schemas"]["OcrCandidate"][];
                 error_code_id?: components["schemas"]["OcrCandidate"][];
             };
-            /** @description Text read from the image, for the correction field. */
-            raw_text?: string;
+            /** @description Text read from the image, for the correction field; null when nothing was read. */
+            raw_text?: string | null;
+            /** @description Read, but ambiguous or not in the KB (AMA-12). */
+            uncertain_fields?: ("brand_id" | "model_id" | "error_code_id")[];
+            /** @description Not found in the image (AMA-12). */
+            missing_fields?: ("brand_id" | "model_id" | "error_code_id")[];
+            /** @description Why the result is not ok (AMA-12). `message` is for developers, never shown to users. */
+            issues?: {
+                /** @enum {unknown} */
+                code: "UNREADABLE_IMAGE" | "UNSUPPORTED_DEVICE" | "MULTIPLE_CODES" | "AMBIGUOUS_CHARACTERS" | "UNKNOWN_CODE" | "ENGINE_ERROR";
+                /** @enum {unknown} */
+                field?: "brand_id" | "model_id" | "error_code_id";
+                message: string;
+            }[];
         };
         OcrCandidate: {
             /** @description Normalised KB id (brand_id, model_id or error_code_id). */
             value: string;
             /** @example 5C */
             display: string;
-            confidence: number;
+            /** @description null when the engine gives no meaningful score (a VLM usually gives none). */
+            confidence: number | null;
         };
         EscalationSummary: {
             /** Format: uuid */
