@@ -93,8 +93,8 @@ export default function SessionPage() {
   const last = session.turns.length - 1;
   const title = recent.find((s) => s.session_id === id)?.title ?? session.title; // renamed as the device becomes known
   const toggle = (p: "photo" | "device") => {
-    const { category_id, brand_id } = session.slots;
-    setSlots({ ...(category_id && { category_id }), ...(brand_id && { brand_id }) });
+    const { category_id, brand_id, model_id, error_code_id } = session.slots;
+    setSlots({ ...(category_id && { category_id }), ...(brand_id && { brand_id }), ...(model_id && { model_id }), ...(error_code_id && { error_code_id }) });
     setPhoto(null);
     setPanel(panel === p ? "none" : p);
   };
