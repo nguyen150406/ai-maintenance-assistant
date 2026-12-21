@@ -51,7 +51,7 @@ export default function WorkOrderPage() {
   return (
     <section className="page wide">
       <Link href="/work-orders" className="back">
-        <ChevronLeft size={17} aria-hidden /> Tất cả phiếu
+        <ChevronLeft aria-hidden /> Tất cả phiếu
       </Link>
       <header className="page-head">
         <h1>{deviceOf(wo.summary)}</h1>

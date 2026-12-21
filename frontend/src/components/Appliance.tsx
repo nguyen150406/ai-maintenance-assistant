@@ -1,5 +1,4 @@
 import { useId, type ReactNode } from "react";
-import { DeviceIcon } from "@/components/icons";
 
 type Art = { p: string; code?: string | null };
 const url = (p: string, id: string) => `url(#${p}${id})`;
@@ -66,13 +65,13 @@ const Defs = ({ p }: { p: string }) => (
       <stop offset="1" stopColor="#1f8b93" stopOpacity=".72" />
     </linearGradient>
     <linearGradient id={`${p}air`} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor="#5aa7dd" stopOpacity=".75" />
-      <stop offset="1" stopColor="#5aa7dd" stopOpacity="0" />
+      <stop offset="0" stopColor="#4fa3a9" stopOpacity=".75" />
+      <stop offset="1" stopColor="#4fa3a9" stopOpacity="0" />
     </linearGradient>
     <linearGradient id={`${p}sky`} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stopColor="#ffd9a8" />
-      <stop offset=".45" stopColor="#f0a08d" />
-      <stop offset="1" stopColor="#6a6fb5" />
+      <stop offset="0" stopColor="#d5ecec" />
+      <stop offset=".45" stopColor="#7fbcc0" />
+      <stop offset="1" stopColor="#1f6a73" />
     </linearGradient>
   </defs>
 );
@@ -105,9 +104,9 @@ const Washer = ({ p, code }: Art) => (
       <g fill="#bfeeea" opacity=".28">
         {[-32, -16, 0, 16, 32].flatMap((dx) => [-30, -15].map((dy) => <circle key={`${dx}${dy}`} cx={120 + dx + (dy === -15 ? 8 : 0)} cy={137 + dy} r="2" />))}
       </g>
-      <path d="M78 158c6-20 26-25 38-15 8 6 6 22-4 30-14 11-37 5-34-15z" fill="#f2a58f" />
-      <path d="M112 164c4-19 24-25 37-14 11 9 8 26-6 32-15 6-34-2-31-18z" fill="#f7e3b8" />
-      <path d="M96 172c8-10 24-9 32 0 5 6 2 18-8 20-15 4-31-9-24-20z" fill="#9fc6ea" />
+      <path d="M78 158c6-20 26-25 38-15 8 6 6 22-4 30-14 11-37 5-34-15z" fill="#8fcac9" />
+      <path d="M112 164c4-19 24-25 37-14 11 9 8 26-6 32-15 6-34-2-31-18z" fill="#e4f2f0" />
+      <path d="M96 172c8-10 24-9 32 0 5 6 2 18-8 20-15 4-31-9-24-20z" fill="#5fa9ab" />
       <path d="M62 150c10-7 20-7 30 0s20 7 30 0 20-7 30 0 20 7 30 0v44H62z" fill={url(p, "water")} />
       <path d="M62 150c10-7 20-7 30 0s20 7 30 0 20-7 30 0 20 7 30 0" fill="none" stroke="#dffbf8" strokeOpacity=".8" strokeWidth="1.6" />
       <g fill="#fff" fillOpacity=".65">
@@ -122,7 +121,7 @@ const Washer = ({ p, code }: Art) => (
     <rect x="43" y="196" width="34" height="13" rx="4" fill="none" stroke="#a9bbbf" strokeWidth="1.2" />
     <path d="M55 202.5h10" stroke="#a9bbbf" strokeWidth="1.6" strokeLinecap="round" />
     <rect x="30" y="14" width="180" height="204" rx="17" fill={url(p, "side")} />
-    <rect x="30.5" y="14.5" width="179" height="203" rx="16.5" fill="none" stroke="#8ba2a7" strokeOpacity=".45" />
+    <rect x="30.5" y="14.5" width="179" height="203" rx="16.5" fill="none" stroke="#7f979c" strokeOpacity=".75" />
   </>
 );
 
@@ -146,7 +145,7 @@ const AirConditioner = ({ p, code }: Art) => (
     <circle cx="34" cy="97" r="3" fill="#2fbf9f" />
     <path d="M44 97h22" stroke="#a9bbbf" strokeWidth="3" strokeLinecap="round" />
     <rect x="10" y="56" width="220" height="92" rx="24" fill={url(p, "side")} />
-    <rect x="10.5" y="56.5" width="219" height="91" rx="23.5" fill="none" stroke="#8ba2a7" strokeOpacity=".45" />
+    <rect x="10.5" y="56.5" width="219" height="91" rx="23.5" fill="none" stroke="#7f979c" strokeOpacity=".75" />
   </>
 );
 
@@ -169,9 +168,9 @@ const Fridge = ({ p, code }: Art) => (
       <rect x="65" y="151" width="9" height="34" rx="4.5" fill={url(p, "chrome")} stroke="#7f979c" strokeWidth=".8" />
     </g>
     <Display x={104} y={36} w={60} h={27} code={code} />
-    <rect x="124" y="82" width="38" height="28" rx="3" fill="#fffdf4" transform="rotate(4 143 96)" />
-    <path d="M131 91.5l22 1.5M130.5 98l16 1.1" stroke="#b9ae8c" strokeWidth="2" strokeLinecap="round" />
-    <circle cx="144" cy="82.5" r="3.6" fill="#e88b76" />
+    <rect x="124" y="82" width="38" height="28" rx="3" fill="#ffffff" transform="rotate(4 143 96)" />
+    <path d="M131 91.5l22 1.5M130.5 98l16 1.1" stroke="#9fb4b9" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="144" cy="82.5" r="3.6" fill="#0e6b74" />
     <rect x="54.5" y="6.5" width="131" height="211" rx="15.5" fill="none" stroke="#6f858b" strokeOpacity=".55" />
   </>
 );
@@ -189,14 +188,14 @@ const Television = ({ p, code }: Art) => (
     </clipPath>
     <g clipPath={url(p, "screen")}>
       <rect x="13" y="49" width="214" height="122" fill={url(p, "sky")} />
-      <circle cx="78" cy="98" r="17" fill="#fff3d6" />
-      <path d="M13 136l38-32 30 25 34-42 42 46 28-23 42 34v27H13z" fill="#5c5f9e" />
-      <path d="M13 150c34-20 62-16 92-5s72 8 122-12v38H13z" fill="#34407c" />
-      <path d="M13 162c44-12 96-10 134-3s56 2 80-5v17H13z" fill="#1d2855" />
+      <circle cx="78" cy="98" r="17" fill="#f6fbfb" />
+      <path d="M13 136l38-32 30 25 34-42 42 46 28-23 42 34v27H13z" fill="#4d959c" />
+      <path d="M13 150c34-20 62-16 92-5s72 8 122-12v38H13z" fill="#1d626b" />
+      <path d="M13 162c44-12 96-10 134-3s56 2 80-5v17H13z" fill="#0b3d45" />
       <path d="M150 49h52l-66 122H84z" fill="#fff" opacity=".1" />
       {code && <Display x={84} y={92} w={72} h={34} code={code} />}
     </g>
-    <circle cx="220" cy="176.5" r="1.8" fill="#e8705f" />
+    <circle cx="220" cy="176.5" r="1.8" fill="#5fd0c0" />
   </>
 );
 
@@ -214,11 +213,12 @@ export function Appliance({ category, code }: { category?: string | null; code?:
   );
 }
 
-/** The device on its own colour: a small tile in lists, a large plate in the case file. */
-export function DeviceTile({ category, code, className = "" }: { category?: string | null; code?: string | null; className?: string }) {
+/** The drawn device on a plain plate. Nothing for a device we do not know or have no drawing of. */
+export function DevicePlate({ category, code, className = "" }: { category?: string | null; code?: string | null; className?: string }) {
+  if (!category || !ART[category]) return null;
   return (
-    <span className={`device-tile ${className}`} data-device={category && ART[category] ? category : undefined}>
-      {category && ART[category] ? <Appliance category={category} code={code} /> : <DeviceIcon category={category} size={22} strokeWidth={1.6} />}
+    <span className={`device-plate ${className}`}>
+      <Appliance category={category} code={code} />
     </span>
   );
 }

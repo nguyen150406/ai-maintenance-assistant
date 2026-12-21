@@ -1,11 +1,11 @@
 "use client";
 
-import { ChevronsUpDown, ClipboardList, History, LogOut, Menu, Monitor, Moon, PanelLeft, Plus, Sun, UserX, X } from "lucide-react";
+import { Check, ChevronsUpDown, ClipboardList, History, LogOut, Menu, PanelLeft, Plus, UserX, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Dial, DeviceIcon } from "@/components/icons";
-import { Confirm, IconButton, Skeleton, Tabs, Toaster } from "@/components/ui";
+import { Dial } from "@/components/icons";
+import { Confirm, IconButton, Skeleton, Toaster } from "@/components/ui";
 import { api, ok, type SessionSummary, type User } from "@/lib/api";
 import { getTheme, isCollapsed, setCollapsed, setTheme, type Theme } from "@/lib/preferences";
 
@@ -69,7 +69,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }
   const nav = (href: string, label: string, Icon: typeof Plus) => (
     <Link href={href} className="nav-item" data-tip={label} data-tip-side="right" aria-current={path === href ? "page" : undefined}>
-      <Icon size={18} strokeWidth={1.75} aria-hidden />
+      <Icon aria-hidden />
       <span>{label}</span>
     </Link>
   );
@@ -82,17 +82,17 @@ export function Shell({ children }: { children: ReactNode }) {
         <aside className="sidebar" aria-label="Thanh điều hướng">
           <div className="sidebar-head">
             <Link href="/" className="brand" aria-label="AMA, trang đầu">
-              <Dial size={30} />
+              <Dial size={24} />
               <span>AMA</span>
             </Link>
             <IconButton label="Thu gọn hoặc mở rộng" icon={PanelLeft} side="right" className="collapse" onClick={() => setCollapsed(!isCollapsed())} />
             <button ref={closeButton} type="button" className="icon-btn close" aria-label="Đóng menu" onClick={() => setOpen(false)}>
-              <X size={20} aria-hidden />
+              <X aria-hidden />
             </button>
           </div>
           <nav aria-label="Trang">
             <Link href="/" className="nav-item new" data-tip="Chẩn đoán mới" data-tip-side="right" aria-current={path === "/" ? "page" : undefined}>
-              <Plus size={18} strokeWidth={2.2} aria-hidden />
+              <Plus aria-hidden />
               <span>Chẩn đoán mới</span>
             </Link>
             {nav("/sessions", "Lịch sử chẩn đoán", History)}
@@ -110,7 +110,6 @@ export function Shell({ children }: { children: ReactNode }) {
                     title={s.title}
                     aria-current={path.startsWith(`/sessions/${s.session_id}`) ? "page" : undefined}
                   >
-                    <DeviceIcon category={s.slots.category_id} size={16} strokeWidth={1.6} />
                     <span>{s.title.replace("mã lỗi ", "")}</span>
                   </Link>
                 ))}
@@ -124,11 +123,11 @@ export function Shell({ children }: { children: ReactNode }) {
           <header className="topbar">
             <IconButton label="Mở menu" icon={Menu} side="right" aria-expanded={open} onClick={() => setOpen(true)} />
             <Link href="/" className="brand">
-              <Dial size={26} />
+              <Dial size={24} />
               <span>AMA</span>
             </Link>
             <Link href="/" className="icon-btn" aria-label="Chẩn đoán mới">
-              <Plus size={21} aria-hidden />
+              <Plus aria-hidden />
             </Link>
           </header>
           <main id="main">{user ? children : <PageSkeleton />}</main>
@@ -140,10 +139,10 @@ export function Shell({ children }: { children: ReactNode }) {
 }
 
 const THEMES = [
-  { id: "system" as Theme, label: "Theo máy", icon: <Monitor size={15} aria-hidden /> },
-  { id: "light" as Theme, label: "Sáng", icon: <Sun size={15} aria-hidden /> },
-  { id: "dark" as Theme, label: "Tối", icon: <Moon size={15} aria-hidden /> },
-];
+  ["system", "Theo máy"],
+  ["light", "Sáng"],
+  ["dark", "Tối"],
+] as const;
 
 function Account({ user, onLeave }: { user: User; onLeave: () => void }) {
   const router = useRouter();
@@ -161,27 +160,33 @@ function Account({ user, onLeave }: { user: User; onLeave: () => void }) {
           {user.email[0].toUpperCase()}
         </span>
         <span className="email">{user.email}</span>
-        <ChevronsUpDown size={15} aria-hidden />
+        <ChevronsUpDown aria-hidden />
       </button>
       <div id="account-menu" popover="auto" className="menu account-menu">
         <p className="menu-title">Giao diện</p>
-        <Tabs
-          label="Giao diện"
-          items={THEMES}
-          value={theme}
-          onChange={(t) => {
-            setTheme(t);
-            show(t);
-          }}
-        />
+        {THEMES.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className="menu-item"
+            aria-pressed={theme === id}
+            onClick={() => {
+              setTheme(id);
+              show(id);
+            }}
+          >
+            {label}
+            {theme === id && <Check aria-hidden />}
+          </button>
+        ))}
         <hr />
         <button type="button" className="menu-item" onClick={() => api.POST("/auth/logout").then(leave)}>
-          <LogOut size={16} aria-hidden /> Đăng xuất
+          <LogOut aria-hidden /> Đăng xuất
         </button>
         <Confirm
           trigger={(ask) => (
             <button type="button" className="menu-item danger" onClick={ask}>
-              <UserX size={16} aria-hidden /> Xóa tài khoản
+              <UserX aria-hidden /> Xóa tài khoản
             </button>
           )}
           title="Xóa tài khoản?"

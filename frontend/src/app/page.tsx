@@ -1,15 +1,15 @@
 "use client";
 
-import { ArrowRight, Check, ImagePlus } from "lucide-react";
+import { Check, ImagePlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Appliance, DeviceTile } from "@/components/Appliance";
+import { Appliance } from "@/components/Appliance";
 import { Composer } from "@/components/Composer";
 import { PHOTO_TYPES } from "@/components/PhotoUpload";
 import { useUser } from "@/components/Shell";
 import { Thinking } from "@/components/Thinking";
-import { Notice, btn } from "@/components/ui";
+import { Notice } from "@/components/ui";
 import { api, ok } from "@/lib/api";
 import { keepDraft } from "@/lib/draft";
 import { CATEGORY_LABEL, TERMINAL } from "@/lib/labels";
@@ -55,8 +55,7 @@ export default function NewSessionPage() {
       <div className="workspace">
         <header className="chat-head">
           <h1>
-            <DeviceTile category={category} />
-            <span>Phiên chẩn đoán mới</span>
+            Phiên chẩn đoán mới
           </h1>
         </header>
         <div className="chat">
@@ -71,7 +70,7 @@ export default function NewSessionPage() {
     );
   }
   // Before a device is chosen: the first example of each one.
-  const examples = category ? EXAMPLES[category].map((x) => [category, x]) : CATEGORIES.map((c) => [c, EXAMPLES[c][0]]);
+  const examples = category ? EXAMPLES[category] : CATEGORIES.map((c) => EXAMPLES[c][0]);
   return (
     <div className="start">
       <header>
@@ -84,7 +83,6 @@ export default function NewSessionPage() {
             key={c}
             type="button"
             className="device"
-            data-device={c}
             aria-pressed={category === c}
             onClick={() => {
               setCategory(category === c ? null : c);
@@ -93,7 +91,7 @@ export default function NewSessionPage() {
           >
             <Appliance category={c} />
             <span>{CATEGORY_LABEL[c]}</span>
-            {category === c && <Check size={16} strokeWidth={3} aria-hidden />}
+            {category === c && <Check aria-hidden />}
           </button>
         ))}
       </div>
@@ -106,8 +104,8 @@ export default function NewSessionPage() {
         onPhoto={(f) => start(message.trim(), f)}
         placeholder={category ? `${CATEGORY_LABEL[category]} bị làm sao?` : "Ví dụ: máy giặt Samsung báo lỗi 5C, nước không thoát"}
         tools={
-          <label className="btn btn-secondary tool">
-            <ImagePlus size={18} strokeWidth={1.9} aria-hidden />
+          <label className="btn btn-ghost tool">
+            <ImagePlus aria-hidden />
             Gửi ảnh lỗi
             <input type="file" accept={PHOTO_TYPES} onChange={(e) => e.target.files?.[0] && start(message.trim(), e.target.files[0])} />
           </label>
@@ -119,10 +117,9 @@ export default function NewSessionPage() {
         </Notice>
       )}
       <ul className="examples" aria-label="Câu hỏi mẫu">
-        {examples.map(([c, text]) => (
+        {examples.map((text) => (
           <li key={text}>
-            <button type="button" className="pill" onClick={() => start(text)}>
-              <DeviceTile category={c} />
+            <button type="button" onClick={() => start(text)}>
               {text}
             </button>
           </li>
@@ -130,14 +127,8 @@ export default function NewSessionPage() {
       </ul>
       {unfinished && (
         <Link href={`/sessions/${unfinished.session_id}`} className="resume">
-          <DeviceTile category={unfinished.slots.category_id} />
-          <span>
-            <small>Bạn đang sửa dở</small>
-            {unfinished.title}
-          </span>
-          <span className={btn("secondary")}>
-            Tiếp tục <ArrowRight size={16} aria-hidden />
-          </span>
+          <span>Đang sửa dở: {unfinished.title}</span>
+          <strong>Tiếp tục</strong>
         </Link>
       )}
     </div>

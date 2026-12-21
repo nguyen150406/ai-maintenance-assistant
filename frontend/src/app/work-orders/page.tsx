@@ -3,7 +3,7 @@
 import { ClipboardList, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { DeviceTile } from "@/components/Appliance";
+import { DeviceIcon } from "@/components/icons";
 import { categoryOf, deviceOf } from "@/components/Report";
 import { PageSkeleton } from "@/components/Shell";
 import { Badge, Button, EmptyState, btn } from "@/components/ui";
@@ -37,7 +37,7 @@ export default function WorkOrdersPage() {
       <ul className="list orders">
         {data.items.map((w) => (
           <li key={w.work_order_id}>
-            <DeviceTile category={categoryOf(w.summary)} />
+            <DeviceIcon category={categoryOf(w.summary)} />
             <div>
               <Link href={`/work-orders/${w.work_order_id}`}>{[deviceOf(w.summary), ...w.summary.error_codes.map((c) => `mã lỗi ${c}`)].join(" · ")}</Link>
               <small>{w.note || w.summary.symptoms.join(", ") || "Không có ghi chú"}</small>

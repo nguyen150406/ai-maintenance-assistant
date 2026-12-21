@@ -6,7 +6,6 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CasePanel } from "@/components/CasePanel";
 import { Composer } from "@/components/Composer";
-import { DeviceTile } from "@/components/Appliance";
 import { PhotoUpload } from "@/components/PhotoUpload";
 import { Reply } from "@/components/Reply";
 import { PageSkeleton, useUser } from "@/components/Shell";
@@ -110,10 +109,7 @@ export default function SessionPage() {
     <div className="workspace">
       <header className="chat-head">
         <IconButton label="Mở menu" icon={Menu} side="right" className="to-menu" onClick={openMenu} />
-        <h1>
-          <DeviceTile category={session.slots.category_id} />
-          <span>{title}</span>
-        </h1>
+        <h1>{title}</h1>
         <StateBar state={session.state} />
         {hasCase && (
           <IconButton label="Hồ sơ chẩn đoán" icon={FileText} side="left" className="to-case" onClick={() => setCaseOpen(true)} />
@@ -171,10 +167,10 @@ export default function SessionPage() {
               tools={
                 <>
                   <Button variant="ghost" className="tool" aria-label="Ảnh lỗi" aria-pressed={panel === "photo"} onClick={() => toggle("photo")}>
-                    <ImagePlus size={18} strokeWidth={1.75} aria-hidden /> <span>Ảnh lỗi</span>
+                    <ImagePlus aria-hidden /> <span>Ảnh lỗi</span>
                   </Button>
                   <Button variant="ghost" className="tool" aria-label="Thiết bị" aria-pressed={panel === "device"} onClick={() => toggle("device")}>
-                    <SlidersHorizontal size={18} strokeWidth={1.75} aria-hidden /> <span>Thiết bị</span>
+                    <SlidersHorizontal aria-hidden /> <span>Thiết bị</span>
                   </Button>
                 </>
               }

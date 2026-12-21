@@ -93,7 +93,7 @@ export function PhotoUpload({ sessionId, photo, onConfirm }: Props) {
       {error && <Notice tone="danger" role="alert">{error}</Notice>}
       {!busy && !upload && (
         <label className="file">
-          <ImagePlus size={24} strokeWidth={1.6} aria-hidden />
+          <ImagePlus aria-hidden />
           <span>
             Chụp hoặc chọn ảnh màn hình lỗi, tem model
             <small>JPEG hoặc PNG. Bạn kiểm tra lại thông tin trước khi gửi.</small>

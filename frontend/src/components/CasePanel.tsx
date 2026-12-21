@@ -1,5 +1,5 @@
-import { Pencil } from "lucide-react";
-import { DeviceTile } from "@/components/Appliance";
+import { TriangleAlert } from "lucide-react";
+import { DevicePlate } from "@/components/Appliance";
 import { StepIcon, outcomeLabel } from "@/components/Reply";
 import { siteOf } from "@/components/Evidence";
 import { Button } from "@/components/ui";
@@ -15,23 +15,19 @@ export function CasePanel({ slots, data, onEdit }: { slots: Slots; data: Case; o
   return (
     <div className="case">
       <section className="hero">
-        {slots.category_id && <DeviceTile category={slots.category_id} code={code} className="large" />}
-        <div className="hero-name">
-          <div>
-            <h2>{deviceName(slots) || "Chưa rõ thiết bị"}</h2>
-            <p>{slots.model_id ? <span className="code">{modelName(slots.model_id)}</span> : "Chưa có model"}</p>
-          </div>
+        <DevicePlate category={slots.category_id} code={code} className="large" />
+        <h2>{deviceName(slots) || "Chưa rõ thiết bị"}</h2>
+        <dl className="facts">
+          <dt>Model</dt>
+          <dd>{slots.model_id ? <span className="code">{modelName(slots.model_id)}</span> : "Chưa có"}</dd>
           {code && (
-            <span className="readout" aria-label={`Mã lỗi ${code}`}>
-              {code}
-            </span>
+            <>
+              <dt>Mã lỗi</dt>
+              <dd className="code">{code}</dd>
+            </>
           )}
-        </div>
-        {onEdit && (
-          <Button className="case-edit" onClick={onEdit}>
-            <Pencil size={15} aria-hidden /> Bổ sung thông tin
-          </Button>
-        )}
+        </dl>
+        {onEdit && <Button onClick={onEdit}>Bổ sung thông tin</Button>}
       </section>
       {onEdit && steps.length > 0 && (
         <section>
@@ -39,7 +35,7 @@ export function CasePanel({ slots, data, onEdit }: { slots: Slots; data: Case; o
           <ol className="trail">
             {steps.map((s) => (
               <li key={s.key} className={s.outcome}>
-                <StepIcon outcome={s.outcome} n={s.index} />
+                <StepIcon outcome={s.outcome} />
                 <div>
                   <p>{s.text}</p>
                   <small>{outcomeLabel(s.outcome)}</small>
@@ -48,7 +44,6 @@ export function CasePanel({ slots, data, onEdit }: { slots: Slots; data: Case; o
             ))}
             {left > 0 && (
               <li className="left">
-                <span className="step-n" aria-hidden />
                 <small>Còn {left} bước nếu chưa hết lỗi</small>
               </li>
             )}
@@ -61,7 +56,10 @@ export function CasePanel({ slots, data, onEdit }: { slots: Slots; data: Case; o
           <ul className="case-notes">
             {warnings.map((w) => (
               <li key={w.message}>
-                <strong>{HAZARD_LABEL[w.hazard]}.</strong> {w.message}
+                <TriangleAlert aria-hidden />
+                <span>
+                  <strong>{HAZARD_LABEL[w.hazard]}:</strong> {w.message}
+                </span>
               </li>
             ))}
           </ul>

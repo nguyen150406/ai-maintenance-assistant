@@ -1,9 +1,9 @@
 "use client";
 
-import { Copy, Download, Printer, Share2 } from "lucide-react";
+import { Check, Copy, Download, Printer, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { siteOf } from "@/components/Evidence";
-import { DeviceTile } from "@/components/Appliance";
+import { DevicePlate } from "@/components/Appliance";
 import { Dial } from "@/components/icons";
 import { StepIcon, Support } from "@/components/Reply";
 import { Button, btn, toast } from "@/components/ui";
@@ -28,25 +28,29 @@ export function Report({ summary }: { summary: EscalationSummary }) {
   return (
     <article className="report">
       <header>
-        <Dial size={34} />
         <div>
           <h2>Phiếu bàn giao kỹ thuật</h2>
           <p>
             Phiên <span className="code">{session_id.slice(0, 8)}</span>, lập lúc {fmtTime(summary.generated_at)}
           </p>
         </div>
+        <Dial size={24} />
       </header>
       <div className="report-device">
-        <DeviceTile category={categoryOf(summary)} code={summary.error_codes[0]} className="medium" />
+        <DevicePlate category={categoryOf(summary)} code={summary.error_codes[0]} />
         <div>
           <p>{deviceOf(summary)}</p>
-          <small>{summary.device.model_code ? <span className="code">{summary.device.model_code}</span> : "Chưa có model"}</small>
+          <dl className="facts">
+            <dt>Model</dt>
+            <dd>{summary.device.model_code ? <span className="code">{summary.device.model_code}</span> : "Chưa có"}</dd>
+            {summary.error_codes.length > 0 && (
+              <>
+                <dt>Mã lỗi</dt>
+                <dd className="code">{summary.error_codes.join(", ")}</dd>
+              </>
+            )}
+          </dl>
         </div>
-        {summary.error_codes.map((c) => (
-          <span key={c} className="readout" aria-label={`Mã lỗi ${c}`}>
-            {c}
-          </span>
-        ))}
       </div>
       <dl className="facts">
         <dt>Triệu chứng</dt>
@@ -107,30 +111,39 @@ export function Report({ summary }: { summary: EscalationSummary }) {
 /** Ways to get the sheet to the technician. Share appears only where the device supports it (phones). */
 export function ReportActions({ summary }: { summary: EscalationSummary }) {
   const [canShare, setCanShare] = useState(false);
+  const [copied, setCopied] = useState(false);
   useEffect(() => setCanShare(Boolean(navigator.share)), []);
+  useEffect(() => {
+    if (!copied) return;
+    const back = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(back);
+  }, [copied]);
   const { text, session_id } = summary;
   return (
     <div className="report-actions">
       {canShare && (
         <Button onClick={() => navigator.share({ title: `Bàn giao: ${deviceOf(summary)}`, text }).catch(() => {})}>
-          <Share2 size={17} aria-hidden /> Gửi cho kỹ thuật viên
+          <Share2 aria-hidden /> Gửi cho kỹ thuật viên
         </Button>
       )}
       <Button
         onClick={() =>
           navigator.clipboard.writeText(text).then(
-            () => toast("Đã chép nội dung phiếu"),
+            () => {
+              setCopied(true);
+              toast("Đã chép nội dung phiếu");
+            },
             () => toast("Trình duyệt không cho chép. Hãy dùng nút Tải xuống."),
           )
         }
       >
-        <Copy size={17} aria-hidden /> Chép nội dung
+        {copied ? <Check key="done" className="swap" aria-hidden /> : <Copy key="copy" className="swap" aria-hidden />} Chép nội dung
       </Button>
       <a className={btn()} href={`data:text/plain;charset=utf-8,${encodeURIComponent(text)}`} download={`ban-giao-${session_id.slice(0, 8)}.txt`}>
-        <Download size={17} aria-hidden /> Tải xuống
+        <Download aria-hidden /> Tải xuống
       </a>
       <Button onClick={() => window.print()}>
-        <Printer size={17} aria-hidden /> In phiếu
+        <Printer aria-hidden /> In phiếu
       </Button>
     </div>
   );

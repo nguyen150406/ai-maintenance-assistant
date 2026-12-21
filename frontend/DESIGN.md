@@ -12,19 +12,32 @@ Someone at home whose appliance has stopped working, often with a phone in one h
 2. **Safety outranks everything.** Warnings come before the instruction they belong to. A safety stop fills the column, does not animate, and is announced to screen readers.
 3. **Show the source, never decorate it.** Every claim that has a citation shows it. We show only what the API returns: no invented ratings, confidence, page numbers or progress.
 4. **The appliance is on screen.** People recognise their machine faster than its name, so each device has a drawing, and its display shows the user's own error code. The drawing never points at a part: the API does not say where parts are.
-5. **Friendly, but only one thing is loud.** Soft fills and round shapes for things that can be pressed; solid colour only for the primary button, the current step and a safety stop.
-6. **Colour has a meaning.** See the tables below.
+5. **Say a thing once.** One indicator for a fact, one line for an edge. If a box, tint or icon can go and the screen still reads, it goes.
+6. **Colour has a meaning.** One hue, solid in one place. See "Edges, colour, icons".
 
 ## Identity
 
 | Element | Meaning | Use |
 |---|---|---|
-| **Appliance** (`<Appliance>`, `<DeviceTile>`) | The user's machine: washer, air conditioner, refrigerator, television | Device choice, lists, case file, ending. Unknown device: the tile shows a wrench. A new category needs a drawing in `Appliance.tsx`, a colour token and a `[data-device]` line in `ui.css` |
-| **App frame** (`--canvas`, `.content`) | The page sits on a tinted canvas as one rounded sheet | Every signed-in page. Only the sheet scrolls on wide screens; on phones the page scrolls |
-| **Dial** (`<Dial>`) | The programme knob of an appliance; the AMA mark | The logo, the assistant's avatar, and the waiting state, where it turns. Do not add it as decoration elsewhere |
-| **Readout** (`.readout`) | An error code as the appliance's display shows it | Error codes only |
-| **Petroleum green** (`--accent`) | AMA, and whatever is pressed or active | Primary button, links, current step, selected item |
+| **Appliance** (`<Appliance>`, `<DevicePlate>`) | The user's machine: washer, air conditioner, refrigerator, television | Device choice, case file, hand-off sheet, sign-in: only where there is room to see it. Lists use the line icon (`<DeviceIcon>`). Drawings use petroleum tints only. A new category needs a drawing in `Appliance.tsx` and an icon in `icons.tsx` |
+| **Dial** (`<Dial>`) | The programme knob of an appliance; the AMA mark | The logo, the hand-off sheet, and the waiting state, where it turns. Do not add it as decoration elsewhere |
+| **Petroleum green** (`--accent`) | AMA, and whatever is pressed or active | The one primary button, links, the selected item |
 | **Be Vietnam Pro** | Drawn for Vietnamese, so stacked marks (ế, ậ, ỡ) stay clear | All text, weights 400, 500, 600. JetBrains Mono for codes |
+
+## Edges, colour, icons
+
+We measured 19 live products (Vercel, ChatGPT, Perplexity, Notion, GitHub, Stripe, Linear, Attio, iFixit, Airbnb and others) in the browser on 2026-12-22, and took the rules they share.
+
+| | What they do | Our rule |
+|---|---|---|
+| Border | 1 px, solid, one grey, about black at 5 to 15% | `1px solid var(--border)` around an object, `var(--divider)` between its parts. Nothing thicker, no side stripes |
+| Shadow | A line or a shadow, not both. On the page at most `0 1px 2px` at about 5% | `--e1` on secondary buttons and the message box. `--e2` only for what floats: menus, dialogs, the source card |
+| Radius | Buttons 6 to 10 px, boxes 8 to 14 px, few values | `--r-s` 6, `--r-m` 8 (buttons, fields, notices), `--r-l` 12 (cards, menus). A part inside another takes the smaller one |
+| Greys | Mixed from the brand's ink (Perplexity, Stripe) or neutral, never two temperatures | Every grey is hue 205 with little colour in it |
+| Accent | One, solid on one button, plus links and selection | `--accent`. A second action is white with a line, never a tint |
+| Status | A small dot, icon or word | `Badge` is a dot and a word. Only a safety warning gets a tinted box, with a line of its own hue |
+| Icons | 16 px, line about 1.3 px, in the colour of the text or one step lighter | `.lucide` in `base.css` sets this once: do not pass `size` or `strokeWidth`. 18 px in icon-only buttons |
+| Where icons go | Navigation, fields, menus, warnings, external links | Not in front of every label, never in a coloured circle or square, never two colours |
 
 ## Tokens
 
@@ -32,17 +45,16 @@ Only `tokens.css` may hold raw colours, durations and shadows. `light-dark()` ho
 
 | Group | Tokens | Notes |
 |---|---|---|
-| Surfaces | `--canvas`, `--bg`, `--bg-sunken`, `--surface`, `--surface-raised`, `--message`, `--hover`, `--selected` | From back to front. `--message` with `--on-message` is the user's own bubble |
+| Surfaces | `--canvas`, `--bg`, `--bg-sunken`, `--surface`, `--surface-raised`, `--hover`, `--selected` | From back to front. `--bg-sunken` is the user's message and the plate behind a drawing |
 | Text | `--text`, `--text-2`, `--text-3` | Content, supporting, metadata. All reach 4.5:1 on `--bg` and `--surface` |
-| Lines | `--divider`, `--border`, `--border-field` | Hairline, edge of an object, edge of something you can use (3:1) |
+| Lines | `--divider`, `--border`, `--border-field` | Between rows, edge of a card or button, edge of a form field (3:1) |
 | Brand | `--accent`, `--accent-strong`, `--accent-soft`, `--on-accent` | |
-| Devices | `--washer`, `--air-conditioner`, `--refrigerator`, `--television` | The plate behind a drawing and nothing else. Set `data-device` and use `--plate-of` |
-| Meaning | `--ok`, `--warn`, `--danger`, `--stop` and `-soft` versions | Fixed, safety note, destructive or failed, safety stop |
+| Meaning | `--ok`, `--warn`, `--danger`, `--stop`; `-soft` and `-line` for the box of a warning or error; `--caution` for the amber dot | Fixed, safety note, destructive or failed, safety stop |
 | Type | `--t-display`, `--t-title`, `--t-heading`, `--t-instruction`, `--t-body`, `--t-ui`, `--t-label`, `--t-meta` | Use as `font: var(--t-ui)`. `--t-instruction` is for the current step only |
 | Space | `--s1` to `--s16` | 4 px steps |
-| Shape, depth | `--r-s` to `--r-xl`; `--e1` to `--e3` | `--e3` is for things that float: menus, dialogs |
+| Shape, depth | `--r-s`, `--r-m`, `--r-l`; `--e1`, `--e2` | See above |
 | Motion | `--fast`, `--base`, `--slow`, `--ease` | |
-| Sizes | `--hit` (44 px), `--measure` (44 rem), `--sidebar`, `--rail`, `--case` | |
+| Sizes | `--hit` (44 px), `--measure` (44 rem), `--head`, `--sidebar`, `--rail`, `--case` | |
 
 Never use a meaning colour for decoration, and never rely on colour alone: a status has a word, a warning has an icon.
 
@@ -55,8 +67,9 @@ Never use a meaning colour for decoration, and never rely on colour alone: a sta
 | Icon-only action | `IconButton` | `label` is required; it is also the tooltip |
 | Form field | `Field` with an input or `Select` | Label above. A placeholder is an example, never the label |
 | Filter a list | `SearchField`, `Tabs` | Search ignores accents through `matches()` in `lib/search.ts` |
-| Device | `DeviceTile` (default, `medium`, `large`) | Pass `code` only at `large`: it is not readable smaller |
-| Suggested question | `.pill` | One tap sends it, so it must read as a complete question |
+| Device | `DeviceIcon` in a row, `DevicePlate` (default, `large`) where there is room | |
+| Name and value | `<dl className="facts">` | Device, hand-off, source |
+| Suggested question | `.examples` | One tap sends it, so it must read as a complete question |
 | Status | `Badge` with a `Tone` | The tone comes from `lib/labels.ts`, not from the page |
 | Message in the page | `Notice` | `role="alert"` only when the user must act now |
 | Message after an action | `toast()` | Never for errors: they stay beside their cause |
@@ -71,14 +84,15 @@ We studied these and rebuilt the pattern with our own tokens; no code or artwork
 
 | Part | Studied |
 |---|---|
-| App frame, sidebar | shadcn/ui sidebar-08, coss ui, Linear |
-| Start page | Nexign and Nixtio assistants (Dribbble) |
+| Sidebar, plain history without icons | ChatGPT, Perplexity |
+| Device choice: one box with lines inside | Vercel Geist |
 | Device drawings | RonDesignLab car assistant, Nebs smart home (Dribbble) |
-| Message box | prompt-kit, Vercel AI Elements |
-| Steps | ReUI stepper, iFixit guides |
-| Sources | prompt-kit Source |
-| Buttons, badges | HeroUI |
-| Sign-in | shadcn/ui login-04 |
+| Message box | Perplexity, ChatGPT, Attio |
+| Steps | iFixit guides |
+| Sources | Perplexity |
+| Buttons, notices | Vercel Geist, shadcn/ui, Primer |
+| Tabs, lists | Stripe docs, Primer, shadcn/ui |
+| Sign-in | shadcn/ui login-02 |
 
 ### Product parts
 
@@ -99,7 +113,21 @@ Breakpoints: 80 rem (the case panel moves into a sheet), 56 rem (the sidebar bec
 - Text 4.5:1; edges of controls 3:1; touch targets 44 px; links in text at least 24 px.
 - Focus is always visible. Closing a dialog or source card returns focus to what opened it.
 - New replies are announced politely; safety messages with `role="alert"`.
-- Motion explains a change (a reply arrives, the dial moves on). It stops when the system asks for reduced motion.
+- Motion explains a change, once, in under half a second. It stops when the system asks for reduced motion.
+
+## Motion
+
+| When | What moves |
+|---|---|
+| The answer is being prepared | Light runs over the words; each stage replaces the last one; the dial turns |
+| The appliance works again | The ring closes, then the check is drawn |
+| Text is copied | The copy icon becomes a check for two seconds |
+| Sign-in is refused | The message shakes once |
+| A menu, a toast | Grows out of its button, or rises; leaves the same way |
+| A finished step | Opens to its own height |
+| A page has loaded | Its content fades in where the skeleton was |
+
+A safety stop never moves. We left out effects that say nothing here: tilt, confetti, gooey shapes, card stacks.
 
 ## Words
 
@@ -110,7 +138,8 @@ Breakpoints: 80 rem (the case panel moves into a sheet), 56 rem (the sidebar bec
 ## Do not
 
 - add gradients (the appliance drawings are the exception), glass, glow, coloured side stripes, or cards inside cards
-- use a device colour for a status, or a status colour for a device
+- tint a button or card to make it friendlier, or give a device its own colour
+- repeat a fact in two marks (a number in a circle beside "Bước 2/4" and a progress bar)
 - add a button that does nothing, or a number the API did not send
 - write a colour, shadow or duration outside `tokens.css`
 - make a safety message smaller, foldable or dismissible

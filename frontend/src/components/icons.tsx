@@ -9,7 +9,7 @@ const DEVICE: Record<string, typeof Wrench> = {
 
 export function DeviceIcon({ category, ...props }: { category?: string | null } & LucideProps) {
   const Icon = DEVICE[category ?? ""] ?? Wrench;
-  return <Icon aria-hidden size={18} strokeWidth={1.75} {...props} />;
+  return <Icon aria-hidden {...props} />;
 }
 
 const ANGLES = [-100, -50, 0, 50, 100];

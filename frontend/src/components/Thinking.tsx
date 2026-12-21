@@ -20,8 +20,8 @@ export function Thinking() {
   }, []);
   return (
     <div className="thinking" role="status">
-      <Dial size={30} at={stage as 0} waiting />
-      <p>{STAGES[stage][1]}…</p>
+      <Dial size={22} at={stage as 0} waiting />
+      <p key={stage}>{STAGES[stage][1]}…</p>
     </div>
   );
 }

@@ -50,7 +50,7 @@ export function Evidence({ anchor, citations, children }: { anchor: string; cita
               {shown.attribution && <small>{shown.attribution}</small>}
               {shown.url && (
                 <a href={shown.url} target="_blank" rel="noreferrer noopener">
-                  Mở trên {siteOf(shown.url)} <ExternalLink size={14} aria-hidden />
+                  Mở trên {siteOf(shown.url)} <ExternalLink aria-hidden />
                 </a>
               )}
             </>
@@ -64,20 +64,16 @@ export function Evidence({ anchor, citations, children }: { anchor: string; cita
 function SourceFacts({ c }: { c: Citation }) {
   const at = where(c);
   return (
-    <dl>
-      <div>
-        <dt>Loại tài liệu</dt>
-        <dd>{SOURCE_LABEL[c.source_type]}</dd>
-      </div>
-      <div>
-        <dt>Đánh giá nguồn</dt>
-        <dd>{TRUST_LABEL[c.trust_level]}</dd>
-      </div>
+    <dl className="facts">
+      <dt>Loại tài liệu</dt>
+      <dd>{SOURCE_LABEL[c.source_type]}</dd>
+      <dt>Đánh giá nguồn</dt>
+      <dd>{TRUST_LABEL[c.trust_level]}</dd>
       {at && (
-        <div>
+        <>
           <dt>Vị trí</dt>
           <dd>{at}</dd>
-        </div>
+        </>
       )}
     </dl>
   );
@@ -114,13 +110,13 @@ export function Sources({ citations }: { citations: Citation[] }) {
               {c.url ? (
                 <a href={c.url} target="_blank" rel="noreferrer noopener">
                   {c.title}
+                  <ExternalLink aria-hidden />
                 </a>
               ) : (
                 <span>{c.title}</span>
               )}
               <small>{[c.url && siteOf(c.url), SOURCE_LABEL[c.source_type], where(c), c.attribution].filter(Boolean).join(" · ")}</small>
             </div>
-            {c.url && <ExternalLink size={16} strokeWidth={1.75} aria-hidden />}
           </li>
         ))}
       </ol>

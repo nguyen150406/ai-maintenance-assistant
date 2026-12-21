@@ -76,12 +76,12 @@ export function Composer({ value, onChange, onSubmit, onPhoto, busy, placeholder
         />
         <div className="composer-tools">{tools}</div>
         <button type="submit" className="send" aria-label="Gửi" disabled={!ready}>
-          <ArrowUp size={20} strokeWidth={2.2} aria-hidden />
+          <ArrowUp aria-hidden />
         </button>
       </div>
       {over && (
         <div className="drop">
-          <ImagePlus size={20} aria-hidden /> Thả ảnh vào đây
+          <ImagePlus aria-hidden /> Thả ảnh vào đây
         </div>
       )}
     </form>

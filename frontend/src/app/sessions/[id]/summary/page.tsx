@@ -51,7 +51,7 @@ export default function SummaryPage() {
   return (
     <section className="page wide">
       <Link href={`/sessions/${id}`} className="back">
-        <ChevronLeft size={17} aria-hidden /> Quay lại phiên chẩn đoán
+        <ChevronLeft aria-hidden /> Quay lại phiên chẩn đoán
       </Link>
       <header className="page-head">
         <h1>Bàn giao cho kỹ thuật viên</h1>

@@ -1,12 +1,11 @@
 "use client";
 
-import { ArrowRight, Check, ChevronDown, CircleCheck, Minus, OctagonX, TriangleAlert, Wrench, X } from "lucide-react";
+import { Check, ChevronDown, CircleCheck, Minus, OctagonX, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Evidence, Marker, Sources, siteOf, withMarkers } from "@/components/Evidence";
-import { DeviceTile } from "@/components/Appliance";
-import { Dial } from "@/components/icons";
-import { Button, Notice, Segments, btn } from "@/components/ui";
+import { DeviceIcon } from "@/components/icons";
+import { Button, Notice, btn } from "@/components/ui";
 import type { AssistantReply, Schemas } from "@/lib/api";
 import type { CaseStep, Outcome } from "@/lib/case";
 import { DEGRADED_LABEL, HAZARD_LABEL, REASON_LABEL } from "@/lib/labels";
@@ -44,23 +43,15 @@ export function Reply({ reply, anchor, onChoice, outcome = "current", steps = []
         {kind === "blocked" ? (
           <Critical message={reply.message} warnings={warnings} />
         ) : kind === "resolved" ? (
-          <Resolved steps={steps} category={reply.slots.category_id}>{paragraphs}</Resolved>
+          <Resolved steps={steps}>{paragraphs}</Resolved>
         ) : kind === "escalated" ? (
           <section className="ending">
-            <span className="ending-icon" aria-hidden>
-              <Wrench size={26} strokeWidth={1.8} />
-            </span>
-            <div>
-              <h2>Nên nhờ kỹ thuật viên</h2>
-              {paragraphs}
-            </div>
+            <h2>Nên nhờ kỹ thuật viên</h2>
+            {paragraphs}
           </section>
         ) : (
           text.length > 0 && (
             <div className="finding">
-              <span className="ama" aria-hidden>
-                <Dial size={24} />
-              </span>
               {step && <h2>Nhận định</h2>}
               {paragraphs}
               {sources}
@@ -84,19 +75,11 @@ export function Reply({ reply, anchor, onChoice, outcome = "current", steps = []
 }
 
 function Choices({ items, onChoice }: { items: Schemas["Choice"][]; onChoice: (id: string) => void }) {
-  const icon = (id: string) =>
-    id === "resolved" ? (
-      <CircleCheck size={20} strokeWidth={2} aria-hidden />
-    ) : id === "not_resolved" ? (
-      <ArrowRight size={20} strokeWidth={2} aria-hidden />
-    ) : id.startsWith("slot:category_id:") ? (
-      <DeviceTile category={id.split(":")[2]} />
-    ) : null;
   return (
     <div className="choices" role="group" aria-label="Trả lời nhanh">
       {items.map((c) => (
-        <Button key={c.id} className={`choice ${c.id === "resolved" ? "yes" : c.id === "not_resolved" ? "no" : ""}`} onClick={() => onChoice(c.id)}>
-          {icon(c.id)}
+        <Button key={c.id} variant={c.id === "resolved" ? "primary" : "secondary"} className="choice" onClick={() => onChoice(c.id)}>
+          {c.id.startsWith("slot:category_id:") && <DeviceIcon category={c.id.split(":")[2]} />}
           {c.label}
         </Button>
       ))}
@@ -122,13 +105,12 @@ const OUTCOME: Record<Exclude<Outcome, "current">, { label: string; icon: typeof
   not_resolved: { label: "Chưa hết lỗi", icon: X },
   open: { label: "Chưa có kết quả", icon: Minus },
 };
-/** The round marker of a step: its number while it is being done, then its result. */
-export function StepIcon({ outcome, n }: { outcome: Outcome; n?: number }) {
-  if (outcome === "current") return <span className="step-n current" aria-hidden>{n}</span>;
-  const { icon: Icon } = OUTCOME[outcome];
+/** How a step ended, as a plain mark; a dot while it is being done. */
+export function StepIcon({ outcome }: { outcome: Outcome }) {
+  const Icon = outcome === "current" ? null : OUTCOME[outcome].icon;
   return (
-    <span className={`step-n ${outcome}`} aria-hidden>
-      <Icon size={16} strokeWidth={2.4} />
+    <span className={`step-mark ${outcome}`} aria-hidden>
+      {Icon && <Icon />}
     </span>
   );
 }
@@ -158,13 +140,13 @@ function Step({ step, outcome, warnings, choices, sources }: StepProps) {
     return (
       <details className="fold">
         <summary>
-          <StepIcon outcome={outcome} n={step.index} />
+          <StepIcon outcome={outcome} />
           <span className="fold-text">
             <strong>Bước {step.index}</strong> {step.text}
           </span>
-          {warnings.length > 0 && <TriangleAlert size={16} className="warn" aria-label="Có cảnh báo an toàn" />}
+          {warnings.length > 0 && <TriangleAlert aria-label="Có cảnh báo an toàn" />}
           <span className="fold-end">{outcomeLabel(outcome)}</span>
-          <ChevronDown size={16} className="chevron" aria-hidden />
+          <ChevronDown className="chevron" aria-hidden />
         </summary>
         <div className="fold-body">
           {body}
@@ -175,14 +157,10 @@ function Step({ step, outcome, warnings, choices, sources }: StepProps) {
   }
   return (
     <section className="step">
-      <StepIcon outcome="current" n={step.index} />
-      <header>
-        <h2>
-          Bước {step.index}
-          {step.total ? `/${step.total}` : ""}
-        </h2>
-        {step.total && step.total > 1 && <Segments total={step.total} at={step.index} />}
-      </header>
+      <h2>
+        Bước {step.index}
+        {step.total ? `/${step.total}` : ""}
+      </h2>
       {body}
       {choices && (
         <footer>
@@ -200,9 +178,7 @@ function Critical({ message, warnings }: { message: string; warnings: Schemas["S
   const actions = message.split(/(?<=[.!])\s+/).filter(Boolean);
   return (
     <section className="critical" role="alert">
-      <span className="ending-icon" aria-hidden>
-        <OctagonX size={30} strokeWidth={2} />
-      </span>
+      <OctagonX aria-hidden />
       <div>
         <h2>Dừng lại, tình huống này nguy hiểm</h2>
         {warnings.map((w) => (
@@ -220,23 +196,19 @@ function Critical({ message, warnings }: { message: string; warnings: Schemas["S
   );
 }
 
-function Resolved({ steps, category, children }: { steps: CaseStep[]; category?: string | null; children: ReactNode }) {
+function Resolved({ steps, children }: { steps: CaseStep[]; children: ReactNode }) {
   const worked = steps.findLast((s) => s.outcome === "resolved");
   return (
     <section className="ending ok">
-      <span className="fixed" aria-hidden>
-        <DeviceTile category={category} />
-        <Check size={22} strokeWidth={3} />
-      </span>
-      <div>
-        <h2>Đã khắc phục</h2>
-        {children}
-        {worked && (
-          <p className="worked">
-            <strong>Hết lỗi sau bước {worked.index}:</strong> {worked.text}
-          </p>
-        )}
-      </div>
+      <h2>
+        <CircleCheck aria-hidden /> Đã khắc phục
+      </h2>
+      {children}
+      {worked && (
+        <p className="worked">
+          <strong>Hết lỗi sau bước {worked.index}:</strong> {worked.text}
+        </p>
+      )}
     </section>
   );
 }

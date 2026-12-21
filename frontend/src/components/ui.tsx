@@ -23,7 +23,7 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label
 export function IconButton({ label, icon: Icon, side, className = "", ...rest }: IconButtonProps) {
   return (
     <button type="button" aria-label={label} data-tip={label} data-tip-side={side} className={`icon-btn ${className}`} {...rest}>
-      <Icon size={19} strokeWidth={1.75} aria-hidden />
+      <Icon aria-hidden />
     </button>
   );
 }
@@ -41,26 +41,25 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <span className="select">
       <select className="input" {...props} />
-      <ChevronDown size={16} aria-hidden />
+      <ChevronDown aria-hidden />
     </span>
   );
 }
 export function SearchField(props: InputHTMLAttributes<HTMLInputElement> & { "aria-label": string }) {
   return (
     <div className="search">
-      <Search size={17} strokeWidth={1.75} aria-hidden />
+      <Search aria-hidden />
       <input type="search" className="input" {...props} />
     </div>
   );
 }
 
-type Tab<T extends string> = { id: T; label: string; icon?: ReactNode; count?: number };
+type Tab<T extends string> = { id: T; label: string; count?: number };
 export function Tabs<T extends string>({ label, items, value, onChange }: { label: string; items: Tab<T>[]; value: T | null; onChange: (id: T) => void }) {
   return (
     <div className="tabs" role="group" aria-label={label}>
       {items.map((t) => (
         <button key={t.id} type="button" aria-pressed={value === t.id} onClick={() => onChange(t.id)}>
-          {t.icon}
           {t.label}
           {t.count !== undefined && <span className="n">{t.count}</span>}
         </button>
@@ -78,7 +77,7 @@ export function Notice({ tone = "info", role, children }: { tone?: keyof typeof 
   const Icon = NOTICE_ICON[tone];
   return (
     <div className={`notice tone-${tone}`} role={role}>
-      <Icon size={18} strokeWidth={1.9} aria-hidden />
+      <Icon aria-hidden />
       <div>{children}</div>
     </div>
   );
@@ -90,7 +89,7 @@ export function EmptyState({ icon: Icon, title, inline, children, action }: Empt
   const Title = inline ? "h2" : "h1";
   return (
     <div className="empty">
-      <Icon size={30} strokeWidth={1.4} aria-hidden />
+      <Icon aria-hidden />
       <Title>{title}</Title>
       {children && <p>{children}</p>}
       {action}
@@ -105,17 +104,6 @@ export function Skeleton({ lines = [45, 92, 78, 84] }: { lines?: number[] }) {
         <i key={i} style={{ width: `${w}%` }} />
       ))}
     </div>
-  );
-}
-
-/** `at` is 1-based: the bars before it are done. */
-export function Segments({ total, at }: { total: number; at: number }) {
-  return (
-    <span className="segments" aria-hidden>
-      {Array.from({ length: total }, (_, i) => (
-        <i key={i} className={i + 1 < at ? "done" : i + 1 === at ? "now" : ""} />
-      ))}
-    </span>
   );
 }
 

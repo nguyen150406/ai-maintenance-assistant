@@ -40,7 +40,7 @@ function LoginForm() {
     <div className="login">
       <section className="plate on-plate">
         <p className="brand">
-          <Dial size={32} />
+          <Dial size={26} />
           <span>AMA</span>
         </p>
         <div className="family">
@@ -49,7 +49,11 @@ function LoginForm() {
           ))}
         </div>
         <div>
-          <h2>Tìm nguyên nhân. Sửa từng bước. Biết lúc nào nên dừng.</h2>
+          <h2>
+            Tìm nguyên nhân. Sửa từng bước.
+            <br />
+            Biết lúc nào nên dừng.
+          </h2>
           <p>Trợ lý sửa chữa cho máy giặt, máy lạnh, tủ lạnh và tivi. Mỗi hướng dẫn đều kèm tài liệu gốc để bạn đối chiếu.</p>
         </div>
       </section>
