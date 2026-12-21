@@ -1,5 +1,6 @@
 """Claude OCR engine (AMA-12) with a fake SDK client: readings -> KB ids -> a contract-valid OcrResult."""
 
+import io
 import json
 from types import SimpleNamespace as NS
 
@@ -7,6 +8,7 @@ import anthropic
 import httpx
 import pytest
 from jsonschema import Draft202012Validator
+from PIL import Image
 from referencing import Registry, Resource
 
 from app.core.settings import FIXTURES_DIR, REPO_ROOT
@@ -96,3 +98,40 @@ def test_claude_ocr(case):
     assert [i.code for i in result.issues] == issue_codes
     image = sdk.calls[0]["messages"][0]["content"][0]
     assert image["source"]["media_type"] == "image/png" and sdk.calls[0]["model"] == "claude-haiku-5-5"
+
+
+def png(size, color=0, lit=None):
+    img = Image.new("L", size, color)
+    if lit:  # a bright box, like a lit display on a black panel
+        img.paste(255, lit)
+    out = io.BytesIO()
+    img.save(out, "PNG")
+    return out.getvalue()
+
+
+@pytest.mark.parametrize(
+    "image, reason",
+    [
+        (png((400, 300), 20), "too dark"),
+        (png((80, 300), 200), "too small"),
+        (png((400, 300), 5, lit=(150, 130, 190, 160)), None),  # 1.0% lit pixels: a dark display photo
+        (png((400, 300), 128), None),
+    ],
+)
+def test_quality_gate(image, reason):
+    sdk = FakeSdk(reply("5C", r("error_code", "5C")))
+    engine = ClaudeOcrEngine(AnthropicClient(api_key="k", client=sdk), FileCatalog(FIXTURES_DIR / "vocab"))
+
+    result = engine.extract(image, Slots(category_id="washer", brand_id="samsung"))
+
+    if reason:
+        assert result.status == "failed" and [i.code for i in result.issues] == ["UNREADABLE_IMAGE"]
+        assert reason in result.issues[0].message and not sdk.calls  # no API call spent
+        assert not [
+            e.message
+            for e in CONTRACT.iter_errors(
+                result.model_dump(mode="json", exclude_none=True) | {"raw_text": None}
+            )
+        ]
+    else:
+        assert result.status == "ok" and len(sdk.calls) == 1

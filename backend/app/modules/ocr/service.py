@@ -9,9 +9,12 @@ raised (ocr-design.md ยง4). `raw_text` may hold a serial number: never log it (ย
 from __future__ import annotations
 
 import base64
+import io
 import json
 import re
 from dataclasses import dataclass
+
+from PIL import Image
 
 from app.core.api_models import OcrCandidate, OcrField, OcrIssue, OcrResult
 from app.core.errors import ModuleError
@@ -21,6 +24,11 @@ from app.modules.llm.providers.anthropic import AnthropicClient
 
 FIELDS: tuple[OcrField, ...] = ("brand_id", "model_id", "error_code_id")
 KINDS: dict[str, OcrField] = {"brand": "brand_id", "model": "model_id", "error_code": "error_code_id"}
+
+# Stage 1 gate, set on the 15 smoke photos: their short side is >= 240 px and their 99th-percentile
+# brightness >= 163 (a lit display on a black panel included); the same photos at 15% brightness are
+# <= 38. Blur is left to the model: sharpness scores of sharp and blurred photos overlapped.
+MIN_SIDE, DARK_P99 = 100, 40
 
 PROMPT = """You read photos of home appliances (display panels and nameplates) for a repair assistant.
 Return:
@@ -76,6 +84,8 @@ class ClaudeOcrEngine:
         self.claude, self.catalog, self.max_tokens = claude, catalog, max_tokens
 
     def extract(self, image: bytes, hint: Slots) -> OcrResult:
+        if reason := quality_problem(image):  # no API call for a photo nobody can read
+            return _result("failed", {}, None, [], list(FIELDS), [_issue("UNREADABLE_IMAGE", None, reason)])
         try:
             raw_text, readings = self._read(image)
         except (ModuleError, ValueError, KeyError, TypeError) as e:  # LlmError/LlmUnavailable, bad output
@@ -194,6 +204,22 @@ class ClaudeOcrEngine:
             return [m.model_id for m in models if t in {_norm(n) for n in [m.model_code, *m.variants]}]
         codes = self.catalog.error_codes(category_id, brand_id, None)
         return [e.error_code_id for e in codes if t in {_norm(c) for c in [e.code, *e.aliases]}]
+
+
+def quality_problem(image: bytes) -> str | None:
+    """Why the photo cannot be read (too small, too dark), or None. Undecodable bytes pass: sessions
+    already rejects those."""
+    try:
+        with Image.open(io.BytesIO(image)) as img:
+            w, h = img.size
+            if min(w, h) < MIN_SIDE:
+                return f"Image too small ({w}x{h} px); take the photo closer."
+            hist = img.convert("L").histogram()
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return None
+    if sum(hist[DARK_P99:]) < 0.01 * sum(hist):  # 99% of pixels darker than DARK_P99
+        return "Image too dark; turn on a light or use the flash."
+    return None
 
 
 def _norm(s: str) -> str:
