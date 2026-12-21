@@ -15,7 +15,7 @@ import { Thinking } from "@/components/Thinking";
 import { Button, Dialog, IconButton, LoadError, PageTitle, btn } from "@/components/ui";
 import { ApiError, api, ok, type SessionDetail, type SlotsPatch, type Turn } from "@/lib/api";
 import { caseOf, outcomeOf } from "@/lib/case";
-import { keepDraft, resumeWait, takeDraft, useKeepText, wait, waiting, type Waiting } from "@/lib/draft";
+import { keepDraft, resumeWait, takeDraft, useKeepText, wait, waiting, type Missed, type Waiting } from "@/lib/draft";
 import { slotText, TERMINAL } from "@/lib/labels";
 
 type TurnInput = Turn["input"];
@@ -37,7 +37,7 @@ export default function SessionPage() {
   const turns = useRef<HTMLDivElement>(null);
   const typed = useKeepText(`/sessions/${id}`, text);
   const here = useRef(true);
-  const missed = useRef<Pick<Waiting, "input" | "known"> | null>(null); // failed for us; the server may still answer it
+  const missed = useRef<Missed | null>(null);
   const busy = pending !== null;
 
   /** The session as the server has it. An answer that is older than what we already show is dropped. */
@@ -61,8 +61,9 @@ export default function SessionPage() {
 
   useEffect(() => {
     here.current = true;
-    open();
     const draft = takeDraft(`/sessions/${id}`);
+    missed.current = draft.missed ?? null;
+    open();
     if (draft.photo) takePhoto(draft.photo);
     if (draft.text) setText(draft.text);
     if (draft.error) setError(draft.error);
@@ -126,9 +127,10 @@ export default function SessionPage() {
       if (fresh && answered(fresh, w)) return refreshRecent();
       if (w.shownBy !== me) return;
       const text = [input.message, typed.current].filter(Boolean).join("\n"); // and what was typed since
-      const signedOut = e instanceof ApiError && e.status === 401;
-      if (signedOut || !here.current) keepDraft(`/sessions/${id}`, { text, error: signedOut ? undefined : (e as Error).message });
-      if (e instanceof ApiError && e.status === 0) missed.current = { input, known };
+      const status = e instanceof ApiError ? e.status : 0;
+      if (status === 0 || status >= 500) missed.current = { input, known };
+      if (status === 401) keepDraft(`/sessions/${id}`, { text });
+      else if (!here.current) keepDraft(`/sessions/${id}`, { text, error: (e as Error).message, missed: missed.current ?? undefined });
       setError((e as Error).message);
       setText(text);
       throw e;
@@ -274,7 +276,7 @@ export default function SessionPage() {
 
 const sameInput = (a: TurnInput, b: TurnInput) => (a.message ?? null) === (b.message ?? null) && (a.choice_id ?? null) === (b.choice_id ?? null);
 /** The server has a turn for this input, after the ones we knew. */
-const answered = (s: SessionDetail, { input, known }: Pick<Waiting, "input" | "known">) => s.turns.slice(known).some((t) => sameInput(t.input, input));
+const answered = (s: SessionDetail, { input, known }: Missed) => s.turns.slice(known).some((t) => sameInput(t.input, input));
 
 /** "Fixed" and "not yet" are shown on the step they answer, not as a message of their own. */
 const isStepResult = (input: TurnInput, previous?: Turn) =>

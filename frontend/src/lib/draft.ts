@@ -6,7 +6,9 @@ import { SIGNED_OUT, type Turn } from "./api";
 /** Text and photo not sent yet: brought from the start page, kept while the user signs in again, or given back by a
  *  message that failed (`error`) after the user left its page.
  *  ponytail: module memory, lost on a reload. */
-type Draft = { photo?: File; text?: string; error?: string };
+type Draft = { photo?: File; text?: string; error?: string; missed?: Missed };
+/** A message that failed for us; the server may still have answered it. */
+export type Missed = Pick<Waiting, "input" | "known">;
 const drafts = new Map<string, Draft>();
 export const keepDraft = (path: string, d: Draft) => void drafts.set(path, d);
 /** The draft of this page, once. */
