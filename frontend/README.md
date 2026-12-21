@@ -40,8 +40,8 @@ The sidebar (a drawer on phones) has "Chẩn đoán mới", the recent sessions,
 One stylesheet, `src/app/globals.css`, with the colours as variables at the top. Rules to keep:
 
 - **Font:** Be Vietnam Pro, drawn by Vietnamese designers, so stacked marks (ế, ậ, ỡ) stay clear of the letters. `next/font` downloads it at build time and serves it from our own origin; the browser never calls Google. Weights 400, 500, 600; line height 1.6.
-- **Quiet by default:** black text on white, grey for what is secondary. No card around an answer; spacing separates its parts. Only the user's message and a danger notice have a background, and a view has at most one filled button.
-- **Colour has a meaning:** teal = the brand, the main button and the step number, amber = safety warning, red = stop, green = fixed. No other use.
+- **Quiet by default:** slate text on white, no shadows, no gradients. An answer has no card; the one panel is the step to do now, which holds its warning, instruction and buttons.
+- **Colour has a meaning:** the palette is "Home Services" of [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). Blue = the brand, whatever can be pressed, the user's message; amber = safety warning, red = stop, green = fixed. Orange appears only inside the drum mark, so it is never mistaken for a warning. Text needs a contrast of at least 4.5:1.
 - **The drum** (washing-machine door) is the assistant's mark. It turns while an answer is prepared, and only then.
 - Icons come from `lucide-react`. Motion is 150–250 ms and off when the system asks for reduced motion.
 

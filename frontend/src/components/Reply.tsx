@@ -21,6 +21,33 @@ export function Reply({ reply, anchor, onChoice, summaryHref }: Props) {
   // The step has its own card, so its paragraph ("Bước 1: …") is left out of the text above it.
   const text = reply.message.split(/\n{2,}/).filter((p) => !(reply.step && /^(Bước|Step) \d+\s*:/.test(p)));
   const blocked = reply.kind === "blocked";
+  const warnings = reply.warnings.length > 0 && (
+        <div role="alert" className="warn">
+          <TriangleAlert size={18} strokeWidth={1.75} aria-hidden />
+          <div>
+            {reply.warnings.map((w) => (
+              <p key={w.rule_id}>
+                <strong>{HAZARD_LABEL[w.hazard]}:</strong> {w.message}
+              </p>
+            ))}
+          </div>
+        </div>
+      );
+  const choices = onChoice && reply.choices && reply.choices.length > 0 && (
+        <div className="choices">
+          {reply.choices.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className="choice"
+              onClick={() => onChoice(c.id)}
+            >
+              {c.id.startsWith("slot:category_id:") && <DeviceIcon category={c.id.split(":")[2]} />}
+              {c.label}
+            </button>
+          ))}
+        </div>
+      );
   return (
     <div className="reply">
       {reply.degraded.map((d) => (
@@ -38,19 +65,14 @@ export function Reply({ reply, anchor, onChoice, summaryHref }: Props) {
         </div>
       )}
       {!blocked && <Paragraphs text={text} cite={cite} />}
-      {reply.warnings.length > 0 && (
-        <div role="alert" className="warn">
-          <TriangleAlert size={18} strokeWidth={1.75} aria-hidden />
-          <div>
-            {reply.warnings.map((w) => (
-              <p key={w.rule_id}>
-                <strong>{HAZARD_LABEL[w.hazard]}:</strong> {w.message}
-              </p>
-            ))}
-          </div>
-        </div>
+      {reply.step ? (
+        <Step step={reply.step} cite={cite} warnings={warnings} choices={choices} />
+      ) : (
+        <>
+          {warnings}
+          {choices}
+        </>
       )}
-      {reply.step && <Step step={reply.step} cite={cite} />}
 
       {reply.escalation && (
         <div className="handoff">
@@ -63,22 +85,6 @@ export function Reply({ reply, anchor, onChoice, summaryHref }: Props) {
               Xem tóm tắt cho kỹ thuật viên
             </Link>
           )}
-        </div>
-      )}
-
-      {onChoice && reply.choices && reply.choices.length > 0 && (
-        <div className="choices">
-          {reply.choices.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className="choice"
-              onClick={() => onChoice(c.id)}
-            >
-              {c.id.startsWith("slot:category_id:") && <DeviceIcon category={c.id.split(":")[2]} />}
-              {c.label}
-            </button>
-          ))}
         </div>
       )}
 
@@ -103,13 +109,20 @@ function Paragraphs({ text, cite }: { text: string[]; cite: Cite }) {
   ));
 }
 
-function Step({ step, cite }: { step: Schemas["Step"]; cite: Cite }) {
+type StepProps = { step: Schemas["Step"]; cite: Cite; warnings: ReactNode; choices: ReactNode };
+
+/** Everything the user acts on is in one panel: which step, what to watch out for, what to do, how it went. */
+function Step({ step, cite, warnings, choices }: StepProps) {
   return (
     <div className="step">
-      <p className="step-count">
-        Bước {step.index}
-        {step.total ? `/${step.total}` : ""}
-      </p>
+      <div className="step-head">
+        <span className="step-count">
+          Bước {step.index}
+          {step.total ? `/${step.total}` : ""}
+        </span>
+        {step.total && <progress max={step.total} value={step.index} aria-hidden />}
+      </div>
+      {warnings}
       <p className="step-text">
         {step.text} {step.citation_ids.map((id) => marker(id, cite))}
       </p>
@@ -120,6 +133,7 @@ function Step({ step, cite }: { step: Schemas["Step"]; cite: Cite }) {
           ))}
         </ul>
       )}
+      {choices}
     </div>
   );
 }

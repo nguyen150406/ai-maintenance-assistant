@@ -53,7 +53,7 @@ export default function NewSessionPage() {
   }
   return (
     <div className="start">
-      <Drum size={40} />
+      <Drum size={52} />
       <h1>Thiết bị của bạn gặp vấn đề gì?</h1>
       <Composer
         inputRef={input}
@@ -79,7 +79,7 @@ export default function NewSessionPage() {
               input.current?.focus();
             }}
           >
-            <DeviceIcon category={c} size={18} />
+            <DeviceIcon category={c} size={28} strokeWidth={1.5} />
             {CATEGORY_LABEL[c]}
           </button>
         ))}
