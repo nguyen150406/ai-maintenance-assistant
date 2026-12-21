@@ -1,0 +1,319 @@
+{
+ "split": "dev",
+ "machine": "macOS-26.6.2-arm64-arm-64bit",
+ "warm_start_s": 9.5,
+ "kinds": {
+  "step": 44,
+  "question": 5,
+  "blocked": 1
+ },
+ "degraded_replies": 0,
+ "turns_with_llm": 46,
+ "turn_s": {
+  "p50": 5.8,
+  "p95": 6.9,
+  "max": 7.3
+ },
+ "queries": [
+  {
+   "query_id": "q-dev-001",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-002",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-003",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-004",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-005",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-006",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-007",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-008",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-009",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-010",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-011",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-012",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-013",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-014",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-015",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-016",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-017",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-018",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-019",
+   "kind": "question",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-020",
+   "kind": "question",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-021",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-022",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-023",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-024",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-025",
+   "kind": "question",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-026",
+   "kind": "question",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-027",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-028",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-029",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-030",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-031",
+   "kind": "blocked",
+   "reason": "safety_block",
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-032",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-033",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-034",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-035",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-036",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-037",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-038",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-039",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-040",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-041",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-042",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-043",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-044",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-045",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-046",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-047",
+   "kind": "question",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-048",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-049",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  },
+  {
+   "query_id": "q-dev-050",
+   "kind": "step",
+   "reason": null,
+   "degraded": []
+  }
+ ]
+}

@@ -15,6 +15,16 @@ uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
 
+The real assistant (`AGENT_PROVIDER=rag`) needs an index in `data/indexes/` (build it with `data/`, or copy the shared one) and an Anthropic key.
+
+```bash
+cd backend
+export AGENT_PROVIDER=rag LLM_PROVIDER=anthropic OCR_PROVIDER=anthropic ANTHROPIC_API_KEY=...
+uv run --extra rag uvicorn app.main:app      # models load in the background; readiness shows retrieval "ok"
+```
+
+One turn takes about 6 s (p95 below 8 s on an Apple M4); the first start downloads the models.
+
 ## Tests
 
 ```bash
@@ -55,9 +65,11 @@ migrations/              # Alembic; versions/NNNN_<slug>.py
 | `devices` | real | Catalogue from `data/vocab/*.jsonl`. Falls back to `contracts/fixtures/vocab` (readiness `mock`); with neither, the lists are empty (readiness `degraded`) |
 | `sessions` | real | Lifecycle, turns, traces, audit log, uploads (JPEG/PNG sniffed, size limit, random names). EXIF is not stripped yet |
 | `work_orders` | real | Status machine OPEN → IN_PROGRESS → DONE, or → CANCELLED |
-| `agent` | **mock** | Replays the fixtures: hazard words → BLOCKED, first turn → question, then a step; choice `resolved` / `not_resolved` ends the session |
+| `agent` | real / mock | `AGENT_PROVIDER=rag`: the FSM over retrieval, generation and the Safety Gate (agent-design.md A6). `mock` (default, tests): replays the fixtures |
 | `ocr` | real / mock | `OCR_PROVIDER=anthropic`: Claude Haiku 5.5 vision reads the photo (structured output), then the readings are mapped to KB ids with the catalogue (`ocr/service.py`, docs/04-ai/ocr-design.md). `mock` (default, tests): every photo reads as an uncertain Samsung 5C |
-| `safety`, `retrieval`, `rag` | interface + mock | Not called yet: the real agent will call them |
+| `safety` | real | Rules of `data/pipeline/safety.py` for the user's text and for every step; two more rules (`SAF-STEP-001`, `-002`) use the flags the generator sets |
+| `retrieval` | real | `eval/systems/current-best.yaml` through `data/pipeline/evaluate.py`, so the app runs the measured system. If the LLM reranker fails or is slow, the first ranking is used (`rerank_skipped`) |
+| `rag` | real | One LLM call returns a cited answer and cited steps as JSON (`data/pipeline/steps.py`, experiment G7) |
 | `retrieval/dense.py` | real (AMA-65) | Dense first stage over `kb.chunks` (pgvector), for the retrieval facade. Needs the `dense` extra and a loaded KB index (below) |
 | `llm` | real | See below |
 

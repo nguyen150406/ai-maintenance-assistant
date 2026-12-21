@@ -116,6 +116,7 @@ class StepCandidate(BaseModel):
     safety_level: Literal["safe", "caution", "technician_only"]
     hazards: list[str]
     card_id: str | None
+    requires_power_off: bool = False    # the generator says the device must be unplugged first
 
 class SafetyGate(Protocol):
     def check_input(self, text: str, slots: Slots) -> SafetyDecision: ...
@@ -155,6 +156,8 @@ class RetrievedSection(BaseModel):
     source_type: str
     trust_level: str
     text: str                           # section text, used by rag; never sent to the frontend whole
+    brand_ids: list[str] = []           # empty = written for every brand
+    publisher: str | None = None
 
 class RetrievalTrace(BaseModel):
     round: int                          # 0 = first search, 1..2 = corrective rounds
@@ -196,12 +199,17 @@ class GeneratedStep(BaseModel):
     safety_level: Literal["safe", "caution", "technician_only"]
     hazards: list[str]
     card_id: str | None
+    requires_power_off: bool = False    # the generator says the device must be unplugged first
 
 class GenerationResult(BaseModel):
     steps: list[GeneratedStep]          # uncited or invalid steps already dropped
     dropped: int                        # steps removed by the citation validator
     llm_used: bool                      # False in evidence-only mode
     degraded: list[Degraded]
+    answer: str = ""                    # direct answer, shown above the first step
+    answer_section_ids: list[str] = []
+    missing_slot: str | None = None     # the one thing the right answer still depends on
+    llm_calls: list[LlmCallMeta] = []
 
 class Generator(Protocol):
     def assess_evidence(self, query: str, sections: list[RetrievedSection]) -> EvidenceAssessment: ...

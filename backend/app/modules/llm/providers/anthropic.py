@@ -29,12 +29,14 @@ class AnthropicClient:
         effort: Effort = "low",
         timeout_s: float = 20.0,
         max_retries: int = 2,
+        thinking: bool = True,
         client: Any = None,
     ):
         if not api_key:
             raise LlmError("missing API key for the LLM provider (ANTHROPIC_API_KEY)")
         self.model = model or DEFAULT_MODEL
         self.effort = effort
+        self.thinking = thinking
         self._client = client or anthropic.Anthropic(
             api_key=api_key, timeout=timeout_s, max_retries=max_retries
         )
@@ -76,6 +78,8 @@ class AnthropicClient:
             "messages": messages,
             "output_config": {"effort": self.effort},
         }
+        if not self.thinking:  # accepted by Haiku 5.5 at every effort this app offers (low, medium, high)
+            p["thinking"] = {"type": "disabled"}
         if system:
             p["system"] = "\n\n".join(system)
         if req.tools:

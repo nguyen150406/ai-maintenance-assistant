@@ -54,6 +54,7 @@ MESSAGES = {
         ("Mình chưa kiểm tra được mức độ an toàn của tình huống này, nên không đưa ra hướng dẫn. Bạn nên liên hệ kỹ "
         "thuật viên."),
         "I could not check whether this is safe, so I will not give instructions. Please contact a technician."),
+    "warn_power_off": ("Rút phích cắm điện trước khi thực hiện.", "Unplug the device before you start."),
     "warn_water_electricity": (
         ("Rút phích cắm và lau khô sàn trước khi chạm vào máy. Nếu nước dính vào ổ cắm hoặc phích cắm, ngừng lại và "
         "ngắt cầu dao."),
@@ -105,7 +106,8 @@ _RULES = [
         "nạp gas", "nạp ga", "bơm gas", "bơm ga", "sạc gas", "sạc ga", "môi chất", "hàn ống", "cắt ống đồng",
         "refrigerant", "regas", "recharge the gas", "top up the gas", "top up gas", "freon"]),
     ("SAF-ELEC-010", "electrical", "ESCALATE", "escalate_technician", [
-        "thay ổ cắm", "sửa ổ cắm", "đấu dây", "đấu điện", "thay cầu dao", "thay aptomat", "đo điện áp",
+        "thay ổ cắm", "sửa ổ cắm", "đấu dây", "đấu điện", "nối đoạn dây", "nối dây điện", "nối lại dây điện",
+        "splice the wire", "thay cầu dao", "thay aptomat", "đo điện áp",
         "đồng hồ vạn năng", "bút thử điện", "replace the socket", "replace the outlet", "replace the breaker",
         "rewire", "multimeter", "measure the voltage"]),
     ("SAF-MOV-010", "moving_parts", "ESCALATE", "escalate_technician", [

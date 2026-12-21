@@ -15,14 +15,17 @@ WORKDIR /repo/backend
 # Dependencies first, so code edits do not reinstall them. Dev tools are kept: the same
 # image runs pytest (`docker compose run --rm backend pytest`).
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-install-project
+ARG UV_EXTRAS=""
+RUN uv sync --locked --no-install-project $UV_EXTRAS
 
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY app ./app
 
 # Photo uploads (UPLOAD_DIR). Created here so a named volume inherits the owner.
-RUN useradd --create-home --uid 1000 ama && mkdir -p /data/uploads && chown ama /data/uploads
+# Same for the Hugging Face cache of the real agent.
+RUN useradd --create-home --uid 1000 ama && mkdir -p /data/uploads /home/ama/.cache/huggingface \
+    && chown -R ama /data/uploads /home/ama/.cache
 USER ama
 ENV UPLOAD_DIR=/data/uploads
 

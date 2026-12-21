@@ -40,10 +40,17 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr = SecretStr("")
     groq_api_key: SecretStr = SecretStr("")
     llm_effort: Effort = "low"
+    llm_thinking: bool = False  # off: 45 of 45 answerable dev queries answered, half the latency (G1)
     llm_timeout_s: float = 20.0
     llm_max_retries: int = 2
     llm_cache: Literal["off", "read_write", "read_only"] = "off"
     llm_cache_dir: Path = Path("eval/cache/llm")
+
+    # rag = the measured retrieval system + LLM steps + rule safety gate (needs the `rag` extra, an index in
+    # data/indexes and LLM_PROVIDER); mock = scripted replies for tests, CI and frontend work.
+    agent_provider: Literal["mock", "rag"] = "mock"
+    index_dir: Path = REPO_ROOT / "data" / "indexes"
+    system_file: Path = REPO_ROOT / "eval" / "systems" / "current-best.yaml"
 
     # OCR engine (AMA-12): Claude Haiku 5.5 vision through the anthropic provider, same key and effort.
     ocr_provider: Literal["mock", "anthropic"] = "mock"
@@ -63,6 +70,7 @@ class Settings(BaseSettings):
             timeout_s=self.llm_timeout_s,
             max_retries=self.llm_max_retries,
             effort=self.llm_effort,
+            thinking=self.llm_thinking,
             cache=self.llm_cache,
             cache_dir=self.llm_cache_dir,
         )

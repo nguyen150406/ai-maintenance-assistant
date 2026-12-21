@@ -119,7 +119,9 @@ def test_safety_block_is_audited_and_survives_delete(api, app):
     created = api("POST", "/sessions", json={"message": "Ổ cắm máy lạnh có mùi khét"}, expect=201).json()
     sid = {"session_id": created["session"]["session_id"]}
     assert created["session"]["state"] == "BLOCKED" and created["turn"]["reply"]["kind"] == "blocked"
-    assert api("GET", S + "/escalation-summary", params=sid, expect=200).json()["reason"] == "safety_block"
+    summary = api("GET", S + "/escalation-summary", params=sid, expect=200).json()
+    assert summary["reason"] == "safety_block"
+    assert summary["symptoms"] == ["Ổ cắm máy lạnh có mùi khét"]  # no vocabulary match: the user's own words
 
     api("DELETE", S, params=sid, expect=204)
     api("GET", S, params=sid, expect=404)

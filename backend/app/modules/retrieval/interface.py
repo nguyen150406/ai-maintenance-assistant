@@ -39,6 +39,8 @@ class RetrievedSection(Dto):
     source_type: str
     trust_level: str
     text: str  # section text, used by rag; never sent to the frontend whole
+    brand_ids: list[str] = []  # empty = written for every brand
+    publisher: str | None = None
 
 
 class RetrievalTrace(Dto):

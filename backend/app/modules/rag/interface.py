@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Literal, Protocol
 
 from app.core.errors import ModuleError
-from app.core.types import Degraded, Dto, Slots
+from app.core.types import Degraded, Dto, LlmCallMeta, SlotName, Slots
 from app.modules.retrieval.interface import RetrievedSection
 
 
@@ -22,6 +22,7 @@ class GeneratedStep(Dto):
     safety_level: Literal["safe", "caution", "technician_only"]
     hazards: list[str]
     card_id: str | None
+    requires_power_off: bool = False
 
 
 class GenerationResult(Dto):
@@ -29,6 +30,10 @@ class GenerationResult(Dto):
     dropped: int  # steps removed by the citation validator
     llm_used: bool  # False in evidence-only mode
     degraded: list[Degraded]
+    answer: str = ""  # direct answer to the question, shown above the first step; "" = none
+    answer_section_ids: list[str] = []
+    missing_slot: SlotName | None = None  # the one thing the right answer still depends on
+    llm_calls: list[LlmCallMeta] = []
 
 
 class RagError(ModuleError):
