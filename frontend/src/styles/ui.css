@@ -79,7 +79,7 @@ textarea.input { min-height: 5.5rem; resize: vertical; }
 
 /* Badge: a state in words; the dot repeats it in colour */
 .badge { display: inline-flex; align-items: center; flex: none; gap: 0.5rem; font: var(--t-meta); white-space: nowrap; color: var(--text-2); }
-.badge::before { content: ""; width: 0.5rem; height: 0.5rem; background: var(--text-3); border-radius: 50%; }
+.badge::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; background: var(--text-3); border-radius: 50%; }
 .badge.tone-active::before { background: none; border: 2px solid var(--accent); } /* hollow: not finished */
 .badge.tone-ok::before { background: var(--ok); }
 .badge.tone-warn::before { background: var(--caution); }

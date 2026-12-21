@@ -373,6 +373,7 @@
   .dock { padding-inline: 0.6rem; padding-bottom: calc(0.6rem + env(safe-area-inset-bottom)); }
   .composer:not(.tall) .tool { width: 2.6rem; padding: 0; }
   .composer:not(.tall) .tool span { display: none; }
+  .composer:not(.tall) textarea::placeholder { white-space: nowrap; }
   .chat-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--s2); align-content: center; padding-inline: 0.8rem 0.4rem; }
   .chat-head .icon-btn { grid-row: 1 / 3; }
   .chat-head h1 { grid-area: 1 / 2; line-height: 1.4; }
