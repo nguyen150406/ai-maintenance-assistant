@@ -3,7 +3,7 @@
 import { History, SearchX, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { DeviceIcon } from "@/components/icons";
+import { DeviceTile } from "@/components/Appliance";
 import { PageSkeleton, useUser } from "@/components/Shell";
 import { Badge, Button, Confirm, EmptyState, IconButton, Notice, SearchField, Tabs, btn, toast } from "@/components/ui";
 import { api, ok, type SessionSummary } from "@/lib/api";
@@ -101,8 +101,8 @@ export default function HistoryPage() {
           <ul className="list">
             {shown.filter((s) => dayLabel(s.updated_at) === day).map((s) => (
               <li key={s.session_id}>
-                <DeviceIcon category={s.slots.category_id} size={21} strokeWidth={1.6} />
-                <Link href={`/sessions/${s.session_id}`}>{s.title}</Link>
+                <DeviceTile category={s.slots.category_id} />
+                <Link href={`/sessions/${s.session_id}`}>{s.title.replace("mã lỗi ", "mã\u00a0lỗi\u00a0")}</Link>
                 <Badge tone={stateTone(s.state)}>{TERMINAL.includes(s.state) ? STATE_LABEL[s.state] : "Đang làm dở"}</Badge>
                 <time dateTime={s.updated_at}>{fmtClock(s.updated_at)}</time>
                 <Confirm

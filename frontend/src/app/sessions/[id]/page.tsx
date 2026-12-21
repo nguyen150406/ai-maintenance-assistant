@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CasePanel } from "@/components/CasePanel";
 import { Composer } from "@/components/Composer";
-import { DeviceIcon } from "@/components/icons";
+import { DeviceTile } from "@/components/Appliance";
 import { PhotoUpload } from "@/components/PhotoUpload";
 import { Reply } from "@/components/Reply";
 import { PageSkeleton, useUser } from "@/components/Shell";
@@ -111,7 +111,7 @@ export default function SessionPage() {
       <header className="chat-head">
         <IconButton label="Mở menu" icon={Menu} side="right" className="to-menu" onClick={openMenu} />
         <h1>
-          <DeviceIcon category={session.slots.category_id} size={19} />
+          <DeviceTile category={session.slots.category_id} />
           <span>{title}</span>
         </h1>
         <StateBar state={session.state} />
@@ -123,7 +123,7 @@ export default function SessionPage() {
       <div className="chat">
         <div className="turns" ref={turns} role="log" aria-label="Cuộc chẩn đoán">
           {session.turns.length === 0 && !busy && panel !== "photo" && (
-            <p className="message">Hãy tả sự cố, chọn thiết bị hoặc gửi ảnh màn hình lỗi để bắt đầu.</p>
+            <p className="message lead">Hãy tả sự cố, chọn thiết bị hoặc gửi ảnh màn hình lỗi để bắt đầu.</p>
           )}
           {session.turns.map((t, i) => (
             <div key={t.turn_id} className="turn">

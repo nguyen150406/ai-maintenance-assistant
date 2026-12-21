@@ -3,7 +3,8 @@
 import { Copy, Download, Printer, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { siteOf } from "@/components/Evidence";
-import { DeviceIcon, Dial } from "@/components/icons";
+import { DeviceTile } from "@/components/Appliance";
+import { Dial } from "@/components/icons";
 import { StepIcon, Support } from "@/components/Reply";
 import { Button, btn, toast } from "@/components/ui";
 import { api, ok, type EscalationSummary } from "@/lib/api";
@@ -36,7 +37,7 @@ export function Report({ summary }: { summary: EscalationSummary }) {
         </div>
       </header>
       <div className="report-device">
-        <DeviceIcon category={categoryOf(summary)} size={34} strokeWidth={1.4} />
+        <DeviceTile category={categoryOf(summary)} code={summary.error_codes[0]} className="medium" />
         <div>
           <p>{deviceOf(summary)}</p>
           <small>{summary.device.model_code ? <span className="code">{summary.device.model_code}</span> : "Chưa có model"}</small>

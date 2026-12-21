@@ -91,7 +91,10 @@ export function Shell({ children }: { children: ReactNode }) {
             </button>
           </div>
           <nav aria-label="Trang">
-            {nav("/", "Chẩn đoán mới", Plus)}
+            <Link href="/" className="nav-item new" data-tip="Chẩn đoán mới" data-tip-side="right" aria-current={path === "/" ? "page" : undefined}>
+              <Plus size={18} strokeWidth={2.2} aria-hidden />
+              <span>Chẩn đoán mới</span>
+            </Link>
             {nav("/sessions", "Lịch sử chẩn đoán", History)}
             {nav("/work-orders", "Phiếu công việc", ClipboardList)}
           </nav>
@@ -108,7 +111,7 @@ export function Shell({ children }: { children: ReactNode }) {
                     aria-current={path.startsWith(`/sessions/${s.session_id}`) ? "page" : undefined}
                   >
                     <DeviceIcon category={s.slots.category_id} size={16} strokeWidth={1.6} />
-                    <span>{s.title}</span>
+                    <span>{s.title.replace("mã lỗi ", "")}</span>
                   </Link>
                 ))}
               </section>

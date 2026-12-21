@@ -19,8 +19,8 @@ export function Evidence({ anchor, citations, children }: { anchor: string; cita
   const [shown, setShown] = useState<Citation | null>(null);
   useEffect(() => {
     const hide = () => pop.current?.hidePopover?.();
-    window.addEventListener("scroll", hide, { passive: true });
-    return () => window.removeEventListener("scroll", hide);
+    window.addEventListener("scroll", hide, { passive: true, capture: true }); // the page scrolls inside the app frame
+    return () => window.removeEventListener("scroll", hide, { capture: true });
   }, []);
 
   function open(id: string, e: MouseEvent<HTMLAnchorElement>) {
@@ -120,6 +120,7 @@ export function Sources({ citations }: { citations: Citation[] }) {
               )}
               <small>{[c.url && siteOf(c.url), SOURCE_LABEL[c.source_type], where(c), c.attribution].filter(Boolean).join(" · ")}</small>
             </div>
+            {c.url && <ExternalLink size={16} strokeWidth={1.75} aria-hidden />}
           </li>
         ))}
       </ol>

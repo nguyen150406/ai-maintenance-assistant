@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Field, Select } from "@/components/ui";
 import { api, ok, type Schemas, type SlotsPatch } from "@/lib/api";
-import { SLOT_LABEL } from "@/lib/labels";
+import { SLOT_LABEL, codeName, modelName } from "@/lib/labels";
 
 type Catalog = {
   categories: Schemas["Category"][];
@@ -79,6 +79,7 @@ export function SlotPicker({ value, onChange }: { value: SlotsPatch; onChange: (
       <Field label={SLOT_LABEL.model_id}>
         <Select value={value.model_id ?? ""} onChange={(e) => set({ model_id: e.target.value || undefined })}>
           <option value="">Chưa rõ</option>
+          {value.model_id && !c.models.some((x) => x.model_id === value.model_id) && <option value={value.model_id}>{modelName(value.model_id)}</option>}
           {c.models.map((x) => (
             <option key={x.model_id} value={x.model_id}>
               {x.model_code}
@@ -89,6 +90,8 @@ export function SlotPicker({ value, onChange }: { value: SlotsPatch; onChange: (
       <Field label={SLOT_LABEL.error_code_id}>
         <Select value={value.error_code_id ?? ""} onChange={(e) => set({ error_code_id: e.target.value || undefined })}>
           <option value="">Không có</option>
+          {/* a code read from the message or a photo can be missing from the catalogue: keep showing it */}
+          {value.error_code_id && !c.codes.some((x) => x.error_code_id === value.error_code_id) && <option value={value.error_code_id}>{codeName(value.error_code_id)}</option>}
           {c.codes.map((x) => (
             <option key={x.error_code_id} value={x.error_code_id}>
               {x.code}: {x.meaning.vi}

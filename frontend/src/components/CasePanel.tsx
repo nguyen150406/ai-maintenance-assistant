@@ -1,5 +1,5 @@
 import { Pencil } from "lucide-react";
-import { DeviceIcon } from "@/components/icons";
+import { DeviceTile } from "@/components/Appliance";
 import { StepIcon, outcomeLabel } from "@/components/Reply";
 import { siteOf } from "@/components/Evidence";
 import { Button } from "@/components/ui";
@@ -11,24 +11,24 @@ import { HAZARD_LABEL, codeName, deviceName, modelName } from "@/lib/labels";
  *  Beside the chat on wide screens, a sheet on narrow ones. */
 export function CasePanel({ slots, data, onEdit }: { slots: Slots; data: Case; onEdit?: () => void }) {
   const { steps, left, warnings, sources } = data; // a closed session lists its steps in the conversation instead
+  const code = slots.error_code_id && codeName(slots.error_code_id);
   return (
     <div className="case">
-      <section>
-        <h2>Thiết bị</h2>
-        <div className="case-device">
-          <DeviceIcon category={slots.category_id} size={26} strokeWidth={1.5} />
+      <section className="hero">
+        {slots.category_id && <DeviceTile category={slots.category_id} code={code} className="large" />}
+        <div className="hero-name">
           <div>
-            <p>{deviceName(slots) || "Chưa rõ thiết bị"}</p>
-            <small>{slots.model_id ? <span className="code">{modelName(slots.model_id)}</span> : "Chưa có model"}</small>
+            <h2>{deviceName(slots) || "Chưa rõ thiết bị"}</h2>
+            <p>{slots.model_id ? <span className="code">{modelName(slots.model_id)}</span> : "Chưa có model"}</p>
           </div>
-          {slots.error_code_id && (
-            <span className="readout" aria-label={`Mã lỗi ${codeName(slots.error_code_id)}`}>
-              {codeName(slots.error_code_id)}
+          {code && (
+            <span className="readout" aria-label={`Mã lỗi ${code}`}>
+              {code}
             </span>
           )}
         </div>
         {onEdit && (
-          <Button variant="ghost" className="case-edit" onClick={onEdit}>
+          <Button className="case-edit" onClick={onEdit}>
             <Pencil size={15} aria-hidden /> Bổ sung thông tin
           </Button>
         )}
@@ -39,7 +39,7 @@ export function CasePanel({ slots, data, onEdit }: { slots: Slots; data: Case; o
           <ol className="trail">
             {steps.map((s) => (
               <li key={s.key} className={s.outcome}>
-                <StepIcon outcome={s.outcome} />
+                <StepIcon outcome={s.outcome} n={s.index} />
                 <div>
                   <p>{s.text}</p>
                   <small>{outcomeLabel(s.outcome)}</small>
@@ -48,7 +48,7 @@ export function CasePanel({ slots, data, onEdit }: { slots: Slots; data: Case; o
             ))}
             {left > 0 && (
               <li className="left">
-                <span className="step-dot" aria-hidden />
+                <span className="step-n" aria-hidden />
                 <small>Còn {left} bước nếu chưa hết lỗi</small>
               </li>
             )}

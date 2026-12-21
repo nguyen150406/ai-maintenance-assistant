@@ -1,6 +1,6 @@
 /* Element defaults. Everything visual beyond this is a class in ui.css (reusable parts) or app.css (screens). */
 *, *::before, *::after { box-sizing: border-box; }
-html { font: var(--t-body); color: var(--text); background: var(--bg); accent-color: var(--accent); scrollbar-color: var(--border) transparent; -webkit-text-size-adjust: 100%; }
+html { font: var(--t-body); color: var(--text); background: var(--canvas); accent-color: var(--accent); scrollbar-color: var(--border) transparent; -webkit-text-size-adjust: 100%; }
 body { margin: 0; }
 h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
 h1, h2, h3 { font: var(--t-heading); text-wrap: balance; }

@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
+import { Appliance } from "@/components/Appliance";
 import { Dial } from "@/components/icons";
 import { useUser } from "@/components/Shell";
 import { Button, Field, Notice } from "@/components/ui";
@@ -42,11 +43,13 @@ function LoginForm() {
           <Dial size={32} />
           <span>AMA</span>
         </p>
-        <Dial size={300} />
+        <div className="family">
+          {["refrigerator", "washer", "television", "air_conditioner"].map((c) => (
+            <Appliance key={c} category={c} code={c === "washer" ? "5C" : undefined} />
+          ))}
+        </div>
         <div>
-          <h2>
-            <span>Tìm nguyên nhân.</span> <span>Sửa từng bước.</span> <span>Biết lúc nào nên dừng.</span>
-          </h2>
+          <h2>Tìm nguyên nhân. Sửa từng bước. Biết lúc nào nên dừng.</h2>
           <p>Trợ lý sửa chữa cho máy giặt, máy lạnh, tủ lạnh và tivi. Mỗi hướng dẫn đều kèm tài liệu gốc để bạn đối chiếu.</p>
         </div>
       </section>

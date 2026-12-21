@@ -1,15 +1,15 @@
 "use client";
 
-import { ArrowRight, ImagePlus } from "lucide-react";
+import { ArrowRight, Check, ImagePlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { Appliance, DeviceTile } from "@/components/Appliance";
 import { Composer } from "@/components/Composer";
-import { DeviceIcon, Dial } from "@/components/icons";
 import { PHOTO_TYPES } from "@/components/PhotoUpload";
 import { useUser } from "@/components/Shell";
 import { Thinking } from "@/components/Thinking";
-import { Notice, Tabs } from "@/components/ui";
+import { Notice, btn } from "@/components/ui";
 import { api, ok } from "@/lib/api";
 import { keepDraft } from "@/lib/draft";
 import { CATEGORY_LABEL, TERMINAL } from "@/lib/labels";
@@ -55,7 +55,7 @@ export default function NewSessionPage() {
       <div className="workspace">
         <header className="chat-head">
           <h1>
-            <DeviceIcon category={category} size={19} />
+            <DeviceTile category={category} />
             <span>Phiên chẩn đoán mới</span>
           </h1>
         </header>
@@ -75,10 +75,28 @@ export default function NewSessionPage() {
   return (
     <div className="start">
       <header>
-        <Dial size={56} at={(category ? [0, 1, 3, 4][CATEGORIES.indexOf(category)] : 2) as 0} />
-        <h1>Thiết bị của bạn đang gặp vấn đề gì?</h1>
-        <p>Mô tả sự cố hoặc gửi ảnh. AMA tìm nguyên nhân trong tài liệu sửa chữa và chỉ bạn từng bước an toàn.</p>
+        <h1>{greeting()}, máy nào đang trục trặc?</h1>
+        <p>Chọn máy, tả sự cố hoặc gửi ảnh. AMA dẫn bạn sửa từng bước, theo đúng tài liệu sửa chữa.</p>
       </header>
+      <div className="devices" role="group" aria-label="Loại thiết bị">
+        {CATEGORIES.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className="device"
+            data-device={c}
+            aria-pressed={category === c}
+            onClick={() => {
+              setCategory(category === c ? null : c);
+              input.current?.focus({ preventScroll: true });
+            }}
+          >
+            <Appliance category={c} />
+            <span>{CATEGORY_LABEL[c]}</span>
+            {category === c && <Check size={16} strokeWidth={3} aria-hidden />}
+          </button>
+        ))}
+      </div>
       <Composer
         tall
         inputRef={input}
@@ -88,9 +106,9 @@ export default function NewSessionPage() {
         onPhoto={(f) => start(message.trim(), f)}
         placeholder={category ? `${CATEGORY_LABEL[category]} bị làm sao?` : "Ví dụ: máy giặt Samsung báo lỗi 5C, nước không thoát"}
         tools={
-          <label className="btn btn-ghost tool">
-            <ImagePlus size={18} strokeWidth={1.75} aria-hidden />
-            Thêm ảnh lỗi
+          <label className="btn btn-secondary tool">
+            <ImagePlus size={18} strokeWidth={1.9} aria-hidden />
+            Gửi ảnh lỗi
             <input type="file" accept={PHOTO_TYPES} onChange={(e) => e.target.files?.[0] && start(message.trim(), e.target.files[0])} />
           </label>
         }
@@ -100,38 +118,33 @@ export default function NewSessionPage() {
           {error}
         </Notice>
       )}
-      <section className="common">
-        <h2 className="sr-only">Sự cố thường gặp</h2>
-        <Tabs
-          label="Loại thiết bị"
-          items={CATEGORIES.map((c) => ({ id: c, label: CATEGORY_LABEL[c], icon: <DeviceIcon category={c} /> }))}
-          value={category}
-          onChange={(c) => {
-            setCategory(category === c ? null : c);
-            input.current?.focus({ preventScroll: true });
-          }}
-        />
-        <ul className="examples" aria-label="Câu hỏi mẫu">
-          {examples.map(([c, text]) => (
-            <li key={text}>
-              <button type="button" onClick={() => start(text)}>
-                {!category && <DeviceIcon category={c} size={17} strokeWidth={1.6} />}
-                <span>{text}</span>
-                <ArrowRight size={16} aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <ul className="examples" aria-label="Câu hỏi mẫu">
+        {examples.map(([c, text]) => (
+          <li key={text}>
+            <button type="button" className="pill" onClick={() => start(text)}>
+              <DeviceTile category={c} />
+              {text}
+            </button>
+          </li>
+        ))}
+      </ul>
       {unfinished && (
         <Link href={`/sessions/${unfinished.session_id}`} className="resume">
+          <DeviceTile category={unfinished.slots.category_id} />
           <span>
-            <small>Đang làm dở</small>
+            <small>Bạn đang sửa dở</small>
             {unfinished.title}
           </span>
-          Tiếp tục <ArrowRight size={16} aria-hidden />
+          <span className={btn("secondary")}>
+            Tiếp tục <ArrowRight size={16} aria-hidden />
+          </span>
         </Link>
       )}
     </div>
   );
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 11 ? "Chào buổi sáng" : h < 14 ? "Chào buổi trưa" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối";
 }
