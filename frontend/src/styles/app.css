@@ -370,7 +370,7 @@
   .devices { grid-template-columns: 1fr 1fr; gap: 0.7rem; }
   .device { padding: 0.6rem 0.6rem 0.7rem; border-radius: var(--r-l); }
   .device .appliance { max-width: 6.25rem; }
-  .composer.tall textarea { min-height: 3.4rem; }
+  .composer.tall textarea { min-height: 4.5rem; } /* two lines: Safari does not grow the box for a wrapped placeholder */
   .examples { justify-content: flex-start; }
   .resume .btn { width: var(--hit); padding: 0; font-size: 0; gap: 0; }
   .turns { padding: var(--s5) var(--s4) var(--s8); }
