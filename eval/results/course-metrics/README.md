@@ -6,7 +6,7 @@
 - **Definitions:** relevant = grade ≥ 1. MAP@100 is AP over the retrieved list. P/F1@100 are set precision and F1 of the whole list (100 sections, fewer when a filter removes more). P/F1@10 are over the first 10.
 - **Systems:** the term choices of R1 under BM25; TF-IDF against BM25 with the same terms (`syllable+fold`, and `word+fold`, new here); e5; the hybrid; current-best without and with its Haiku stage.
 - **LLM:** Haiku's reranks come from the cache; no paid call.
-- **Commit:** 602261e, clean tree.
+- **Commit:** 602261e, clean tree; the `nodiac` runs at abe59fe, clean tree.
 - **Commands:** `pipeline eval --experiment course-metrics …`, then `pipeline compare` with `--metric map@100`, `f1@10` or `ndcg@10`.
 
 ## Results
@@ -42,7 +42,30 @@ Paired tests (randomization, Holm within each block):
 
 BM25 minus TF-IDF by query language, nDCG@10: +0.061 on the 29 accented Vietnamese queries, +0.082 on the 13 unaccented, +0.001 on the 8 English. Cranfield, all English, shows the same level result.
 
+### Term choices on unaccented queries (`nodiac`)
+
+The 29 accented Vietnamese dev queries with their accents removed, same qrels, BM25:
+
+| Terms | MAP@100 | P@10 | R@10 | F1@10 | R@100 | nDCG@10 |
+|---|---|---|---|---|---|---|
+| `syllable` | 0.154 | 0.152 | 0.151 | 0.133 | 0.323 | 0.180 |
+| **`syllable+fold`** | **0.316** | **0.424** | **0.243** | **0.265** | **0.677** | **0.401** |
+| `word` | 0.149 | 0.152 | 0.151 | 0.132 | 0.327 | 0.175 |
+| `word+fold` | 0.289 | 0.383 | 0.217 | 0.236 | 0.626 | 0.374 |
+
+Against `syllable`: `syllable+fold` +0.162 MAP (Holm 0.002) and +0.132 F1@10 (0.004); `word+fold` +0.135 MAP (0.004); `word` level.
+
+### nDCG@10 by query language (dev, descriptive)
+
+| System | Accented (29) | Unaccented (13) | English (8) |
+|---|---|---|---|
+| `bm25-syllable` | 0.460 | 0.127 | 0.150 |
+| `bm25-syllable-fold` | 0.421 | 0.326 | 0.144 |
+| `dense-e5-small` | 0.520 | 0.263 | 0.227 |
+| `hybrid-e5-small` | 0.511 | 0.388 | 0.210 |
+| `k6-haiku-n20` | 0.783 | 0.838 | 0.636 |
+
 **Reading**
-- **Terms:** with accent folding, syllables beat pyvi words on MAP (p 0.008). On nDCG and F1 the difference is in the same direction but not significant. The folding gain itself shows on the unaccented queries (R1, `nodiac`), not on the mean of the 50.
+- **Terms:** with accent folding, syllables beat pyvi words on MAP (p 0.008). On nDCG and F1 the difference is in the same direction but not significant. The folding gain itself shows on the unaccented queries (`nodiac` above, and the 13 dev queries typed that way: nDCG 0.127 to 0.326), not on the mean of the 50, because it costs a little on accented queries (0.460 to 0.421).
 - **Model:** BM25 beats TF-IDF with the same terms on every measure; on `word+fold`, significant on MAP only.
 - **Precision and recall trade as the list grows.** At 10 results P is 0.35 and R 0.22 for BM25; at 100 results P falls to 0.12 and R rises to 0.66. The stages after fusion (restoration, filters, rerankers) add recall at 100 as well; the two rerankers reorder the list, so they move MAP, P and F1 at 10 but not R@100.
