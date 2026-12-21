@@ -3,7 +3,8 @@
 `python -m pipeline.ann` (extra `course`: faiss-cpu) writes eval/results/ann-index/ (results.json, summary.md):
 1. `kb`: the 1,349 chunk vectors of the KB index version and the 50 dev queries (sections by MaxP over the top 200
    chunks, dev qrels), as the dense branch of the system uses them.
-2. `cranfield`: the 1,400 abstracts and 225 queries of pipeline.cranfield (top 100 documents).
+2. `cranfield`: the 1,400 abstracts and 225 queries of pipeline.cranfield (top 100 documents, without each query's
+   source document). `--cranfield-only` replaces this part in results.json and leaves the others as they are.
 3. `scale`: synthetic collections of 10k, 100k and 1M vectors made from the real ones (each a KB or Cranfield
    vector plus Gaussian noise, renormalised), queried with the 275 real query vectors; no qrels, only agreement with
    exact search, speed, build time and size, which is where the indexes differ.
@@ -55,7 +56,7 @@ def encode() -> None:
     from .search import Index
 
     emb = Index(DATA / "indexes" / INDEX).manifest["embedding"]
-    docs, qtexts, _ = cf.load()
+    docs, qtexts, *_ = cf.load()
     cran_docs, cran_queries = cf.dense_vectors(docs, qtexts)
     kb_queries = Embedder(emb["model"], emb["revision"]).encode_queries([q["text"] for q in dev_queries()])
     VECTORS.parent.mkdir(parents=True, exist_ok=True)
@@ -207,14 +208,15 @@ def cranfield(v: dict) -> dict:
     from . import cranfield as cf
     from .evaluate import query_metrics
 
-    docs, qtexts, qrels = cf.load()
+    docs, qtexts, qrels, sources = cf.load()
     ids, qids = list(docs), list(qtexts)
 
     def score(found: np.ndarray) -> dict:
-        return mean([query_metrics([ids[i] for i in row if i >= 0], qrels[q]) for q, row in zip(qids, found)])
+        ranked = ([ids[i] for i in row if i >= 0 and ids[i] != sources.get(q)] for q, row in zip(qids, found))
+        return mean([query_metrics(r[:cf.DEPTH], qrels[q]) for q, r in zip(qids, ranked)])
 
     return {"collection": "Cranfield abstracts", "vectors": len(v["cran_docs"]), "queries": len(qids), "nlist": 32,
-            "rows": sweep(v["cran_docs"], v["cran_queries"], 32, score)}
+            "rows": sweep(v["cran_docs"], v["cran_queries"], 32, score, depth=cf.DEPTH + 1)}
 
 
 def scale(v: dict, sizes: tuple[int, ...] = SIZES, seed: int = 0) -> list[dict]:
@@ -253,12 +255,21 @@ def markdown(parts: list[dict]) -> str:
     return "\n".join(out)
 
 
-def run(out: Path = OUT, sizes: tuple[int, ...] = SIZES) -> None:
+def run(out: Path = OUT, sizes: tuple[int, ...] = SIZES, cranfield_only: bool = False) -> None:
     v = vectors()
+    if cranfield_only:
+        saved = json.loads((out / "results.json").read_text(encoding="utf-8"))
+        parts = [{**cranfield(v), "provenance": git_info()} if p["collection"] == "Cranfield abstracts" else p
+                 for p in saved["parts"]]
+        return write(out, saved["meta"], parts)
     parts = [kb(v), cranfield(v), *scale(v, sizes)]
-    out.mkdir(parents=True, exist_ok=True)
     meta = {"faiss": __import__("faiss").__version__, "hnsw_builds": HNSW_BUILDS, "k": K,
             "threads_for_latency": 1, "provenance": git_info()}  # not "git": not a harness record
+    write(out, meta, parts)
+
+
+def write(out: Path, meta: dict, parts: list[dict]) -> None:
+    out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps({"meta": meta, "parts": parts}, indent=2) + "\n", encoding="utf-8")
     (out / "summary.md").write_text(markdown(parts), encoding="utf-8")
     print(markdown(parts))
@@ -270,5 +281,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(prog="python -m pipeline.ann")
     p.add_argument("--sizes", type=int, nargs="*", default=list(SIZES))
     p.add_argument("--encode", action="store_true", help="only write the query and Cranfield vectors (no faiss)")
+    p.add_argument("--cranfield-only", action="store_true", help="measure Cranfield again, keep the other parts")
     a = p.parse_args()
-    encode() if a.encode else run(sizes=tuple(a.sizes))
+    encode() if a.encode else run(sizes=tuple(a.sizes), cranfield_only=a.cranfield_only)

@@ -8,8 +8,13 @@ relevance judgements), with the project's own retrievers.
 Conventions:
 - A document is its `.W` field (title and abstract; `.W` repeats the title). The qrels number the queries 1..225 in
   file order, not by their `.I` labels (001, 002, 004, ...), as ir_datasets does.
-- Relevant = codes 1-4 (1 = complete answer ... 4 = minimum interest); the one `-1` line per query is not a judgement
-  and is dropped. Graded gain for nDCG = 5 - code. MAP, P, R and F1 count every relevant document alike.
+- Relevant = codes 1-4 (1 = complete answer ... 4 = minimum interest). Graded gain for nDCG = 5 - code. MAP, P, R and
+  F1 count every relevant document alike.
+- Each query was written from one paper, its source document. Cleverdon, Mills & Keen (1966, vol. 1, p. 33): "The
+  'source' document for each question is removed from the collection when that question is being tested". We take the
+  one `-1` line per query as that document (the qrels do not say so; see the card) and leave it out of every ranking
+  before the cut at 100 and before the fusion. The other reading, `-1` as not relevant (ir_datasets), is reported as
+  `source_kept`.
 - Each system returns its top 100 ("the retrieved list"): MAP@100, P/R/F1@100 are over that list, P/R/F1@10 over the
   first 10. Significance: paired randomization test on per-query AP, bootstrap CI, Holm within one comparison table.
 """
@@ -62,20 +67,23 @@ def records(text: str) -> list[dict[str, str]]:
     return out
 
 
-def load(folder: Path = RAW) -> tuple[dict[str, str], dict[str, str], dict[str, dict[str, int]]]:
-    """docs {doc id: text}, queries {"1".."225": text}, qrels {query: {doc: gain}}."""
+def load(folder: Path = RAW) -> tuple[dict[str, str], dict[str, str], dict[str, dict[str, int]], dict[str, str]]:
+    """docs {doc id: text}, queries {"1".."225": text}, qrels {query: {doc: gain}}, sources {query: doc id}."""
     if not (folder / "cran.all.1400").exists():
         raise SystemExit("run `python -m pipeline.cranfield fetch` first")
     read = lambda name: (folder / name).read_text(encoding="latin-1")
     docs = {r["I"]: r.get("W") or r.get("T", "") for r in records(read("cran.all.1400"))}
     queries = {str(n): r["W"] for n, r in enumerate(records(read("cran.qry")), 1)}
     qrels: dict[str, dict[str, int]] = {}
+    sources: dict[str, str] = {}
     for line in read("cranqrel").splitlines():
         if line.strip():
             q, d, code = line.split()
             if 1 <= int(code) <= 4:
                 qrels.setdefault(q, {})[d] = 5 - int(code)
-    return docs, queries, qrels
+            elif code == "-1":
+                sources[q] = d
+    return docs, queries, qrels, sources
 
 
 # ---- term choices (section 2 of the course): the project's word tokenizer, then stopwords, then a stemmer ----------
@@ -121,8 +129,9 @@ def score_run(run: dict[str, list[str]], qrels: dict[str, dict[str, int]]) -> di
             "pr11": [round(float(x), 4) for x in curve], "per_query": per_query}
 
 
-def ranking(scores: np.ndarray, ids: list[str], depth: int = DEPTH) -> list[str]:
-    return [ids[i] for i in np.argsort(-scores, kind="stable")[:depth]]
+def ranking(scores: np.ndarray, ids: list[str], skip: str | None = None, depth: int = DEPTH) -> list[str]:
+    """The top `depth` documents, without `skip` (the query's source document)."""
+    return [d for d in (ids[i] for i in np.argsort(-scores, kind="stable")[:depth + 1]) if d != skip][:depth]
 
 
 def rrf(*runs: list[str], k: int = 60) -> list[str]:
@@ -165,38 +174,51 @@ def dense_vectors(docs: dict[str, str], queries: dict[str, str]) -> tuple[np.nda
     return e.encode_passages(list(docs.values())), e.encode_queries(list(queries.values()))
 
 
-def run(out: Path = OUT) -> dict:
-    docs, queries, qrels = load()
-    ids, chunks = list(docs), [{"text": t} for t in docs.values()]
-    runs: dict[str, dict[str, list[str]]] = {}
-    for spec in ANALYZERS:
-        an = make_analyzer(spec)
-        for name, model in (("tfidf", TfIdf(chunks, an)), ("bm25", BM25(chunks, an))):
-            runs[f"{name}-{spec}"] = {q: ranking(model.scores(t), ids) for q, t in queries.items()}
-    doc_vecs, query_vecs = dense_vectors(docs, queries)
-    runs["dense-e5-small"] = {q: ranking(doc_vecs @ v, ids) for q, v in zip(queries, query_vecs)}
+def experiment(scores: dict[str, dict[str, np.ndarray]], ids: list[str], qrels: dict, skip: dict[str, str]) -> dict:
+    """Runs, metrics and paired tests of every system, with the documents of `skip` ({query: doc}) out of its ranking."""
+    runs = {s: {q: ranking(v, ids, skip.get(q)) for q, v in per.items()} for s, per in scores.items()}
     best_bm25 = max((s for s in runs if s.startswith("bm25-")),
                     key=lambda s: score_run(runs[s], qrels)["metrics"]["map@100"])
-    runs[f"hybrid-{best_bm25}+e5"] = {q: rrf(runs[best_bm25][q], runs["dense-e5-small"][q]) for q in queries}
-
+    hybrid = f"hybrid-{best_bm25}+e5"
+    runs[hybrid] = {q: rrf(runs[best_bm25][q], runs["dense-e5-small"][q]) for q in qrels}
     results = {s: score_run(r, qrels) for s, r in runs.items()}
-    tables = {
+    tests = {
         "model (same terms)": compare(results, [(f"tfidf-{a}", f"bm25-{a}") for a in ANALYZERS]),
         "terms (BM25)": compare(results, [("bm25-words", f"bm25-{a}") for a in ANALYZERS[1:]]),
         "terms (TF-IDF)": compare(results, [("tfidf-words", f"tfidf-{a}") for a in ANALYZERS[1:]]),
-        "dense and hybrid": compare(results, [(best_bm25, "dense-e5-small"),
-                                              (best_bm25, f"hybrid-{best_bm25}+e5")]),
+        "dense and hybrid": compare(results, [(best_bm25, "dense-e5-small"), (best_bm25, hybrid)]),
     }
+    return {"runs": runs, "results": results, "tests": tests, "best_bm25": best_bm25}
+
+
+def table(e: dict) -> dict:
+    """The part of an experiment that results.json keeps."""
+    return {"systems": {s: {k: v for k, v in r.items() if k != "per_query"} for s, r in e["results"].items()},
+            "tests": e["tests"], "best_bm25": e["best_bm25"]}
+
+
+def run(out: Path = OUT) -> dict:
+    provenance = git_info()  # before the run files below make the tree dirty
+    docs, queries, qrels, sources = load()
+    ids, chunks = list(docs), [{"text": t} for t in docs.values()]
+    scores: dict[str, dict[str, np.ndarray]] = {}
+    for spec in ANALYZERS:
+        an = make_analyzer(spec)
+        for name, model in (("tfidf", TfIdf(chunks, an)), ("bm25", BM25(chunks, an))):
+            scores[f"{name}-{spec}"] = {q: model.scores(t) for q, t in queries.items()}
+    doc_vecs, query_vecs = dense_vectors(docs, queries)
+    scores["dense-e5-small"] = {q: doc_vecs @ v for q, v in zip(queries, query_vecs)}
+    main, kept = experiment(scores, ids, qrels, sources), experiment(scores, ids, qrels, {})
+    runs, results = main["runs"], main["results"]
     out.mkdir(parents=True, exist_ok=True)
     (out / "runs").mkdir(exist_ok=True)
     for s, r in runs.items():
         write_run(out / "runs" / f"{re.sub(r'[^A-Za-z0-9.+-]', '_', s)}.run", s, r)
     summary = {"collection": {"docs": len(docs), "queries": len(queries),
-                              "relevant_pairs": sum(map(len, qrels.values())), "sha256": SHA256},
-               "depth": DEPTH, "systems": {s: {k: v for k, v in r.items() if k != "per_query"}
-                                           for s, r in results.items()},
-               "tests": tables, "best_bm25": best_bm25,
-               "provenance": git_info()}  # not "git": these files are not harness records (pipeline check)
+                              "relevant_pairs": sum(map(len, qrels.values())), "source_documents": len(set(sources.values())),
+                              "sha256": SHA256},
+               "depth": DEPTH, **table(main), "source_kept": table(kept),
+               "provenance": provenance}  # not "git": these files are not harness records (pipeline check)
     (out / "results.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     per_query = {s: {q: {m: (round(v, 4) if v is not None else None) for m, v in pq.items() if m in METRICS}
                      for q, pq in r["per_query"].items()} for s, r in results.items()}
@@ -207,6 +229,14 @@ def run(out: Path = OUT) -> dict:
 
 
 def markdown(s: dict) -> str:
+    c = s["collection"]
+    return (f"Cranfield: {c['docs']} documents, {c['queries']} queries, {c['relevant_pairs']} relevant pairs; "
+            f"top {s['depth']} per query.\n\n## Source document of each query removed (main results)\n\n"
+            f"{tables(s, s['depth'])}\n## Source document kept and counted as not relevant\n\n"
+            f"{tables(s['source_kept'], s['depth'])}")
+
+
+def tables(s: dict, depth: int) -> str:
     head = "| System | " + " | ".join(METRICS) + " |\n|---|" + "---|" * len(METRICS) + "\n"
     rows = "".join(f"| `{n}` | " + " | ".join(f"{r['metrics'][m]:.4f}" for m in METRICS) + " |\n"
                    for n, r in s["systems"].items())
@@ -218,10 +248,8 @@ def markdown(s: dict) -> str:
                  "|---|---|---|---|---|---|---|\n" + "".join(
                      f"| `{r['baseline']}` | `{r['system']}` | {r['delta']:+.4f} | [{r['ci'][0]:+.4f}, {r['ci'][1]:+.4f}] "
                      f"| {r['p']:.4f} | {r['p_holm']:.4f} | {'/'.join(map(str, r['wtl']))} |\n" for r in rows_)
-    c = s["collection"]
-    return (f"Cranfield: {c['docs']} documents, {c['queries']} queries, {c['relevant_pairs']} relevant pairs; "
-            f"top {s['depth']} per query.\n\n{head}{rows}\n11-point interpolated precision (recall 0.0 to 1.0), "
-            f"over the top {s['depth']}:\n\n{pr}{tests}")
+    return (f"{head}{rows}\n11-point interpolated precision (recall 0.0 to 1.0), "
+            f"over the top {depth}:\n\n{pr}{tests}")
 
 
 if __name__ == "__main__":
