@@ -43,6 +43,12 @@
   [data-sidebar="collapsed"] .account { justify-content: center; }
 }
 
+/* No connection: one line over the page, which moves down by its height */
+.offline { --strip: 2.25rem; --view: calc(100dvh - var(--strip)); padding-top: var(--strip); }
+.offline-bar { position: fixed; z-index: var(--z-drawer); inset: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: var(--s2); height: var(--strip); font: var(--t-label); font-size: 0.8125rem; color: var(--bg); }
+.offline .offline-bar { background: var(--text); }
+.offline .sidebar { top: var(--strip); height: calc(100dvh - var(--strip)); }
+
 /* Start: pick the appliance by its picture, then say what is wrong */
 .start { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); width: 100%; max-width: 49rem; min-height: var(--view, 100dvh); margin: 0 auto; padding: var(--s8) var(--s6); align-content: center; }
 .start header { display: grid; gap: var(--s1); margin-bottom: var(--s4); text-align: center; }
@@ -81,8 +87,10 @@
 .send:hover:not(:disabled) { background: var(--accent-strong); }
 .send:disabled { color: var(--text-3); background: var(--selected); }
 @media (pointer: coarse) { .composer textarea { min-height: var(--hit); padding-block: 0.6rem; } .send { width: var(--hit); height: var(--hit); } }
-.composer.tall .composer-row { grid-template: "text text" auto "tools send" auto / minmax(0, 1fr) auto; padding: 0.5rem; }
+.composer:is(.tall, .long) .composer-row { grid-template: "text text" auto "tools send" auto / minmax(0, 1fr) auto; padding: 0.5rem; }
 .composer.tall textarea { min-height: 3.75rem; padding: 0.6rem 0.65rem; }
+.count { padding: 0 1rem 0.5rem; font: var(--t-meta); font-variant-numeric: tabular-nums; text-align: right; color: var(--text-2); }
+.count[role="alert"] { color: var(--danger); }
 .drop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font: var(--t-label); color: var(--accent); background: var(--accent-soft); border: 1px dashed var(--accent); border-radius: inherit; pointer-events: none; }
 .composer-panel { max-height: min(27rem, 58dvh); padding: 0.5rem 1rem 1rem; overflow-y: auto; border-bottom: 1px solid var(--divider); }
 .composer-panel > .btn { margin-top: var(--s4); }
@@ -95,6 +103,11 @@
 .chat-head h1 { flex: 1; min-width: 0; overflow: hidden; font: 600 0.9375rem/1.45 var(--sans); text-overflow: ellipsis; white-space: nowrap; }
 .statebar { position: relative; }
 .chat { display: flex; flex-direction: column; min-width: 0; min-height: calc(var(--view) - var(--head)); }
+/* nothing said yet: the box (with the photo just read) is the page, not a bar at the bottom of an empty one */
+.fresh { justify-content: center; padding-bottom: 8vh; }
+.fresh .turns { flex: none; padding-block: var(--s4); }
+.fresh .dock { position: static; }
+.fresh .composer-panel { max-height: none; }
 .turns { display: flex; flex: 1; flex-direction: column; width: 100%; max-width: calc(var(--measure) + 2 * var(--s5)); margin: 0 auto; padding: var(--s6) var(--s5) var(--s10); }
 .turn { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); scroll-margin-top: 5rem; }
 .turn + .turn { margin-top: var(--s6); }
@@ -117,7 +130,10 @@
 
 /* The step to do now */
 .step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding-top: var(--s4); }
+.step > header { display: flex; align-items: center; justify-content: space-between; }
 .step h2 { font: var(--t-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.aloud { min-height: 2rem; margin: -0.3rem -0.6rem -0.3rem 0; padding: 0.2rem 0.6rem; font: var(--t-label); }
+@media (pointer: coarse) { .aloud { min-height: var(--hit); margin-block: -0.7rem; } }
 .step-text { font: var(--t-instruction); letter-spacing: -0.006em; }
 .fold .step-text { font: var(--t-body); }
 .precautions { display: grid; gap: 0.3rem; padding-left: 1.1rem; list-style: disc; font: var(--t-ui); color: var(--text-2); }
@@ -218,7 +234,7 @@
 /* Device and photo panels */
 .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--s3); }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.slots > .chips { grid-column: 1 / -1; }
+.slots > :is(.chips, .notice) { grid-column: 1 / -1; }
 .chips legend { margin-bottom: 0.4rem; font: var(--t-label); }
 .chip { position: relative; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.25rem; padding: 0.3rem 0.7rem; font: var(--t-ui); font-size: 0.875rem; cursor: pointer; background: var(--surface); border: 1px solid var(--border-field); border-radius: var(--r-m); transition: background-color var(--fast), border-color var(--fast); }
 .chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
@@ -234,8 +250,10 @@
 .file small { display: block; font: var(--t-meta); color: var(--text-3); }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .photo { display: flex; align-items: flex-start; gap: var(--s5); }
-.photo img { width: 9.5rem; max-height: 13rem; object-fit: cover; background: var(--bg-sunken); border-radius: var(--r-m); }
-.photo img.reading { animation: pulse 1s ease-in-out infinite alternate; }
+.zoom { position: relative; flex: none; cursor: zoom-in; border-radius: var(--r-m); }
+.zoom img { display: block; width: 9.5rem; max-height: 13rem; object-fit: cover; background: var(--bg-sunken); border-radius: inherit; }
+.zoom .lucide { position: absolute; right: 0.4rem; bottom: 0.4rem; width: 1.75rem; height: 1.75rem; padding: 0.4rem; color: var(--bg); background: var(--text); border-radius: var(--r-s); }
+.zoom img.reading { animation: pulse 1s ease-in-out infinite alternate; }
 .ocr { display: grid; flex: 1; gap: var(--s4); min-width: 0; font: var(--t-ui); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 
@@ -315,8 +333,9 @@
   .app { display: block; height: auto; }
   .content { height: auto; min-height: 100dvh; overflow: visible; }
   .start { min-height: calc(100dvh - 3.25rem); }
-  .topbar { position: sticky; top: 0; z-index: var(--z-head); display: flex; align-items: center; justify-content: space-between; height: 3.25rem; padding: 0 0.4rem; background: var(--bg); border-bottom: 1px solid var(--divider); }
+  .topbar { position: sticky; top: var(--strip, 0); z-index: var(--z-head); display: flex; align-items: center; justify-content: space-between; height: 3.25rem; padding: 0 0.4rem; background: var(--bg); border-bottom: 1px solid var(--divider); }
   .content:has(.chat-head) .topbar { display: none; }
+  .chat-head { top: var(--strip, 0); }
   .to-menu { display: inline-grid; margin-left: -0.65rem; }
   .sidebar { position: fixed; inset: 0 auto 0 0; width: min(19rem, 86vw); padding-bottom: calc(0.6rem + env(safe-area-inset-bottom)); visibility: hidden; transform: translateX(-100%); transition: transform var(--base) var(--ease), visibility 0s var(--base); }
   .drawer-open .sidebar { visibility: visible; transform: none; box-shadow: var(--e2); transition: transform var(--base) var(--ease); }
@@ -348,6 +367,7 @@
   .examples { justify-content: flex-start; }
   .examples button { text-align: left; }
   .resume { justify-self: start; }
+  .fresh { justify-content: flex-start; padding-bottom: 0; }
   .turns { padding: var(--s5) var(--s4) var(--s8); }
   .dock { padding-inline: 0.6rem; padding-bottom: calc(0.6rem + env(safe-area-inset-bottom)); }
   .composer:not(.tall) .tool { width: 2.6rem; padding: 0; }
@@ -363,7 +383,8 @@
   .fold-end { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the icon shows it; screen readers still get the words */
   .critical { grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding: var(--s5); }
   .photo { flex-direction: column; }
-  .photo img { width: 100%; max-height: 10rem; }
+  .zoom, .zoom img { width: 100%; }
+  .zoom img { max-height: 10rem; }
   .source-card { inset: auto 0 0; width: 100%; max-width: none; padding: var(--s6) var(--s5) calc(var(--s6) + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: var(--r-l) var(--r-l) 0 0; }
   .page { padding: var(--s4) var(--s4) var(--s12); }
   .page-head h1 { font-size: 1.375rem; }

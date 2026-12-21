@@ -3,6 +3,7 @@
 import { Check, ChevronDown, CircleCheck, Minus, OctagonX, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ReadAloud } from "@/components/ReadAloud";
 import { Evidence, Marker, Sources, siteOf, withMarkers } from "@/components/Evidence";
 import { DeviceIcon } from "@/components/icons";
 import { Button, Notice, btn } from "@/components/ui";
@@ -157,10 +158,13 @@ function Step({ step, outcome, warnings, choices, sources }: StepProps) {
   }
   return (
     <section className="step">
-      <h2>
-        Bước {step.index}
-        {step.total ? `/${step.total}` : ""}
-      </h2>
+      <header>
+        <h2>
+          Bước {step.index}
+          {step.total ? `/${step.total}` : ""}
+        </h2>
+        <ReadAloud text={[...warnings.map((w) => `Chú ý: ${w.message}`), step.text, ...(step.precautions ?? [])].join(". ")} />
+      </header>
       {body}
       {choices && (
         <footer>

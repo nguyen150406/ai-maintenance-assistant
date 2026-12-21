@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { PhotoUpload } from "@/components/PhotoUpload";
+import { PhotoUpload, photoProblem } from "@/components/PhotoUpload";
 import { stubApi } from "./fixtures";
 
 const SID = "6b1f3c2e-2a4d-4f0e-9c1b-7d2e8a9f0b11";
@@ -32,4 +32,11 @@ test("OCR candidates are only used after the user confirms or corrects them", as
   await userEvent.click(skips[1]);
   await userEvent.click(screen.getByRole("button", { name: "Xác nhận" }));
   expect(onConfirm).toHaveBeenCalledWith({ brand_id: "samsung" }, "u-1");
+});
+
+test("a photo of the wrong type or size is refused before anything is sent", () => {
+  const photo = (type: string, mb: number) => Object.defineProperty(new File([], "x", { type }), "size", { value: mb * 1024 * 1024 });
+  expect(photoProblem(photo("image/gif", 1))).toMatch(/JPEG hoặc PNG/);
+  expect(photoProblem(photo("image/jpeg", 9))).toMatch(/tối đa 8 MB/);
+  expect(photoProblem(photo("image/jpeg", 8))).toBeNull();
 });

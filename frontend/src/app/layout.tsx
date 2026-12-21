@@ -14,7 +14,7 @@ const sans = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", 
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: "500", variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "AMA · Trợ lý sửa chữa thiết bị",
+  // the title is set by each page (<PageTitle>), because it can be the name of a diagnosis
   description: "Chẩn đoán sự cố thiết bị gia dụng theo từng bước, có dẫn nguồn tài liệu",
 };
 export const viewport: Viewport = {

@@ -1,17 +1,17 @@
 "use client";
 
-import { Check, ImagePlus } from "lucide-react";
+import { Check, ImagePlus, Menu } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Appliance } from "@/components/Appliance";
 import { Composer } from "@/components/Composer";
-import { PHOTO_TYPES } from "@/components/PhotoUpload";
+import { PHOTO_TYPES, photoProblem, takeFile } from "@/components/PhotoUpload";
 import { useUser } from "@/components/Shell";
 import { Thinking } from "@/components/Thinking";
-import { Notice } from "@/components/ui";
-import { api, ok } from "@/lib/api";
-import { keepDraft } from "@/lib/draft";
+import { IconButton, Notice, PageTitle } from "@/components/ui";
+import { ApiError, api, ok } from "@/lib/api";
+import { keepDraft, takeDraft } from "@/lib/draft";
 import { CATEGORY_LABEL, TERMINAL } from "@/lib/labels";
 
 const EXAMPLES: Record<string, string[]> = {
@@ -25,38 +25,54 @@ const CATEGORIES = Object.keys(EXAMPLES);
 /** Start a diagnosis: describe the problem, start from a photo, or pick a device and one of its common problems. */
 export default function NewSessionPage() {
   const router = useRouter();
-  const { recent } = useUser();
+  const { recent, refreshRecent, openMenu } = useUser();
   const [message, setMessage] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null); // shown as the first message while the answer is prepared
+  const [opening, setOpening] = useState(false); // the session for a photo is being created
   const input = useRef<HTMLTextAreaElement>(null);
+  const here = useRef(true);
   const unfinished = recent.find((s) => !TERMINAL.includes(s.state));
+
+  useEffect(() => {
+    here.current = true;
+    const draft = takeDraft("/"); // typed before the sign-in ran out
+    if (draft.text) setMessage(draft.text);
+    return () => void (here.current = false);
+  }, []);
 
   /** With a photo the session starts empty: the user confirms what was read, then the text is sent with it in view. */
   async function start(text: string, photo?: File) {
-    setError(null);
-    if (!photo) setSent(text);
+    const problem = photo && photoProblem(photo);
+    setError(problem ?? null);
+    if (problem) return;
+    if (photo) setOpening(true);
+    else setSent(text);
     try {
       const slots = category ? { category_id: category } : undefined;
       const body = photo ? undefined : { message: text, ...(slots && { slots }) };
       const created = await ok(api.POST("/sessions", { body }));
-      if (photo) keepDraft({ photo, text });
-      router.push(`/sessions/${created.session.session_id}`);
+      const page = `/sessions/${created.session.session_id}`;
+      if (!here.current) return refreshRecent(); // the user went elsewhere: the answer waits in the sidebar
+      if (photo) keepDraft(page, { photo, text });
+      router.push(page);
     } catch (e) {
+      if (e instanceof ApiError && e.status === 401) keepDraft("/", { text });
       setError((e as Error).message);
       setMessage(text);
       setSent(null);
+      setOpening(false);
     }
   }
 
   if (sent !== null) {
     return (
       <div className="workspace">
+        <PageTitle>Phiên chẩn đoán mới</PageTitle>
         <header className="chat-head">
-          <h1>
-            Phiên chẩn đoán mới
-          </h1>
+          <IconButton label="Mở menu" icon={Menu} side="right" className="to-menu" onClick={openMenu} />
+          <h1>Phiên chẩn đoán mới</h1>
         </header>
         <div className="chat">
           <div className="turns">
@@ -73,6 +89,7 @@ export default function NewSessionPage() {
   const examples = category ? EXAMPLES[category] : CATEGORIES.map((c) => EXAMPLES[c][0]);
   return (
     <div className="start">
+      <PageTitle>Chẩn đoán mới</PageTitle>
       <header>
         <h1>{greeting()}, máy nào đang trục trặc?</h1>
         <p>Chọn máy, tả sự cố hoặc gửi ảnh. AMA dẫn bạn sửa từng bước, theo đúng tài liệu sửa chữa.</p>
@@ -102,12 +119,13 @@ export default function NewSessionPage() {
         onChange={setMessage}
         onSubmit={() => start(message.trim())}
         onPhoto={(f) => start(message.trim(), f)}
+        busy={opening}
         placeholder={category ? `${CATEGORY_LABEL[category]} bị làm sao?` : "Ví dụ: máy giặt Samsung báo lỗi 5C, nước không thoát"}
         tools={
           <label className="btn btn-ghost tool">
             <ImagePlus aria-hidden />
-            Gửi ảnh lỗi
-            <input type="file" accept={PHOTO_TYPES} onChange={(e) => e.target.files?.[0] && start(message.trim(), e.target.files[0])} />
+            {opening ? "Đang mở ảnh…" : "Gửi ảnh lỗi"}
+            <input type="file" accept={PHOTO_TYPES} disabled={opening} onChange={takeFile((f) => start(message.trim(), f))} />
           </label>
         }
       />

@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronDown, CircleAlert, CircleCheck, Info, Search, TriangleAlert, X, type LucideIcon } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { ChevronDown, CircleAlert, CircleCheck, CloudOff, Info, Search, SearchX, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import { cloneElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type PointerEvent, type ReactElement, type ReactNode, type SelectHTMLAttributes } from "react";
+import { ApiError } from "@/lib/api";
 
 /** AMA's reusable parts. Styles: src/styles/ui.css. Rules: frontend/DESIGN.md. */
 
@@ -11,8 +12,19 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "stop";
 /** For links that look like buttons: <Link className={btn("primary")}>. */
 export const btn = (variant: Variant = "secondary", extra = "") => `btn btn-${variant} ${extra}`.trim();
 
-export function Button({ variant = "secondary", className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return <button type="button" className={btn(variant, className)} {...rest} />;
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; busy?: boolean };
+/** `busy`: its action is running. The button keeps its size, its words and the focus, and ignores more presses. */
+export function Button({ variant = "secondary", className, busy, onClick, ...rest }: ButtonProps) {
+  return (
+    <button
+      type="button"
+      className={btn(variant, className)}
+      aria-busy={busy || undefined}
+      aria-disabled={busy || undefined}
+      onClick={busy ? (e) => e.preventDefault() : onClick}
+      {...rest}
+    />
+  );
 }
 
 type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> & {
@@ -28,13 +40,21 @@ export function IconButton({ label, icon: Icon, side, className = "", ...rest }:
   );
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+type Control = { id?: string; "aria-invalid"?: boolean; "aria-describedby"?: string };
+/** Label, one form control, and one line below it: the hint, or what is wrong. */
+export function Field({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: string; children: ReactElement<Control> }) {
+  const id = useId();
+  const note = error ?? hint;
   return (
-    <label className="field">
-      {label}
-      {children}
-      {hint && <small>{hint}</small>}
-    </label>
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {cloneElement(children, { id, "aria-invalid": error ? true : undefined, "aria-describedby": note ? `${id}-note` : undefined })}
+      {note && (
+        <small id={`${id}-note`} className={error ? "wrong" : undefined}>
+          {note}
+        </small>
+      )}
+    </div>
   );
 }
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
@@ -83,19 +103,42 @@ export function Notice({ tone = "info", role, children }: { tone?: keyof typeof 
   );
 }
 
-type EmptyProps = { icon: LucideIcon; title: string; inline?: boolean; children?: ReactNode; action?: ReactNode };
-/** What is missing and what to do next. `inline`: inside a page that has its own h1. */
-export function EmptyState({ icon: Icon, title, inline, children, action }: EmptyProps) {
+type EmptyProps = { icon?: LucideIcon; art?: ReactNode; title: string; inline?: boolean; children?: ReactNode; action?: ReactNode };
+/** What is missing and what to do next. `inline`: inside a page that has its own h1. `art`: a drawing in place of the icon. */
+export function EmptyState({ icon: Icon, art, title, inline, children, action }: EmptyProps) {
   const Title = inline ? "h2" : "h1";
   return (
     <div className="empty">
-      <Icon aria-hidden />
+      {Icon && <Icon aria-hidden />}
+      {art}
       <Title>{title}</Title>
       {children && <p>{children}</p>}
       {action}
     </div>
   );
 }
+
+/** A page that could not be loaded. `title` and `back` are for something that does not exist (any more); a lost
+ *  connection or a server fault offers to try again. */
+export function LoadError({ error, title, back, onRetry }: { error: Error; title: string; back?: ReactNode; onRetry: () => void }) {
+  const gone = error instanceof ApiError && [400, 403, 404, 409, 422].includes(error.status);
+  return (
+    <EmptyState icon={gone ? SearchX : CloudOff} title={gone ? title : "Chưa tải được trang này"} action={gone && back ? back : <Button onClick={onRetry}>Thử lại</Button>}>
+      {error.message}
+    </EmptyState>
+  );
+}
+
+/** Name of the browser tab, also read out when the page changes. React puts it in <head>. */
+export const PageTitle = ({ children }: { children: string }) => <title>{`${children} · AMA`}</title>;
+
+/** After the focused thing was removed: focus the page title, so the keyboard and a screen reader keep their place. */
+export const focusTitle = () =>
+  requestAnimationFrame(() => {
+    const h1 = document.querySelector<HTMLElement>("main h1");
+    h1?.setAttribute("tabindex", "-1");
+    h1?.focus();
+  });
 
 export function Skeleton({ lines = [45, 92, 78, 84] }: { lines?: number[] }) {
   return (
@@ -107,8 +150,9 @@ export function Skeleton({ lines = [45, 92, 78, 84] }: { lines?: number[] }) {
   );
 }
 
-type DialogProps = { open: boolean; onClose: () => void; title: string; sheet?: boolean; children: ReactNode };
-/** Native modal dialog: focus is trapped, Escape and a click outside close it. `sheet`: from the side, from below on phones. */
+type DialogProps = { open: boolean; onClose: () => void; title: string; sheet?: boolean | "photo"; children: ReactNode };
+/** Native modal dialog: focus is trapped, Escape and a click outside close it. `sheet`: from the side, from below on phones;
+ *  "photo": one large picture. */
 export function Dialog({ open, onClose, title, sheet, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -118,9 +162,9 @@ export function Dialog({ open, onClose, title, sheet, children }: DialogProps) {
   }, [open]);
   if (!open) return null;
   return (
-    <dialog ref={ref} className={sheet ? "sheet" : "dialog"} aria-labelledby={id} onClose={onClose} onClick={(e) => e.target === ref.current && !inside(e.currentTarget, e) && onClose()}>
+    <dialog ref={ref} className={sheet === "photo" ? "sheet photo-view" : sheet ? "sheet" : "dialog"} aria-labelledby={id} onClose={onClose} onClick={(e) => e.target === ref.current && !inside(e.currentTarget, e) && onClose()}>
       {sheet ? (
-        <div className="sheet-head">
+        <div className="sheet-head" {...pullDown(ref, onClose)}>
           <h2 id={id}>{title}</h2>
           <IconButton label="Đóng" icon={X} side="left" onClick={onClose} />
         </div>
@@ -131,14 +175,30 @@ export function Dialog({ open, onClose, title, sheet, children }: DialogProps) {
     </dialog>
   );
 }
+/** On phones the sheet comes from below and can be pulled back down by its head; a short pull springs back. */
+function pullDown(ref: { current: HTMLDialogElement | null }, onClose: () => void) {
+  const pulled = (e: PointerEvent) => Math.max(0, e.clientY - Number(ref.current?.dataset.from));
+  const held = (e: PointerEvent) => e.currentTarget.hasPointerCapture?.(e.pointerId);
+  const release = () => ref.current?.style.removeProperty("translate");
+  return {
+    onPointerDown: (e: PointerEvent) => {
+      if (e.pointerType === "mouse" || !matchMedia("(max-width: 40rem)").matches || (e.target as Element).closest("button")) return;
+      ref.current!.dataset.from = String(e.clientY);
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove: (e: PointerEvent) => held(e) && ref.current?.style.setProperty("translate", `0 ${pulled(e)}px`),
+    onPointerUp: (e: PointerEvent) => held(e) && (pulled(e) > 90 ? onClose() : release()),
+    onPointerCancel: release,
+  };
+}
 const inside = (el: Element, e: { clientX: number; clientY: number }) => {
   const r = el.getBoundingClientRect();
   return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
 };
 
-type ConfirmProps = { trigger: (ask: () => void) => ReactNode; title: string; body: string; action: string; onConfirm: () => Promise<void> };
+type ConfirmProps = { trigger: (ask: () => void) => ReactNode; title: string; body: string; action: string; variant?: "stop" | "primary"; onConfirm: () => Promise<void> };
 /** A step that cannot be undone: names what is lost, and the button names the action. */
-export function Confirm({ trigger, title, body, action, onConfirm }: ConfirmProps) {
+export function Confirm({ trigger, title, body, action, variant = "stop", onConfirm }: ConfirmProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -154,15 +214,19 @@ export function Confirm({ trigger, title, body, action, onConfirm }: ConfirmProp
       setBusy(false);
     }
   }
+  const ask = () => {
+    setError(null);
+    setOpen(true);
+  };
   return (
     <>
-      {trigger(() => setOpen(true))}
+      {trigger(ask)}
       <Dialog open={open} onClose={() => setOpen(false)} title={title}>
         <p>{body}</p>
         {error && <Notice tone="danger" role="alert">{error}</Notice>}
         <div className="dialog-actions">
-          <Button onClick={() => setOpen(false)}>Giữ lại</Button>
-          <Button variant="stop" disabled={busy} onClick={run}>{action}</Button>
+          <Button onClick={() => setOpen(false)}>{variant === "stop" ? "Giữ lại" : "Để sau"}</Button>
+          <Button variant={variant} busy={busy} onClick={run}>{action}</Button>
         </div>
       </Dialog>
     </>

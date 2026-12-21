@@ -108,6 +108,23 @@ export function Report({ summary }: { summary: EscalationSummary }) {
   );
 }
 
+/** Copies text. The clipboard API exists only on https and localhost; a phone that opens the demo through the
+ *  laptop's address (plain http) gets the old way. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const box = Object.assign(document.createElement("textarea"), { value: text, readOnly: true });
+    box.style.cssText = "position:fixed;top:0;opacity:0";
+    document.body.append(box);
+    box.select();
+    const done = document.execCommand?.("copy") ?? false;
+    box.remove();
+    return done;
+  }
+}
+
 /** Ways to get the sheet to the technician. Share appears only where the device supports it (phones). */
 export function ReportActions({ summary }: { summary: EscalationSummary }) {
   const [canShare, setCanShare] = useState(false);
@@ -127,15 +144,11 @@ export function ReportActions({ summary }: { summary: EscalationSummary }) {
         </Button>
       )}
       <Button
-        onClick={() =>
-          navigator.clipboard.writeText(text).then(
-            () => {
-              setCopied(true);
-              toast("Đã chép nội dung phiếu");
-            },
-            () => toast("Trình duyệt không cho chép. Hãy dùng nút Tải xuống."),
-          )
-        }
+        onClick={async () => {
+          const done = await copyText(text);
+          setCopied(done);
+          toast(done ? "Đã chép nội dung phiếu" : "Trình duyệt không cho chép. Hãy dùng nút Tải xuống.");
+        }}
       >
         {copied ? <Check key="done" className="swap" aria-hidden /> : <Copy key="copy" className="swap" aria-hidden />} Chép nội dung
       </Button>

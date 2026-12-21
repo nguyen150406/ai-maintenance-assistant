@@ -1,12 +1,12 @@
 "use client";
 
-import { ChevronLeft, SearchX } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Report, ReportActions } from "@/components/Report";
+import { useCallback, useEffect, useState } from "react";
+import { Report, ReportActions, deviceOf } from "@/components/Report";
 import { PageSkeleton } from "@/components/Shell";
-import { Button, EmptyState, Field, Notice, btn, toast } from "@/components/ui";
+import { Button, Field, LoadError, Notice, PageTitle, btn, toast } from "@/components/ui";
 import { api, ApiError, ok, type EscalationSummary } from "@/lib/api";
 
 /** Hand-off to a technician (FR-11): the sheet, ways to send it, or save it as a work order. */
@@ -14,17 +14,17 @@ export default function SummaryPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [summary, setSummary] = useState<EscalationSummary | null>(null);
+  const [failed, setFailed] = useState<Error | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [exists, setExists] = useState(false);
 
-  useEffect(() => {
-    ok(api.GET("/sessions/{session_id}/escalation-summary", { params: { path: { session_id: id } } })).then(
-      setSummary,
-      (e) => setError(e.message),
-    );
+  const load = useCallback(() => {
+    setFailed(null);
+    ok(api.GET("/sessions/{session_id}/escalation-summary", { params: { path: { session_id: id } } })).then(setSummary, setFailed);
   }, [id]);
+  useEffect(load, [load]);
 
   async function save() {
     setError(null);
@@ -41,15 +41,12 @@ export default function SummaryPage() {
   }
 
   if (!summary) {
-    if (!error) return <PageSkeleton />;
-    return (
-      <EmptyState icon={SearchX} title="Chưa có phiếu bàn giao" action={<Link href={`/sessions/${id}`} className={btn()}>Về phiên chẩn đoán</Link>}>
-        {error}
-      </EmptyState>
-    );
+    if (!failed) return <PageSkeleton />;
+    return <LoadError error={failed} title="Chưa có phiếu bàn giao" back={<Link href={`/sessions/${id}`} className={btn()}>Về phiên chẩn đoán</Link>} onRetry={load} />;
   }
   return (
     <section className="page wide">
+      <PageTitle>{`Bàn giao: ${deviceOf(summary)}`}</PageTitle>
       <Link href={`/sessions/${id}`} className="back">
         <ChevronLeft aria-hidden /> Quay lại phiên chẩn đoán
       </Link>
@@ -76,7 +73,7 @@ export default function SummaryPage() {
                   <textarea className="input" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} placeholder="Địa chỉ, giờ hẹn, số điện thoại" />
                 </Field>
                 {error && <Notice tone="danger" role="alert">{error}</Notice>}
-                <Button variant="primary" disabled={saving} onClick={save}>
+                <Button variant="primary" busy={saving} onClick={save}>
                   Lưu phiếu
                 </Button>
               </>

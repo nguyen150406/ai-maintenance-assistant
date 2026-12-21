@@ -8,6 +8,11 @@
   transition: background-color var(--fast), border-color var(--fast), color var(--fast);
 }
 .btn:disabled { opacity: 0.5; }
+/* busy: a ring in front of the words; the words stay */
+.btn[aria-busy="true"] { cursor: progress; }
+.btn[aria-busy="true"] > .lucide { display: none; }
+.btn[aria-busy="true"]::before { content: ""; flex: none; width: 1rem; height: 1rem; border: 2px solid color-mix(in oklch, currentColor, transparent 65%); border-top-color: currentColor; border-radius: 50%; animation: turn 0.8s linear infinite; }
+@keyframes turn { to { rotate: 1turn; } }
 .btn-primary { color: var(--on-accent); background: var(--accent); }
 .btn-primary:is(:hover, :active):not(:disabled) { background: var(--accent-strong); }
 .btn-secondary { background: var(--surface); border-color: var(--border); box-shadow: var(--e1); }
@@ -45,6 +50,12 @@
 /* Field: label above input, select or textarea */
 .field { display: grid; gap: 0.4rem; align-content: start; font: var(--t-label); }
 .field small { font: var(--t-meta); color: var(--text-3); }
+.field .wrong { color: var(--danger); }
+.field .met { color: var(--ok); }
+.field .met .lucide { display: inline-block; width: 0.875rem; height: 0.875rem; vertical-align: -0.12em; }
+.password { position: relative; display: block; }
+.password .input { padding-right: 3rem; }
+.password .icon-btn { position: absolute; top: 50%; right: 0.25rem; translate: 0 -50%; }
 .input { width: 100%; min-height: var(--hit); padding: 0.55rem 0.75rem; font: var(--t-body); font-size: 1rem; background: var(--surface); border: 1px solid var(--border-field); border-radius: var(--r-m); transition: border-color var(--fast); }
 .input:hover { border-color: var(--text-3); }
 .input:focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; border-color: transparent; }
@@ -79,6 +90,7 @@ textarea.input { min-height: 5.5rem; resize: vertical; }
 .notice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; padding: 0.6rem 0.75rem; font: var(--t-ui); font-size: 0.875rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-m); }
 .notice > svg { height: 1.45em; color: var(--text-3); }
 .notice > div { display: grid; gap: 0.2rem; }
+.notice .btn { justify-self: start; margin-top: 0.3rem; }
 .notice.tone-warn { background: var(--warn-soft); border-color: var(--warn-line); }
 .notice.tone-warn :is(svg, strong) { color: var(--warn); }
 .notice.tone-danger { background: var(--danger-soft); border-color: var(--danger-line); }
@@ -87,7 +99,9 @@ textarea.input { min-height: 5.5rem; resize: vertical; }
 
 /* Empty and error states */
 .empty { display: grid; justify-items: center; gap: var(--s1); padding: var(--s16) var(--s4); text-align: center; color: var(--text-2); }
-.empty > svg { width: 1.5rem; height: 1.5rem; margin-bottom: var(--s3); color: var(--text-3); stroke-width: 1.5; }
+main > .empty { min-height: 78dvh; align-content: center; } /* the whole page */
+.empty > .lucide { width: 1.5rem; height: 1.5rem; margin-bottom: var(--s3); color: var(--text-3); stroke-width: 1.5; }
+.empty .appliance { width: 7.5rem; margin-bottom: var(--s3); }
 .empty :is(h1, h2) { color: var(--text); }
 .empty p { max-width: 26rem; font: var(--t-ui); text-wrap: balance; }
 .empty .btn { margin-top: var(--s4); }
@@ -107,8 +121,13 @@ dialog::backdrop { background: var(--scrim); }
 .sheet { width: min(23rem, 100vw); height: 100dvh; margin: 0 0 0 auto; padding: var(--s3) var(--s5) calc(var(--s6) + env(safe-area-inset-bottom)); overflow-y: auto; border-width: 0 0 0 1px; box-shadow: var(--e2); }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--hit); margin-bottom: var(--s3); }
 .sheet-head .icon-btn { margin-right: -0.5rem; }
+.photo-view { width: min(56rem, calc(100vw - 2rem)); height: fit-content; max-height: calc(100dvh - 2rem); margin: auto; padding-bottom: var(--s5); border-width: 1px; border-radius: var(--r-l); }
+.photo-view img { display: block; max-width: 100%; max-height: calc(100dvh - 8rem); margin: 0 auto; border-radius: var(--r-m); }
 @media (max-width: 40rem) {
-  .sheet { width: 100vw; height: auto; max-height: 86dvh; margin: auto 0 0; border-width: 1px 0 0; border-radius: var(--r-l) var(--r-l) 0 0; }
+  .sheet { width: 100vw; height: fit-content; max-height: 86dvh; margin: auto 0 0; padding-top: 0; border-width: 1px 0 0; border-radius: var(--r-l) var(--r-l) 0 0; }
+  /* the head is the handle: it stays in sight and can be pulled down */
+  .sheet-head { position: sticky; z-index: 1; top: 0; padding-top: var(--s4); background: var(--surface-raised); touch-action: none; }
+  .sheet-head::before { content: ""; position: absolute; top: 0.5rem; left: 50%; width: 2.25rem; height: 0.25rem; translate: -50% 0; background: var(--border-field); border-radius: var(--r-full); }
 }
 
 /* Popover: menus and source details (native popover) */

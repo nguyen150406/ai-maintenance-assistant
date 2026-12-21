@@ -1,12 +1,13 @@
 "use client";
 
-import { History, SearchX, Trash2 } from "lucide-react";
+import { SearchX, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { Appliance } from "@/components/Appliance";
 import { DeviceIcon } from "@/components/icons";
 import { PageSkeleton, useUser } from "@/components/Shell";
-import { Badge, Button, Confirm, EmptyState, IconButton, Notice, SearchField, Tabs, btn, toast } from "@/components/ui";
-import { api, ok, type SessionSummary } from "@/lib/api";
+import { Badge, Button, Confirm, EmptyState, IconButton, LoadError, Notice, PageTitle, SearchField, Tabs, btn, focusTitle, toast } from "@/components/ui";
+import { allPages, api, ok, type SessionSummary } from "@/lib/api";
 import { STATE_LABEL, TERMINAL, dayLabel, fmtClock, stateTone } from "@/lib/labels";
 import { matches } from "@/lib/search";
 
@@ -22,24 +23,16 @@ type Filter = keyof typeof FILTERS;
 export default function HistoryPage() {
   const { refreshRecent } = useUser();
   const [items, setItems] = useState<SessionSummary[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
 
   const load = useCallback(async () => {
-    // ponytail: loads every page (50 each) and searches here; add a search parameter to the API when
-    // histories reach several hundred sessions.
+    setError(null);
     try {
-      const all: SessionSummary[] = [];
-      for (let page = 1; ; page++) {
-        const p = await ok(api.GET("/sessions", { params: { query: { page, page_size: 50 } } }));
-        all.push(...p.items);
-        if (p.items.length === 0 || all.length >= p.total) break;
-      }
-      setItems(all);
-      setError(null);
+      setItems(await allPages((query) => ok(api.GET("/sessions", { params: { query } }))));
     } catch (e) {
-      setError((e as Error).message);
+      setError(e as Error);
     }
   }, []);
   useEffect(() => void load(), [load]);
@@ -48,12 +41,13 @@ export default function HistoryPage() {
     toast(message);
     await load();
     refreshRecent();
+    focusTitle();
   }
 
-  if (!items) return error ? <EmptyState icon={SearchX} title="Không tải được lịch sử" action={<Button onClick={load}>Thử lại</Button>}>{error}</EmptyState> : <PageSkeleton />;
+  if (!items) return error ? <LoadError error={error} title="Không tải được lịch sử" onRetry={load} /> : <PageSkeleton />;
   if (items.length === 0) {
     return (
-      <EmptyState icon={History} title="Chưa có phiên chẩn đoán nào" action={<Link href="/" className={btn("primary")}>Bắt đầu chẩn đoán</Link>}>
+      <EmptyState art={<Appliance category="washer" />} title="Chưa có phiên chẩn đoán nào" action={<Link href="/" className={btn("primary")}>Bắt đầu chẩn đoán</Link>}>
         Mỗi lần bạn hỏi về một sự cố, các bước và kết quả được lưu ở đây để xem lại.
       </EmptyState>
     );
@@ -63,6 +57,7 @@ export default function HistoryPage() {
   const days = [...new Set(shown.map((s) => dayLabel(s.updated_at)))];
   return (
     <section className="page">
+      <PageTitle>Lịch sử chẩn đoán</PageTitle>
       <header className="page-head">
         <h1>Lịch sử chẩn đoán</h1>
         <Confirm
@@ -89,10 +84,21 @@ export default function HistoryPage() {
           onChange={setFilter}
         />
       </div>
-      {error && <Notice tone="danger" role="alert">{error}</Notice>}
+      {error && <Notice tone="danger" role="alert">{error.message}</Notice>}
       {shown.length === 0 && (
-        <EmptyState inline icon={SearchX} title="Không có phiên nào phù hợp" action={<Button onClick={() => (setQuery(""), setFilter("all"))}>Xóa bộ lọc</Button>}>
-          Thử từ khóa ngắn hơn, hoặc chọn “Tất cả”.
+        <EmptyState
+          inline
+          icon={SearchX}
+          title={found.length > 0 ? `Không có phiên nào trong mục “${FILTERS[filter].label}”` : "Không có phiên nào phù hợp"}
+          action={
+            found.length > 0 ? (
+              <Button onClick={() => setFilter("all")}>Xem {found.length} phiên ở các mục khác</Button>
+            ) : (
+              <Button onClick={() => setQuery("")}>Xóa từ khóa</Button>
+            )
+          }
+        >
+          {found.length === 0 && "Thử từ khóa ngắn hơn, ví dụ tên máy hoặc mã lỗi."}
         </EmptyState>
       )}
       {days.map((day) => (

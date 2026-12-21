@@ -45,3 +45,34 @@ test("a backend error is shown in Vietnamese", async () => {
   await userEvent.click(await screen.findByRole("button", { name: "Không" }));
   expect(await screen.findByText("Phiên chẩn đoán đã kết thúc.")).toHaveClass("error");
 });
+
+test("the answer was recorded but did not arrive: the page catches up and does not ask to send again", async () => {
+  const first = turn(1, { message: "không vắt" }, question);
+  const calls = stubApi({ [`GET /sessions/${SID}`]: session([first]) });
+  render(<SessionPage />);
+  const box = await screen.findByRole("textbox", { name: "Tin nhắn" });
+  const lost = globalThis.fetch;
+  vi.stubGlobal("fetch", async (req: Request) => {
+    if (req.method === "GET") return new Response(JSON.stringify(session([first, turn(2, { message: "đồ còn ướt" }, step)])), { headers: { "Content-Type": "application/json" } });
+    await lost(req.clone());
+    throw new TypeError("Failed to fetch");
+  });
+  await userEvent.type(box, "đồ còn ướt{Enter}");
+  expect(await screen.findByText("Bước 1/1")).toBeInTheDocument();
+  expect(calls.filter((c) => c.method === "POST")).toHaveLength(1);
+  expect(screen.queryByText(/Failed to fetch|Không kết nối/)).toBeNull();
+  expect(box).toHaveValue("");
+});
+
+test("no connection: a Vietnamese message, and the text stays together with what was typed since", async () => {
+  stubApi({ [`GET /sessions/${SID}`]: session([turn(1, { message: "không vắt" }, question)]) });
+  render(<SessionPage />);
+  const box = await screen.findByRole("textbox", { name: "Tin nhắn" });
+  let cut = () => {};
+  const lineCut = new Promise<void>((done) => (cut = done));
+  vi.stubGlobal("fetch", () => lineCut.then(() => Promise.reject(new TypeError("Failed to fetch"))));
+  await userEvent.type(box, "câu một{Enter}câu hai");
+  cut();
+  expect(await screen.findByText(/Không kết nối được máy chủ/)).toBeInTheDocument();
+  expect(box).toHaveValue("câu một\ncâu hai");
+});

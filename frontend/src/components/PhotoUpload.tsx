@@ -1,14 +1,30 @@
 "use client";
 
-import { ImagePlus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { Button, Notice } from "@/components/ui";
+import { ImagePlus, Maximize2 } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Button, Dialog, Notice } from "@/components/ui";
 import { api, ok, type OcrResult, type SlotsPatch } from "@/lib/api";
 import { SLOT_LABEL } from "@/lib/labels";
 
 type Slot = keyof OcrResult["candidates"];
 const SLOTS: Slot[] = ["brand_id", "model_id", "error_code_id"];
 export const PHOTO_TYPES = "image/jpeg,image/png";
+const MAX_MB = 8; // the backend's limit (upload_max_mb)
+
+/** Why a photo cannot be sent, before anything is created or uploaded. */
+export const photoProblem = (f: File) =>
+  !PHOTO_TYPES.split(",").includes(f.type)
+    ? "Chỉ nhận ảnh JPEG hoặc PNG. Hãy chọn ảnh khác."
+    : f.size > MAX_MB * 1024 * 1024
+      ? `Ảnh này nặng ${Math.ceil(f.size / 1024 / 1024)} MB, chỉ nhận tối đa ${MAX_MB} MB. Hãy chụp lại hoặc chọn ảnh nhỏ hơn.`
+      : null;
+
+/** For a file input: hands over the file and forgets it, so the same photo can be chosen again after a failure. */
+export const takeFile = (use: (f: File) => void) => (e: ChangeEvent<HTMLInputElement>) => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (file) use(file);
+};
 
 type Props = {
   sessionId: string;
@@ -24,6 +40,7 @@ export function PhotoUpload({ sessionId, photo, onConfirm }: Props) {
   const [preview, setPreview] = useState<string | null>(null);
   const [upload, setUpload] = useState<{ id: string; ocr: OcrResult } | null>(null);
   const [picked, setPicked] = useState<Partial<Record<Slot, string>>>({});
+  const [zoomed, setZoomed] = useState(false);
   const sent = useRef<File | null>(null);
 
   useEffect(() => {
@@ -40,7 +57,8 @@ export function PhotoUpload({ sessionId, photo, onConfirm }: Props) {
   }
   async function send(file: File) {
     reset();
-    if (!PHOTO_TYPES.split(",").includes(file.type)) return setError("Chỉ nhận ảnh JPEG hoặc PNG. Hãy chọn ảnh khác.");
+    const problem = photoProblem(file);
+    if (problem) return setError(problem);
     setPreview(URL.createObjectURL?.(file) ?? null);
     setBusy(true);
     try {
@@ -75,8 +93,8 @@ export function PhotoUpload({ sessionId, photo, onConfirm }: Props) {
     try {
       await onConfirm(picked as SlotsPatch, upload.id);
       reset();
-    } catch (e) {
-      setError((e as Error).message);
+    } catch {
+      // the page shows why, above the message box; what the user picked stays
     } finally {
       setBusy(false);
     }
@@ -96,14 +114,22 @@ export function PhotoUpload({ sessionId, photo, onConfirm }: Props) {
           <ImagePlus aria-hidden />
           <span>
             Chụp hoặc chọn ảnh màn hình lỗi, tem model
-            <small>JPEG hoặc PNG. Bạn kiểm tra lại thông tin trước khi gửi.</small>
+            <small>JPEG hoặc PNG, tối đa {MAX_MB} MB. Bạn kiểm tra lại thông tin trước khi gửi.</small>
           </span>
-          <input type="file" accept={PHOTO_TYPES} onChange={(e) => e.target.files?.[0] && send(e.target.files[0])} />
+          <input type="file" accept={PHOTO_TYPES} onChange={takeFile(send)} />
         </label>
       )}
       {(busy || upload) && (
         <div className="photo">
-          {preview && <img src={preview} alt="Ảnh bạn vừa chọn" className={busy && !upload ? "reading" : undefined} />}
+          {preview && (
+            <button type="button" className="zoom" aria-label="Xem ảnh lớn" onClick={() => setZoomed(true)}>
+              <img src={preview} alt="Ảnh bạn vừa chọn" className={busy && !upload ? "reading" : undefined} />
+              <Maximize2 aria-hidden />
+            </button>
+          )}
+          <Dialog sheet="photo" open={zoomed && preview !== null} onClose={() => setZoomed(false)} title="Ảnh lỗi">
+            <img src={preview ?? undefined} alt="Ảnh bạn vừa chọn, cỡ lớn" />
+          </Dialog>
           {!upload && <p role="status">Đang đọc ảnh…</p>}
           {upload && (
             <div className="ocr">
@@ -134,7 +160,7 @@ export function PhotoUpload({ sessionId, photo, onConfirm }: Props) {
                 </fieldset>
               ))}
               <div className="actions">
-                <Button variant="primary" disabled={busy || Object.keys(picked).length === 0} onClick={confirm}>
+                <Button variant="primary" busy={busy} disabled={Object.keys(picked).length === 0} onClick={confirm}>
                   Xác nhận
                 </Button>
                 <Button variant="ghost" disabled={busy} onClick={reset}>

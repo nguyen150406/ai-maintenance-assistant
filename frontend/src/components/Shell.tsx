@@ -1,12 +1,12 @@
 "use client";
 
-import { Check, ChevronsUpDown, ClipboardList, History, LogOut, Menu, PanelLeft, Plus, UserX, X } from "lucide-react";
+import { Check, ChevronsUpDown, ClipboardList, History, LogOut, Menu, PanelLeft, Plus, UserX, WifiOff, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Dial } from "@/components/icons";
-import { Confirm, IconButton, Skeleton, Toaster } from "@/components/ui";
-import { api, ok, type SessionSummary, type User } from "@/lib/api";
+import { Confirm, IconButton, LoadError, Notice, Skeleton, Toaster } from "@/components/ui";
+import { ApiError, SIGNED_OUT, api, ok, type SessionSummary, type User } from "@/lib/api";
 import { getTheme, isCollapsed, setCollapsed, setTheme, type Theme } from "@/lib/preferences";
 
 type Context = {
@@ -22,17 +22,26 @@ export const useUser = () => useContext(UserContext);
 const PUBLIC = ["/login"];
 const RECENT = 15;
 
+const watchLine = (changed: () => void) => {
+  for (const e of ["online", "offline"]) window.addEventListener(e, changed);
+  return () => {
+    for (const e of ["online", "offline"]) window.removeEventListener(e, changed);
+  };
+};
+const useOnline = () => useSyncExternalStore(watchLine, () => navigator.onLine, () => true);
+
 /** Sidebar (new diagnosis, recent sessions, account) + auth guard: every page except /login needs a session
  *  cookie (FR-12). On a wide screen the sidebar folds to icons; on a narrow one it is a drawer. */
 export function Shell({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [account, setAccount] = useState<"checking" | "known" | "expired" | Error>("checking"); // Error: could not ask
   const [recent, setRecent] = useState<SessionSummary[]>([]);
   const [open, setOpen] = useState(false);
   const closeButton = useRef<HTMLButtonElement>(null);
   const path = usePathname();
   const router = useRouter();
   const isPublic = PUBLIC.includes(path);
+  const online = useOnline();
 
   const refreshRecent = useCallback(() => {
     ok(api.GET("/sessions", { params: { query: { page: 1, page_size: RECENT } } })).then(
@@ -40,23 +49,52 @@ export function Shell({ children }: { children: ReactNode }) {
       () => {},
     );
   }, []);
+  const whoAmI = useCallback(() => {
+    setAccount("checking");
+    ok(api.GET("/auth/me")).then(
+      (u) => {
+        setUser(u);
+        setAccount("known");
+      },
+      // only a 401 means "signed out": a server that is down must not ask for the password again
+      (e) => setAccount(e instanceof ApiError && e.status === 401 ? "known" : e),
+    );
+  }, []);
+  useEffect(whoAmI, [whoAmI]);
   useEffect(() => {
-    ok(api.GET("/auth/me"))
-      .then(setUser, () => setUser(null))
-      .finally(() => setChecked(true));
+    const ended = () => {
+      setUser(null);
+      setAccount((a) => (a === "known" ? "expired" : a));
+    };
+    window.addEventListener(SIGNED_OUT, ended);
+    return () => window.removeEventListener(SIGNED_OUT, ended);
   }, []);
   useEffect(() => {
-    if (checked && !user && !isPublic) router.replace(`/login?next=${encodeURIComponent(path)}`);
-  }, [checked, user, isPublic, path, router]);
+    if (user || isPublic || (account !== "known" && account !== "expired")) return;
+    router.replace(`/login?next=${encodeURIComponent(path)}${account === "expired" ? "&expired=1" : ""}`);
+  }, [account, user, isPublic, path, router]);
+  useEffect(() => {
+    if (online && account instanceof Error) whoAmI();
+  }, [online]); // only when the connection returns
   useEffect(() => {
     setOpen(false);
     if (user) refreshRecent();
   }, [path, user, refreshRecent]);
   useEffect(() => {
-    if (open) closeButton.current?.focus();
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    closeButton.current?.focus();
     const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    // Android: the Back button closes the drawer instead of leaving the page (native dialogs do this by themselves)
+    const Watcher = (globalThis as { CloseWatcher?: new () => { onclose: () => void; destroy: () => void } }).CloseWatcher;
+    const back = Watcher && new Watcher();
+    if (back) back.onclose = () => setOpen(false);
+    return () => {
+      window.removeEventListener("keydown", close);
+      back?.destroy();
+      requestAnimationFrame(() => opener?.focus?.());
+    };
   }, [open]);
 
   const context = { user, setUser, recent, refreshRecent, openMenu: () => setOpen(true) };
@@ -75,10 +113,17 @@ export function Shell({ children }: { children: ReactNode }) {
   );
   return (
     <UserContext.Provider value={context}>
-      <div className={open ? "app drawer-open" : "app"}>
+      <div className={`app${open ? " drawer-open" : ""}${online ? "" : " offline"}`}>
         <a href="#main" className="skip">
           Đến nội dung chính
         </a>
+        <p className="offline-bar" role="status">
+          {!online && (
+            <>
+              <WifiOff aria-hidden /> Mất mạng. Nội dung bạn đang gõ vẫn còn trên trang.
+            </>
+          )}
+        </p>
         <aside className="sidebar" aria-label="Thanh điều hướng">
           <div className="sidebar-head">
             <Link href="/" className="brand" aria-label="AMA, trang đầu">
@@ -116,7 +161,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </section>
             ))}
           </nav>
-          {user && <Account user={user} onLeave={() => setUser(null)} />}
+          {user && <Account user={user} />}
         </aside>
         <div className="scrim" onClick={() => setOpen(false)} />
         <div className="content" inert={open}>
@@ -130,7 +175,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <Plus aria-hidden />
             </Link>
           </header>
-          <main id="main">{user ? children : <PageSkeleton />}</main>
+          <main id="main">{user ? children : account instanceof Error ? <LoadError error={account} title="Chưa mở được AMA" onRetry={whoAmI} /> : <PageSkeleton />}</main>
         </div>
       </div>
       <Toaster />
@@ -144,15 +189,18 @@ const THEMES = [
   ["dark", "Tối"],
 ] as const;
 
-function Account({ user, onLeave }: { user: User; onLeave: () => void }) {
-  const router = useRouter();
-  const [theme, show] = useState<Theme>("system");
-  useEffect(() => show(getTheme()), []);
+/** A new document, not a route change: nothing of this user stays in memory, and the browser's Back button cannot
+ *  bring their pages back on a shared computer. */
+function leave() {
+  document.body.hidden = true;
+  window.addEventListener("pageshow", () => location.reload());
+  location.replace("/login");
+}
 
-  function leave() {
-    onLeave();
-    router.replace("/login");
-  }
+function Account({ user }: { user: User }) {
+  const [theme, show] = useState<Theme>("system");
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => show(getTheme()), []);
   return (
     <>
       <button type="button" className="account" popoverTarget="account-menu" aria-label={`Tài khoản ${user.email}`}>
@@ -180,9 +228,10 @@ function Account({ user, onLeave }: { user: User; onLeave: () => void }) {
           </button>
         ))}
         <hr />
-        <button type="button" className="menu-item" onClick={() => api.POST("/auth/logout").then(leave)}>
+        <button type="button" className="menu-item" onClick={() => ok(api.POST("/auth/logout")).then(leave, (e) => setError(e.message))}>
           <LogOut aria-hidden /> Đăng xuất
         </button>
+        {error && <Notice tone="danger" role="alert">{error}</Notice>}
         <Confirm
           trigger={(ask) => (
             <button type="button" className="menu-item danger" onClick={ask}>
@@ -205,6 +254,7 @@ function Account({ user, onLeave }: { user: User; onLeave: () => void }) {
 export function PageSkeleton() {
   return (
     <div className="page">
+      <title>AMA · Trợ lý sửa chữa thiết bị</title>
       <Skeleton />
     </div>
   );

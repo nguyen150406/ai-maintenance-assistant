@@ -24,15 +24,26 @@ test("Enter sends, Shift+Enter breaks the line, Enter inside an input method doe
   expect(sent).toHaveBeenCalledExactlyOnceWith("không vắt\nbáo 5C");
 });
 
-test("a photo dropped on the box is taken; other files are not", () => {
+test("a file dropped anywhere on the page is taken; dropped text is left to the browser", () => {
   const onPhoto = vi.fn();
   render(<Composer value="" onChange={() => {}} onSubmit={() => {}} onPhoto={onPhoto} placeholder="" />);
-  const form = screen.getByRole("textbox").closest("form")!;
-  const drop = (type: string) => fireEvent.drop(form, { dataTransfer: { files: [new File(["x"], "x", { type })] } });
-  drop("application/pdf");
-  expect(onPhoto).not.toHaveBeenCalled();
-  drop("image/png");
+  const text = createEvent.drop(document.body, { dataTransfer: { types: ["text/plain"], files: [] } });
+  fireEvent(document.body, text);
+  expect(text.defaultPrevented).toBe(false);
+  const photo = createEvent.drop(document.body, { dataTransfer: { types: ["Files"], files: [new File(["x"], "x.png", { type: "image/png" })] } });
+  fireEvent(document.body, photo);
+  expect(photo.defaultPrevented).toBe(true); // otherwise the browser opens the photo in place of the page
   expect(onPhoto).toHaveBeenCalledOnce();
+});
+
+test("the limit is announced shortly before it is reached", () => {
+  const box = (n: number) => <Composer value={"a".repeat(n)} onChange={() => {}} onSubmit={() => {}} placeholder="" />;
+  const { rerender } = render(box(1700));
+  expect(screen.queryByText(/ký tự/)).toBeNull();
+  rerender(box(1990));
+  expect(screen.getByText("Còn 10 ký tự")).toBeInTheDocument();
+  rerender(box(2000));
+  expect(screen.getByRole("alert")).toHaveTextContent("Đã đủ 2000 ký tự");
 });
 
 test("the step is shown once: its paragraph is left out of the text above the card", () => {

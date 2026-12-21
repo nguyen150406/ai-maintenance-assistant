@@ -9,6 +9,7 @@ const STAGES: [number, string][] = [
   [900, "Đang tra cứu tài liệu sửa chữa"],
   [4800, "Đang soạn hướng dẫn"],
   [14000, "Sắp xong, câu này cần thêm chút thời gian"],
+  [35000, "Lâu hơn thường lệ. Bạn cứ chờ, hoặc rời trang: câu trả lời vẫn được lưu trong lịch sử"],
 ];
 
 /** While the answer is prepared: the dial moves one position for each stage. */
@@ -20,7 +21,7 @@ export function Thinking() {
   }, []);
   return (
     <div className="thinking" role="status">
-      <Dial size={22} at={stage as 0} waiting />
+      <Dial size={22} at={Math.min(stage, 4) as 4} waiting />
       <p key={stage}>{STAGES[stage][1]}…</p>
     </div>
   );

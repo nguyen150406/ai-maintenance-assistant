@@ -1,9 +1,9 @@
 "use client";
 
-import { FileText, ImagePlus, Menu, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { FileText, ImagePlus, Menu, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CasePanel } from "@/components/CasePanel";
 import { Composer } from "@/components/Composer";
 import { PhotoUpload } from "@/components/PhotoUpload";
@@ -12,10 +12,10 @@ import { PageSkeleton, useUser } from "@/components/Shell";
 import { SlotPicker } from "@/components/SlotPicker";
 import { StateBar } from "@/components/StateBar";
 import { Thinking } from "@/components/Thinking";
-import { Button, Dialog, EmptyState, IconButton, btn } from "@/components/ui";
-import { api, ok, type SessionDetail, type SlotsPatch, type Turn } from "@/lib/api";
+import { Button, Dialog, IconButton, LoadError, PageTitle, btn } from "@/components/ui";
+import { ApiError, api, ok, type SessionDetail, type SlotsPatch, type Turn } from "@/lib/api";
 import { caseOf, outcomeOf } from "@/lib/case";
-import { keepDraft, readDraft } from "@/lib/draft";
+import { keepDraft, resumeWait, takeDraft, wait, waiting, type Waiting } from "@/lib/draft";
 import { slotText, TERMINAL } from "@/lib/labels";
 
 type TurnInput = Turn["input"];
@@ -26,7 +26,8 @@ export default function SessionPage() {
   const { id } = useParams<{ id: string }>();
   const { recent, refreshRecent, openMenu } = useUser();
   const [session, setSession] = useState<SessionDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState<Error | null>(null); // the session could not be opened
+  const [error, setError] = useState<string | null>(null); // the last message was not answered
   const [pending, setPending] = useState<TurnInput | null>(null); // the user's turn while the answer is prepared
   const [text, setText] = useState("");
   const [panel, setPanel] = useState<"none" | "photo" | "device">("none");
@@ -36,17 +37,29 @@ export default function SessionPage() {
   const turns = useRef<HTMLDivElement>(null);
   const busy = pending !== null;
 
-  useEffect(() => {
-    ok(api.GET("/sessions/{session_id}", { params: { path: { session_id: id } } })).then(setSession, (e) =>
-      setError(e.message),
-    );
-    const draft = readDraft(); // photo and text brought from the start page
-    if (draft.photo) {
-      takePhoto(draft.photo);
-      setText(draft.text ?? "");
-      keepDraft({});
-    }
+  /** The session as the server has it. An answer that is older than what we already show is dropped. */
+  const load = useCallback(async () => {
+    const fresh = await ok(api.GET("/sessions/{session_id}", { params: { path: { session_id: id } } }));
+    setSession((s) => (s && s.turns.length > fresh.turns.length ? s : fresh));
+    return fresh;
   }, [id]);
+  const open = useCallback(() => {
+    setFailed(null);
+    load().catch(setFailed);
+  }, [load]);
+
+  useEffect(() => {
+    open();
+    const draft = takeDraft(`/sessions/${id}`);
+    if (draft.photo) takePhoto(draft.photo);
+    if (draft.text) setText(draft.text);
+    const w = waiting.get(id) ?? resumeWait(id, () => load().then((s) => s.turns)); // sent before the user left or reloaded this page
+    if (w) follow(w).then(load).catch(() => {});
+    // Another tab, or a phone that slept: catch up when the page is looked at again.
+    const back = () => document.visibilityState === "visible" && !waiting.has(id) && load().catch(() => {});
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [id, open, load]);
   useEffect(() => {
     // The newest turn goes to the top, so its warning is read before its steps.
     [...(turns.current?.querySelectorAll(".turn") ?? [])].at(-1)?.scrollIntoView?.({ behavior: "smooth", block: "start" });
@@ -57,21 +70,31 @@ export default function SessionPage() {
     setPhoto(f);
     setPanel("photo");
   }
-  async function send(input: TurnInput) {
+  function send(input: TurnInput) {
+    if (waiting.has(id)) return Promise.resolve();
+    const work = ok(api.POST("/sessions/{session_id}/turns", { params: { path: { session_id: id } }, body: input }));
+    const w: Waiting = { input, known: session?.turns.length ?? 0, work };
+    wait(id, w);
+    if (input.message) setText("");
+    return follow(w);
+  }
+  /** Shows the turn as being answered, then its answer, or why there is none. */
+  async function follow({ input, known, work }: Waiting) {
     setPending(input);
     setError(null);
-    if (input.message) setText("");
     try {
-      const turn = await ok(
-        api.POST("/sessions/{session_id}/turns", { params: { path: { session_id: id } }, body: input }),
-      );
-      setSession((s) => s && { ...s, state: turn.reply.state, slots: turn.reply.slots, turns: [...s.turns, turn] });
+      const turn = await work;
+      setSession((s) => s && { ...s, state: turn.reply.state, slots: turn.reply.slots, turns: [...s.turns.filter((t) => t.turn_id !== turn.turn_id), turn] });
       setPanel("none");
       setPhoto(null);
       refreshRecent();
     } catch (e) {
+      // The server may have answered although the answer did not reach us, or the session was closed in another tab.
+      const fresh = await load().catch(() => null);
+      if (fresh && fresh.turns.length > known && sameInput(fresh.turns.at(-1)!.input, input)) return refreshRecent();
+      if (e instanceof ApiError && e.status === 401) keepDraft(`/sessions/${id}`, { text: input.message ?? undefined });
       setError((e as Error).message);
-      if (input.message) setText(input.message);
+      if (input.message) setText((typed) => [input.message, typed].filter(Boolean).join("\n")); // and what was typed since
       throw e;
     } finally {
       setPending(null);
@@ -80,12 +103,8 @@ export default function SessionPage() {
   const quietly = (input: TurnInput) => send(input).catch(() => {}); // the error is on the page
 
   if (!session || !data) {
-    if (!error) return <PageSkeleton />;
-    return (
-      <EmptyState icon={SearchX} title="Không mở được phiên này" action={<Link href="/sessions" className={btn()}>Về lịch sử chẩn đoán</Link>}>
-        {error}
-      </EmptyState>
-    );
+    if (!failed) return <PageSkeleton />;
+    return <LoadError error={failed} title="Không mở được phiên này" back={<Link href="/sessions" className={btn()}>Về lịch sử chẩn đoán</Link>} onRetry={open} />;
   }
   const closed = TERMINAL.includes(session.state);
   const escalated = session.state === "ESCALATED" || session.state === "BLOCKED";
@@ -107,6 +126,7 @@ export default function SessionPage() {
 
   return (
     <div className="workspace">
+      <PageTitle>{title}</PageTitle>
       <header className="chat-head">
         <IconButton label="Mở menu" icon={Menu} side="right" className="to-menu" onClick={openMenu} />
         <h1>{title}</h1>
@@ -116,7 +136,7 @@ export default function SessionPage() {
         )}
       </header>
 
-      <div className="chat">
+      <div className={session.turns.length === 0 && !busy ? "chat fresh" : "chat"}>
         <div className="turns" ref={turns} role="log" aria-label="Cuộc chẩn đoán">
           {session.turns.length === 0 && !busy && panel !== "photo" && (
             <p className="message lead">Hãy tả sự cố, chọn thiết bị hoặc gửi ảnh màn hình lỗi để bắt đầu.</p>
@@ -188,7 +208,8 @@ export default function SessionPage() {
                         <SlotPicker value={slots} onChange={setSlots} />
                         <Button
                           variant="primary"
-                          disabled={busy || Object.keys(slots).length === 0}
+                          busy={busy}
+                          disabled={Object.keys(slots).length === 0}
                           onClick={() => quietly({ confirmed_slots: slots })}
                         >
                           Xác nhận thiết bị
@@ -214,6 +235,8 @@ export default function SessionPage() {
     </div>
   );
 }
+
+const sameInput = (a: TurnInput, b: TurnInput) => (a.message ?? null) === (b.message ?? null) && (a.choice_id ?? null) === (b.choice_id ?? null);
 
 /** "Fixed" and "not yet" are shown on the step they answer, not as a message of their own. */
 const isStepResult = (input: TurnInput, previous?: Turn) =>

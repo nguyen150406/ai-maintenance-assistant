@@ -9,7 +9,8 @@ type Citation = Schemas["Citation"];
 type Value = { anchor: string; open: (id: string, e: MouseEvent<HTMLAnchorElement>) => void };
 const EvidenceContext = createContext<Value>({ anchor: "", open: () => {} });
 
-export const siteOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+/** "https://www.lg.com/vn/…" → "lg.com"; an address we cannot read is shown as it is. */
+export const siteOf = (url: string) => (URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : url);
 const where = (c: Citation) => [...(c.heading_path ?? []).slice(-1), c.page ? `trang ${c.page}` : null].filter(Boolean).join(", ");
 
 /** Gives the markers inside `children` their sources. A marker opens the source next to the text, so the reader keeps

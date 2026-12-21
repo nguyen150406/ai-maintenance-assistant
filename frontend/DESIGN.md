@@ -62,10 +62,11 @@ Never use a meaning colour for decoration, and never rely on colour alone: a sta
 
 | Need | Use | Rule |
 |---|---|---|
-| Action | `Button` (`primary`, `secondary`, `ghost`, `danger`, `stop`) | The label says what happens: "Xóa phiên", not "OK" |
+| Action | `Button` (`primary`, `secondary`, `ghost`, `danger`, `stop`) | The label says what happens: "Xóa phiên", not "OK". While its action runs, pass `busy`: a ring appears, the words and the focus stay, more presses are ignored |
 | Link that looks like a button | `<Link className={btn("primary")}>` | |
 | Icon-only action | `IconButton` | `label` is required; it is also the tooltip |
-| Form field | `Field` with an input or `Select` | Label above. A placeholder is an example, never the label |
+| Form field | `Field` with an input or `Select` | Label above. A placeholder is an example, never the label. `error` replaces the hint: say what to enter, focus the first wrong field, and check again while the user corrects it |
+| Name of the page | `PageTitle` | Every page has its own; a diagnosis uses its title |
 | Filter a list | `SearchField`, `Tabs` | Search ignores accents through `matches()` in `lib/search.ts` |
 | Device | `DeviceIcon` in a row, `DevicePlate` (default, `large`) where there is room | |
 | Name and value | `<dl className="facts">` | Device, hand-off, source |
@@ -73,10 +74,11 @@ Never use a meaning colour for decoration, and never rely on colour alone: a sta
 | Status | `Badge` with a `Tone` | The tone comes from `lib/labels.ts`, not from the page |
 | Message in the page | `Notice` | `role="alert"` only when the user must act now |
 | Message after an action | `toast()` | Never for errors: they stay beside their cause |
-| Nothing to show | `EmptyState` | Say why it is empty and what to do next |
+| Nothing to show | `EmptyState` | Say why it is empty and what to do next. A first visit gets an appliance drawing (`art`). A search with no hit in this tab points to the tabs that have one |
+| A page that did not load | `LoadError` | Something deleted offers the way back; a lost connection or a server fault offers "Thử lại" |
 | Loading | `Skeleton` | |
-| Ask before deleting | `Confirm` | Names the item and says it cannot be undone. Never `window.confirm` |
-| Focused task | `Dialog` (`sheet` = side panel, bottom sheet on phones) | Native `<dialog>`: focus and Escape come for free |
+| Ask before deleting | `Confirm` | Names the item and says it cannot be undone. Also for a status that cannot be left again. Never `window.confirm`. Afterwards call `focusTitle()` if the focused row is gone |
+| Focused task | `Dialog` (`sheet` = side panel, bottom sheet on phones; `"photo"` = one large picture) | Native `<dialog>`: focus, Escape and the Android Back button come for free. On phones the sheet can be pulled down by its head |
 
 ### Where the patterns come from
 
@@ -93,10 +95,24 @@ We studied these and rebuilt the pattern with our own tokens; no code or artwork
 | Buttons, notices | Vercel Geist, shadcn/ui, Primer |
 | Tabs, lists | Stripe docs, Primer, shadcn/ui |
 | Sign-in | shadcn/ui login-02 |
+| Read the step aloud, photo zoom, busy button, password field, character count, offline line, pull-down sheet, "nothing in this tab" | [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt) (MIT) nos. [476](https://lucianlabs.dev/uxui-prompt/#476), [061](https://lucianlabs.dev/uxui-prompt/#061), [438](https://lucianlabs.dev/uxui-prompt/#438), [404](https://lucianlabs.dev/uxui-prompt/#404), [434](https://lucianlabs.dev/uxui-prompt/#434), [467](https://lucianlabs.dev/uxui-prompt/#467), [091](https://lucianlabs.dev/uxui-prompt/#091), [336](https://lucianlabs.dev/uxui-prompt/#336), [092](https://lucianlabs.dev/uxui-prompt/#092) |
+| Rules for form states, sheets and critique | [Taste skill](https://github.com/Leonxlnx/taste-skill) 2.6 |
 
 ### Product parts
 
-`Appliance` (drawings and tiles), `Shell` (sidebar, menus, sign-in check), `Composer`, `Reply` (finding, step, safety stop, endings), `Evidence` (markers, source card, source list), `CasePanel` (what is known so far), `SlotPicker`, `PhotoUpload`, `Report` (sheet for a technician), `Thinking`, `StateBar`.
+`Appliance` (drawings and tiles), `Shell` (sidebar, menus, sign-in check), `Composer`, `Reply` (finding, step, safety stop, endings), `Evidence` (markers, source card, source list), `CasePanel` (what is known so far), `SlotPicker`, `PhotoUpload`, `Report` (sheet for a technician), `Thinking`, `StateBar`, `ReadAloud` (the current step, warnings first; only where the device has its own Vietnamese voice, so no text leaves it).
+
+## When something goes wrong
+
+| What | What the user sees | Where |
+|---|---|---|
+| No connection | A line over the page; what they typed stays | `Shell` |
+| No answer, or not from our server | A Vietnamese message that says what to do | `ok()` in `lib/api.ts` |
+| Signed out while working | The sign-in page says why, then brings them and their text back | `SIGNED_OUT`, `lib/draft.ts` |
+| Answer lost on the way, or the session changed in another tab | The page loads the session again before it says anything failed | `follow()` in the session page |
+| Left or reloaded while waiting | The wait is still there on return, then the answer | `wait()`, `resumeWait()` in `lib/draft.ts` |
+| A photo of the wrong type or over 8 MB | Told before anything is sent | `photoProblem()` |
+| A page crashes | A way to open it again; the sidebar stays | `app/error.tsx` |
 
 ## Add a screen
 
