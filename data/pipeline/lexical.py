@@ -7,6 +7,8 @@
 """
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import numpy as np
 
 from .analyze import analyzer
@@ -32,11 +34,11 @@ def allowed(chunk: dict, filters: dict | None) -> bool:
 
 
 class BM25:
-    def __init__(self, chunks: list[dict], analyzer_spec: str = "v1", k1: float = 1.5, b: float = 0.75):
+    def __init__(self, chunks: list[dict], analyzer_spec: str | Callable = "v1", k1: float = 1.5, b: float = 0.75):
         import bm25s
         from bm25s.tokenization import Tokenized
 
-        self.analyze = analyzer(analyzer_spec)
+        self.analyze = analyzer_spec if callable(analyzer_spec) else analyzer(analyzer_spec)
         docs = [self.analyze(c["text"]) for c in chunks]
         self.vocab = {t: i for i, t in enumerate(sorted({t for d in docs for t in d}))}  # sorted: same files every build
         self.model = bm25s.BM25(k1=k1, b=b)
@@ -51,10 +53,10 @@ class BM25:
 class TfIdf:
     """Cosine between l2-normalised TF-IDF vectors (sublinear tf, smoothed idf)."""
 
-    def __init__(self, chunks: list[dict], analyzer_spec: str = "v1"):
+    def __init__(self, chunks: list[dict], analyzer_spec: str | Callable = "v1"):
         from sklearn.feature_extraction.text import TfidfVectorizer
 
-        self.vectorizer = TfidfVectorizer(analyzer=analyzer(analyzer_spec), sublinear_tf=True, lowercase=False)
+        self.vectorizer = TfidfVectorizer(analyzer=analyzer_spec if callable(analyzer_spec) else analyzer(analyzer_spec), sublinear_tf=True, lowercase=False)
         self.matrix = self.vectorizer.fit_transform([c["text"] for c in chunks])
 
     def scores(self, query: str) -> np.ndarray:

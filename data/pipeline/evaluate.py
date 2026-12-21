@@ -43,7 +43,7 @@ from .slots_llm import LLM_FILTERS, llm_filters
 
 RESULTS = DATA.parent / "eval" / "results"
 METRICS = ("ndcg@10", "recall@10", "strict_recall@10", "mrr@10", "p@5", "judged@10", "recall@20", "recall@50",
-           "recall@100", "map@100", "xl_recall@10", "xl_recall@50")
+           "recall@100", "map@100", "xl_recall@10", "xl_recall@50", "p@10", "f1@10", "p@100", "f1@100")
 DEEP = (20, 50, 100)  # first-stage recall: the ceiling of a reranker that reads the top N (K2)
 STRATA = ("query_type", "language", "category")
 CUT, MDE_Z = 10, 2.8  # z(0.975) + z(0.80): smallest true difference detected 80% of the time at alpha 0.05
@@ -315,7 +315,9 @@ def query_metrics(ranked: list[str], rels: dict[str, int], other: set[str] = fro
     with no relevant section gets None (excluded from means); judged@10 is the share of the top 10 that is judged.
     recall@20/50/100 and map@100 count only sections judged relevant: the pool is depth 10, so read them as bounds.
     xl_recall@10/50: recall over the relevant sections in `other`, the sections written in another language than the
-    query (None when the query has none): the language gap, which the overall mean hides."""
+    query (None when the query has none): the language gap, which the overall mean hides.
+    p/f1@10 and @100: set precision and F1 of the top 10 and of the whole returned list (depth 100); p@100 divides
+    by the number of sections returned when a filter leaves fewer than 100."""
     top = ranked[:CUT]
     rel = {s for s, g in rels.items() if g >= 1}
     xl = rel & other
@@ -332,8 +334,16 @@ def query_metrics(ranked: list[str], rels: dict[str, int], other: set[str] = fro
             "p@5": sum(s in rel for s in ranked[:5]) / 5, "judged@10": judged,
             **{f"recall@{n}": len(rel & set(ranked[:n])) / len(rel) for n in DEEP},
             **{f"xl_recall@{n}": len(xl & set(ranked[:n])) / len(xl) if xl else None for n in (10, 50)},
+            **{f"{m}@{n}": v for n in (10, 100) for m, v in zip(("p", "f1"), prf(ranked[:n], rel))},
             "map@100": sum(hits / (i + 1) for hits, i in
                            zip(range(1, len(rel) + 1), (i for i, s in enumerate(ranked[:100]) if s in rel))) / len(rel)}
+
+
+def prf(retrieved: list[str], rel: set[str]) -> tuple[float, float]:
+    """Set precision and F1 of a retrieved list against the relevant set (0 when nothing is retrieved)."""
+    hits = len(rel & set(retrieved))
+    p, r = (hits / len(retrieved) if retrieved else 0.0), hits / len(rel)
+    return p, (2 * p * r / (p + r) if hits else 0.0)
 
 
 def strata(q: dict) -> dict[str, str]:
