@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import hashlib
+import io
+import math
 import time
 import uuid
 from datetime import timedelta
 from pathlib import Path
 from uuid import UUID
 
+from PIL import Image, ImageOps
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
@@ -45,6 +48,41 @@ OUTCOME_VI = {
     "unknown": "chưa rõ",
 }
 _IMAGE_TYPES = {b"\xff\xd8\xff": ("image/jpeg", ".jpg"), b"\x89PNG\r\n\x1a\n": ("image/png", ".png")}
+# The OCR model (Claude Haiku 5.5 vision) downscales any image over 2576 px on the long edge or 4784
+# patches of 28x28 px, so shrinking to that loses nothing it would read and keeps a photo far under
+# the API's 5 MB image limit. Base64 grows data by 4/3, hence 3.75 MB.
+_MAX_EDGE, _MAX_PATCHES, _MAX_BYTES = 2576, 4784, 3_750_000
+JPEG = ("image/jpeg", ".jpg")
+
+
+def clean_image(data: bytes, kind: tuple[str, str]) -> tuple[bytes, tuple[str, str]]:
+    """Apply the EXIF rotation, shrink to what the OCR model reads, re-encode without metadata.
+
+    Raises ValueError if the bytes are not a decodable image.
+    """
+    try:
+        with Image.open(io.BytesIO(data)) as src:
+            img = ImageOps.exif_transpose(src)  # a new image: EXIF (GPS, device) is not carried over
+    except (OSError, ValueError, Image.DecompressionBombError) as e:
+        raise ValueError(str(e)) from e
+    w, h = img.size
+    s = min(1.0, _MAX_EDGE / max(w, h), math.sqrt(_MAX_PATCHES * 28 * 28 / (w * h)))
+    while math.ceil(w * s / 28) * math.ceil(h * s / 28) > _MAX_PATCHES:
+        s *= 0.99
+    if s < 1:
+        img = img.resize((max(1, round(w * s)), max(1, round(h * s))), Image.Resampling.LANCZOS)
+    out = io.BytesIO()
+    if kind != JPEG:
+        img.save(out, "PNG")
+        if out.tell() <= _MAX_BYTES:
+            return out.getvalue(), kind
+        out, kind = io.BytesIO(), JPEG  # a large photo saved as PNG
+    for quality in (95, 85):  # shortcut: two steps; 85 only for very noisy 3.7 MP photos
+        out.seek(0), out.truncate()
+        img.convert("RGB").save(out, "JPEG", quality=quality)
+        if out.tell() <= _MAX_BYTES:
+            break
+    return out.getvalue(), kind
 
 
 class SessionsService:
@@ -230,8 +268,10 @@ class SessionsService:
         kind = next((v for magic, v in _IMAGE_TYPES.items() if data.startswith(magic)), None)
         if kind is None:  # content is sniffed; the file name and declared type are ignored
             raise ApiError(415, "unsupported_media_type")
-        content_type, ext = kind
-        # ponytail: EXIF is not stripped yet; the OCR task (AMA-26) re-encodes images when it adds Pillow.
+        try:
+            data, (content_type, ext) = clean_image(data, kind)
+        except ValueError:  # right magic bytes, broken image
+            raise ApiError(415, "unsupported_media_type") from None
         upload_id, now = uuid.uuid4(), utcnow()
         name = upload_id.hex + ext  # random name, never the client's
         self.upload_dir.mkdir(parents=True, exist_ok=True)

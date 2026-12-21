@@ -53,7 +53,7 @@ migrations/              # Alembic; versions/NNNN_<slug>.py
 |---|---|---|
 | `auth` | real | Argon2id passwords; opaque cookie token, only its sha256 stored. No rate limit yet |
 | `devices` | real | Catalogue from `data/vocab/*.jsonl`. Falls back to `contracts/fixtures/vocab` (readiness `mock`); with neither, the lists are empty (readiness `degraded`) |
-| `sessions` | real | Lifecycle, turns, traces, audit log, uploads (JPEG/PNG sniffed, size limit, random names). EXIF is not stripped yet |
+| `sessions` | real | Lifecycle, turns, traces, audit log, uploads (JPEG/PNG sniffed, size limit, random names; EXIF rotation applied and metadata stripped, shrunk to what the OCR model reads: `clean_image`) |
 | `work_orders` | real | Status machine OPEN → IN_PROGRESS → DONE, or → CANCELLED |
 | `agent` | **mock** | Replays the fixtures: hazard words → BLOCKED, first turn → question, then a step; choice `resolved` / `not_resolved` ends the session |
 | `ocr` | real / mock | `OCR_PROVIDER=anthropic`: Claude Haiku 5.5 vision reads the photo (structured output), then the readings are mapped to KB ids with the catalogue (`ocr/service.py`, docs/04-ai/ocr-design.md). `mock` (default, tests): every photo reads as an uncertain Samsung 5C |

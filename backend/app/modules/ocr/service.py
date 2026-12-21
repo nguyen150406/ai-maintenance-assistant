@@ -87,8 +87,7 @@ class ClaudeOcrEngine:
 
     # stage 2
     def _read(self, image: bytes) -> tuple[str, list[Reading]]:
-        # ponytail: no resize; the API rejects images over 5 MB (UPLOAD_MAX_MB is 8): add Pillow if
-        # real photos hit it.
+        # sessions already rotated, stripped and shrank the photo under the API's 5 MB limit (clean_image)
         media_type = "image/png" if image.startswith(b"\x89PNG") else "image/jpeg"  # sessions sniffed it
         data = base64.standard_b64encode(image).decode("ascii")
         response = self.claude.create(

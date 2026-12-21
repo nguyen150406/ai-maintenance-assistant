@@ -16,7 +16,7 @@ image ─► 1 preprocessing ─► 2 OCR ─► 3 entity extraction ─► 4 no
 
 | # | Stage | Does | Output | Can raise issue |
 |---|---|---|---|---|
-| 1 | Preprocessing | Fix EXIF rotation, grayscale/contrast; quality gate (blur, too dark, too small). Detect the image type (display panel / nameplate / unknown) for stage 3. No resize: the engine scales internally, and an extra downscale loses the detail that separates `5`/`S`. | Clean image, image type | `UNREADABLE_IMAGE` (stops the pipeline) |
+| 1 | Preprocessing | Fix EXIF rotation, grayscale/contrast; quality gate (blur, too dark, too small). Detect the image type (display panel / nameplate / unknown) for stage 3. No resize below what the engine reads: an extra downscale loses the detail that separates `5`/`S`. The upload only shrinks a photo to the size the Claude API would downscale it to anyway (2576 px long edge, 4784 patches of 28 px), which also keeps it under the API's 5 MB limit (`clean_image` in `sessions`). | Clean image, image type | `UNREADABLE_IMAGE` (stops the pipeline) |
 | 2 | OCR | Run the engine chosen in M03.1 (OCR engine or VLM). Keep every text line with its engine score. | `raw_text`, lines + scores | `UNREADABLE_IMAGE` (no text), `ENGINE_ERROR` (crash/timeout) |
 | 3 | Entity extraction | Find brand (known brand names), model (brand-specific model-number patterns) and error code (brand-specific code patterns) in the lines. | Raw strings per field | `MULTIPLE_CODES` |
 | 4 | Normalisation | Upper-case, strip spaces/dashes, canonical brand spelling. For ambiguous glyphs (`5/S`, `0/O`, `1/I`, `8/B`, `2/Z`, `6/b`, `d/D`) generate **all** readings; never correct silently. | Readings per field | `AMBIGUOUS_CHARACTERS` |

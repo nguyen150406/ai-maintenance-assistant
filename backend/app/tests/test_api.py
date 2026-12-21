@@ -2,11 +2,22 @@
 
 from __future__ import annotations
 
+import io
+
+from PIL import Image
+
 from app.main import create_app
 from app.modules.sessions.tables import AuditLog
 from app.tests.contract import SPEC
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 64
+
+def _png() -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (8, 8), "white").save(out, "PNG")
+    return out.getvalue()
+
+
+PNG = _png()
 S = "/sessions/{session_id}"
 
 
@@ -137,6 +148,8 @@ def test_upload_then_confirm(api, settings):
     sid = {"session_id": created["session"]["session_id"]}
 
     api("POST", S + "/uploads", params=sid, files={"file": ("a.png", b"GIF89a....", "image/png")}, expect=415)
+    broken = b"\x89PNG\r\n\x1a\n" + b"\0" * 64  # right magic bytes, not an image
+    api("POST", S + "/uploads", params=sid, files={"file": ("a.png", broken, "image/png")}, expect=415)
     big = PNG + b"\0" * (1024 * 1024)
     api("POST", S + "/uploads", params=sid, files={"file": ("a.png", big, "image/png")}, expect=413)
     up = api(
