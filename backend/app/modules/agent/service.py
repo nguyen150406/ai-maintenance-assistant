@@ -291,7 +291,7 @@ class RagAgent:
             turn,
             "step",
             "VERIFY",
-            f"{head or turn.t['next']}\n\n{body}",
+            f"{head}\n\n{body}".strip(),
             step=Step(
                 step_id=step["step_id"],
                 index=memory["shown"],
