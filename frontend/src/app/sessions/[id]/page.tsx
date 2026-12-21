@@ -1,11 +1,11 @@
 "use client";
 
-import { Camera, CircleCheck, SlidersHorizontal } from "lucide-react";
+import { Camera, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Composer } from "@/components/Composer";
-import { DeviceIcon, Drum } from "@/components/icons";
+import { DeviceIcon } from "@/components/icons";
 import { PhotoUpload } from "@/components/PhotoUpload";
 import { Reply } from "@/components/Reply";
 import { PageSkeleton, useUser } from "@/components/Shell";
@@ -85,23 +85,17 @@ function SessionView() {
 
       <div className="turns" ref={turns}>
         {session.turns.length === 0 && !busy && (
-          <div className="assistant">
-            <Drum />
-            <p className="message">Chào bạn, hãy tả sự cố, chọn thiết bị hoặc gửi ảnh màn hình lỗi để mình bắt đầu.</p>
-          </div>
+          <p className="message">Hãy tả sự cố, chọn thiết bị hoặc gửi ảnh màn hình lỗi để bắt đầu.</p>
         )}
         {session.turns.map((t, i) => (
           <div key={t.turn_id} className="turn">
             <p className="bubble user">{userText(t.input, session.turns[i - 1])}</p>
-            <div className="assistant">
-              <Drum />
-              <Reply
-                reply={t.reply}
-                anchor={`t${t.seq}`}
-                onChoice={!closed && t === last && !busy ? (c) => quietly({ choice_id: c }) : undefined}
-                summaryHref={escalated && t === last ? `/sessions/${id}/summary` : undefined}
-              />
-            </div>
+            <Reply
+              reply={t.reply}
+              anchor={`t${t.seq}`}
+              onChoice={!closed && t === last && !busy ? (c) => quietly({ choice_id: c }) : undefined}
+              summaryHref={escalated && t === last ? `/sessions/${id}/summary` : undefined}
+            />
           </div>
         ))}
         {busy && (
@@ -111,8 +105,7 @@ function SessionView() {
           </div>
         )}
         {closed && (
-          <div className={`closed end-${session.state.toLowerCase()}`}>
-            {session.state === "RESOLVED" && <CircleCheck size={20} aria-hidden />}
+          <div className="closed">
             <p>Phiên chẩn đoán đã kết thúc.</p>
             <Link href="/">Chẩn đoán sự cố khác</Link>
           </div>
@@ -131,10 +124,10 @@ function SessionView() {
             tools={
               <>
                 <button type="button" className="tool" aria-pressed={panel === "photo"} onClick={() => toggle("photo")}>
-                  <Camera size={18} aria-hidden /> <span>Ảnh lỗi</span>
+                  <Camera size={18} strokeWidth={1.75} aria-hidden /> <span>Ảnh lỗi</span>
                 </button>
                 <button type="button" className="tool" aria-pressed={panel === "device"} onClick={() => toggle("device")}>
-                  <SlidersHorizontal size={18} aria-hidden /> <span>Thiết bị</span>
+                  <SlidersHorizontal size={18} strokeWidth={1.75} aria-hidden /> <span>Thiết bị</span>
                 </button>
               </>
             }
@@ -155,7 +148,6 @@ function SessionView() {
               ) : undefined
             }
           />
-          <p className="fineprint">Có khói, lửa hoặc mùi khét: ngắt điện, gọi 114.</p>
         </div>
       )}
     </div>

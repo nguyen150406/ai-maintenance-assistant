@@ -17,7 +17,7 @@ const EXAMPLES: Record<string, string[]> = {
 };
 const CATEGORIES = Object.keys(EXAMPLES);
 
-/** Start a diagnosis: describe the problem, optionally pick the device, or start from a photo. */
+/** Start a diagnosis: describe the problem, optionally pick the device (then examples appear), or start from a photo. */
 export default function NewSessionPage() {
   const router = useRouter();
   const [message, setMessage] = useState("");
@@ -51,12 +51,23 @@ export default function NewSessionPage() {
       </div>
     );
   }
-  const examples = category ? EXAMPLES[category] : CATEGORIES.map((c) => EXAMPLES[c][0]);
   return (
     <div className="start">
-      <Drum size={52} />
+      <Drum size={40} />
       <h1>Thiết bị của bạn gặp vấn đề gì?</h1>
-      <p className="lede">Mình hướng dẫn từng bước an toàn, có dẫn nguồn, và báo ngay khi cần gọi thợ.</p>
+      <Composer
+        inputRef={input}
+        value={message}
+        onChange={setMessage}
+        onSubmit={() => start(message.trim())}
+        placeholder="Tả sự cố, ví dụ: máy giặt báo lỗi 5C"
+        tools={
+          <button type="button" className="tool" onClick={() => start(message, true)}>
+            <Camera size={18} strokeWidth={1.75} aria-hidden /> Ảnh lỗi
+          </button>
+        }
+      />
+      {error && <p className="error">{error}</p>}
       <div className="devices" role="group" aria-label="Loại thiết bị">
         {CATEGORIES.map((c) => (
           <button
@@ -68,34 +79,22 @@ export default function NewSessionPage() {
               input.current?.focus();
             }}
           >
-            <DeviceIcon category={c} size={22} />
+            <DeviceIcon category={c} size={18} />
             {CATEGORY_LABEL[c]}
           </button>
         ))}
       </div>
-      <Composer
-        inputRef={input}
-        value={message}
-        onChange={setMessage}
-        onSubmit={() => start(message.trim())}
-        placeholder="Ví dụ: máy giặt không vắt, màn hình báo 5C"
-        tools={
-          <button type="button" className="tool" onClick={() => start(message, true)}>
-            <Camera size={18} aria-hidden /> Ảnh màn hình lỗi
-          </button>
-        }
-      />
-      {error && <p className="error">{error}</p>}
-      <ul className="examples" aria-label="Câu hỏi mẫu">
-        {examples.map((x, i) => (
-          <li key={x}>
-            <button type="button" onClick={() => start(x)}>
-              <DeviceIcon category={category ?? CATEGORIES[i]} />
-              {x}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {category && (
+        <ul className="examples" aria-label="Câu hỏi mẫu">
+          {EXAMPLES[category].map((x) => (
+            <li key={x}>
+              <button type="button" onClick={() => start(x)}>
+                {x}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

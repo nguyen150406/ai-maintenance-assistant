@@ -4,7 +4,7 @@ import { ChevronsUpDown, ClipboardList, History, LogOut, Menu, Plus, UserX, X } 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { DeviceIcon, Drum } from "@/components/icons";
+import { Drum } from "@/components/icons";
 import { api, ok, type SessionSummary, type User } from "@/lib/api";
 
 type Context = {
@@ -103,9 +103,11 @@ export function Shell({ children }: { children: ReactNode }) {
               <X size={20} aria-hidden />
             </button>
           </div>
-          <Link href="/" className="button new">
-            <Plus size={18} aria-hidden /> Chẩn đoán mới
-          </Link>
+          <nav aria-label="Trang">
+            {nav("/", "Chẩn đoán mới", <Plus size={18} strokeWidth={1.75} aria-hidden />)}
+            {nav("/sessions", "Lịch sử", <History size={18} strokeWidth={1.75} aria-hidden />)}
+            {nav("/work-orders", "Phiếu công việc", <ClipboardList size={18} strokeWidth={1.75} aria-hidden />)}
+          </nav>
           <nav className="recent" aria-label="Phiên gần đây">
             {groups(recent).map(([label, items]) => (
               <section key={label}>
@@ -117,17 +119,11 @@ export function Shell({ children }: { children: ReactNode }) {
                     title={s.title}
                     aria-current={path.startsWith(`/sessions/${s.session_id}`) ? "page" : undefined}
                   >
-                    <DeviceIcon category={s.slots.category_id} />
                     <span>{s.title}</span>
                   </Link>
                 ))}
               </section>
             ))}
-            {user && recent.length === 0 && <p className="muted">Các phiên chẩn đoán của bạn sẽ hiện ở đây.</p>}
-          </nav>
-          <nav className="places" aria-label="Trang khác">
-            {nav("/sessions", "Tất cả lịch sử", <History size={18} strokeWidth={1.75} aria-hidden />)}
-            {nav("/work-orders", "Phiếu công việc", <ClipboardList size={18} strokeWidth={1.75} aria-hidden />)}
           </nav>
           {user && (
             <details className="account">

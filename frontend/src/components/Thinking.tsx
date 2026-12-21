@@ -18,8 +18,8 @@ export function Thinking() {
     return () => timers.forEach(clearTimeout);
   }, []);
   return (
-    <div className="assistant thinking" role="status">
-      <Drum spinning />
+    <div className="thinking" role="status">
+      <Drum size={24} spinning />
       <p>{label}…</p>
     </div>
   );

@@ -27,7 +27,7 @@ After a change to `openapi.yaml`, run `npm run gen:api` to regenerate `src/lib/a
 | Route | Content | Requirements |
 |---|---|---|
 | `/login` | Log in or register | FR-12 |
-| `/` | Describe the problem, optionally pick the kind of device, take a suggested question, or start from a photo. The message is shown as a chat bubble while the first answer is prepared | FR-01, FR-03 |
+| `/` | Describe the problem, optionally pick the kind of device (suggested questions then appear), or start from a photo. The message is shown as a chat bubble while the first answer is prepared | FR-01, FR-03 |
 | `/sessions/[id]` | The diagnosis chat. A bar shows the FSM state. Questions come with quick-reply buttons. Each guided step shows its precautions. Safety warnings are always shown (`role="alert"`). `[c1]` markers link to the cited sources. The user can upload a photo and confirm or reject each OCR reading, or correct the device | FR-02…FR-10 |
 | `/sessions/[id]/summary` | Summary for a technician: copy, download, or save as a work order | FR-11 |
 | `/sessions` | History, newest first; delete one session or all | FR-12 |
@@ -40,7 +40,8 @@ The sidebar (a drawer on phones) has "Chẩn đoán mới", the recent sessions,
 One stylesheet, `src/app/globals.css`, with the colours as variables at the top. Rules to keep:
 
 - **Font:** Be Vietnam Pro, drawn by Vietnamese designers, so stacked marks (ế, ậ, ỡ) stay clear of the letters. `next/font` downloads it at build time and serves it from our own origin; the browser never calls Google. Weights 400, 500, 600; line height 1.6.
-- **Colour has a meaning:** teal = the brand and what can be pressed, amber = safety warning, red = stop, green = fixed. Do not use amber, red or green for decoration.
+- **Quiet by default:** black text on white, grey for what is secondary. No card around an answer; spacing separates its parts. Only the user's message and a danger notice have a background, and a view has at most one filled button.
+- **Colour has a meaning:** teal = the brand, the main button and the step number, amber = safety warning, red = stop, green = fixed. No other use.
 - **The drum** (washing-machine door) is the assistant's mark. It turns while an answer is prepared, and only then.
 - Icons come from `lucide-react`. Motion is 150–250 ms and off when the system asks for reduced motion.
 
