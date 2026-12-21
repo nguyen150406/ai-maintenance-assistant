@@ -10,7 +10,7 @@
 - **Vectors:** `multilingual-e5-small`, 384 dimensions, normalised, inner product (= cosine).
 - **Collections:**
   1. **KB:** the 1,349 chunk vectors of `kb-2026-12-10-53593f` and the 50 dev queries. Section scores by MaxP over the top 200 chunks, dev qrels `d92a3874`.
-  2. **Cranfield:** 1,400 abstracts and 225 queries, top 100 documents (card `cranfield`).
+  2. **Cranfield:** 1,400 abstracts and 225 queries, top 100 documents without each query's source document (card `cranfield`).
   3. **Synthetic, 10k / 100k / 1M:** each vector is a random KB or Cranfield vector plus Gaussian noise of norm about 0.5, renormalised (seed 0). Queries are the 275 real query vectors. No qrels: only agreement with exact search, speed, build time and size.
 - **Indexes (faiss 1.16.1):**
   - *Flat:* `IndexFlatIP`, exact.
@@ -23,7 +23,7 @@
   - *Latency:* one query at a time on one thread, median and p95, best of 3 calls.
   - *Build time:* all 10 cores of the M4.
   - *Course metrics* on the real collections, at depth 100 (KB: sections from the top 200 chunks). faiss does not raise `efSearch` to k: with `efSearch` below k, HNSW returns fewer results, and so does IVF with few probes. P@100 is over what is returned.
-- **Command:** `cd data && uv run python -m pipeline.ann`. Query encoding runs in its own process: torch and faiss each bring an OpenMP runtime, and on macOS the second one aborts the process. Commit 602261e, clean tree. No LLM call.
+- **Command:** `cd data && uv run python -m pipeline.ann`. Query encoding runs in its own process: torch and faiss each bring an OpenMP runtime, and on macOS the second one aborts the process. Commit 602261e, clean tree; the Cranfield part was measured again at bdcf81a (`--cranfield-only`) after the source documents were left out. No LLM call.
 
 ## Results
 
@@ -31,15 +31,15 @@
 
 | Setting | overlap@10 KB / Cranfield | Comparisons KB / Cran. | p50 ms KB / Cran. | KB MAP@100 | KB nDCG@10 | Cran. MAP@100 | Cran. nDCG@10 |
 |---|---|---|---|---|---|---|---|
-| Flat (exact) | 1.000 / 1.000 | 1,349 / 1,400 | 0.029 / 0.030 | 0.304 | 0.406 | 0.277 | 0.354 |
-| IVF 32, nprobe 1 | 0.584 / 0.484 | 70 / 56 | 0.005 / 0.004 | 0.217 | 0.346 | 0.220 | 0.283 |
-| IVF 32, nprobe 4 | 0.914 / 0.795 | 223 / 198 | 0.008 / 0.008 | 0.291 | 0.400 | 0.269 | 0.344 |
-| IVF 32, nprobe 8 | 0.978 / 0.916 | 404 / 382 | 0.012 / 0.012 | 0.300 | 0.402 | 0.275 | 0.351 |
-| IVF 32, nprobe 16 | 0.998 / 0.976 | 747 / 759 | 0.020 / 0.020 | 0.304 | 0.408 | 0.275 | 0.352 |
-| HNSW 16/40, ef 16 | 0.918 / 0.914 | 150 / 218 | 0.006 / 0.008 | 0.303 | 0.411 | 0.286 | 0.361 |
-| HNSW 16/40, ef 64 | 0.980 / 0.989 | 296 / 501 | 0.013 / 0.018 | 0.298 | 0.401 | 0.278 | 0.354 |
-| HNSW 32/200, ef 16 | 0.932 / 0.946 | 245 / 338 | 0.008 / 0.010 | 0.297 | 0.402 | 0.283 | 0.356 |
-| HNSW 32/200, ef 64 | 0.994 / 0.997 | 477 / 735 | 0.017 / 0.024 | 0.304 | 0.407 | 0.278 | 0.354 |
+| Flat (exact) | 1.000 / 1.000 | 1,349 / 1,400 | 0.029 / 0.030 | 0.304 | 0.406 | 0.320 | 0.395 |
+| IVF 32, nprobe 1 | 0.584 / 0.484 | 70 / 56 | 0.005 / 0.004 | 0.217 | 0.346 | 0.249 | 0.311 |
+| IVF 32, nprobe 4 | 0.914 / 0.795 | 223 / 198 | 0.008 / 0.007 | 0.291 | 0.400 | 0.306 | 0.382 |
+| IVF 32, nprobe 8 | 0.978 / 0.916 | 404 / 382 | 0.012 / 0.011 | 0.300 | 0.402 | 0.317 | 0.394 |
+| IVF 32, nprobe 16 | 0.998 / 0.976 | 747 / 759 | 0.020 / 0.019 | 0.304 | 0.408 | 0.317 | 0.393 |
+| HNSW 16/40, ef 16 | 0.918 / 0.914 | 150 / 218 | 0.006 / 0.008 | 0.303 | 0.411 | 0.330 | 0.403 |
+| HNSW 16/40, ef 64 | 0.980 / 0.989 | 296 / 501 | 0.013 / 0.017 | 0.298 | 0.401 | 0.321 | 0.396 |
+| HNSW 32/200, ef 16 | 0.932 / 0.946 | 245 / 338 | 0.008 / 0.010 | 0.297 | 0.402 | 0.326 | 0.398 |
+| HNSW 32/200, ef 64 | 0.994 / 0.997 | 477 / 735 | 0.017 / 0.022 | 0.304 | 0.407 | 0.320 | 0.396 |
 
 All settings and all course metrics (P, R, F1 at 10 and 100) are in `summary.md`.
 
@@ -64,7 +64,7 @@ All settings and all course metrics (P, R, F1 at 10 and 100) are in `summary.md`
   - IVF compares only the vectors of the probed lists, and misses neighbours that k-means put in another list.
   - HNSW follows a neighbour graph and compares a few hundred vectors.
   - On the two real collections, HNSW reaches the same overlap with fewer comparisons than IVF. For example, on Cranfield HNSW 16/40 ef 16 finds 0.914 of the top 10 with 218 comparisons; IVF nprobe 8 needs 382 for 0.916.
-- **Low overlap does cost retrieval quality.** IVF nprobe 1 loses 0.087 MAP on the KB and 0.057 on Cranfield. From about 0.95 overlap on, MAP and nDCG stay within 0.01 of exact search, in either direction: a neighbour that is not found is replaced by one almost as close (sim ratio ≥ 0.999). No significance test was run on these differences.
+- **Low overlap does cost retrieval quality.** IVF nprobe 1 loses 0.087 MAP on the KB and 0.071 on Cranfield. From about 0.95 overlap on, MAP and nDCG stay within 0.01 of exact search, in either direction: a neighbour that is not found is replaced by one almost as close (sim ratio ≥ 0.999). No significance test was run on these differences.
 - **At 1k vectors no index is worth it.** The approximate settings save at most 0.025 ms per query. The dense branch as a whole takes about 35 ms per query on a laptop CPU, almost all of it encoding the query (R3), so the saving is invisible, and exact search keeps every comparison explainable.
 - **From 100k up, exact search takes milliseconds per query** and grows linearly: 2.2 ms at 100k, 23.5 ms at 1M, on one thread. IVF and HNSW keep it under 0.7 ms at over 0.9 overlap.
 - **On this synthetic data IVF beats HNSW at 1M for high overlap.** This does not transfer to real data as is:

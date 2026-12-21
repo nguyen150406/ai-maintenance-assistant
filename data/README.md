@@ -87,7 +87,7 @@ Build on 2026-12-10 (`kb-2026-12-10-329bde`): 99 sources, 883 sections, 1,162 ch
 ```bash
 uv sync --extra dense --extra course             # + faiss-cpu, PyStemmer
 uv run python -m pipeline.cranfield fetch        # Cranfield -> raw/cranfield/ (git-ignored, sha256 checked)
-uv run python -m pipeline.cranfield run          # MAP, P, R, F1 -> ../eval/results/cranfield/
+uv run python -m pipeline.cranfield run          # MAP, P, R, F1, without each query's source document -> ../eval/results/cranfield/
 uv run python -m pipeline.ann                    # exact vs IVF vs HNSW -> ../eval/results/ann-index/ (about 5 min)
 uv run python -m pipeline.examples               # worked examples for the report -> ../eval/cache/course/ (quotes the KB)
 ```
