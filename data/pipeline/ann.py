@@ -8,11 +8,15 @@
    vector plus Gaussian noise, renormalised), queried with the 275 real query vectors; no qrels, only agreement with
    exact search, speed, build time and size, which is where the indexes differ.
 
+Indexes: flat (exact); IVF with nlist lists (nprobe swept); HNSW in two builds, M 16 / efConstruction 40 (faiss's
+defaults) and M 32 / efConstruction 200 (a denser graph, slower to build), efSearch swept.
+
 Measures: overlap@10 = share of the exact top 10 that the index returns in its top 10 (the usual "recall@10" of ANN
-benchmarks); comparisons = vectors compared per query (faiss counters); latency of one query on one thread
-(median and p95); the retrieval metrics of the course (MAP@100, P/R/F1@10 and @100, nDCG@10) on real qrels.
-An index returns at least k results, so HNSW searches with max(efSearch, k): at depth 100/200 a small efSearch
-does not apply; overlap@10 (k = 10) is where efSearch shows.
+benchmarks); sim ratio@10 = the summed similarity of the returned top 10 over that of the exact top 10 (1.0 = as
+close; a missed neighbour replaced by an almost equal one costs little); comparisons = vectors compared per query
+(faiss counters); latency of one query on one thread (median and p95); the retrieval metrics of the course (MAP@100,
+P/R/F1@10 and @100, nDCG@10) on real qrels. faiss does not raise efSearch to k: with efSearch < k, HNSW returns fewer
+than k results, and an IVF that probes few lists may too; P@100 is over what is returned.
 """
 from __future__ import annotations
 
@@ -33,7 +37,7 @@ INDEX = "kb-2026-12-10-53593f"
 K = 10
 IVF_NPROBE = (1, 2, 4, 8, 16, 32, 64, 128)
 HNSW_EF = (8, 16, 32, 64, 128, 256)
-HNSW_M, HNSW_EFC = 16, 40
+HNSW_BUILDS = {"hnsw16": (16, 40), "hnsw32": (32, 200)}  # M, efConstruction
 SIZES = (10_000, 100_000, 1_000_000)
 VECTORS = CACHE / "ann" / "vectors.npz"
 DEV = DATA / "benchmark" / "retrieval"
@@ -77,9 +81,10 @@ def build(kind: str, vectors: np.ndarray, nlist: int = 32):
     elif kind == "ivf":
         index = faiss.IndexIVFFlat(faiss.IndexFlatIP(d), d, nlist, faiss.METRIC_INNER_PRODUCT)
         index.train(vectors)
-    elif kind == "hnsw":
-        index = faiss.IndexHNSWFlat(d, HNSW_M, faiss.METRIC_INNER_PRODUCT)
-        index.hnsw.efConstruction = HNSW_EFC
+    elif kind in HNSW_BUILDS:
+        m, efc = HNSW_BUILDS[kind]
+        index = faiss.IndexHNSWFlat(d, m, faiss.METRIC_INNER_PRODUCT)
+        index.hnsw.efConstruction = efc
     else:
         raise ValueError(kind)
     index.add(vectors)
@@ -90,7 +95,8 @@ def settings(nlist: int) -> list[tuple[str, str, dict]]:
     """(label, kind, search parameter) of every configuration that is measured."""
     return ([("flat (exact)", "flat", {})]
             + [(f"IVF nlist {nlist}, nprobe {p}", "ivf", {"nprobe": p}) for p in IVF_NPROBE if p <= nlist]
-            + [(f"HNSW M {HNSW_M}, efSearch {e}", "hnsw", {"efSearch": e}) for e in HNSW_EF])
+            + [(f"HNSW M {m} efC {efc}, efSearch {e}", kind, {"efSearch": e})
+               for kind, (m, efc) in HNSW_BUILDS.items() for e in HNSW_EF])
 
 
 def configure(index, params: dict) -> None:
@@ -103,8 +109,8 @@ def configure(index, params: dict) -> None:
 def comparisons(kind: str) -> int:
     import faiss
 
-    return int(faiss.cvar.indexIVF_stats.ndis if kind == "ivf" else faiss.cvar.hnsw_stats.ndis if kind == "hnsw"
-               else 0)
+    return int(faiss.cvar.indexIVF_stats.ndis if kind == "ivf" else faiss.cvar.hnsw_stats.ndis
+               if kind in HNSW_BUILDS else 0)
 
 
 def reset_stats() -> None:
@@ -137,10 +143,16 @@ def overlap(found: np.ndarray, exact: np.ndarray) -> float:
     return float(np.mean([len(set(f) & set(e)) / len(e) for f, e in zip(found, exact)]))
 
 
+def sim_ratio(found_sims: np.ndarray, found_ids: np.ndarray, exact_sims: np.ndarray) -> float:
+    """Summed similarity of what was found (a missing result counts 0) over the exact top k, averaged over queries."""
+    got = np.where(found_ids >= 0, found_sims, 0.0).sum(axis=1)
+    return float(np.mean(got / exact_sims.sum(axis=1)))
+
+
 def sweep(vectors: np.ndarray, queries: np.ndarray, nlist: int, score=None, depth: int = 100) -> list[dict]:
     """Every setting on one collection: overlap@10 with exact search, comparisons, latency, and `score(ids)` (the
     retrieval metrics of the top `depth`) when qrels exist."""
-    exact = build("flat", vectors).search(queries, K)[1]
+    exact_sims, exact = build("flat", vectors).search(queries, K)
     built: dict[str, tuple] = {}
     rows = []
     for label, kind, params in settings(nlist):
@@ -151,10 +163,11 @@ def sweep(vectors: np.ndarray, queries: np.ndarray, nlist: int, score=None, dept
         index, build_s = built[kind]
         configure(index, params)
         reset_stats()
-        top10 = index.search(queries, K)[1]
+        sims, top10 = index.search(queries, K)
         n_cmp = comparisons(kind) / len(queries) if kind != "flat" else float(len(vectors))
         median, p95 = timed(index, queries)
         row = {"setting": label, "kind": kind, **params, "overlap@10": round(overlap(top10, exact), 4),
+               "sim_ratio@10": round(sim_ratio(sims, top10, exact_sims), 4),
                "comparisons": round(n_cmp, 1), "latency_ms_p50": round(median, 4), "latency_ms_p95": round(p95, 4),
                "build_s": round(build_s, 3), "bytes": size(index)}
         if score:
@@ -231,7 +244,7 @@ def markdown(parts: list[dict]) -> str:
     for part in parts:
         rows = part["rows"]
         metrics = [m for m in COURSE if m in rows[0]]
-        cols = ["setting", "overlap@10", "comparisons", "latency_ms_p50", "latency_ms_p95", "build_s", "bytes",
+        cols = ["setting", "overlap@10", "sim_ratio@10", "comparisons", "latency_ms_p50", "latency_ms_p95", "build_s", "bytes",
                 *metrics]
         out.append(f"### {part['collection']}: {part['vectors']:,} vectors, {part['queries']} queries, "
                    f"IVF nlist {part['nlist']}\n\n| " + " | ".join(cols) + " |\n|" + "---|" * len(cols) + "\n" + "".join(
@@ -243,7 +256,7 @@ def run(out: Path = OUT, sizes: tuple[int, ...] = SIZES) -> None:
     v = vectors()
     parts = [kb(v), cranfield(v), *scale(v, sizes)]
     out.mkdir(parents=True, exist_ok=True)
-    meta = {"faiss": __import__("faiss").__version__, "hnsw": {"M": HNSW_M, "efConstruction": HNSW_EFC}, "k": K,
+    meta = {"faiss": __import__("faiss").__version__, "hnsw_builds": HNSW_BUILDS, "k": K,
             "threads_for_latency": 1, "provenance": git_info()}  # not "git": not a harness record
     (out / "results.json").write_text(json.dumps({"meta": meta, "parts": parts}, indent=2) + "\n", encoding="utf-8")
     (out / "summary.md").write_text(markdown(parts), encoding="utf-8")

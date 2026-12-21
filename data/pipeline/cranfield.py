@@ -177,7 +177,7 @@ def run(out: Path = OUT) -> dict:
     runs["dense-e5-small"] = {q: ranking(doc_vecs @ v, ids) for q, v in zip(queries, query_vecs)}
     best_bm25 = max((s for s in runs if s.startswith("bm25-")),
                     key=lambda s: score_run(runs[s], qrels)["metrics"]["map@100"])
-    runs[f"hybrid-rrf60({best_bm25}+e5)"] = {q: rrf(runs[best_bm25][q], runs["dense-e5-small"][q]) for q in queries}
+    runs[f"hybrid-{best_bm25}+e5"] = {q: rrf(runs[best_bm25][q], runs["dense-e5-small"][q]) for q in queries}
 
     results = {s: score_run(r, qrels) for s, r in runs.items()}
     tables = {
@@ -185,7 +185,7 @@ def run(out: Path = OUT) -> dict:
         "terms (BM25)": compare(results, [("bm25-words", f"bm25-{a}") for a in ANALYZERS[1:]]),
         "terms (TF-IDF)": compare(results, [("tfidf-words", f"tfidf-{a}") for a in ANALYZERS[1:]]),
         "dense and hybrid": compare(results, [(best_bm25, "dense-e5-small"),
-                                              (best_bm25, f"hybrid-rrf60({best_bm25}+e5)")]),
+                                              (best_bm25, f"hybrid-{best_bm25}+e5")]),
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "runs").mkdir(exist_ok=True)
