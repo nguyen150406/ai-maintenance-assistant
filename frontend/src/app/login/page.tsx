@@ -2,8 +2,9 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
-import { Drum } from "@/components/icons";
+import { Dial } from "@/components/icons";
 import { useUser } from "@/components/Shell";
+import { Button, Field, Notice } from "@/components/ui";
 import { api, ok } from "@/lib/api";
 
 function LoginForm() {
@@ -33,36 +34,56 @@ function LoginForm() {
     }
   }
 
+  const login = mode === "login";
   return (
-    <section className="login">
-      <Drum size={44} />
-      <h1>{mode === "login" ? "Đăng nhập" : "Tạo tài khoản"}</h1>
-      <p className="muted">Trợ lý sửa chữa thiết bị gia dụng: máy giặt, máy lạnh, tủ lạnh và tivi.</p>
-      <form onSubmit={submit}>
-        <label>
-          Email
-          <input name="email" type="email" autoComplete="email" required maxLength={254} />
-        </label>
-        <label>
-          Mật khẩu
-          <input
-            name="password"
-            type="password"
-            autoComplete={mode === "login" ? "current-password" : "new-password"}
-            required
-            minLength={8}
-            maxLength={128}
-          />
-        </label>
-        {error && <p className="error">{error}</p>}
-        <button type="submit" disabled={busy}>
-          {mode === "login" ? "Đăng nhập" : "Đăng ký"}
-        </button>
-      </form>
-      <button type="button" className="link" onClick={() => setMode(mode === "login" ? "register" : "login")}>
-        {mode === "login" ? "Chưa có tài khoản? Đăng ký" : "Đã có tài khoản? Đăng nhập"}
-      </button>
-    </section>
+    <div className="login">
+      <section className="plate on-plate">
+        <p className="brand">
+          <Dial size={32} />
+          <span>AMA</span>
+        </p>
+        <Dial size={300} />
+        <div>
+          <h2>
+            <span>Tìm nguyên nhân.</span> <span>Sửa từng bước.</span> <span>Biết lúc nào nên dừng.</span>
+          </h2>
+          <p>Trợ lý sửa chữa cho máy giặt, máy lạnh, tủ lạnh và tivi. Mỗi hướng dẫn đều kèm tài liệu gốc để bạn đối chiếu.</p>
+        </div>
+      </section>
+      <section className="login-form">
+        <h1>{login ? "Đăng nhập" : "Tạo tài khoản"}</h1>
+        <form onSubmit={submit}>
+          <Field label="Email">
+            <input className="input" name="email" type="email" autoComplete="email" required maxLength={254} />
+          </Field>
+          <Field label="Mật khẩu" hint={login ? undefined : "Ít nhất 8 ký tự"}>
+            <input
+              className="input"
+              name="password"
+              type="password"
+              autoComplete={login ? "current-password" : "new-password"}
+              required
+              minLength={8}
+              maxLength={128}
+            />
+          </Field>
+          {error && (
+            <Notice tone="danger" role="alert">
+              {error}
+            </Notice>
+          )}
+          <Button type="submit" variant="primary" disabled={busy}>
+            {login ? "Đăng nhập" : "Đăng ký"}
+          </Button>
+        </form>
+        <p className="muted">
+          {login ? "Chưa có tài khoản?" : "Đã có tài khoản?"}{" "}
+          <button type="button" className="text-link" onClick={() => setMode(login ? "register" : "login")}>
+            {login ? "Đăng ký" : "Đăng nhập"}
+          </button>
+        </p>
+      </section>
+    </div>
   );
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Field, Select } from "@/components/ui";
 import { api, ok, type Schemas, type SlotsPatch } from "@/lib/api";
 import { SLOT_LABEL } from "@/lib/labels";
 
@@ -49,9 +50,8 @@ export function SlotPicker({ value, onChange }: { value: SlotsPatch; onChange: (
   return (
     <fieldset className="slots">
       <legend className="sr-only">Thiết bị và triệu chứng</legend>
-      <label>
-        {SLOT_LABEL.category_id}
-        <select
+      <Field label={SLOT_LABEL.category_id}>
+        <Select
           value={category_id ?? ""}
           onChange={(e) => set({ category_id: e.target.value || undefined, brand_id: undefined, model_id: undefined, error_code_id: undefined, symptom_ids: [] })}
         >
@@ -61,11 +61,10 @@ export function SlotPicker({ value, onChange }: { value: SlotsPatch; onChange: (
               {x.name.vi}
             </option>
           ))}
-        </select>
-      </label>
-      <label>
-        {SLOT_LABEL.brand_id}
-        <select
+        </Select>
+      </Field>
+      <Field label={SLOT_LABEL.brand_id}>
+        <Select
           value={brand_id ?? ""}
           onChange={(e) => set({ brand_id: e.target.value || undefined, model_id: undefined, error_code_id: undefined })}
         >
@@ -75,32 +74,31 @@ export function SlotPicker({ value, onChange }: { value: SlotsPatch; onChange: (
               {x.name}
             </option>
           ))}
-        </select>
-      </label>
-      <label>
-        {SLOT_LABEL.model_id}
-        <select value={value.model_id ?? ""} onChange={(e) => set({ model_id: e.target.value || undefined })}>
+        </Select>
+      </Field>
+      <Field label={SLOT_LABEL.model_id}>
+        <Select value={value.model_id ?? ""} onChange={(e) => set({ model_id: e.target.value || undefined })}>
           <option value="">Chưa rõ</option>
           {c.models.map((x) => (
             <option key={x.model_id} value={x.model_id}>
               {x.model_code}
             </option>
           ))}
-        </select>
-      </label>
-      <label>
-        {SLOT_LABEL.error_code_id}
-        <select value={value.error_code_id ?? ""} onChange={(e) => set({ error_code_id: e.target.value || undefined })}>
+        </Select>
+      </Field>
+      <Field label={SLOT_LABEL.error_code_id}>
+        <Select value={value.error_code_id ?? ""} onChange={(e) => set({ error_code_id: e.target.value || undefined })}>
           <option value="">Không có</option>
           {c.codes.map((x) => (
             <option key={x.error_code_id} value={x.error_code_id}>
               {x.code}: {x.meaning.vi}
             </option>
           ))}
-        </select>
-      </label>
+        </Select>
+      </Field>
       {category_id && c.symptoms.length > 0 && (
-        <div className="symptoms" role="group" aria-label={SLOT_LABEL.symptom_ids}>
+        <fieldset className="chips">
+          <legend>{SLOT_LABEL.symptom_ids}</legend>
           {c.symptoms.map((x) => (
             <label key={x.symptom_id} className="chip">
               <input
@@ -118,7 +116,7 @@ export function SlotPicker({ value, onChange }: { value: SlotsPatch; onChange: (
               {x.label.vi}
             </label>
           ))}
-        </div>
+        </fieldset>
       )}
     </fieldset>
   );

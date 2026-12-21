@@ -1,39 +1,54 @@
 "use client";
 
+import { ClipboardList, SearchX } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { DeviceIcon } from "@/components/icons";
+import { categoryOf, deviceOf } from "@/components/Report";
 import { PageSkeleton } from "@/components/Shell";
+import { Badge, Button, EmptyState, btn } from "@/components/ui";
 import { api, ok, type Schemas } from "@/lib/api";
-import { STATUS_LABEL, fmtTime } from "@/lib/labels";
+import { STATUS_LABEL, STATUS_TONE, dayLabel, fmtClock } from "@/lib/labels";
 
 /** Saved work orders (FR-11, Could). */
 export default function WorkOrdersPage() {
   const [data, setData] = useState<Schemas["WorkOrderPage"] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setError(null);
     ok(api.GET("/work-orders", { params: { query: { page_size: 50 } } })).then(setData, (e) => setError(e.message));
   }, []);
+  useEffect(load, [load]);
 
-  if (!data) return error ? <p className="page error">{error}</p> : <PageSkeleton />;
+  if (!data) return error ? <EmptyState icon={SearchX} title="Không tải được danh sách phiếu" action={<Button onClick={load}>Thử lại</Button>}>{error}</EmptyState> : <PageSkeleton />;
+  if (data.items.length === 0) {
+    return (
+      <EmptyState icon={ClipboardList} title="Chưa có phiếu công việc" action={<Link href="/sessions" className={btn()}>Xem lịch sử chẩn đoán</Link>}>
+        Khi một sự cố cần kỹ thuật viên, bạn có thể lưu phiếu bàn giao và theo dõi việc sửa chữa ở đây.
+      </EmptyState>
+    );
+  }
   return (
     <section className="page">
-      <h1>Phiếu công việc</h1>
-      {data.items.length === 0 ? (
-        <p className="empty">Chưa có phiếu nào. Phiếu được tạo từ một phiên đã chuyển cho kỹ thuật viên.</p>
-      ) : (
-        <ul className="list">
-          {data.items.map((w) => (
-            <li key={w.work_order_id}>
-              <Link href={`/work-orders/${w.work_order_id}`}>
-                {[w.summary.device.category, w.summary.device.brand].filter(Boolean).join(" ") || "Thiết bị chưa rõ"}
-              </Link>
-              <span className={`badge status-${w.status.toLowerCase()}`}>{STATUS_LABEL[w.status]}</span>
-              <time className="muted">{fmtTime(w.created_at)}</time>
-            </li>
-          ))}
-        </ul>
-      )}
+      <header className="page-head">
+        <h1>Phiếu công việc</h1>
+      </header>
+      <ul className="list orders">
+        {data.items.map((w) => (
+          <li key={w.work_order_id}>
+            <DeviceIcon category={categoryOf(w.summary)} size={21} strokeWidth={1.6} />
+            <div>
+              <Link href={`/work-orders/${w.work_order_id}`}>{[deviceOf(w.summary), ...w.summary.error_codes.map((c) => `mã lỗi ${c}`)].join(" · ")}</Link>
+              <small>{w.note || w.summary.symptoms.join(", ") || "Không có ghi chú"}</small>
+            </div>
+            <Badge tone={STATUS_TONE[w.status]}>{STATUS_LABEL[w.status]}</Badge>
+            <time dateTime={w.created_at}>
+              {fmtClock(w.created_at)}, {dayLabel(w.created_at).toLowerCase()}
+            </time>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

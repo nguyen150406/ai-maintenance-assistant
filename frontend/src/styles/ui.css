@@ -1,0 +1,153 @@
+/* Reusable parts. Each block belongs to one component in src/components/ui.tsx. */
+
+/* Button */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--hit); padding: 0.4rem 1.05rem;
+  font: 500 0.9375rem/1.35 var(--sans); text-align: center; text-decoration: none; color: var(--text);
+  border: 1px solid transparent; border-radius: var(--r-m);
+  transition: background-color var(--fast), border-color var(--fast), color var(--fast), transform var(--fast);
+}
+.btn:active:not(:disabled) { transform: scale(0.985); }
+.btn:disabled { opacity: 0.5; }
+.btn-primary { color: var(--on-accent); background: var(--accent); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-strong); }
+.btn-secondary { background: var(--surface); border-color: var(--border-field); }
+.btn-secondary:hover:not(:disabled) { background: linear-gradient(var(--hover), var(--hover)) var(--surface); border-color: var(--text-3); }
+.btn-ghost { color: var(--text-2); }
+.btn-ghost:hover:not(:disabled, [aria-pressed="true"]) { color: var(--text); background: var(--hover); }
+.btn-ghost[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+.btn-danger { color: var(--danger); }
+.btn-danger:hover:not(:disabled) { background: var(--danger-soft); }
+.btn-stop { color: var(--on-stop); background: var(--stop); }
+.btn-stop:hover:not(:disabled) { background: color-mix(in oklch, var(--stop), black 12%); }
+
+/* IconButton: the name is the accessible label and the tooltip */
+.icon-btn { position: relative; display: inline-grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; color: var(--text-2); border-radius: var(--r-m); transition: background-color var(--fast), color var(--fast); }
+.icon-btn:hover { color: var(--text); background: var(--hover); }
+@media (pointer: coarse) { .icon-btn { width: var(--hit); height: var(--hit); } }
+
+/* Tooltip: any element with data-tip */
+@media (hover: hover) {
+  [data-tip] { position: relative; }
+  [data-tip]::after {
+    content: attr(data-tip); position: absolute; z-index: 1; top: calc(100% + 0.4rem); left: 50%; translate: -50% 0; padding: 0.25rem 0.55rem;
+    font: var(--t-meta); white-space: nowrap; color: var(--bg); background: var(--text); border-radius: var(--r-s);
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--fast) 0.35s, visibility 0s 0.5s;
+  }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; visibility: visible; transition: opacity var(--fast) 0.35s; }
+  [data-tip-side="right"]::after { top: 50%; left: calc(100% + 0.6rem); translate: 0 -50%; }
+  [data-tip-side="top"]::after { top: auto; bottom: calc(100% + 0.4rem); }
+  [data-tip-side="left"]::after { top: 50%; left: auto; right: calc(100% + 0.5rem); translate: 0 -50%; }
+}
+
+/* Field: label above input, select or textarea */
+.field { display: grid; gap: 0.4rem; align-content: start; font: var(--t-label); }
+.field small { font: var(--t-meta); color: var(--text-3); }
+.input { width: 100%; min-height: var(--hit); padding: 0.55rem 0.8rem; font: var(--t-body); font-size: 1rem; background: var(--surface); border: 1px solid var(--border-field); border-radius: var(--r-m); transition: border-color var(--fast), box-shadow var(--fast); }
+.input:hover { border-color: var(--text-3); }
+.input:focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; border-color: transparent; }
+.input[aria-invalid="true"] { border-color: var(--danger); }
+textarea.input { min-height: 5.5rem; resize: vertical; }
+.select { position: relative; display: block; }
+.select .input { padding-right: 2.3rem; appearance: none; text-overflow: ellipsis; }
+.select svg { position: absolute; top: 50%; right: 0.75rem; translate: 0 -50%; pointer-events: none; color: var(--text-3); }
+.search { position: relative; }
+.search .input { padding-left: 2.5rem; }
+.search svg { position: absolute; top: 50%; left: 0.85rem; translate: 0 -50%; pointer-events: none; color: var(--text-3); }
+.search input::-webkit-search-cancel-button { opacity: 0.6; }
+
+/* Tabs: one choice out of a few */
+.tabs { display: flex; gap: 0.15rem; padding: 0.2rem; overflow-x: auto; scrollbar-width: none; background: var(--bg-sunken); border-radius: var(--r-l); }
+.tabs button { display: inline-flex; align-items: center; justify-content: center; flex: 1 0 auto; gap: 0.45rem; min-height: 2.35rem; padding: 0.25rem 0.85rem; font: var(--t-label); white-space: nowrap; color: var(--text-2); border-radius: var(--r-m); transition: background-color var(--fast), color var(--fast); }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-pressed="true"] { color: var(--text); background: var(--surface-raised); box-shadow: var(--e1), 0 0 0 1px var(--divider); }
+.tabs .n { font: var(--t-meta); font-variant-numeric: tabular-nums; color: var(--text-3); }
+@media (pointer: coarse) { .tabs button { min-height: var(--hit); } }
+
+/* Badge: a state in words; the dot only repeats it */
+.badge { display: inline-flex; align-items: center; flex: none; gap: 0.45rem; font: var(--t-label); font-weight: 400; white-space: nowrap; color: var(--text-2); }
+.badge::before { content: ""; width: 0.5rem; height: 0.5rem; background: var(--text-3); border-radius: 50%; }
+.badge.tone-active::before { background: var(--accent); }
+.badge.tone-ok { color: var(--ok); }
+.badge.tone-warn { color: var(--warn); }
+.badge.tone-danger { color: var(--danger); }
+.badge:is(.tone-ok, .tone-warn, .tone-danger)::before { background: currentColor; }
+
+/* Notice: information, caution, error, success. The critical stop is its own component (Critical). */
+.notice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.1rem 0.7rem; padding: 0.7rem 0.9rem; font: var(--t-ui); border-radius: var(--r-m); }
+.notice > svg { margin-top: 0.1rem; }
+.notice > div { display: grid; gap: 0.2rem; }
+.notice.tone-info { color: var(--text-2); background: var(--bg-sunken); }
+.notice.tone-warn { color: var(--warn); background: var(--warn-soft); }
+.notice.tone-danger { color: var(--danger); background: var(--danger-soft); }
+.notice.tone-ok { color: var(--ok); background: var(--ok-soft); }
+
+/* Empty and error states */
+.empty { display: grid; justify-items: center; gap: var(--s2); padding: var(--s12) var(--s4); text-align: center; color: var(--text-2); }
+.empty > svg { margin-bottom: var(--s2); color: var(--text-3); }
+.empty :is(h1, h2) { color: var(--text); }
+.empty p { max-width: 26rem; font: var(--t-ui); text-wrap: balance; }
+.empty .btn { margin-top: var(--s4); }
+
+/* Skeleton */
+.skeleton { display: grid; gap: var(--s3); }
+.skeleton i { height: 0.9rem; background: var(--selected); border-radius: var(--r-s); animation: pulse 1.3s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: 0.4; } }
+
+/* Segments: how far along, one bar for each step */
+.segments { display: flex; flex: 1; gap: 0.25rem; max-width: 12rem; }
+.segments i { flex: 1; height: 0.25rem; background: var(--border); border-radius: var(--r-full); transition: background-color var(--slow); }
+.segments i.done { background: var(--accent); opacity: 0.45; }
+.segments i.now { background: var(--accent); }
+
+/* Dialog and sheet (native <dialog>) */
+dialog { max-width: none; max-height: none; padding: 0; color: inherit; background: var(--surface-raised); border: 0; }
+dialog::backdrop { background: var(--scrim); }
+.dialog { width: min(27rem, calc(100vw - 2rem)); margin: auto; padding: var(--s6); border-radius: var(--r-xl); box-shadow: var(--e3); }
+.dialog h2 { font: var(--t-title); font-size: 1.1875rem; }
+.dialog p { margin-top: var(--s2); color: var(--text-2); }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); margin-top: var(--s6); }
+.sheet { width: min(23rem, 100vw); height: 100dvh; margin: 0 0 0 auto; padding: var(--s4) var(--s5) calc(var(--s6) + env(safe-area-inset-bottom)); overflow-y: auto; box-shadow: var(--e3); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--hit); margin-bottom: var(--s3); }
+@media (max-width: 40rem) {
+  .sheet { width: 100vw; height: auto; max-height: 86dvh; margin: auto 0 0; border-radius: var(--r-xl) var(--r-xl) 0 0; }
+}
+
+/* Popover: menus and source details (native popover) */
+[popover] { margin: 0; padding: 0; color: inherit; background: var(--surface-raised); border: 1px solid var(--divider); border-radius: var(--r-l); box-shadow: var(--e3); }
+.menu { padding: 0.35rem; }
+.menu-item { display: flex; align-items: center; gap: 0.65rem; width: 100%; min-height: 2.5rem; padding: 0.3rem 0.65rem; font: var(--t-ui); color: var(--text); border-radius: var(--r-s); }
+.menu-item svg { color: var(--text-3); }
+.menu-item:hover { background: var(--hover); }
+.menu-item.danger, .menu-item.danger svg { color: var(--danger); }
+@media (pointer: coarse) { .menu-item { min-height: var(--hit); } }
+
+/* Toast */
+.toast { inset: auto 0 calc(var(--s6) + env(safe-area-inset-bottom)) 0; width: max-content; max-width: calc(100vw - 2rem); margin: 0 auto; padding: 0.65rem 1.1rem; font: var(--t-label); color: var(--bg); background: var(--text); border: 0; border-radius: var(--r-m); box-shadow: var(--e3); }
+
+/* Dial: the AMA mark, a programme knob. Its pointer moves to a position when a device is chosen or a stage starts. */
+.dial { overflow: visible; }
+.dial .knob { fill: var(--accent); }
+.dial .pointer { stroke: var(--on-accent); stroke-width: 2.6; stroke-linecap: round; transform-origin: 16px 16px; transition: rotate var(--slow) var(--ease); }
+.dial .tick { fill: var(--border-field); transition: fill var(--base); }
+.dial .tick.on { fill: var(--accent); }
+.dial.waiting .tick.on { animation: pulse 0.7s ease-in-out infinite alternate; }
+.on-plate .dial .knob { fill: var(--plate-2); }
+.on-plate .dial .pointer { stroke: var(--plate); }
+.on-plate .dial .tick { fill: color-mix(in oklch, var(--plate-2), var(--plate) 55%); }
+.on-plate .dial .tick.on { fill: var(--plate-2); }
+
+/* Readout: an error code as the appliance shows it */
+.readout { display: inline-grid; place-items: center; min-width: 3.4rem; padding: 0.3rem 0.7rem; font: 500 1.25rem/1.3 var(--mono); letter-spacing: 0.06em; color: var(--plate-2); background: var(--plate); border-radius: var(--r-s); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open], [popover]:popover-open { animation: pop var(--base) var(--ease); }
+  .sheet[open] { animation: slide var(--base) var(--ease); }
+  dialog[open]::backdrop { animation: fade var(--base); }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.985); } }
+  @keyframes slide { from { transform: translateX(3rem); opacity: 0; } }
+  @keyframes fade { from { opacity: 0; } }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 40rem) {
+  @keyframes slide { from { transform: translateY(4rem); opacity: 0; } }
+}

@@ -1,0 +1,85 @@
+/* AMA design tokens. The only file with raw colours, sizes and durations; see frontend/DESIGN.md.
+   light-dark() picks the value for the active colour scheme: the system's, or the one set on <html data-theme>. */
+:root {
+  color-scheme: light dark;
+
+  /* surfaces, from the back to the front */
+  --bg: light-dark(oklch(0.993 0.0015 195), oklch(0.185 0.008 205));
+  --bg-sunken: light-dark(oklch(0.966 0.005 195), oklch(0.158 0.008 205)); /* sidebar, wells */
+  --message: light-dark(oklch(0.955 0.009 195), oklch(0.275 0.014 202)); /* what the user wrote */
+  --surface: light-dark(#fff, oklch(0.217 0.009 205)); /* message box, current step, report */
+  --surface-raised: light-dark(#fff, oklch(0.252 0.01 205)); /* menus, dialogs */
+  --hover: light-dark(oklch(0.26 0.03 205 / 0.055), oklch(0.95 0.02 195 / 0.07));
+  --selected: light-dark(oklch(0.26 0.03 205 / 0.085), oklch(0.95 0.02 195 / 0.115));
+  --scrim: light-dark(oklch(0.2 0.02 205 / 0.4), oklch(0.08 0.01 205 / 0.62));
+
+  /* text */
+  --text: light-dark(oklch(0.245 0.014 205), oklch(0.945 0.005 195));
+  --text-2: light-dark(oklch(0.43 0.014 205), oklch(0.785 0.01 195)); /* supporting */
+  --text-3: light-dark(oklch(0.505 0.013 205), oklch(0.69 0.012 195)); /* metadata, placeholder: still 4.5:1 */
+
+  /* lines */
+  --divider: light-dark(oklch(0.925 0.005 195), oklch(0.29 0.01 205));
+  --border: light-dark(oklch(0.875 0.008 195), oklch(0.35 0.012 205));
+  --border-field: light-dark(oklch(0.655 0.014 200), oklch(0.53 0.014 200)); /* 3:1: fields and buttons with an outline */
+
+  /* brand: petroleum green */
+  --accent: light-dark(oklch(0.425 0.076 200), oklch(0.8 0.088 190));
+  --accent-strong: light-dark(oklch(0.355 0.066 201), oklch(0.86 0.08 190));
+  --accent-soft: light-dark(oklch(0.948 0.021 193), oklch(0.285 0.036 198));
+  --on-accent: light-dark(#fff, oklch(0.2 0.03 202));
+  --focus: var(--accent);
+  --plate: oklch(0.285 0.05 203); /* the sign-in plate: the same in both schemes */
+  --plate-2: oklch(0.8 0.088 190);
+  --on-plate: oklch(0.965 0.01 192);
+  --on-plate-2: oklch(0.82 0.03 194);
+
+  /* meaning only, never decoration */
+  --ok: light-dark(oklch(0.435 0.1 154), oklch(0.82 0.115 155));
+  --ok-soft: light-dark(oklch(0.957 0.031 157), oklch(0.275 0.042 158));
+  --warn: light-dark(oklch(0.425 0.088 66), oklch(0.875 0.095 84));
+  --warn-soft: light-dark(oklch(0.962 0.042 86), oklch(0.295 0.046 76));
+  --danger: light-dark(oklch(0.505 0.188 27), oklch(0.78 0.13 23));
+  --danger-soft: light-dark(oklch(0.962 0.02 22), oklch(0.285 0.058 24));
+  --stop: light-dark(oklch(0.475 0.182 27), oklch(0.46 0.168 27)); /* the critical block, white text on it */
+  --on-stop: #fff;
+
+  /* type: one family, plus a mono for codes and model numbers */
+  --sans: var(--font-sans), system-ui, sans-serif;
+  --mono: var(--font-mono), ui-monospace, monospace;
+  --t-display: 600 clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem) / 1.28 var(--sans);
+  --t-title: 600 1.375rem / 1.36 var(--sans);
+  --t-heading: 600 1.0625rem / 1.45 var(--sans);
+  --t-instruction: 500 1.1875rem / 1.58 var(--sans); /* the step to do now: read at arm's length */
+  --t-body: 400 1rem / 1.65 var(--sans); /* room for stacked marks: ế, ậ, ỡ */
+  --t-ui: 400 0.9375rem / 1.45 var(--sans);
+  --t-label: 500 0.875rem / 1.45 var(--sans);
+  --t-meta: 400 0.8125rem / 1.45 var(--sans);
+  --tight: -0.014em;
+
+  /* space: 4 px steps */
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.25rem; --s6: 1.5rem; --s8: 2rem; --s10: 2.5rem; --s12: 3rem; --s16: 4rem;
+
+  /* shape */
+  --r-s: 0.5rem; --r-m: 0.625rem; --r-l: 0.875rem; --r-xl: 1.25rem; --r-full: 99rem;
+  --hit: 2.75rem; /* 44 px: smallest touch target */
+  --measure: 44rem; /* reading column, 65 to 75 characters */
+
+  /* depth */
+  --e1: 0 1px 2px light-dark(oklch(0.3 0.03 205 / 0.06), oklch(0 0 0 / 0.3));
+  --e2: 0 1px 2px light-dark(oklch(0.3 0.03 205 / 0.05), oklch(0 0 0 / 0.3)), 0 8px 24px -8px light-dark(oklch(0.3 0.03 205 / 0.13), oklch(0 0 0 / 0.5));
+  --e3: 0 2px 6px light-dark(oklch(0.3 0.03 205 / 0.07), oklch(0 0 0 / 0.35)), 0 20px 48px -12px light-dark(oklch(0.3 0.03 205 / 0.24), oklch(0 0 0 / 0.65));
+
+  /* motion */
+  --fast: 0.14s; --base: 0.22s; --slow: 0.42s;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* layers; dialogs, popovers and toasts use the browser's top layer */
+  --z-head: 10; --z-dock: 20; --z-drawer: 40;
+
+  --sidebar: 17.5rem;
+  --rail: 4.25rem;
+  --case: 20rem;
+}
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }

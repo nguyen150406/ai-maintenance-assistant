@@ -12,15 +12,18 @@ export function DeviceIcon({ category, ...props }: { category?: string | null } 
   return <Icon aria-hidden size={18} strokeWidth={1.75} {...props} />;
 }
 
-/** The assistant's mark: a washing-machine drum. It turns while an answer is being prepared. */
-export function Drum({ size = 28, spinning = false }: { size?: number; spinning?: boolean }) {
+const ANGLES = [-100, -50, 0, 50, 100];
+type DialProps = { size?: number; at?: 0 | 1 | 2 | 3 | 4; waiting?: boolean };
+
+/** The AMA mark: the programme knob of an appliance, with five positions. `at` turns the pointer. */
+export function Dial({ size = 28, at = 3, waiting = false }: DialProps) {
   return (
-    <svg className={spinning ? "drum spinning" : "drum"} width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <circle cx="16" cy="16" r="15" className="drum-door" />
-      <circle cx="16" cy="16" r="10.5" className="drum-glass" />
-      <g className="drum-fins">
-        <path d="M16 7.5v5M8.64 20.25l4.33-2.5M23.36 20.25l-4.33-2.5" />
-      </g>
+    <svg className={waiting ? "dial waiting" : "dial"} width={size} height={size} viewBox="0 0 32 32" aria-hidden>
+      {ANGLES.map((a, i) => (
+        <circle key={a} className={i === at ? "tick on" : "tick"} cx="16" cy="2.6" r="1.75" transform={`rotate(${a} 16 16)`} />
+      ))}
+      <circle className="knob" cx="16" cy="16" r="9.6" />
+      <path className="pointer" d="M16 12.6V9.2" style={{ rotate: `${ANGLES[at]}deg` }} />
     </svg>
   );
 }

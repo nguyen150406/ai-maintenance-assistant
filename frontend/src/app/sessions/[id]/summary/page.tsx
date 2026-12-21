@@ -1,24 +1,23 @@
 "use client";
 
-import { ChevronLeft, Copy, Download } from "lucide-react";
+import { ChevronLeft, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Support } from "@/components/Reply";
+import { Report, ReportActions } from "@/components/Report";
 import { PageSkeleton } from "@/components/Shell";
+import { Button, EmptyState, Field, Notice, btn, toast } from "@/components/ui";
 import { api, ApiError, ok, type EscalationSummary } from "@/lib/api";
-import { REASON_LABEL } from "@/lib/labels";
 
-const OUTCOME = { resolved: "đã khắc phục", not_resolved: "chưa được", skipped: "bỏ qua", unknown: "chưa rõ" };
-
-/** Summary for a technician (FR-11): copy, download, or save as a work order. */
+/** Hand-off to a technician (FR-11): the sheet, ways to send it, or save it as a work order. */
 export default function SummaryPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [summary, setSummary] = useState<EscalationSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [exists, setExists] = useState(false);
 
   useEffect(() => {
     ok(api.GET("/sessions/{session_id}/escalation-summary", { params: { path: { session_id: id } } })).then(
@@ -29,70 +28,61 @@ export default function SummaryPage() {
 
   async function save() {
     setError(null);
+    setSaving(true);
     try {
       const wo = await ok(api.POST("/work-orders", { body: { session_id: id, ...(note.trim() && { note: note.trim() }) } }));
+      toast("Đã lưu phiếu công việc");
       router.push(`/work-orders/${wo.work_order_id}`);
     } catch (e) {
-      setError(e instanceof ApiError && e.code === "work_order_exists" ? "Phiên này đã có phiếu công việc." : (e as Error).message);
+      if (e instanceof ApiError && e.code === "work_order_exists") setExists(true);
+      else setError((e as Error).message);
+      setSaving(false);
     }
   }
-  async function copy() {
-    if (!summary) return;
-    await navigator.clipboard.writeText(summary.text);
-    setCopied(true);
+
+  if (!summary) {
+    if (!error) return <PageSkeleton />;
+    return (
+      <EmptyState icon={SearchX} title="Chưa có phiếu bàn giao" action={<Link href={`/sessions/${id}`} className={btn()}>Về phiên chẩn đoán</Link>}>
+        {error}
+      </EmptyState>
+    );
   }
-
-  if (!summary) return error ? <p className="page error">{error}</p> : <PageSkeleton />;
-  const device = [summary.device.category, summary.device.brand, summary.device.model_code].filter(Boolean).join(" ");
-  const download = `data:text/plain;charset=utf-8,${encodeURIComponent(summary.text)}`;
-
   return (
-    <section className="page">
+    <section className="page wide">
       <Link href={`/sessions/${id}`} className="back">
-        <ChevronLeft size={18} aria-hidden /> Quay lại phiên chẩn đoán
+        <ChevronLeft size={17} aria-hidden /> Quay lại phiên chẩn đoán
       </Link>
-      <h1>Tóm tắt cho kỹ thuật viên</h1>
-      <dl className="facts">
-        <dt>Thiết bị</dt>
-        <dd>{device || "Chưa rõ"}</dd>
-        <dt>Triệu chứng</dt>
-        <dd>{summary.symptoms.join(", ") || "Chưa rõ"}</dd>
-        <dt>Mã lỗi</dt>
-        <dd>{summary.error_codes.join(", ") || "Không có"}</dd>
-        <dt>Lý do</dt>
-        <dd>{REASON_LABEL[summary.reason]}</dd>
-      </dl>
-      {summary.steps_tried.length > 0 && (
-        <>
-          <h2>Các bước đã thử</h2>
-          <ol className="tried">
-            {summary.steps_tried.map((s, i) => (
-              <li key={i}>
-                {s.text} <span className="muted">({OUTCOME[s.outcome]})</span>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
-      <Support support={summary.support} />
-      <div className="row">
-        <button type="button" className="secondary" onClick={copy}>
-          <Copy size={16} aria-hidden /> {copied ? "Đã chép" : "Chép nội dung"}
-        </button>
-        <a className="button secondary" href={download} download={`tom-tat-${id.slice(0, 8)}.txt`}>
-          <Download size={16} aria-hidden /> Tải xuống
-        </a>
-      </div>
-      <h2>Lưu thành phiếu công việc</h2>
-      <label>
-        Ghi chú (không bắt buộc)
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={1000} />
-      </label>
-      {error && <p className="error">{error}</p>}
-      <div className="row">
-        <button type="button" onClick={save}>
-          Lưu phiếu
-        </button>
+      <header className="page-head">
+        <h1>Bàn giao cho kỹ thuật viên</h1>
+      </header>
+      <div className="two">
+        <Report summary={summary} />
+        <aside>
+          <section>
+            <h2>Gửi phiếu</h2>
+            <ReportActions summary={summary} />
+          </section>
+          <section>
+            <h2>Theo dõi việc sửa chữa</h2>
+            <p className="muted">Lưu thành phiếu công việc để ghi lại tiến độ.</p>
+            {exists ? (
+              <Notice>
+                Phiên này đã có phiếu công việc. <Link href="/work-orders">Mở danh sách phiếu</Link>
+              </Notice>
+            ) : (
+              <>
+                <Field label="Ghi chú (không bắt buộc)">
+                  <textarea className="input" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} placeholder="Địa chỉ, giờ hẹn, số điện thoại" />
+                </Field>
+                {error && <Notice tone="danger" role="alert">{error}</Notice>}
+                <Button variant="primary" disabled={saving} onClick={save}>
+                  Lưu phiếu
+                </Button>
+              </>
+            )}
+          </section>
+        </aside>
       </div>
     </section>
   );

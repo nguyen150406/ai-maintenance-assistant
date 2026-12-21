@@ -1,5 +1,6 @@
 // Vietnamese labels for API enums (NFR-03). Keys are the openapi enum values.
-import type { Schemas, SlotsPatch } from "./api";
+import type { Tone } from "@/components/ui";
+import type { Schemas, Slots, SlotsPatch } from "./api";
 
 type FsmState = Schemas["FsmState"];
 
@@ -16,6 +17,9 @@ export const STATE_LABEL: Record<FsmState, string> = {
 };
 export const PROGRESS: FsmState[] = ["IDENTIFY", "SAFETY_CHECK", "RETRIEVE", "DIAGNOSE", "GUIDE", "VERIFY"];
 export const TERMINAL: FsmState[] = ["RESOLVED", "ESCALATED", "BLOCKED"];
+/** Colour of a state. Danger is for safety stops only. */
+export const stateTone = (s: FsmState): Tone =>
+  s === "RESOLVED" ? "ok" : s === "BLOCKED" ? "danger" : s === "ESCALATED" ? "neutral" : "active";
 
 export const HAZARD_LABEL: Record<Schemas["SafetyWarning"]["hazard"], string> = {
   electrical: "Điện",
@@ -45,6 +49,12 @@ export const STATUS_LABEL: Record<Schemas["WorkOrderStatus"], string> = {
   DONE: "Hoàn tất",
   CANCELLED: "Đã hủy",
 };
+export const STATUS_TONE: Record<Schemas["WorkOrderStatus"], Tone> = {
+  OPEN: "active",
+  IN_PROGRESS: "warn",
+  DONE: "ok",
+  CANCELLED: "neutral",
+};
 // Allowed next statuses (openapi WorkOrderStatus).
 export const NEXT_STATUS: Record<Schemas["WorkOrderStatus"], Schemas["WorkOrderStatus"][]> = {
   OPEN: ["IN_PROGRESS", "CANCELLED"],
@@ -60,9 +70,9 @@ export const SOURCE_LABEL: Record<Schemas["Citation"]["source_type"], string> = 
   web_article: "Bài viết web",
 };
 export const TRUST_LABEL: Record<Schemas["Citation"]["trust_level"], string> = {
-  high: "tin cậy cao",
-  medium: "tin cậy trung bình",
-  low: "tin cậy thấp",
+  high: "Độ tin cậy cao",
+  medium: "Độ tin cậy trung bình",
+  low: "Độ tin cậy thấp",
 };
 
 export const DEGRADED_LABEL: Record<Schemas["AssistantReply"]["degraded"][number], string> = {
@@ -87,23 +97,38 @@ export const CATEGORY_LABEL: Record<string, string> = {
   television: "Tivi",
 };
 
-/** Confirmed slots in words. The API sends ids: "samsung:washer:5C" → "5C", "lg" → "LG".
- *  ponytail: names are read from the ids; use the catalogue when an id stops resembling its name. */
+// The API sends ids: "samsung:washer:5C" → "5C", "lg" → "LG".
+// ponytail: names are read from the ids; use the catalogue when an id stops resembling its name.
+const tail = (id: string) => id.split(":").at(-1)!;
+export const codeName = tail;
+export const modelName = (id: string) => tail(id).toUpperCase();
+export const brandName = (id: string) => (id.length <= 3 ? id.toUpperCase() : id[0].toUpperCase() + id.slice(1));
+export const categoryName = (id: string) => CATEGORY_LABEL[id] ?? id.replaceAll("_", " ");
+export const deviceName = (s: Pick<Slots, "category_id" | "brand_id">) =>
+  [s.category_id && categoryName(s.category_id), s.brand_id && brandName(s.brand_id)].filter(Boolean).join(" ");
+
+/** Confirmed slots in words. */
 export function slotText(slots: SlotsPatch): string {
-  const name = (id: string) => id.split(":").at(-1)!;
   const { category_id, brand_id, model_id, error_code_id, symptom_ids } = slots;
-  const brand = brand_id && (brand_id.length <= 2 ? brand_id.toUpperCase() : brand_id[0].toUpperCase() + brand_id.slice(1));
   return [
-    category_id && (CATEGORY_LABEL[category_id] ?? category_id.replaceAll("_", " ")),
-    brand,
-    model_id && `model ${name(model_id).toUpperCase()}`,
-    error_code_id && `mã lỗi ${name(error_code_id)}`,
+    category_id && categoryName(category_id),
+    brand_id && brandName(brand_id),
+    model_id && `model ${modelName(model_id)}`,
+    error_code_id && `mã lỗi ${codeName(error_code_id)}`,
     symptom_ids?.length && `${symptom_ids.length} triệu chứng đã chọn`,
   ]
     .filter(Boolean)
     .join(", ");
 }
 
+/** "Hôm nay", "Hôm qua" or the date: the heading that groups a list by day. */
+export function dayLabel(iso: string): string {
+  const day = (d: Date) => new Date(d).setHours(0, 0, 0, 0);
+  const days = Math.round((day(new Date()) - day(new Date(iso))) / 86_400_000);
+  if (days <= 0) return "Hôm nay";
+  return days === 1 ? "Hôm qua" : new Date(iso).toLocaleDateString("vi-VN", { day: "numeric", month: "long", year: "numeric" });
+}
+export const fmtClock = (iso: string) => new Date(iso).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
 export function fmtTime(iso: string): string {
   return new Date(iso).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
 }

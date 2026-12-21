@@ -28,31 +28,27 @@ After a change to `openapi.yaml`, run `npm run gen:api` to regenerate `src/lib/a
 |---|---|---|
 | `/login` | Log in or register | FR-12 |
 | `/` | Describe the problem, optionally pick the kind of device (suggested questions then appear), or start from a photo. The message is shown as a chat bubble while the first answer is prepared | FR-01, FR-03 |
-| `/sessions/[id]` | The diagnosis chat. A bar shows the FSM state. Questions come with quick-reply buttons. Each guided step shows its precautions. Safety warnings are always shown (`role="alert"`). `[c1]` markers link to the cited sources. The user can upload a photo and confirm or reject each OCR reading, or correct the device | FR-02…FR-10 |
-| `/sessions/[id]/summary` | Summary for a technician: copy, download, or save as a work order | FR-11 |
-| `/sessions` | History, newest first; delete one session or all | FR-12 |
+| `/sessions/[id]` | The diagnosis chat, with the case file beside it (device, steps, safety notes, documents). The header shows the FSM state. Questions come with quick-reply buttons. The step to do now is one panel; finished steps fold to a line. Safety warnings are always shown (`role="alert"`). Citation markers open the source. The user can upload a photo and confirm or reject each OCR reading, or correct the device | FR-02…FR-10 |
+| `/sessions/[id]/summary` | Summary for a technician: copy, download, print, share, or save as a work order | FR-11 |
+| `/sessions` | History by day, newest first; search and filter; delete one session or all | FR-12 |
 | `/work-orders`, `/work-orders/[id]` | Saved work orders, with status changes and a note | FR-11 (Could) |
 
-The sidebar (a drawer on phones) has "Chẩn đoán mới", the recent sessions, history, work orders and the account menu: log out, delete account.
+The sidebar (it collapses to a rail on computers and is a drawer on phones) has "Chẩn đoán mới", the recent sessions, history, work orders and the account menu: colour scheme, log out, delete account.
 
 ## Look
 
-One stylesheet, `src/app/globals.css`, with the colours as variables at the top. Rules to keep:
+The design system (principles, tokens, components, how to add a screen) is in [DESIGN.md](DESIGN.md). Read it before you change the UI.
 
-- **Font:** Be Vietnam Pro, drawn by Vietnamese designers, so stacked marks (ế, ậ, ỡ) stay clear of the letters. `next/font` downloads it at build time and serves it from our own origin; the browser never calls Google. Weights 400, 500, 600; line height 1.6.
-- **Quiet by default:** slate text on white, no shadows, no gradients. An answer has no card; the one panel is the step to do now, which holds its warning, instruction and buttons.
-- **Colour has a meaning:** the palette is "Home Services" of [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). Blue = the brand, whatever can be pressed, the user's message; amber = safety warning, red = stop, green = fixed. Orange appears only inside the drum mark, so it is never mistaken for a warning. Text needs a contrast of at least 4.5:1.
-- **The drum** (washing-machine door) is the assistant's mark. It turns while an answer is prepared, and only then.
-- Icons come from `lucide-react`. Motion is 150–250 ms and off when the system asks for reduced motion.
+`next/font` downloads the fonts at build time and serves them from our own origin, so `npm run build` needs internet access and the browser never calls Google.
 
 ## Layout
 
 ```
 src/
 ├── app/            # routes (client components)
-├── components/     # Shell (sidebar + auth guard), Composer (message box), Reply (warnings, step, choices, sources),
-│                   # Thinking, StateBar, SlotPicker, PhotoUpload, icons (device icons, the drum mark)
-├── lib/api.ts      # typed client (openapi-fetch) + ApiError with the backend's Vietnamese message
-├── lib/labels.ts   # Vietnamese labels for every API enum
+├── components/     # ui.tsx: reusable parts; the other files: product parts (Shell, Composer, Reply, Evidence, CasePanel, …)
+├── styles/         # tokens.css (all raw values), base.css (elements), ui.css (reusable parts), app.css (screens)
+├── lib/            # api.ts (typed client), labels.ts (Vietnamese labels for API enums), case.ts (steps and results
+│                   # read from a session), draft.ts, preferences.ts (theme, sidebar), search.ts
 └── test/           # component tests and response fixtures taken from openapi.yaml
 ```

@@ -1,21 +1,37 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
+import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { Shell } from "@/components/Shell";
-import "./globals.css";
+import { BOOT } from "@/lib/preferences";
+import "@/styles/tokens.css";
+import "@/styles/base.css";
+import "@/styles/ui.css";
+import "@/styles/app.css";
 
 // Drawn by Vietnamese designers for stacked marks (ế, ậ, ỡ). Next.js downloads it at build time and serves it itself.
-const font = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600"], variable: "--font" });
+const sans = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600"], variable: "--font-sans" });
+// Error codes and model numbers only: 0/O, 1/I and 5/S must not be mistaken for each other.
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: "500", variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "Trợ lý sửa chữa thiết bị",
-  description: "Chẩn đoán sự cố thiết bị gia dụng có dẫn nguồn tài liệu",
+  title: "AMA · Trợ lý sửa chữa thiết bị",
+  description: "Chẩn đoán sự cố thiết bị gia dụng theo từng bước, có dẫn nguồn tài liệu",
 };
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content", // the phone keyboard pushes the message box up instead of covering it
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfdfd" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1415" },
+  ],
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={font.variable}>
+    <html lang="vi" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+      </head>
       <body>
         <Shell>{children}</Shell>
       </body>

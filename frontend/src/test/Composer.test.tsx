@@ -24,6 +24,17 @@ test("Enter sends, Shift+Enter breaks the line, Enter inside an input method doe
   expect(sent).toHaveBeenCalledExactlyOnceWith("không vắt\nbáo 5C");
 });
 
+test("a photo dropped on the box is taken; other files are not", () => {
+  const onPhoto = vi.fn();
+  render(<Composer value="" onChange={() => {}} onSubmit={() => {}} onPhoto={onPhoto} placeholder="" />);
+  const form = screen.getByRole("textbox").closest("form")!;
+  const drop = (type: string) => fireEvent.drop(form, { dataTransfer: { files: [new File(["x"], "x", { type })] } });
+  drop("application/pdf");
+  expect(onPhoto).not.toHaveBeenCalled();
+  drop("image/png");
+  expect(onPhoto).toHaveBeenCalledOnce();
+});
+
 test("the step is shown once: its paragraph is left out of the text above the card", () => {
   const message = `Bộ lọc bị tắc. [c1]\n\nBước 1: ${step.step!.text} [c1]`;
   render(<Reply reply={{ ...step, message }} anchor="t1" />);

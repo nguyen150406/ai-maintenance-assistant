@@ -1,31 +1,35 @@
 "use client";
 
-import { ChevronsUpDown, ClipboardList, History, LogOut, Menu, Plus, UserX, X } from "lucide-react";
+import { ChevronsUpDown, ClipboardList, History, LogOut, Menu, Monitor, Moon, PanelLeft, Plus, Sun, UserX, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { Drum } from "@/components/icons";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Dial, DeviceIcon } from "@/components/icons";
+import { Confirm, IconButton, Skeleton, Tabs, Toaster } from "@/components/ui";
 import { api, ok, type SessionSummary, type User } from "@/lib/api";
+import { getTheme, isCollapsed, setCollapsed, setTheme, type Theme } from "@/lib/preferences";
 
 type Context = {
   user: User | null;
   setUser: (u: User | null) => void;
   recent: SessionSummary[];
   refreshRecent: () => void;
+  openMenu: () => void; // the sidebar as a drawer, on narrow screens
 };
-const UserContext = createContext<Context>({ user: null, setUser: () => {}, recent: [], refreshRecent: () => {} });
+const UserContext = createContext<Context>({ user: null, setUser: () => {}, recent: [], refreshRecent: () => {}, openMenu: () => {} });
 export const useUser = () => useContext(UserContext);
 
 const PUBLIC = ["/login"];
 const RECENT = 15;
 
 /** Sidebar (new diagnosis, recent sessions, account) + auth guard: every page except /login needs a session
- *  cookie (FR-12). On a narrow screen the sidebar is a drawer. */
+ *  cookie (FR-12). On a wide screen the sidebar folds to icons; on a narrow one it is a drawer. */
 export function Shell({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [checked, setChecked] = useState(false);
   const [recent, setRecent] = useState<SessionSummary[]>([]);
   const [open, setOpen] = useState(false);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const path = usePathname();
   const router = useRouter();
   const isPublic = PUBLIC.includes(path);
@@ -49,64 +53,47 @@ export function Shell({ children }: { children: ReactNode }) {
     if (user) refreshRecent();
   }, [path, user, refreshRecent]);
   useEffect(() => {
+    if (open) closeButton.current?.focus();
     const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
-  }, []);
+  }, [open]);
 
-  async function logout() {
-    await api.POST("/auth/logout");
-    setUser(null);
-    router.replace("/login");
-  }
-  async function deleteAccount() {
-    if (!confirm("Xóa tài khoản cùng toàn bộ lịch sử chẩn đoán, ảnh và phiếu công việc? Không thể hoàn tác.")) return;
-    await ok(api.DELETE("/auth/me"));
-    setUser(null);
-    router.replace("/login");
-  }
-
+  const context = { user, setUser, recent, refreshRecent, openMenu: () => setOpen(true) };
   if (isPublic) {
     return (
-      <UserContext.Provider value={{ user, setUser, recent, refreshRecent }}>
-        <main className="public">{children}</main>
+      <UserContext.Provider value={context}>
+        <main>{children}</main>
       </UserContext.Provider>
     );
   }
-  const nav = (href: string, label: string, icon: ReactNode) => (
-    <Link href={href} aria-current={path === href ? "page" : undefined}>
-      {icon}
-      {label}
+  const nav = (href: string, label: string, Icon: typeof Plus) => (
+    <Link href={href} className="nav-item" data-tip={label} data-tip-side="right" aria-current={path === href ? "page" : undefined}>
+      <Icon size={18} strokeWidth={1.75} aria-hidden />
+      <span>{label}</span>
     </Link>
   );
   return (
-    <UserContext.Provider value={{ user, setUser, recent, refreshRecent }}>
+    <UserContext.Provider value={context}>
       <div className={open ? "app drawer-open" : "app"}>
-        <header className="topbar">
-          <button type="button" className="icon" aria-label="Mở menu" aria-expanded={open} onClick={() => setOpen(true)}>
-            <Menu size={22} aria-hidden />
-          </button>
-          <Link href="/" className="brand">
-            <Drum size={24} /> Trợ lý sửa chữa
-          </Link>
-          <Link href="/" className="icon" aria-label="Chẩn đoán mới">
-            <Plus size={22} aria-hidden />
-          </Link>
-        </header>
-        <div className="scrim" onClick={() => setOpen(false)} />
-        <aside className="sidebar">
+        <a href="#main" className="skip">
+          Đến nội dung chính
+        </a>
+        <aside className="sidebar" aria-label="Thanh điều hướng">
           <div className="sidebar-head">
-            <Link href="/" className="brand">
-              <Drum /> Trợ lý sửa chữa
+            <Link href="/" className="brand" aria-label="AMA, trang đầu">
+              <Dial size={30} />
+              <span>AMA</span>
             </Link>
-            <button type="button" className="icon close" aria-label="Đóng menu" onClick={() => setOpen(false)}>
+            <IconButton label="Thu gọn hoặc mở rộng" icon={PanelLeft} side="right" className="collapse" onClick={() => setCollapsed(!isCollapsed())} />
+            <button ref={closeButton} type="button" className="icon-btn close" aria-label="Đóng menu" onClick={() => setOpen(false)}>
               <X size={20} aria-hidden />
             </button>
           </div>
           <nav aria-label="Trang">
-            {nav("/", "Chẩn đoán mới", <Plus size={18} strokeWidth={1.75} aria-hidden />)}
-            {nav("/sessions", "Lịch sử", <History size={18} strokeWidth={1.75} aria-hidden />)}
-            {nav("/work-orders", "Phiếu công việc", <ClipboardList size={18} strokeWidth={1.75} aria-hidden />)}
+            {nav("/", "Chẩn đoán mới", Plus)}
+            {nav("/sessions", "Lịch sử chẩn đoán", History)}
+            {nav("/work-orders", "Phiếu công việc", ClipboardList)}
           </nav>
           <nav className="recent" aria-label="Phiên gần đây">
             {groups(recent).map(([label, items]) => (
@@ -116,49 +103,101 @@ export function Shell({ children }: { children: ReactNode }) {
                   <Link
                     key={s.session_id}
                     href={`/sessions/${s.session_id}`}
+                    className="nav-item"
                     title={s.title}
                     aria-current={path.startsWith(`/sessions/${s.session_id}`) ? "page" : undefined}
                   >
+                    <DeviceIcon category={s.slots.category_id} size={16} strokeWidth={1.6} />
                     <span>{s.title}</span>
                   </Link>
                 ))}
               </section>
             ))}
           </nav>
-          {user && (
-            <details className="account">
-              <summary>
-                <span className="avatar" aria-hidden>
-                  {user.email[0].toUpperCase()}
-                </span>
-                <span className="email">{user.email}</span>
-                <ChevronsUpDown size={16} aria-hidden />
-              </summary>
-              <div className="account-menu">
-                <button type="button" onClick={logout}>
-                  <LogOut size={16} aria-hidden /> Đăng xuất
-                </button>
-                <button type="button" className="danger" onClick={deleteAccount}>
-                  <UserX size={16} aria-hidden /> Xóa tài khoản
-                </button>
-              </div>
-            </details>
-          )}
+          {user && <Account user={user} onLeave={() => setUser(null)} />}
         </aside>
-        <main>{user ? children : <PageSkeleton />}</main>
+        <div className="scrim" onClick={() => setOpen(false)} />
+        <div className="content" inert={open}>
+          <header className="topbar">
+            <IconButton label="Mở menu" icon={Menu} side="right" aria-expanded={open} onClick={() => setOpen(true)} />
+            <Link href="/" className="brand">
+              <Dial size={26} />
+              <span>AMA</span>
+            </Link>
+            <Link href="/" className="icon-btn" aria-label="Chẩn đoán mới">
+              <Plus size={21} aria-hidden />
+            </Link>
+          </header>
+          <main id="main">{user ? children : <PageSkeleton />}</main>
+        </div>
       </div>
+      <Toaster />
     </UserContext.Provider>
   );
 }
 
-/** Placeholder lines while a page loads. */
+const THEMES = [
+  { id: "system" as Theme, label: "Theo máy", icon: <Monitor size={15} aria-hidden /> },
+  { id: "light" as Theme, label: "Sáng", icon: <Sun size={15} aria-hidden /> },
+  { id: "dark" as Theme, label: "Tối", icon: <Moon size={15} aria-hidden /> },
+];
+
+function Account({ user, onLeave }: { user: User; onLeave: () => void }) {
+  const router = useRouter();
+  const [theme, show] = useState<Theme>("system");
+  useEffect(() => show(getTheme()), []);
+
+  function leave() {
+    onLeave();
+    router.replace("/login");
+  }
+  return (
+    <>
+      <button type="button" className="account" popoverTarget="account-menu" aria-label={`Tài khoản ${user.email}`}>
+        <span className="avatar" aria-hidden>
+          {user.email[0].toUpperCase()}
+        </span>
+        <span className="email">{user.email}</span>
+        <ChevronsUpDown size={15} aria-hidden />
+      </button>
+      <div id="account-menu" popover="auto" className="menu account-menu">
+        <p className="menu-title">Giao diện</p>
+        <Tabs
+          label="Giao diện"
+          items={THEMES}
+          value={theme}
+          onChange={(t) => {
+            setTheme(t);
+            show(t);
+          }}
+        />
+        <hr />
+        <button type="button" className="menu-item" onClick={() => api.POST("/auth/logout").then(leave)}>
+          <LogOut size={16} aria-hidden /> Đăng xuất
+        </button>
+        <Confirm
+          trigger={(ask) => (
+            <button type="button" className="menu-item danger" onClick={ask}>
+              <UserX size={16} aria-hidden /> Xóa tài khoản
+            </button>
+          )}
+          title="Xóa tài khoản?"
+          body="Toàn bộ lịch sử chẩn đoán, ảnh và phiếu công việc sẽ bị xóa theo. Không thể hoàn tác."
+          action="Xóa tài khoản"
+          onConfirm={async () => {
+            await ok(api.DELETE("/auth/me"));
+            leave();
+          }}
+        />
+      </div>
+    </>
+  );
+}
+
 export function PageSkeleton() {
   return (
-    <div className="page skeleton" role="status" aria-label="Đang tải">
-      <i style={{ width: "45%", height: "1.6rem" }} />
-      <i style={{ width: "90%" }} />
-      <i style={{ width: "75%" }} />
-      <i style={{ width: "82%" }} />
+    <div className="page">
+      <Skeleton />
     </div>
   );
 }
