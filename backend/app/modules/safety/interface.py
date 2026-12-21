@@ -24,6 +24,7 @@ class StepCandidate(Dto):
     safety_level: Literal["safe", "caution", "technician_only"]
     hazards: list[str]
     card_id: str | None
+    requires_power_off: bool = False
 
 
 class SafetyError(ModuleError):

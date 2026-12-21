@@ -19,6 +19,7 @@ Docker Compose for local development (AMA-31) and demo deployment config (AMA-59
 | Frontend tests | `cd ../frontend && npm ci && npm test` |
 | Run the backend tests in the image | `docker compose run --rm backend pytest` |
 | Mock API for frontend work | `docker compose --profile mock up mock-api` → http://localhost:4010 |
+| Start with the real assistant | in `.env`: `AGENT_PROVIDER=rag`, `BACKEND_EXTRAS=--extra rag`, `ANTHROPIC_API_KEY=…`; put the shared index folder in `data/indexes/`; then `docker compose up --build`. The first start downloads two models (about 1 GB) into the `models` volume |
 | Open a SQL shell | `docker compose exec db psql -U ama -d ama` |
 | Apply migrations by hand / see the current revision | `docker compose exec backend alembic upgrade head` / `alembic current` |
 | Stop | `docker compose down` |

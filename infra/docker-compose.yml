@@ -21,7 +21,10 @@ services:
       retries: 20
 
   backend:
-    build: ../backend
+    build:
+      context: ../backend
+      args:
+        UV_EXTRAS: ${BACKEND_EXTRAS:-} # "--extra rag" for AGENT_PROVIDER=rag
     env_file:
       - path: .env
         required: false
@@ -37,6 +40,8 @@ services:
       - ../contracts:/repo/contracts:ro # module mocks read contracts/fixtures
       - ../data:/repo/data:ro # catalogue vocabulary (data/vocab)
       - ../docs:/repo/docs:ro # openapi.yaml for the contract tests
+      - ../eval/systems:/repo/eval/systems:ro # the retrieval system of the real agent
+      - models:/home/ama/.cache/huggingface # embedding and reranking models, downloaded once
       - uploads:/data/uploads
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
@@ -73,3 +78,4 @@ services:
 volumes:
   pgdata:
   uploads:
+  models:

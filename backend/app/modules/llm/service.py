@@ -44,6 +44,7 @@ class LlmConfig(BaseModel):
     timeout_s: float = 20.0
     max_retries: int = 2
     effort: Effort = "low"  # LLM_EFFORT; anthropic only (Claude's output_config.effort)
+    thinking: bool = True  # LLM_THINKING; anthropic only
     cache: CacheMode = "off"
     cache_dir: Path = Path("eval/cache/llm")
 
@@ -59,12 +60,13 @@ def build_llm_client(config: LlmConfig) -> LlmClient:
             effort=config.effort,
             timeout_s=config.timeout_s,
             max_retries=config.max_retries,
+            thinking=config.thinking,
         )
-        # Effort changes the answer, so it is part of the cache key (via the model string).
+        # Effort and thinking change the answer, so they are part of the cache key (via the model string).
         return CachedLlmClient(
             inner,
             provider="anthropic",
-            model=f"{model}:effort={config.effort}",
+            model=f"{model}:effort={config.effort}" + ("" if config.thinking else ":nothink"),
             mode=config.cache,
             cache_dir=config.cache_dir,
         )

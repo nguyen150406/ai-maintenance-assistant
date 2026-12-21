@@ -216,7 +216,8 @@ class SessionsService:
         label = self.catalog.describe(slots)
         device = " ".join(p for p in (label.category, label.brand) if p)
         if device:
-            return f"{device} · {label.symptoms[0].lower()}" if label.symptoms else device
+            codes = ["mã lỗi " + c for c in label.error_codes[:1]]
+            return " · ".join([device, *(codes or [x.lower() for x in label.symptoms[:1]])])
         if current == NEW_TITLE and message:
             return message if len(message) <= 60 else message[:59] + "…"
         return current
@@ -277,6 +278,8 @@ class SessionsService:
         default_reason = "safety_block" if s.fsm_state == "BLOCKED" else "causes_exhausted"
         reason = last.escalation.reason if last.escalation else default_reason
         label = self.catalog.describe(Slots.model_validate(s.slots))
+        # Nothing from the vocabulary matched: the user's own words tell the technician more than "?".
+        symptoms = label.symptoms or [m for t in turns if (m := t.input.get("message"))][:1]
         steps = []
         for i, t in enumerate(turns):
             step = t.reply.get("step")
@@ -290,7 +293,7 @@ class SessionsService:
         text = "\n".join(
             [
                 f"Thiết bị: {device_text}",
-                f"Triệu chứng: {', '.join(label.symptoms) or '?'}",
+                f"Triệu chứng: {', '.join(symptoms) or '?'}",
                 f"Mã lỗi: {', '.join(label.error_codes) or 'không có'}",
                 f"Lý do chuyển kỹ thuật viên: {REASON_VI[reason]}",
                 *[f"- {st.text} ({OUTCOME_VI[st.outcome]})" for st in steps],
@@ -301,7 +304,7 @@ class SessionsService:
             state=s.fsm_state,
             reason=reason,
             device=device,
-            symptoms=label.symptoms,
+            symptoms=symptoms,
             error_codes=label.error_codes,
             steps_tried=steps,
             support=support,

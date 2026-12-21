@@ -161,6 +161,19 @@ The FSM needs **no column beyond the ERD** (answers database-erd.md open point 1
 
 **Resume.** The agent keeps nothing in memory between turns: each turn is rebuilt from `SessionState`. A session can therefore continue at any time, on any server instance, also after a restart. There is no idle timeout in the MVP. The UI restores the conversation from `GET /sessions/{id}`. The last reply's `choices` are still valid, because `sessions` checks `choice_id` against them. Ids are natural keys and survive a KB rebuild. If a stored `section_id` or card is missing from the new index, it is dropped; when no hypothesis is left, the next turn goes to RETRIEVE. A terminal session cannot be reopened: the user starts a new one.
 
+## A6. What the first implementation covers
+`backend/app/modules/agent/service.py` (`AGENT_PROVIDER=rag`) follows the table above, with these differences:
+
+| Topic | Now | Why, and when to change it |
+|---|---|---|
+| Hypotheses (rows 6, 10–12, 20) | The retrieved evidence is the only hypothesis. No `confirm_by` question, no `escalate_if` match | Every repair card is still `draft`. The cards are searched like other sections and cited by their published source. Add the rows when members approve the cards |
+| Corrective search (row 5) | One round by rule: drop model and error code when fewer than 3 sections are found. No LLM rewriting | Not measured yet |
+| Row 8 | Asks when the generator returns no step and names the missing slot; then brand, then error code | — |
+| Shared error codes | A code that exists for two brands is asked about before the search | `dE` means different things on two brands |
+| Regeneration (row 16) | None. The generator returns JSON; a step without a valid source is dropped | The repair round removed safety warnings from answers (G4) |
+| Evidence-only mode (A4.3) | Shows titles and links of the top 3 sections, never raw instructions | Card steps cannot be shown before the cards are approved |
+| `agent_memory` | `language`, `problem`, `asked`, `plan`, `shown`, `tried`, `sources` | `sessions` treats it as opaque |
+
 ---
 
 # Part B — Agent & Tool Contracts (AMA-27)

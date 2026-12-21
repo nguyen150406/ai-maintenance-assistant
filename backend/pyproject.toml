@@ -22,7 +22,29 @@ dependencies = [
 dense = [
     "sentence-transformers>=3",
     "sentencepiece>=0.2.3",
+    "torch>=2",
 ]
+
+# The real agent (AGENT_PROVIDER=rag): everything data/pipeline/evaluate.py imports to run the retrieval system.
+rag = [
+    "bm25s>=0.2",
+    "numpy>=1.26",
+    "pyvi>=0.1.1",
+    "pyyaml>=6",
+    "scikit-learn>=1.4",
+    "sentence-transformers>=3",
+    "sentencepiece>=0.2.3",
+    "torch>=2",
+]
+
+# CPU builds on Linux and Windows: the default Linux wheel brings several GB of CUDA libraries.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [dependency-groups]
 dev = [
@@ -44,3 +66,4 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "migrations/versions/*" = ["E501"]  # generated DDL lines
+"app/modules/agent/messages.py" = ["E501"]  # sentences shown to the user

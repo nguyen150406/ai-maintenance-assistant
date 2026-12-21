@@ -1,10 +1,12 @@
 """FastAPI app factory: settings, database, module wiring and routers (system-design.md §2.2).
 
-AI modules are wired to their mocks until their real implementations land; readiness reports
-them as `mock`. Endpoints follow docs/03-api/openapi.yaml (checked by app/tests/test_contract.py).
+AGENT_PROVIDER, LLM_PROVIDER and OCR_PROVIDER choose between the real modules and their mocks; readiness
+reports which ones run. Endpoints follow docs/03-api/openapi.yaml (checked by app/tests/test_contract.py).
 """
 
 from __future__ import annotations
+
+import threading
 
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -29,7 +31,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     state.engine = make_engine(settings.database_url)
     state.sessionmaker = sessionmaker(state.engine, expire_on_commit=False)
     state.catalog = FileCatalog(settings.vocab_dir, FIXTURES_DIR / "vocab")
-    state.agent = MockAgent()
+    state.retriever = None
+    state.agent = MockAgent() if settings.agent_provider == "mock" else _rag_agent(state, settings)
     if settings.ocr_provider == "anthropic":
         claude = AnthropicClient(
             api_key=settings.anthropic_api_key.get_secret_value(),
@@ -42,7 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         state.ocr = MockOcrEngine()
     state.module_status = {
         "devices": state.catalog.status,
-        "agent": "mock",
+        "agent": "mock" if settings.agent_provider == "mock" else "ok",
         "ocr": "mock" if settings.ocr_provider == "mock" else "ok",
         "llm": "mock" if settings.llm_provider == "mock" else "ok",
     }
@@ -61,6 +64,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         api.include_router(module.router)
     app.include_router(api)
     return app
+
+
+def _rag_agent(state, settings: Settings):
+    """The real agent (AGENT_PROVIDER=rag). The models load in a thread, so the server answers at once."""
+    from app.modules.agent.service import RagAgent
+    from app.modules.llm.service import build_llm_client
+    from app.modules.rag.service import LlmGenerator
+    from app.modules.retrieval.service import PipelineRetriever
+    from app.modules.safety.service import RuleSafetyGate
+
+    state.retriever = PipelineRetriever(
+        settings.vocab_dir,
+        settings.system_file,
+        settings.index_dir,
+        settings.anthropic_api_key.get_secret_value(),
+    )
+    threading.Thread(target=state.retriever.warm, name="warm-retrieval", daemon=True).start()
+    generator = LlmGenerator(build_llm_client(settings.llm_config()))
+    return RagAgent(state.retriever, generator, RuleSafetyGate(), state.catalog)
 
 
 app = create_app()
