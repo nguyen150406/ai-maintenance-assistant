@@ -40,3 +40,20 @@ test("a photo of the wrong type or size is refused before anything is sent", () 
   expect(photoProblem(photo("image/jpeg", 9))).toMatch(/tối đa 8 MB/);
   expect(photoProblem(photo("image/jpeg", 8))).toBeNull();
 });
+
+test("the reading of an earlier photo is not shown under a newer one", async () => {
+  const answers: ((r: Response) => void)[] = [];
+  vi.stubGlobal("fetch", () => new Promise<Response>((r) => answers.push(r)));
+  const answer = (i: number, raw_text: string) =>
+    answers[i](new Response(JSON.stringify({ upload_id: raw_text, ocr: { ...ocr, raw_text } }), { status: 201, headers: { "Content-Type": "application/json" } }));
+  const photo = (name: string) => new File(["x"], name, { type: "image/png" });
+  const props = { sessionId: SID, onConfirm: vi.fn() };
+  const { rerender } = render(<PhotoUpload {...props} photo={photo("a.png")} />);
+  rerender(<PhotoUpload {...props} photo={photo("b.png")} />);
+  await vi.waitFor(() => expect(answers).toHaveLength(2));
+  answer(1, "SECOND");
+  expect(await screen.findByText("SECOND")).toBeInTheDocument();
+  answer(0, "FIRST");
+  await new Promise((r) => setTimeout(r, 20));
+  expect(screen.queryByText("FIRST")).toBeNull();
+});

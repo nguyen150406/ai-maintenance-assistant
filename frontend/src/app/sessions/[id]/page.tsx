@@ -15,7 +15,7 @@ import { Thinking } from "@/components/Thinking";
 import { Button, Dialog, IconButton, LoadError, PageTitle, btn } from "@/components/ui";
 import { ApiError, api, ok, type SessionDetail, type SlotsPatch, type Turn } from "@/lib/api";
 import { caseOf, outcomeOf } from "@/lib/case";
-import { keepDraft, resumeWait, takeDraft, wait, waiting, type Waiting } from "@/lib/draft";
+import { keepDraft, resumeWait, takeDraft, useKeepText, wait, waiting, type Waiting } from "@/lib/draft";
 import { slotText, TERMINAL } from "@/lib/labels";
 
 type TurnInput = Turn["input"];
@@ -35,12 +35,23 @@ export default function SessionPage() {
   const [slots, setSlots] = useState<SlotsPatch>({});
   const [caseOpen, setCaseOpen] = useState(false);
   const turns = useRef<HTMLDivElement>(null);
+  const typed = useKeepText(`/sessions/${id}`, text);
+  const here = useRef(true);
+  const missed = useRef<Pick<Waiting, "input" | "known"> | null>(null); // failed for us; the server may still answer it
   const busy = pending !== null;
 
   /** The session as the server has it. An answer that is older than what we already show is dropped. */
   const load = useCallback(async () => {
     const fresh = await ok(api.GET("/sessions/{session_id}", { params: { path: { session_id: id } } }));
     setSession((s) => (s && s.turns.length > fresh.turns.length ? s : fresh));
+    const late = missed.current;
+    if (late && answered(fresh, late)) {
+      // It did arrive: take back the error and the text, or the user would send it twice.
+      missed.current = null;
+      setError(null);
+      const { message } = late.input;
+      if (message) setText((t) => (t.startsWith(message) ? t.slice(message.length).trimStart() : t));
+    }
     return fresh;
   }, [id]);
   const open = useCallback(() => {
@@ -49,16 +60,23 @@ export default function SessionPage() {
   }, [load]);
 
   useEffect(() => {
+    here.current = true;
     open();
     const draft = takeDraft(`/sessions/${id}`);
     if (draft.photo) takePhoto(draft.photo);
     if (draft.text) setText(draft.text);
+    if (draft.error) setError(draft.error);
     const w = waiting.get(id) ?? resumeWait(id, () => load().then((s) => s.turns)); // sent before the user left or reloaded this page
     if (w) follow(w).then(load).catch(() => {});
     // Another tab, or a phone that slept: catch up when the page is looked at again.
     const back = () => document.visibilityState === "visible" && !waiting.has(id) && load().catch(() => {});
     document.addEventListener("visibilitychange", back);
-    return () => document.removeEventListener("visibilitychange", back);
+    const again = setInterval(() => missed.current && back(), 5000);
+    return () => {
+      here.current = false;
+      clearInterval(again);
+      document.removeEventListener("visibilitychange", back);
+    };
   }, [id, open, load]);
   useEffect(() => {
     // The newest turn goes to the top, so its warning is read before its steps.
@@ -70,31 +88,49 @@ export default function SessionPage() {
     setPhoto(f);
     setPanel("photo");
   }
-  function send(input: TurnInput) {
-    if (waiting.has(id)) return Promise.resolve();
+  async function send(input: TurnInput) {
+    if (waiting.has(id)) throw new Error("Hãy đợi câu trả lời trước.");
+    let known = session?.turns.length ?? 0;
+    const late = missed.current;
+    if (late) {
+      const fresh = await load().catch(() => null);
+      if (fresh && answered(fresh, late) && sameInput(late.input, input)) return;
+      if (waiting.has(id)) return;
+      known = fresh?.turns.length ?? known;
+      missed.current = null;
+    }
     const work = ok(api.POST("/sessions/{session_id}/turns", { params: { path: { session_id: id } }, body: input }));
-    const w: Waiting = { input, known: session?.turns.length ?? 0, work };
+    const w: Waiting = { input, known, work };
     wait(id, w);
     if (input.message) setText("");
     return follow(w);
   }
   /** Shows the turn as being answered, then its answer, or why there is none. */
-  async function follow({ input, known, work }: Waiting) {
+  async function follow(w: Waiting) {
+    const { input, known, work } = w;
+    const me = (w.shownBy = {});
     setPending(input);
     setError(null);
     try {
       const turn = await work;
       setSession((s) => s && { ...s, state: turn.reply.state, slots: turn.reply.slots, turns: [...s.turns.filter((t) => t.turn_id !== turn.turn_id), turn] });
-      setPanel("none");
-      setPhoto(null);
+      if (input.confirmed_slots) {
+        // a photo or a device that is not confirmed yet stays open when a typed message is answered
+        setPanel("none");
+        setPhoto(null);
+      }
       refreshRecent();
     } catch (e) {
       // The server may have answered although the answer did not reach us, or the session was closed in another tab.
       const fresh = await load().catch(() => null);
-      if (fresh && fresh.turns.length > known && sameInput(fresh.turns.at(-1)!.input, input)) return refreshRecent();
-      if (e instanceof ApiError && e.status === 401) keepDraft(`/sessions/${id}`, { text: input.message ?? undefined });
+      if (fresh && answered(fresh, w)) return refreshRecent();
+      if (w.shownBy !== me) return;
+      const text = [input.message, typed.current].filter(Boolean).join("\n"); // and what was typed since
+      const signedOut = e instanceof ApiError && e.status === 401;
+      if (signedOut || !here.current) keepDraft(`/sessions/${id}`, { text, error: signedOut ? undefined : (e as Error).message });
+      if (e instanceof ApiError && e.status === 0) missed.current = { input, known };
       setError((e as Error).message);
-      if (input.message) setText((typed) => [input.message, typed].filter(Boolean).join("\n")); // and what was typed since
+      setText(text);
       throw e;
     } finally {
       setPending(null);
@@ -202,7 +238,7 @@ export default function SessionPage() {
                       <IconButton label="Đóng" icon={X} side="left" onClick={() => setPanel("none")} />
                     </div>
                     {panel === "photo" ? (
-                      <PhotoUpload sessionId={id} photo={photo} onConfirm={(confirmed_slots, upload_id) => send({ confirmed_slots, upload_id })} />
+                      <PhotoUpload sessionId={id} photo={photo} wait={busy} onConfirm={(confirmed_slots, upload_id) => send({ confirmed_slots, upload_id })} />
                     ) : (
                       <>
                         <SlotPicker value={slots} onChange={setSlots} />
@@ -237,6 +273,8 @@ export default function SessionPage() {
 }
 
 const sameInput = (a: TurnInput, b: TurnInput) => (a.message ?? null) === (b.message ?? null) && (a.choice_id ?? null) === (b.choice_id ?? null);
+/** The server has a turn for this input, after the ones we knew. */
+const answered = (s: SessionDetail, { input, known }: Pick<Waiting, "input" | "known">) => s.turns.slice(known).some((t) => sameInput(t.input, input));
 
 /** "Fixed" and "not yet" are shown on the step they answer, not as a message of their own. */
 const isStepResult = (input: TurnInput, previous?: Turn) =>

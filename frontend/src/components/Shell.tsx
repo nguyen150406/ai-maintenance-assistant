@@ -7,6 +7,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, us
 import { Dial } from "@/components/icons";
 import { Confirm, IconButton, LoadError, Notice, Skeleton, Toaster } from "@/components/ui";
 import { ApiError, SIGNED_OUT, api, ok, type SessionSummary, type User } from "@/lib/api";
+import { forgetAll } from "@/lib/draft";
+import { fmtClock, fmtDay } from "@/lib/labels";
 import { getTheme, isCollapsed, setCollapsed, setTheme, type Theme } from "@/lib/preferences";
 
 type Context = {
@@ -64,6 +66,7 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     const ended = () => {
       setUser(null);
+      setRecent([]);
       setAccount((a) => (a === "known" ? "expired" : a));
     };
     window.addEventListener(SIGNED_OUT, ended);
@@ -73,6 +76,12 @@ export function Shell({ children }: { children: ReactNode }) {
     if (user || isPublic || (account !== "known" && account !== "expired")) return;
     router.replace(`/login?next=${encodeURIComponent(path)}${account === "expired" ? "&expired=1" : ""}`);
   }, [account, user, isPublic, path, router]);
+  const last = useRef<string>(undefined);
+  useEffect(() => {
+    if (!user) return;
+    if (last.current && last.current !== user.user_id) forgetAll();
+    last.current = user.user_id;
+  }, [user]);
   useEffect(() => {
     if (online && account instanceof Error) whoAmI();
   }, [online]); // only when the connection returns
@@ -156,6 +165,8 @@ export function Shell({ children }: { children: ReactNode }) {
                     aria-current={path.startsWith(`/sessions/${s.session_id}`) ? "page" : undefined}
                   >
                     <span>{s.title.replace("mã lỗi ", "")}</span>
+                    {/* the same machine and code twice: the time tells them apart */}
+                    {recent.some((x) => x !== s && x.title === s.title) && <time dateTime={s.updated_at}>{label === "Hôm nay" ? fmtClock(s.updated_at) : fmtDay(s.updated_at)}</time>}
                   </Link>
                 ))}
               </section>
@@ -192,6 +203,7 @@ const THEMES = [
 /** A new document, not a route change: nothing of this user stays in memory, and the browser's Back button cannot
  *  bring their pages back on a shared computer. */
 function leave() {
+  forgetAll();
   document.body.hidden = true;
   window.addEventListener("pageshow", () => location.reload());
   location.replace("/login");

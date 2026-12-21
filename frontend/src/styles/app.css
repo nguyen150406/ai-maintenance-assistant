@@ -22,6 +22,7 @@
 .recent section + section { margin-top: var(--s4); }
 .recent h2 { padding: 0.35rem 0.6rem; font: var(--t-meta); color: var(--text-3); }
 .recent .nav-item { min-height: 2rem; }
+.recent time { flex: none; margin-left: auto; font: var(--t-meta); font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--text-3); }
 .account { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: var(--hit); padding: 0.35rem 0.6rem; font: var(--t-ui); font-size: 0.875rem; color: var(--text-2); border-radius: var(--r-m); }
 .account svg { color: var(--text-3); }
 .account:hover { color: var(--text); background: var(--hover); }
@@ -428,8 +429,8 @@
 /* Paper: the sheet alone */
 @media print {
   :root { color-scheme: light; }
-  .sidebar, .topbar, .back, .page-head, .two > aside, .toast { display: none !important; }
-  .app, .two { display: block; height: auto; }
+  .sidebar, .topbar, .back, .page-head, .two > aside, .toast, .offline-bar { display: none !important; }
+  .app, .two { display: block; height: auto; padding: 0; }
   html, .content { height: auto; overflow: visible; background: none; }
   .page { padding: 0; }
   .report { border: 0; }

@@ -67,9 +67,11 @@ export function Composer({ value, onChange, onSubmit, onPhoto, busy, placeholder
     return () => all.forEach(([name, fn]) => window.removeEventListener(name, fn));
   }, []);
   const paste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
-    // A copied table cell comes as text and as a picture of it: the text is what was meant.
+    // A copied table cell comes as text, HTML and a picture of it: the text is what was meant. (A copied image file
+    // comes with its name as plain text only.)
+    const cell = ["text/plain", "text/html"].every((t) => e.clipboardData.types.includes(t));
     const file = [...e.clipboardData.files].find((f) => f.type.startsWith("image/"));
-    if (!file || !onPhoto || busy || e.clipboardData.types.includes("text/plain")) return;
+    if (!file || !onPhoto || busy || cell) return;
     e.preventDefault();
     onPhoto(file);
   };

@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Report, ReportActions, deviceOf } from "@/components/Report";
 import { PageSkeleton } from "@/components/Shell";
-import { Badge, Button, Confirm, Field, LoadError, Notice, PageTitle, btn, toast } from "@/components/ui";
+import { Badge, Button, Confirm, Field, LoadError, Notice, PageTitle, btn, focusTitle, toast } from "@/components/ui";
 import { api, ok, type Schemas, type WorkOrder } from "@/lib/api";
 import { NEXT_STATUS, STATUS_LABEL, STATUS_TONE, fmtTime } from "@/lib/labels";
 
@@ -84,7 +84,7 @@ export default function WorkOrderPage() {
               );
               const ask = FINAL[s];
               if (!ask) return button(() => update("status", ...change));
-              return <Confirm key={s} trigger={button} {...ask} action={ACTION[s]!} variant={s === "CANCELLED" ? "stop" : "primary"} onConfirm={() => patch(...change)} />;
+              return <Confirm key={s} trigger={button} {...ask} action={ACTION[s]!} variant={s === "CANCELLED" ? "stop" : "primary"} onConfirm={() => patch(...change).then(() => void focusTitle())} />;
             })}
             {error?.at === "status" && <Notice tone="danger" role="alert">{error.message}</Notice>}
           </section>

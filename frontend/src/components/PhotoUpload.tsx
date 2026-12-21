@@ -29,34 +29,37 @@ export const takeFile = (use: (f: File) => void) => (e: ChangeEvent<HTMLInputEle
 type Props = {
   sessionId: string;
   photo?: File | null; // chosen elsewhere: start page, dropped on or pasted into the message box
+  wait?: boolean; // a message is being answered: confirm after it
   onConfirm: (slots: SlotsPatch, uploadId: string) => Promise<void>;
 };
 
 /** Photo of the error display or model label → OCR candidates → the user confirms or corrects (FR-03).
  *  Nothing from OCR is used until the user confirms it. */
-export function PhotoUpload({ sessionId, photo, onConfirm }: Props) {
+export function PhotoUpload({ sessionId, photo, wait, onConfirm }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [upload, setUpload] = useState<{ id: string; ocr: OcrResult } | null>(null);
   const [picked, setPicked] = useState<Partial<Record<Slot, string>>>({});
   const [zoomed, setZoomed] = useState(false);
-  const sent = useRef<File | null>(null);
+  const sent = useRef<File | null>(null); // the newest photo; what comes back for an earlier one is dropped
 
   useEffect(() => {
-    if (!photo || sent.current === photo) return;
-    sent.current = photo;
-    void send(photo);
-  });
+    if (photo) void send(photo);
+  }, [photo]);
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
   function reset() {
     setUpload(null);
     setPreview(null);
     setError(null);
+    setZoomed(false);
   }
   async function send(file: File) {
+    if (sent.current === file) return;
+    sent.current = file;
     reset();
+    setBusy(false);
     const problem = photoProblem(file);
     if (problem) return setError(problem);
     setPreview(URL.createObjectURL?.(file) ?? null);
@@ -71,6 +74,7 @@ export function PhotoUpload({ sessionId, photo, onConfirm }: Props) {
           bodySerializer: () => form,
         }),
       );
+      if (sent.current !== file) return;
       setUpload({ id: res.upload_id, ocr: res.ocr });
       // Preselect the most confident candidate of each slot; the user still has to press confirm.
       const best: Partial<Record<Slot, string>> = {};
@@ -79,10 +83,11 @@ export function PhotoUpload({ sessionId, photo, onConfirm }: Props) {
         if (top) best[s] = top.value;
       }
       setPicked(best);
+      setBusy(false);
     } catch (e) {
+      if (sent.current !== file) return;
       reset();
       setError((e as Error).message);
-    } finally {
       setBusy(false);
     }
   }
@@ -160,7 +165,7 @@ export function PhotoUpload({ sessionId, photo, onConfirm }: Props) {
                 </fieldset>
               ))}
               <div className="actions">
-                <Button variant="primary" busy={busy} disabled={Object.keys(picked).length === 0} onClick={confirm}>
+                <Button variant="primary" busy={busy} disabled={wait || Object.keys(picked).length === 0} onClick={confirm}>
                   Xác nhận
                 </Button>
                 <Button variant="ghost" disabled={busy} onClick={reset}>

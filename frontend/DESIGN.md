@@ -109,8 +109,10 @@ We studied these and rebuilt the pattern with our own tokens; no code or artwork
 | No connection | A line over the page; what they typed stays | `Shell` |
 | No answer, or not from our server | A Vietnamese message that says what to do | `ok()` in `lib/api.ts` |
 | Signed out while working | The sign-in page says why, then brings them and their text back | `SIGNED_OUT`, `lib/draft.ts` |
-| Answer lost on the way, or the session changed in another tab | The page loads the session again before it says anything failed | `follow()` in the session page |
+| Answer lost on the way, or the session changed in another tab | The page loads the session again before it says anything failed. If the answer comes later, the error and the text are taken back, so nothing is sent twice | `follow()` and `missed` in the session page |
 | Left or reloaded while waiting | The wait is still there on return, then the answer | `wait()`, `resumeWait()` in `lib/draft.ts` |
+| A message failed after the user left its page | Its text and the reason are there on return | `keepDraft()` |
+| Another person signs in on the same tab | Nothing of the first one is left | `forgetAll()` |
 | A photo of the wrong type or over 8 MB | Told before anything is sent | `photoProblem()` |
 | A page crashes | A way to open it again; the sidebar stays | `app/error.tsx` |
 

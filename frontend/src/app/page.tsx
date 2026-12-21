@@ -11,7 +11,7 @@ import { useUser } from "@/components/Shell";
 import { Thinking } from "@/components/Thinking";
 import { IconButton, Notice, PageTitle } from "@/components/ui";
 import { ApiError, api, ok } from "@/lib/api";
-import { keepDraft, takeDraft } from "@/lib/draft";
+import { keepDraft, takeDraft, useKeepText } from "@/lib/draft";
 import { CATEGORY_LABEL, TERMINAL } from "@/lib/labels";
 
 const EXAMPLES: Record<string, string[]> = {
@@ -33,12 +33,14 @@ export default function NewSessionPage() {
   const [opening, setOpening] = useState(false); // the session for a photo is being created
   const input = useRef<HTMLTextAreaElement>(null);
   const here = useRef(true);
+  useKeepText("/", message);
   const unfinished = recent.find((s) => !TERMINAL.includes(s.state));
 
   useEffect(() => {
     here.current = true;
-    const draft = takeDraft("/"); // typed before the sign-in ran out
+    const draft = takeDraft("/"); // typed before the sign-in ran out, or failed after the user left
     if (draft.text) setMessage(draft.text);
+    if (draft.error) setError(draft.error);
     return () => void (here.current = false);
   }, []);
 
@@ -58,7 +60,8 @@ export default function NewSessionPage() {
       if (photo) keepDraft(page, { photo, text });
       router.push(page);
     } catch (e) {
-      if (e instanceof ApiError && e.status === 401) keepDraft("/", { text });
+      const signedOut = e instanceof ApiError && e.status === 401;
+      if (signedOut || !here.current) keepDraft("/", { text, error: signedOut ? undefined : (e as Error).message });
       setError((e as Error).message);
       setMessage(text);
       setSent(null);

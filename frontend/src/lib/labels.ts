@@ -129,6 +129,7 @@ export function dayLabel(iso: string): string {
   return days === 1 ? "Hôm qua" : new Date(iso).toLocaleDateString("vi-VN", { day: "numeric", month: "long", year: "numeric" });
 }
 export const fmtClock = (iso: string) => new Date(iso).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+export const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("vi-VN", { day: "numeric", month: "numeric" });
 export function fmtTime(iso: string): string {
   return new Date(iso).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, CircleAlert, CircleCheck, CloudOff, Info, Search, SearchX, TriangleAlert, X, type LucideIcon } from "lucide-react";
-import { cloneElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type PointerEvent, type ReactElement, type ReactNode, type SelectHTMLAttributes } from "react";
+import { cloneElement, useCallback, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type PointerEvent, type ReactElement, type ReactNode, type SelectHTMLAttributes } from "react";
 import { ApiError } from "@/lib/api";
 
 /** AMA's reusable parts. Styles: src/styles/ui.css. Rules: frontend/DESIGN.md. */
@@ -109,6 +109,7 @@ export function EmptyState({ icon: Icon, art, title, inline, children, action }:
   const Title = inline ? "h2" : "h1";
   return (
     <div className="empty">
+      {!inline && <PageTitle>{title}</PageTitle>}
       {Icon && <Icon aria-hidden />}
       {art}
       <Title>{title}</Title>
@@ -156,13 +157,15 @@ type DialogProps = { open: boolean; onClose: () => void; title: string; sheet?: 
 export function Dialog({ open, onClose, title, sheet, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
-  useEffect(() => {
-    if (open) ref.current?.showModal?.();
-    else ref.current?.close?.();
-  }, [open]);
+  // close() before React removes the element: that is what gives the focus back to the button that opened it
+  const show = useCallback((el: HTMLDialogElement) => {
+    ref.current = el;
+    el.showModal?.();
+    return () => el.close?.();
+  }, []);
   if (!open) return null;
   return (
-    <dialog ref={ref} className={sheet === "photo" ? "sheet photo-view" : sheet ? "sheet" : "dialog"} aria-labelledby={id} onClose={onClose} onClick={(e) => e.target === ref.current && !inside(e.currentTarget, e) && onClose()}>
+    <dialog ref={show} className={sheet === "photo" ? "sheet photo-view" : sheet ? "sheet" : "dialog"} aria-labelledby={id} onClose={onClose} onClick={(e) => e.target === ref.current && !inside(e.currentTarget, e) && onClose()}>
       {sheet ? (
         <div className="sheet-head" {...pullDown(ref, onClose)}>
           <h2 id={id}>{title}</h2>
