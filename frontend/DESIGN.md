@@ -76,7 +76,7 @@ We studied these and rebuilt the pattern with our own tokens; no code or artwork
 | Device drawings | RonDesignLab car assistant, Nebs smart home (Dribbble) |
 | Message box | prompt-kit, Vercel AI Elements |
 | Steps | ReUI stepper, iFixit guides |
-| Sources | prompt-kit Source, Perplexity |
+| Sources | prompt-kit Source |
 | Buttons, badges | HeroUI |
 | Sign-in | shadcn/ui login-04 |
 
