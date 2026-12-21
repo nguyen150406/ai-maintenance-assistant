@@ -1,5 +1,6 @@
 "use client";
 
+import { Camera } from "lucide-react";
 import { useState } from "react";
 import { api, ok, type OcrResult, type SlotsPatch } from "@/lib/api";
 import { SLOT_LABEL } from "@/lib/labels";
@@ -65,7 +66,11 @@ export function PhotoUpload({
   return (
     <div className="upload">
       <label className="file">
-        Chụp hoặc chọn ảnh màn hình lỗi / tem model (JPEG, PNG)
+        <Camera size={22} strokeWidth={1.75} aria-hidden />
+        <span>
+          Chụp hoặc chọn ảnh màn hình lỗi, tem model
+          <small>JPEG hoặc PNG. Bạn kiểm tra lại thông tin trước khi gửi.</small>
+        </span>
         <input
           type="file"
           accept="image/jpeg,image/png"
@@ -74,7 +79,7 @@ export function PhotoUpload({
           onChange={(e) => e.target.files?.[0] && send(e.target.files[0])}
         />
       </label>
-      {busy && <p className="muted">Đang xử lý…</p>}
+      {busy && <p className="muted">Đang đọc ảnh…</p>}
       {error && <p className="error">{error}</p>}
       {upload && (
         <div className="ocr">

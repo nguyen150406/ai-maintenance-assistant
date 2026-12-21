@@ -1,8 +1,10 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { PageSkeleton } from "@/components/Shell";
 import { api, ok, type Schemas, type WorkOrder } from "@/lib/api";
 import { NEXT_STATUS, REASON_LABEL, STATUS_LABEL, fmtTime } from "@/lib/labels";
 
@@ -29,9 +31,12 @@ export default function WorkOrderPage() {
     }
   }
 
-  if (!wo) return <p className={error ? "error" : "muted"}>{error ?? "Đang tải…"}</p>;
+  if (!wo) return error ? <p className="page error">{error}</p> : <PageSkeleton />;
   return (
-    <section className="card">
+    <section className="page">
+      <Link href="/work-orders" className="back">
+        <ChevronLeft size={18} aria-hidden /> Tất cả phiếu
+      </Link>
       <h1>
         Phiếu công việc <span className={`badge status-${wo.status.toLowerCase()}`}>{STATUS_LABEL[wo.status]}</span>
       </h1>

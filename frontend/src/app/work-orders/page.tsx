@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { PageSkeleton } from "@/components/Shell";
 import { api, ok, type Schemas } from "@/lib/api";
 import { STATUS_LABEL, fmtTime } from "@/lib/labels";
 
@@ -14,12 +15,12 @@ export default function WorkOrdersPage() {
     ok(api.GET("/work-orders", { params: { query: { page_size: 50 } } })).then(setData, (e) => setError(e.message));
   }, []);
 
-  if (!data) return <p className={error ? "error" : "muted"}>{error ?? "Đang tải…"}</p>;
+  if (!data) return error ? <p className="page error">{error}</p> : <PageSkeleton />;
   return (
-    <section>
+    <section className="page">
       <h1>Phiếu công việc</h1>
       {data.items.length === 0 ? (
-        <p className="muted">Chưa có phiếu nào. Phiếu được tạo từ một phiên đã chuyển cho kỹ thuật viên.</p>
+        <p className="empty">Chưa có phiếu nào. Phiếu được tạo từ một phiên đã chuyển cho kỹ thuật viên.</p>
       ) : (
         <ul className="list">
           {data.items.map((w) => (
@@ -28,7 +29,7 @@ export default function WorkOrdersPage() {
                 {[w.summary.device.category, w.summary.device.brand].filter(Boolean).join(" ") || "Thiết bị chưa rõ"}
               </Link>
               <span className={`badge status-${w.status.toLowerCase()}`}>{STATUS_LABEL[w.status]}</span>
-              <span className="muted">{fmtTime(w.created_at)}</span>
+              <time className="muted">{fmtTime(w.created_at)}</time>
             </li>
           ))}
         </ul>

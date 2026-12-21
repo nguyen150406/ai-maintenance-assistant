@@ -1,14 +1,19 @@
 "use client";
 
+import { Camera, CircleCheck, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { Composer } from "@/components/Composer";
+import { DeviceIcon, Drum } from "@/components/icons";
 import { PhotoUpload } from "@/components/PhotoUpload";
 import { Reply } from "@/components/Reply";
+import { PageSkeleton, useUser } from "@/components/Shell";
 import { SlotPicker } from "@/components/SlotPicker";
 import { StateBar } from "@/components/StateBar";
+import { Thinking } from "@/components/Thinking";
 import { api, ok, type SessionDetail, type SlotsPatch, type Turn } from "@/lib/api";
-import { SLOT_LABEL, TERMINAL } from "@/lib/labels";
+import { slotText, TERMINAL } from "@/lib/labels";
 
 type TurnInput = Turn["input"];
 
@@ -16,13 +21,15 @@ type TurnInput = Turn["input"];
 function SessionView() {
   const { id } = useParams<{ id: string }>();
   const startWithUpload = useSearchParams().get("upload") === "1";
+  const { recent, refreshRecent } = useUser();
   const [session, setSession] = useState<SessionDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<string | null>(null); // the user's turn while the answer is prepared
   const [text, setText] = useState("");
   const [panel, setPanel] = useState<"none" | "photo" | "device">(startWithUpload ? "photo" : "none");
   const [slots, setSlots] = useState<SlotsPatch>({});
-  const end = useRef<HTMLDivElement>(null);
+  const turns = useRef<HTMLDivElement>(null);
+  const busy = pending !== null;
 
   useEffect(() => {
     ok(api.GET("/sessions/{session_id}", { params: { path: { session_id: id } } })).then(setSession, (e) =>
@@ -30,117 +37,128 @@ function SessionView() {
     );
   }, [id]);
   useEffect(() => {
-    end.current?.scrollIntoView?.({ behavior: "smooth" });
-  }, [session?.turns.length]);
+    // The newest turn goes to the top, so its warning is read before its steps.
+    [...(turns.current?.querySelectorAll(".turn") ?? [])].at(-1)?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [session?.turns.length, pending]);
 
   async function send(input: TurnInput) {
-    setBusy(true);
+    setPending(userText(input, session?.turns.at(-1)));
     setError(null);
+    setText("");
     try {
       const turn = await ok(
         api.POST("/sessions/{session_id}/turns", { params: { path: { session_id: id } }, body: input }),
       );
-      setSession((s) =>
-        s && { ...s, state: turn.reply.state, slots: turn.reply.slots, turns: [...s.turns, turn] },
-      );
+      setSession((s) => s && { ...s, state: turn.reply.state, slots: turn.reply.slots, turns: [...s.turns, turn] });
       setPanel("none");
-      setText("");
+      refreshRecent();
     } catch (e) {
       setError((e as Error).message);
+      if (input.message) setText(input.message);
       throw e;
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (text.trim()) send({ message: text.trim() }).catch(() => {});
-  };
+  const quietly = (input: TurnInput) => send(input).catch(() => {}); // the error is on the page
 
-  if (!session) return <p className={error ? "error" : "muted"}>{error ?? "Đang tải…"}</p>;
+  if (!session) return error ? <p className="page error">{error}</p> : <PageSkeleton />;
   const closed = TERMINAL.includes(session.state);
   const escalated = session.state === "ESCALATED" || session.state === "BLOCKED";
   const last = session.turns.at(-1);
+  const title = recent.find((s) => s.session_id === id)?.title ?? session.title; // renamed as the device becomes known
+  const toggle = (p: "photo" | "device") => {
+    const { category_id, brand_id } = session.slots;
+    setSlots({ ...(category_id && { category_id }), ...(brand_id && { brand_id }) });
+    setPanel(panel === p ? "none" : p);
+  };
 
   return (
-    <section className="session">
-      <h1>{session.title}</h1>
-      <StateBar state={session.state} />
+    <div className="chat">
+      <header className="chat-head">
+        <h1>
+          <DeviceIcon category={session.slots.category_id} size={20} />
+          <span>{title}</span>
+        </h1>
+        <StateBar state={session.state} />
+      </header>
 
-      <div className="turns">
-        {session.turns.length === 0 && (
-          <p className="muted">Hãy mô tả sự cố, chọn thiết bị hoặc tải ảnh màn hình lỗi để bắt đầu.</p>
+      <div className="turns" ref={turns}>
+        {session.turns.length === 0 && !busy && (
+          <div className="assistant">
+            <Drum />
+            <p className="message">Chào bạn, hãy tả sự cố, chọn thiết bị hoặc gửi ảnh màn hình lỗi để mình bắt đầu.</p>
+          </div>
         )}
         {session.turns.map((t, i) => (
           <div key={t.turn_id} className="turn">
             <p className="bubble user">{userText(t.input, session.turns[i - 1])}</p>
-            <div className="bubble assistant">
+            <div className="assistant">
+              <Drum />
               <Reply
                 reply={t.reply}
                 anchor={`t${t.seq}`}
-                onChoice={!closed && t === last && !busy ? (c) => send({ choice_id: c }).catch(() => {}) : undefined}
+                onChoice={!closed && t === last && !busy ? (c) => quietly({ choice_id: c }) : undefined}
                 summaryHref={escalated && t === last ? `/sessions/${id}/summary` : undefined}
               />
             </div>
           </div>
         ))}
-        <div ref={end} />
-      </div>
-
-      {error && <p className="error">{error}</p>}
-      {closed ? (
-        <div className="closed">
-          <p>Phiên chẩn đoán đã kết thúc.</p>
-          <div className="row">
-            {escalated && <Link href={`/sessions/${id}/summary`}>Tóm tắt cho kỹ thuật viên</Link>}
+        {busy && (
+          <div className="turn">
+            <p className="bubble user">{pending}</p>
+            <Thinking />
+          </div>
+        )}
+        {closed && (
+          <div className={`closed end-${session.state.toLowerCase()}`}>
+            {session.state === "RESOLVED" && <CircleCheck size={20} aria-hidden />}
+            <p>Phiên chẩn đoán đã kết thúc.</p>
             <Link href="/">Chẩn đoán sự cố khác</Link>
           </div>
+        )}
+      </div>
+
+      {!closed && (
+        <div className="dock">
+          {error && <p className="error">{error}</p>}
+          <Composer
+            value={text}
+            onChange={setText}
+            onSubmit={() => quietly({ message: text.trim() })}
+            busy={busy}
+            placeholder="Trả lời hoặc tả thêm…"
+            tools={
+              <>
+                <button type="button" className="tool" aria-pressed={panel === "photo"} onClick={() => toggle("photo")}>
+                  <Camera size={18} aria-hidden /> <span>Ảnh lỗi</span>
+                </button>
+                <button type="button" className="tool" aria-pressed={panel === "device"} onClick={() => toggle("device")}>
+                  <SlidersHorizontal size={18} aria-hidden /> <span>Thiết bị</span>
+                </button>
+              </>
+            }
+            panel={
+              panel === "photo" ? (
+                <PhotoUpload sessionId={id} onConfirm={(confirmed_slots, upload_id) => send({ confirmed_slots, upload_id })} />
+              ) : panel === "device" ? (
+                <>
+                  <SlotPicker value={slots} onChange={setSlots} />
+                  <button
+                    type="button"
+                    disabled={busy || Object.keys(slots).length === 0}
+                    onClick={() => quietly({ confirmed_slots: slots })}
+                  >
+                    Xác nhận thiết bị
+                  </button>
+                </>
+              ) : undefined
+            }
+          />
+          <p className="fineprint">Có khói, lửa hoặc mùi khét: ngắt điện, gọi 114.</p>
         </div>
-      ) : (
-        <>
-          <form className="composer" onSubmit={submit}>
-            <textarea
-              aria-label="Tin nhắn"
-              placeholder="Trả lời hoặc mô tả thêm…"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              rows={2}
-              maxLength={2000}
-              disabled={busy}
-            />
-            <button type="submit" disabled={busy || !text.trim()}>
-              Gửi
-            </button>
-          </form>
-          <div className="row tools">
-            <button type="button" className="secondary" onClick={() => setPanel(panel === "photo" ? "none" : "photo")}>
-              📷 Ảnh màn hình lỗi
-            </button>
-            <button type="button" className="secondary" onClick={() => setPanel(panel === "device" ? "none" : "device")}>
-              Chọn / sửa thiết bị
-            </button>
-          </div>
-          {panel === "photo" && (
-            <PhotoUpload
-              sessionId={id}
-              onConfirm={(confirmed_slots, upload_id) => send({ confirmed_slots, upload_id })}
-            />
-          )}
-          {panel === "device" && (
-            <div className="card">
-              <SlotPicker value={slots} onChange={setSlots} />
-              <button
-                type="button"
-                disabled={busy || Object.keys(slots).length === 0}
-                onClick={() => send({ confirmed_slots: slots }).catch(() => {})}
-              >
-                Xác nhận thiết bị
-              </button>
-            </div>
-          )}
-        </>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -150,10 +168,7 @@ function userText(input: TurnInput, previous?: Turn): string {
   if (input.choice_id) {
     return previous?.reply.choices?.find((c) => c.id === input.choice_id)?.label ?? input.choice_id;
   }
-  const parts = Object.entries(input.confirmed_slots ?? {}).map(
-    ([k, v]) => `${SLOT_LABEL[k as keyof typeof SLOT_LABEL]}: ${Array.isArray(v) ? v.join(", ") : v}`,
-  );
-  return `${input.upload_id ? "Xác nhận từ ảnh" : "Xác nhận"} — ${parts.join("; ")}`;
+  return `${input.upload_id ? "Xác nhận từ ảnh" : "Xác nhận"}: ${slotText(input.confirmed_slots ?? {})}`;
 }
 
 export default function SessionPage() {

@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
+import { Drum } from "@/components/icons";
 import { useUser } from "@/components/Shell";
 import { api, ok } from "@/lib/api";
 
@@ -33,8 +34,10 @@ function LoginForm() {
   }
 
   return (
-    <section className="card narrow">
+    <section className="login">
+      <Drum size={44} />
       <h1>{mode === "login" ? "Đăng nhập" : "Tạo tài khoản"}</h1>
+      <p className="muted">Trợ lý sửa chữa thiết bị gia dụng: máy giặt, máy lạnh, tủ lạnh và tivi.</p>
       <form onSubmit={submit}>
         <label>
           Email

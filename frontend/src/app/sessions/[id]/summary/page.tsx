@@ -1,9 +1,11 @@
 "use client";
 
+import { ChevronLeft, Copy, Download } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Support } from "@/components/Reply";
+import { PageSkeleton } from "@/components/Shell";
 import { api, ApiError, ok, type EscalationSummary } from "@/lib/api";
 import { REASON_LABEL } from "@/lib/labels";
 
@@ -40,12 +42,15 @@ export default function SummaryPage() {
     setCopied(true);
   }
 
-  if (!summary) return <p className={error ? "error" : "muted"}>{error ?? "Đang tải…"}</p>;
+  if (!summary) return error ? <p className="page error">{error}</p> : <PageSkeleton />;
   const device = [summary.device.category, summary.device.brand, summary.device.model_code].filter(Boolean).join(" ");
   const download = `data:text/plain;charset=utf-8,${encodeURIComponent(summary.text)}`;
 
   return (
-    <section className="card">
+    <section className="page">
+      <Link href={`/sessions/${id}`} className="back">
+        <ChevronLeft size={18} aria-hidden /> Quay lại phiên chẩn đoán
+      </Link>
       <h1>Tóm tắt cho kỹ thuật viên</h1>
       <dl className="facts">
         <dt>Thiết bị</dt>
@@ -60,7 +65,7 @@ export default function SummaryPage() {
       {summary.steps_tried.length > 0 && (
         <>
           <h2>Các bước đã thử</h2>
-          <ol>
+          <ol className="tried">
             {summary.steps_tried.map((s, i) => (
               <li key={i}>
                 {s.text} <span className="muted">({OUTCOME[s.outcome]})</span>
@@ -72,10 +77,10 @@ export default function SummaryPage() {
       <Support support={summary.support} />
       <div className="row">
         <button type="button" className="secondary" onClick={copy}>
-          {copied ? "Đã chép" : "Chép nội dung"}
+          <Copy size={16} aria-hidden /> {copied ? "Đã chép" : "Chép nội dung"}
         </button>
         <a className="button secondary" href={download} download={`tom-tat-${id.slice(0, 8)}.txt`}>
-          Tải xuống
+          <Download size={16} aria-hidden /> Tải xuống
         </a>
       </div>
       <h2>Lưu thành phiếu công việc</h2>
@@ -88,7 +93,6 @@ export default function SummaryPage() {
         <button type="button" onClick={save}>
           Lưu phiếu
         </button>
-        <Link href={`/sessions/${id}`}>Quay lại phiên chẩn đoán</Link>
       </div>
     </section>
   );

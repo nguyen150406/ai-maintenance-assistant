@@ -48,13 +48,14 @@ export function SlotPicker({ value, onChange }: { value: SlotsPatch; onChange: (
 
   return (
     <fieldset className="slots">
+      <legend className="sr-only">Thiết bị và triệu chứng</legend>
       <label>
         {SLOT_LABEL.category_id}
         <select
           value={category_id ?? ""}
           onChange={(e) => set({ category_id: e.target.value || undefined, brand_id: undefined, model_id: undefined, error_code_id: undefined, symptom_ids: [] })}
         >
-          <option value="">— Chưa rõ —</option>
+          <option value="">Chưa rõ</option>
           {c.categories.map((x) => (
             <option key={x.category_id} value={x.category_id}>
               {x.name.vi}
@@ -68,7 +69,7 @@ export function SlotPicker({ value, onChange }: { value: SlotsPatch; onChange: (
           value={brand_id ?? ""}
           onChange={(e) => set({ brand_id: e.target.value || undefined, model_id: undefined, error_code_id: undefined })}
         >
-          <option value="">— Chưa rõ —</option>
+          <option value="">Chưa rõ</option>
           {c.brands.map((x) => (
             <option key={x.brand_id} value={x.brand_id}>
               {x.name}
@@ -79,7 +80,7 @@ export function SlotPicker({ value, onChange }: { value: SlotsPatch; onChange: (
       <label>
         {SLOT_LABEL.model_id}
         <select value={value.model_id ?? ""} onChange={(e) => set({ model_id: e.target.value || undefined })}>
-          <option value="">— Chưa rõ —</option>
+          <option value="">Chưa rõ</option>
           {c.models.map((x) => (
             <option key={x.model_id} value={x.model_id}>
               {x.model_code}
@@ -90,19 +91,18 @@ export function SlotPicker({ value, onChange }: { value: SlotsPatch; onChange: (
       <label>
         {SLOT_LABEL.error_code_id}
         <select value={value.error_code_id ?? ""} onChange={(e) => set({ error_code_id: e.target.value || undefined })}>
-          <option value="">— Không có —</option>
+          <option value="">Không có</option>
           {c.codes.map((x) => (
             <option key={x.error_code_id} value={x.error_code_id}>
-              {x.code} — {x.meaning.vi}
+              {x.code}: {x.meaning.vi}
             </option>
           ))}
         </select>
       </label>
-      {c.symptoms.length > 0 && (
-        <div className="symptoms">
-          <span>{SLOT_LABEL.symptom_ids}</span>
+      {category_id && c.symptoms.length > 0 && (
+        <div className="symptoms" role="group" aria-label={SLOT_LABEL.symptom_ids}>
           {c.symptoms.map((x) => (
-            <label key={x.symptom_id} className="check">
+            <label key={x.symptom_id} className="chip">
               <input
                 type="checkbox"
                 checked={symptoms.includes(x.symptom_id)}

@@ -1,5 +1,5 @@
 // Vietnamese labels for API enums (NFR-03). Keys are the openapi enum values.
-import type { Schemas } from "./api";
+import type { Schemas, SlotsPatch } from "./api";
 
 type FsmState = Schemas["FsmState"];
 
@@ -68,7 +68,7 @@ export const TRUST_LABEL: Record<Schemas["Citation"]["trust_level"], string> = {
 export const DEGRADED_LABEL: Record<Schemas["AssistantReply"]["degraded"][number], string> = {
   llm_unavailable: "Trợ lý AI đang tạm ngừng: nội dung lấy trực tiếp từ tài liệu.",
   dense_unavailable: "Tìm kiếm theo ngữ nghĩa đang tạm ngừng: kết quả có thể kém chính xác hơn.",
-  rerank_skipped: "Bỏ qua bước sắp xếp lại kết quả để trả lời nhanh hơn.",
+  rerank_skipped: "Kết quả tra cứu lần này chưa được sắp xếp kỹ như thường lệ.",
   ocr_unavailable: "Chức năng đọc ảnh đang tạm ngừng: hãy nhập mã lỗi bằng tay.",
 };
 
@@ -79,6 +79,30 @@ export const SLOT_LABEL = {
   error_code_id: "Mã lỗi",
   symptom_ids: "Triệu chứng",
 } as const;
+
+export const CATEGORY_LABEL: Record<string, string> = {
+  washer: "Máy giặt",
+  air_conditioner: "Máy lạnh",
+  refrigerator: "Tủ lạnh",
+  television: "Tivi",
+};
+
+/** Confirmed slots in words. The API sends ids: "samsung:washer:5C" → "5C", "lg" → "LG".
+ *  ponytail: names are read from the ids; use the catalogue when an id stops resembling its name. */
+export function slotText(slots: SlotsPatch): string {
+  const name = (id: string) => id.split(":").at(-1)!;
+  const { category_id, brand_id, model_id, error_code_id, symptom_ids } = slots;
+  const brand = brand_id && (brand_id.length <= 2 ? brand_id.toUpperCase() : brand_id[0].toUpperCase() + brand_id.slice(1));
+  return [
+    category_id && (CATEGORY_LABEL[category_id] ?? category_id.replaceAll("_", " ")),
+    brand,
+    model_id && `model ${name(model_id).toUpperCase()}`,
+    error_code_id && `mã lỗi ${name(error_code_id)}`,
+    symptom_ids?.length && `${symptom_ids.length} triệu chứng đã chọn`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
 
 export function fmtTime(iso: string): string {
   return new Date(iso).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
