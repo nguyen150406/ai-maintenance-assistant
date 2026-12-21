@@ -124,12 +124,13 @@ def timed(index, queries: np.ndarray, k: int = K, repeat: int = 3) -> tuple[floa
     """Median and p95 of one query at a time on one thread, best of `repeat` per query, in ms."""
     import faiss
 
+    threads = faiss.omp_get_max_threads()
     faiss.omp_set_num_threads(1)
     times = []
     for q in queries:
         best = min(_once(index, q[None, :], k) for _ in range(repeat))
         times.append(best * 1000)
-    faiss.omp_set_num_threads(0)  # back to the default
+    faiss.omp_set_num_threads(threads)  # builds use every core; 0 would mean one thread
     return float(np.median(times)), float(np.percentile(times, 95))
 
 
