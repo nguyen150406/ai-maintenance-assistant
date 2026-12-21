@@ -256,7 +256,7 @@ ai-maintenance-assistant/
 
 ### M04.8 · AMA-65 — Implement dense retrieval
 - **Objective:** Provide dense (bi-encoder) retrieval behind the retrieval contract, including Vietnamese queries over English documents.
-- **Scope:** Chunk embedding pipeline (batched, cached) using the model chosen in M04.2; pgvector index (HNSW or IVFFlat); query embedding with any query/passage prefixes the model requires; the same metadata filters as the lexical retriever; contract-compliant output.
+- **Scope:** Chunk embedding pipeline (batched, cached) using the model chosen in M04.2; pgvector index (HNSW or IVFFlat; decided against while the KB is small: exact search, decision K6 in `docs/04-ai/data-knowledge-base.md`, compared in `eval/results/ann-index`); query embedding with any query/passage prefixes the model requires; the same metadata filters as the lexical retriever; contract-compliant output.
 - **Technical considerations:** Embeddings run locally (no embedding API assumed). Index rebuild must be reproducible from the committed configuration.
 - **Deliverables:** Dense retriever under `backend/app/modules/retrieval/`; re-index script; unit + integration tests.
 - **Acceptance criteria:** Returns contract-valid results; filter semantics identical to the lexical retriever (tested); Recall@k and nDCG@10 on dev reported through the harness.

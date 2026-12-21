@@ -82,6 +82,16 @@ DATABASE_URL=postgresql://ama:ama@localhost:5432/ama uv run python -m pipeline l
 
 Build on 2026-12-10 (`kb-2026-12-10-329bde`): 99 sources, 883 sections, 1,162 chunks (`table_rows`), BM25 vocabulary 4,757 tokens, 1,162 vectors from `intfloat/multilingual-e5-small` (384 d, placeholder until AMA-37).
 
+### Course evaluation (AMA-170, AMA-171)
+
+```bash
+uv sync --extra dense --extra course             # + faiss-cpu, PyStemmer
+uv run python -m pipeline.cranfield fetch        # Cranfield -> raw/cranfield/ (git-ignored, sha256 checked)
+uv run python -m pipeline.cranfield run          # MAP, P, R, F1 -> ../eval/results/cranfield/
+uv run python -m pipeline.ann                    # exact vs IVF vs HNSW -> ../eval/results/ann-index/ (about 5 min)
+uv run python -m pipeline.examples               # worked examples for the report -> ../eval/cache/course/ (quotes the KB)
+```
+
 ## Lexical analyzers (AMA-64)
 
 `pipeline/analyze.py` turns text into BM25 terms. `lexical.analyzer` in `configs/kb.yaml` picks one; the manifest records it and `search` analyses the query with the same one.

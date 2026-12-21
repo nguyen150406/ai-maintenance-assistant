@@ -45,6 +45,16 @@ The qrels grew as pools were extended, so compare scores only within one card. T
 | A3 | 4 | CRAG-lite: Haiku rewrites the query when the mMiniLM top score is low | Dev: no gain at any threshold (q30 +0.016, Holm 0.58), cross-validated −0.005, with Haiku on top −0.011 (p 0.72); `xl` +0.061 with Haiku on top (p 0.0013); fixes none of the 5 failing queries; 2 rounds no better (`nodiac` −0.049, p 0.015); p95 +1.7 s | Keep current-best; `xl` is a lead for a language-mismatch trigger | `a3-crag-lite` |
 | A1 | 4 | Clarifying questions (≤ 2: device, brand, code) against single shot, on first turns with one slot removed, simulated users | 65 conversations / 47 queries: lookup user 0.520 → 0.603 (+0.082 [0.031, 0.134], p 0.003; level with the full query); Haiku user 0.572 (+0.052, p 0.058): raw replies add chat words; 51 % get a question they did not need | Keep slot questions, no threshold; next: merge the slot value, not the raw reply | `a1-clarifying-agent` |
 
+## Course evaluation (AMA-170, AMA-171)
+
+What the IR course asks for next to the RAG experiments: Cranfield, MAP / P / R / F1, and an index comparison. Scores here are MAP@100 unless stated otherwise.
+
+| Question | Result | Decision | Card |
+|---|---|---|---|
+| Term choices and ranking models on Cranfield (1,400 docs, 225 queries, human qrels) | BM25: words 0.264 → + stopwords 0.278 → + Porter stemming 0.302 (Holm ≤ 0.0002). BM25 and TF-IDF are level at every term choice. e5-small 0.277, below BM25 (Holm 0.036); hybrid 0.315 (+0.013, Holm 0.036). F1@10 0.24–0.28 | None: the collection is for the course; the defaults come from our corpus | `cranfield` |
+| MAP, P, R, F1 on our corpus (dev, `d92a3874`) | BM25 `syllable+fold` 0.286 against TF-IDF 0.246 (+0.041, Holm 0.0004), e5 0.304, hybrid 0.334, current-best 0.586; F1@10 0.228 / 0.200 / 0.255 / 0.271 / 0.450 | None: rescoring of known systems | `course-metrics` |
+| Exact search against IVF and HNSW | KB (1,349 vectors): exact 0.03 ms per query; IVF or HNSW at ≥ 0.98 overlap@10 saves ≤ 0.02 ms. Synthetic 1M: exact 23.5 ms; IVF nprobe 64 0.62 ms at 0.990 overlap; HNSW M 32 ef 256 0.41 ms at 0.928 | Keep exact search (K6) until about 100k vectors | `ann-index` |
+
 ## Answers (generation)
 
 | ID | Question | Result | Decision | Card |
