@@ -61,6 +61,8 @@ def test_query_metrics_follow_trec_eval():
     assert (m["recall@10"], m["strict_recall@10"], m["mrr@10"], m["p@5"], m["judged@10"]) == \
         pytest.approx((2 / 3, 1 / 2, 1 / 2, 2 / 5, 3 / 10))
     assert m["map@100"] == pytest.approx((1 / 2 + 2 / 4) / 3)  # relevant at ranks 2 and 4, 3 relevant in all
+    # set precision/F1 over what was returned: 2 relevant of 4 returned, 2 of 3 relevant found
+    assert (m["p@10"], m["f1@10"], m["p@100"]) == pytest.approx((1 / 2, 2 * (1 / 2) * (2 / 3) / (1 / 2 + 2 / 3), 1 / 2))
     deep = evaluate.query_metrics([f"n{i}" for i in range(14)] + ["a"], {"a": 1})  # relevant at rank 15
     assert (deep["recall@10"], deep["recall@20"], deep["recall@100"]) == (0.0, 1.0, 1.0)
     none = evaluate.query_metrics(["a"], {"a": 0})  # no relevant section: left out of the means

@@ -1,0 +1,4 @@
+# AMA-170 (course, section 3): TF-IDF with the word+fold analyzer, against bm25-word-fold (same terms, other model).
+name: tfidf-word-fold
+retrievers:
+  - {mode: tfidf, analyzer: word+fold}

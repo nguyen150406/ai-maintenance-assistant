@@ -26,6 +26,10 @@ db = ["psycopg[binary]>=3.2", "pgvector>=0.3"]
 llm = [
     "anthropic>=2.22.0",
 ]
+course = [
+    "faiss-cpu>=1.8",
+    "pystemmer>=2.2",
+]
 
 [dependency-groups]
 dev = ["pytest>=8"]
