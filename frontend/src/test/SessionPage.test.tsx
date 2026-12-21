@@ -76,3 +76,16 @@ test("no connection: a Vietnamese message, and the text stays together with what
   expect(await screen.findByText(/Không kết nối được máy chủ/)).toBeInTheDocument();
   expect(box).toHaveValue("câu một\ncâu hai");
 });
+
+test("reloaded while waiting: the message is still there, and the answer comes in by itself", async () => {
+  const first = turn(1, { message: "không vắt" }, question);
+  const routes: Record<string, unknown> = { [`GET /sessions/${SID}`]: session([first]) };
+  stubApi(routes);
+  sessionStorage.setItem(`ama-wait-${SID}`, JSON.stringify({ input: { message: "đồ còn ướt" }, known: 1, at: Date.now() }));
+  render(<SessionPage />);
+  expect(await screen.findByText("đồ còn ướt")).toBeInTheDocument();
+  expect(screen.queryByText("Bước 1/1")).toBeNull();
+  routes[`GET /sessions/${SID}`] = session([first, turn(2, { message: "đồ còn ướt" }, step)]);
+  expect(await screen.findByText("Bước 1/1", {}, { timeout: 4000 })).toBeInTheDocument();
+  expect(screen.getAllByText("đồ còn ướt")).toHaveLength(1);
+});
