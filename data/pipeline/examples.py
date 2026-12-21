@@ -37,7 +37,7 @@ def main() -> None:
     index = Index(INDEX)
     chunks = index.chunks
     heading = {s: " > ".join(v["heading_path"]) for s, v in index.sections.items()}
-    name = lambda i: f"`{chunks[i]['chunk_id']}` ({heading.get(chunks[i]['section_id'], '')[:70]})"  # noqa: E731
+    name = lambda i: f"`{chunks[i]['chunk_id']}` ({heading.get(chunks[i]['section_id'], '')[:70]})"
     md = ["# Worked examples from the project's data\n"]
 
     md.append(f"## 1. Term choices\n\nQuery: \"{QUERY}\"\n\n| Analyzer | Terms |\n|---|---|")
