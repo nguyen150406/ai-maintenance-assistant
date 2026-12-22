@@ -4,7 +4,9 @@ import SessionPage from "@/app/sessions/[id]/page";
 import { blocked, question, session, step, stubApi, turn } from "./fixtures";
 
 const SID = "6b1f3c2e-2a4d-4f0e-9c1b-7d2e8a9f0b11";
+const push = vi.fn();
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push }),
   useParams: () => ({ id: "6b1f3c2e-2a4d-4f0e-9c1b-7d2e8a9f0b11" }),
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -34,6 +36,18 @@ test("a blocked session is closed: no composer, link to the technician summary",
   expect(await screen.findByText("Phiên chẩn đoán đã kết thúc.")).toBeInTheDocument();
   expect(screen.queryByRole("textbox", { name: "Tin nhắn" })).toBeNull();
   expect(screen.getAllByRole("link", { name: /tóm tắt cho kỹ thuật viên/i }).length).toBeGreaterThan(0);
+});
+
+test("writing in a finished session opens the next one about the same machine, without the old error code", async () => {
+  const done = { ...question, kind: "resolved", state: "RESOLVED", choices: [], message: "Tuyệt vời." };
+  const old = { ...session([turn(1, { message: "không vắt" }, step), turn(2, { choice_id: "resolved" }, done as typeof question)]), state: "RESOLVED" };
+  old.slots = { ...old.slots, category_id: "washer", brand_id: "samsung", error_code_id: "samsung_5c" };
+  const calls = stubApi({ [`GET /sessions/${SID}`]: old, "POST /sessions": { session: { ...old, session_id: "next" }, turn: null } });
+  render(<SessionPage />);
+  await userEvent.type(await screen.findByRole("textbox", { name: "Tin nhắn" }), "giờ máy kêu to{Enter}");
+  await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/sessions/next"));
+  expect(calls.at(-1)).toMatchObject({ method: "POST", body: { message: "giờ máy kêu to", slots: { category_id: "washer", brand_id: "samsung" } } });
+  expect(calls.at(-1)!.body).not.toHaveProperty("slots.error_code_id");
 });
 
 test("a backend error is shown in Vietnamese", async () => {

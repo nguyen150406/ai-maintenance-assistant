@@ -136,6 +136,7 @@ We studied these and rebuilt the pattern with our own tokens; no code or artwork
 | Answer lost on the way, or the session changed in another tab | The page loads the session again before it says anything failed. If the answer comes later, the error and the text are taken back, so nothing is sent twice | `follow()` and `missed` in the session page |
 | Left or reloaded while waiting | The wait is still there on return, then the answer | `wait()`, `resumeWait()` in `lib/draft.ts` |
 | A message failed after the user left its page | Its text and the reason are there on return | `keepDraft()` |
+| The user writes in a session that has ended | A line says so; the message opens a new session about the same machine (kind, brand, model, not the old error code). Not after a safety stop | `goOn()` in the session page |
 | Another person signs in on the same tab | Nothing of the first one is left | `forgetAll()` |
 | A photo of the wrong type or over 8 MB | Told before anything is sent | `photoProblem()` |
 | A page crashes | A way to open it again; the sidebar stays | `app/error.tsx` |

@@ -2,7 +2,7 @@
 
 import { ImagePlus, Menu, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DevicePlate } from "@/components/Appliance";
 import { Composer } from "@/components/Composer";
@@ -25,6 +25,7 @@ type TurnInput = Turn["input"];
 export default function SessionPage() {
   const { id } = useParams<{ id: string }>();
   const { recent, refreshRecent, openMenu } = useUser();
+  const router = useRouter();
   const [session, setSession] = useState<SessionDetail | null>(null);
   const [failed, setFailed] = useState<Error | null>(null); // the session could not be opened
   const [error, setError] = useState<string | null>(null); // the last message was not answered
@@ -137,6 +138,26 @@ export default function SessionPage() {
       setPending(null);
     }
   }
+  /** The API takes no more turns once a session has ended, so what is written then starts the next session about the
+   *  same machine. The old error code stays behind: the new question may be about something else. */
+  async function goOn(message: string) {
+    const { category_id, brand_id, model_id } = session!.slots;
+    setPending({ message });
+    setError(null);
+    setText("");
+    try {
+      const slots = { ...(category_id && { category_id }), ...(brand_id && { brand_id }), ...(model_id && { model_id }) };
+      const next = await ok(api.POST("/sessions", { body: { message, ...(Object.keys(slots).length > 0 && { slots }) } }));
+      if (here.current) router.push(`/sessions/${next.session.session_id}`);
+      else refreshRecent(); // the user went elsewhere: the answer waits in the sidebar
+    } catch (e) {
+      const signedOut = e instanceof ApiError && e.status === 401;
+      if (signedOut || !here.current) keepDraft(`/sessions/${id}`, { text: message, error: signedOut ? undefined : (e as Error).message });
+      setError((e as Error).message);
+      setText([message, typed.current].filter(Boolean).join("\n"));
+      setPending(null);
+    }
+  }
   const quietly = (input: TurnInput) => send(input).catch(() => {}); // the error is on the page
 
   if (!session || !data) {
@@ -144,6 +165,7 @@ export default function SessionPage() {
     return <LoadError error={failed} title="Không mở được phiên này" back={<Link href="/sessions" className={btn()}>Về lịch sử chẩn đoán</Link>} onRetry={open} />;
   }
   const closed = TERMINAL.includes(session.state);
+  const ended = session.state === "BLOCKED"; // a danger: no next question about this machine from here
   const escalated = session.state === "ESCALATED" || session.state === "BLOCKED";
   const last = session.turns.length - 1;
   const title = recent.find((s) => s.session_id === id)?.title ?? session.title; // renamed as the device becomes known
@@ -201,7 +223,7 @@ export default function SessionPage() {
               <Thinking />
             </div>
           )}
-          {closed && (
+          {ended && (
             <div className="closed">
               <p>Phiên chẩn đoán đã kết thúc.</p>
               <Link href="/" className={btn()}>
@@ -211,21 +233,23 @@ export default function SessionPage() {
           )}
         </div>
 
-        {!closed && (
+        {!ended && (
           <div className="dock">
             {error && (
               <p className="error" role="alert">
                 {error}
               </p>
             )}
+            {closed && <p className="next-note">Phiên này đã kết thúc. Nhắn tiếp sẽ mở phiên mới{category_id ? ", giữ nguyên thông tin máy" : ""}.</p>}
             <Composer
               value={text}
               onChange={setText}
-              onSubmit={() => quietly({ message: text.trim() })}
-              onPhoto={takePhoto}
+              onSubmit={() => (closed ? goOn(text.trim()) : quietly({ message: text.trim() }))}
+              onPhoto={closed ? undefined : takePhoto}
               busy={busy}
-              placeholder="Trả lời hoặc tả thêm…"
+              placeholder={closed ? "Hỏi tiếp về máy này…" : "Trả lời hoặc tả thêm…"}
               tools={
+                closed ? undefined : (
                 <>
                   <Button variant="ghost" className="tool" aria-label="Ảnh lỗi" aria-pressed={panel === "photo"} onClick={() => toggle("photo")}>
                     <ImagePlus aria-hidden /> <span>Ảnh lỗi</span>
@@ -234,6 +258,7 @@ export default function SessionPage() {
                     <SlidersHorizontal aria-hidden /> <span>Thiết bị</span>
                   </Button>
                 </>
+                )
               }
               panel={
                 panel === "none" ? undefined : (

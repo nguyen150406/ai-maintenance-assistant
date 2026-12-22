@@ -140,6 +140,7 @@
 .thinking { display: flex; align-items: center; gap: var(--s3); font: var(--t-prose); color: var(--text-2); }
 .closed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s10); padding-top: var(--s5); font: var(--t-ui); color: var(--text-2); border-top: 1px solid var(--divider); }
 .dock { position: sticky; z-index: var(--z-dock); bottom: 0; width: 100%; max-width: calc(var(--measure) + 2 * var(--s5)); margin: 0 auto; padding: var(--s2) var(--s5) calc(var(--s4) + env(safe-area-inset-bottom)); background: var(--bg); }
+.next-note { padding: 0 0.25rem 0.5rem; font: var(--t-meta); text-align: center; text-wrap: balance; color: var(--text-2); }
 .dock .error { padding: 0 0.25rem 0.5rem; font: var(--t-ui); color: var(--danger); }
 
 /* A panel: one line around it, and one line between its parts */
