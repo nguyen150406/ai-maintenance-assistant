@@ -1,94 +1,85 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Support } from "@/components/Reply";
+import { useCallback, useEffect, useState } from "react";
+import { Report, ReportActions, deviceOf } from "@/components/Report";
+import { PageSkeleton } from "@/components/Shell";
+import { Button, Field, LoadError, Notice, PageTitle, btn, toast } from "@/components/ui";
 import { api, ApiError, ok, type EscalationSummary } from "@/lib/api";
-import { REASON_LABEL } from "@/lib/labels";
 
-const OUTCOME = { resolved: "đã khắc phục", not_resolved: "chưa được", skipped: "bỏ qua", unknown: "chưa rõ" };
-
-/** Summary for a technician (FR-11): copy, download, or save as a work order. */
+/** Hand-off to a technician (FR-11): the sheet, ways to send it, or save it as a work order. */
 export default function SummaryPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [summary, setSummary] = useState<EscalationSummary | null>(null);
+  const [failed, setFailed] = useState<Error | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [exists, setExists] = useState(false);
 
-  useEffect(() => {
-    ok(api.GET("/sessions/{session_id}/escalation-summary", { params: { path: { session_id: id } } })).then(
-      setSummary,
-      (e) => setError(e.message),
-    );
+  const load = useCallback(() => {
+    setFailed(null);
+    ok(api.GET("/sessions/{session_id}/escalation-summary", { params: { path: { session_id: id } } })).then(setSummary, setFailed);
   }, [id]);
+  useEffect(load, [load]);
 
   async function save() {
     setError(null);
+    setSaving(true);
     try {
       const wo = await ok(api.POST("/work-orders", { body: { session_id: id, ...(note.trim() && { note: note.trim() }) } }));
+      toast("Đã lưu phiếu công việc");
       router.push(`/work-orders/${wo.work_order_id}`);
     } catch (e) {
-      setError(e instanceof ApiError && e.code === "work_order_exists" ? "Phiên này đã có phiếu công việc." : (e as Error).message);
+      if (e instanceof ApiError && e.code === "work_order_exists") setExists(true);
+      else setError((e as Error).message);
+      setSaving(false);
     }
   }
-  async function copy() {
-    if (!summary) return;
-    await navigator.clipboard.writeText(summary.text);
-    setCopied(true);
+
+  if (!summary) {
+    if (!failed) return <PageSkeleton />;
+    return <LoadError error={failed} title="Chưa có phiếu bàn giao" back={<Link href={`/sessions/${id}`} className={btn()}>Về phiên chẩn đoán</Link>} onRetry={load} />;
   }
-
-  if (!summary) return <p className={error ? "error" : "muted"}>{error ?? "Đang tải…"}</p>;
-  const device = [summary.device.category, summary.device.brand, summary.device.model_code].filter(Boolean).join(" ");
-  const download = `data:text/plain;charset=utf-8,${encodeURIComponent(summary.text)}`;
-
   return (
-    <section className="card">
-      <h1>Tóm tắt cho kỹ thuật viên</h1>
-      <dl className="facts">
-        <dt>Thiết bị</dt>
-        <dd>{device || "Chưa rõ"}</dd>
-        <dt>Triệu chứng</dt>
-        <dd>{summary.symptoms.join(", ") || "Chưa rõ"}</dd>
-        <dt>Mã lỗi</dt>
-        <dd>{summary.error_codes.join(", ") || "Không có"}</dd>
-        <dt>Lý do</dt>
-        <dd>{REASON_LABEL[summary.reason]}</dd>
-      </dl>
-      {summary.steps_tried.length > 0 && (
-        <>
-          <h2>Các bước đã thử</h2>
-          <ol>
-            {summary.steps_tried.map((s, i) => (
-              <li key={i}>
-                {s.text} <span className="muted">({OUTCOME[s.outcome]})</span>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
-      <Support support={summary.support} />
-      <div className="row">
-        <button type="button" className="secondary" onClick={copy}>
-          {copied ? "Đã chép" : "Chép nội dung"}
-        </button>
-        <a className="button secondary" href={download} download={`tom-tat-${id.slice(0, 8)}.txt`}>
-          Tải xuống
-        </a>
-      </div>
-      <h2>Lưu thành phiếu công việc</h2>
-      <label>
-        Ghi chú (không bắt buộc)
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={1000} />
-      </label>
-      {error && <p className="error">{error}</p>}
-      <div className="row">
-        <button type="button" onClick={save}>
-          Lưu phiếu
-        </button>
-        <Link href={`/sessions/${id}`}>Quay lại phiên chẩn đoán</Link>
+    <section className="page wide">
+      <PageTitle>{`Bàn giao: ${deviceOf(summary)}`}</PageTitle>
+      <Link href={`/sessions/${id}`} className="back">
+        <ChevronLeft aria-hidden /> Quay lại phiên chẩn đoán
+      </Link>
+      <header className="page-head">
+        <h1>Bàn giao cho kỹ thuật viên</h1>
+      </header>
+      <div className="two">
+        <section className="lead">
+          <h2>Gửi phiếu</h2>
+          <ReportActions summary={summary} main />
+        </section>
+        <Report summary={summary} />
+        <aside>
+          <section>
+            <h2>Theo dõi việc sửa chữa</h2>
+            <p className="muted">Lưu thành phiếu công việc để ghi lại tiến độ.</p>
+            {exists ? (
+              <Notice>
+                Phiên này đã có phiếu công việc. <Link href="/work-orders">Mở danh sách phiếu</Link>
+              </Notice>
+            ) : (
+              <>
+                <Field label="Ghi chú (không bắt buộc)">
+                  <textarea className="input" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} placeholder="Địa chỉ, giờ hẹn, số điện thoại" />
+                </Field>
+                {error && <Notice tone="danger" role="alert">{error}</Notice>}
+                <Button busy={saving} onClick={save}>
+                  Lưu phiếu
+                </Button>
+              </>
+            )}
+          </section>
+        </aside>
       </div>
     </section>
   );

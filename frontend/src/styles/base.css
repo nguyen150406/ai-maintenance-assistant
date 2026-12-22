@@ -1,0 +1,30 @@
+/* Element defaults. Everything visual beyond this is a class in ui.css (reusable parts) or app.css (screens). */
+*, *::before, *::after { box-sizing: border-box; }
+html { font: var(--t-body); color: var(--text); background: var(--canvas); accent-color: var(--accent); scrollbar-color: var(--border) transparent; -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+h1, h2, h3 { font: var(--t-heading); text-wrap: balance; }
+p { text-wrap: pretty; }
+:is(p, li, dd, blockquote) { overflow-wrap: anywhere; } /* a long code or address breaks instead of widening the page */
+ol, ul { list-style: none; }
+a { color: var(--accent); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+strong { font-weight: 600; }
+svg { flex: none; }
+/* One icon size and one line weight, in the colour of the words beside it */
+.lucide { width: 1rem; height: 1rem; stroke-width: 2; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { padding: 0; background: none; border: 0; cursor: pointer; text-align: inherit; }
+button:disabled { cursor: not-allowed; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; }
+textarea { caret-color: var(--accent); }
+::placeholder { color: var(--text-3); opacity: 1; }
+::selection { color: var(--text); background: light-dark(#cfe4d7, #3d5c4e); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--text-2); }
+.code { font-family: var(--mono); font-weight: 500; font-size: 0.94em; letter-spacing: 0.01em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}

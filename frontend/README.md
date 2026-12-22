@@ -27,21 +27,28 @@ After a change to `openapi.yaml`, run `npm run gen:api` to regenerate `src/lib/a
 | Route | Content | Requirements |
 |---|---|---|
 | `/login` | Log in or register | FR-12 |
-| `/` | Describe the problem, optionally pick the device (category, brand, model, error code, symptoms), or start from a photo | FR-01, FR-03 |
-| `/sessions/[id]` | The diagnosis chat. A bar shows the FSM state. Questions come with quick-reply buttons. Each guided step shows its precautions. Safety warnings are always shown (`role="alert"`). `[c1]` markers link to the cited sources. The user can upload a photo and confirm or reject each OCR reading, or correct the device | FR-02…FR-10 |
-| `/sessions/[id]/summary` | Summary for a technician: copy, download, or save as a work order | FR-11 |
-| `/sessions` | History, newest first; delete one session or all | FR-12 |
+| `/` | Describe the problem, optionally pick the kind of device (suggested questions then appear), or start from a photo. The message is shown as a chat bubble while the first answer is prepared | FR-01, FR-03 |
+| `/sessions/[id]` | The diagnosis chat, with the case file beside it (device, steps, safety notes, documents). The header shows the FSM state. Questions come with quick-reply buttons. The step to do now is one panel; finished steps fold to a line. Safety warnings are always shown (`role="alert"`). Citation markers open the source. The user can upload a photo and confirm or reject each OCR reading, or correct the device | FR-02…FR-10 |
+| `/sessions/[id]/summary` | Summary for a technician: copy, download, print, share, or save as a work order | FR-11 |
+| `/sessions` | History by day, newest first; search and filter; delete one session or all | FR-12 |
 | `/work-orders`, `/work-orders/[id]` | Saved work orders, with status changes and a note | FR-11 (Could) |
 
-The account menu in the header has log out and delete account.
+The sidebar (it collapses to a rail on computers and is a drawer on phones) has "Chẩn đoán mới", the recent sessions, history, work orders and the account menu: colour scheme, log out, delete account.
+
+## Look
+
+The design system (principles, tokens, components, how to add a screen) is in [DESIGN.md](DESIGN.md). Read it before you change the UI.
+
+`next/font` downloads the fonts at build time and serves them from our own origin, so `npm run build` needs internet access and the browser never calls Google.
 
 ## Layout
 
 ```
 src/
 ├── app/            # routes (client components)
-├── components/     # Reply (warnings, step, choices, citations), StateBar, SlotPicker, PhotoUpload, Shell (header + auth guard)
-├── lib/api.ts      # typed client (openapi-fetch) + ApiError with the backend's Vietnamese message
-├── lib/labels.ts   # Vietnamese labels for every API enum
+├── components/     # ui.tsx: reusable parts; the other files: product parts (Shell, Composer, Reply, Evidence, CasePanel, …)
+├── styles/         # tokens.css (all raw values), base.css (elements), ui.css (reusable parts), app.css (screens)
+├── lib/            # api.ts (typed client), labels.ts (Vietnamese labels for API enums), case.ts (steps and results
+│                   # read from a session), draft.ts, preferences.ts (theme, sidebar), search.ts
 └── test/           # component tests and response fixtures taken from openapi.yaml
 ```

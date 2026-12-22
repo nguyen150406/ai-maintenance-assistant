@@ -1,22 +1,17 @@
+import { Badge } from "@/components/ui";
 import type { Schemas } from "@/lib/api";
-import { PROGRESS, STATE_LABEL, TERMINAL } from "@/lib/labels";
+import { PROGRESS, STATE_LABEL, TERMINAL, stateTone } from "@/lib/labels";
 
-/** Where the diagnosis is in the FSM (AMA-14): progress states, then the terminal one. */
+/** Where the diagnosis is in the FSM (AMA-14). Everyone sees the current state; the others are read by screen readers. */
 export function StateBar({ state }: { state: Schemas["FsmState"] }) {
-  const terminal = TERMINAL.includes(state);
-  const at = terminal ? PROGRESS.length : PROGRESS.indexOf(state);
+  const states = TERMINAL.includes(state) ? [...PROGRESS, state] : PROGRESS;
   return (
     <ol className="statebar" aria-label="Tiến trình chẩn đoán">
-      {PROGRESS.map((s, i) => (
-        <li key={s} className={i < at ? "done" : i === at ? "current" : ""} aria-current={i === at || undefined}>
-          {STATE_LABEL[s]}
+      {states.map((s) => (
+        <li key={s} className={s === state ? undefined : "sr-only"} aria-current={s === state ? "step" : undefined}>
+          <Badge tone={stateTone(s)}>{STATE_LABEL[s]}</Badge>
         </li>
       ))}
-      {terminal && (
-        <li className={`current end-${state.toLowerCase()}`} aria-current>
-          {STATE_LABEL[state]}
-        </li>
-      )}
     </ol>
   );
 }

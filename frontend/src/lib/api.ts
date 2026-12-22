@@ -39,12 +39,30 @@ export class ApiError extends Error {
   }
 }
 
-/** Throws ApiError (Vietnamese `message` from the backend) unless the call succeeded. */
+/** Sent on window when the server no longer knows the user; the Shell then asks them to sign in again. */
+export const SIGNED_OUT = "ama-signed-out";
+
+/** Throws ApiError with a message the user can read, unless the call succeeded: the backend's own Vietnamese
+ *  message, or ours when there was no answer (status 0) or the answer did not come from the backend. */
 export async function ok<T>(call: Promise<{ data?: T; error?: unknown; response: Response }>): Promise<T> {
-  const { data, error, response } = await call;
+  const { data, error, response } = await call.catch((): never => {
+    throw new ApiError(0, "network", navigator.onLine ? "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại." : "Máy của bạn đang mất mạng. Hãy thử lại khi có mạng.");
+  });
   if (!response.ok) {
+    if (response.status === 401) window.dispatchEvent(new Event(SIGNED_OUT));
     const body = (error ?? {}) as Partial<ErrorBody>;
-    throw new ApiError(response.status, body.code ?? "internal_error", body.message ?? "Đã có lỗi xảy ra.");
+    throw new ApiError(response.status, body.code ?? "internal_error", body.message ?? "Máy chủ đang gặp sự cố. Hãy thử lại sau ít phút.");
   }
   return data as T;
+}
+
+/** Every item of a paged list, 50 at a time.
+ *  ponytail: loads all pages and filters on the client; add search to the API when a list reaches several hundred. */
+export async function allPages<T>(get: (query: { page: number; page_size: number }) => Promise<{ items: T[]; total: number }>): Promise<T[]> {
+  const all: T[] = [];
+  for (let page = 1; ; page++) {
+    const p = await get({ page, page_size: 50 });
+    all.push(...p.items);
+    if (p.items.length === 0 || all.length >= p.total) return all;
+  }
 }
