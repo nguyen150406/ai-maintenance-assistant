@@ -63,13 +63,18 @@ class Retriever(PipelineRetriever):
             trace=RetrievalTrace(round=round, query=query, filters=filters, top=top, **trace),
         )
 
+    def sections(self, section_ids):
+        return [section(int(i[-1]), self.brands) for i in section_ids]
+
 
 class Llm:
     def __init__(self):
-        self.replies, self.prompts = [], []
+        self.replies, self.prompts, self.notes = [], [], None
         self.reply = {"answerable": True, "answer": "Đồ giặt bị lệch.", "answer_sources": [1], "steps": STEPS}
 
     def chat(self, request):
+        if request.purpose == "rag.notes" and self.notes:
+            return ChatResponse(content=json.dumps(self.notes), model="scripted")
         self.prompts.append(request.messages)
         if isinstance(self.reply, Exception):
             raise self.reply
@@ -273,3 +278,108 @@ def test_english_session(chat):
     r = chat("My washer does not spin at all").reply
     assert "Write in English" in chat.llm.prompts[0][-1].content and r.choices[0].label == "It works now"
     assert r.message.split("\n\n")[1].startswith("Step 1:")
+
+
+# ---- what a later message does (A4): the notes call is scripted, the rest is the real agent
+
+
+def notes(kind, problem="", question=None):
+    return {"kind": kind, "problem": problem, "question": question}
+
+
+def test_a_corrected_brand_replaces_the_old_one_everywhere(chat):
+    chat("Máy giặt Samsung không vắt")
+    chat.llm.notes = notes("fact", "Máy giặt LG không vắt")
+    r = chat("à nhầm, máy là LG chứ không phải Samsung")
+    query, filters = chat.retriever.searches[-1]
+    assert (filters.brand_id, r.slots.brand_id, query) == ("lg", "lg", "Máy giặt LG không vắt")
+    assert "Samsung" not in chat.llm.prompts[-1][-1].content
+
+
+def test_a_correction_wins_over_an_earlier_pick_from_the_list(chat):
+    chat("Máy giặt không vắt", brand_id="samsung")
+    chat.llm.notes = notes("fact", "Máy giặt LG không vắt")
+    assert chat("xin lỗi, máy LG mới đúng").slots.brand_id == "lg"
+
+
+def test_a_question_about_a_step_keeps_the_place_in_the_plan(chat):
+    chat("Máy giặt Samsung không vắt")
+    before = chat.state.agent_memory
+    chat.llm.notes = notes("question", question="Đồ giặt dàn thế nào cho đều?")
+    chat.llm.reply |= {"answer": "Trải đồ quanh lồng giặt.", "steps": []}
+    r = chat("dàn sao cho đều vậy bạn")
+    assert (r.reply.kind, r.new_state, r.reply.message) == ("info", "VERIFY", "Trải đồ quanh lồng giặt. [c1]")
+    assert r.agent_memory["plan"] == before["plan"] and r.agent_memory["shown"] == before["shown"] == 1
+    assert "The step the user is on: Mở cửa máy" in chat.llm.prompts[-1][-1].content
+    assert chat(choice="not_resolved").reply.step.index == 2
+
+
+def test_a_brand_told_together_with_a_question_is_kept(chat):
+    chat("Máy giặt không vắt")
+    chat.llm.notes = notes("question", question="Lưới lọc của máy giặt Samsung ở đâu?")
+    r = chat("máy Samsung nha, mà lưới lọc ở đâu vậy")
+    assert (r.reply.kind, r.slots.brand_id) == ("info", "samsung")
+    assert chat.retriever.searches[-1][1].brand_id == "samsung"
+
+
+def test_an_answer_to_a_question_passes_the_safety_gate(chat):
+    chat("Máy giặt Samsung không vắt")
+    chat.llm.notes = notes("question", question="Kiểm tra bo mạch của máy giặt thế nào?")
+    text = "Tháo vỏ máy và đo điện áp 220V trên bo mạch khi máy đang cắm điện."
+    chat.llm.reply = {"answerable": True, "answer": text, "answer_sources": [1], "steps": []}
+    r = chat("bo mạch kiểm tra sao")
+    assert r.new_state == "ESCALATED" and "220V" not in r.reply.message
+
+
+def test_not_done_yet_shows_the_same_step_and_done_goes_on(chat):
+    chat("Máy giặt Samsung không vắt")
+    asked, searched = len(chat.llm.prompts), len(chat.retriever.searches)
+    chat.llm.notes = notes("later")
+    assert chat("để tối về mình làm nhé").reply.step.index == 1
+    chat.llm.notes = notes("done")
+    assert chat("mình dàn đồ rồi mà vẫn vậy").reply.step.index == 2
+    assert (len(chat.llm.prompts), len(chat.retriever.searches)) == (asked, searched)  # the plan is known
+
+
+def test_everything_done_looks_for_what_is_left(chat):
+    chat("Máy giặt Samsung không vắt")
+    chat(choice="not_resolved")
+    chat.state.agent_memory["plan"] = chat.state.agent_memory["plan"][:2]  # no technician step at the end
+    chat.llm.notes = notes("done")
+    chat.llm.reply = {"answerable": False, "answer": "", "answer_sources": [], "steps": []}
+    r = chat("làm hết rồi, còn cách nào nữa không")
+    prompt = chat.llm.prompts[-1][-1].content
+    assert "- Mở cửa máy và dàn đều đồ giặt.\n- Vệ sinh lưới lọc bơm xả." in prompt
+    assert (r.new_state, r.reply.escalation.reason) == ("ESCALATED", "causes_exhausted")
+
+
+@pytest.mark.parametrize(
+    "text", ["làm hết rồi bạn ơi", "mình chùi lưới lọc xong rồi", "hết rồi, còn cách nào nữa không"]
+)
+def test_the_steps_are_done_is_not_the_fault_is_gone(chat, text):
+    chat("Máy giặt Samsung không vắt")
+    chat.llm.notes = notes("done")
+    assert chat(text).reply.step.index == 2
+
+
+def test_a_new_problem_leaves_the_old_one_behind(chat):
+    chat("Máy giặt Samsung báo lỗi 5C")
+    chat.llm.notes = notes("new", "Tủ lạnh không lạnh")
+    r = chat("mà cái tủ lạnh nhà mình cũng không lạnh nữa")
+    assert (r.slots.category_id, r.slots.brand_id, r.slots.error_code_id) == ("refrigerator", None, None)
+    assert chat.retriever.searches[-1][0] == "Tủ lạnh không lạnh"
+
+
+def test_a_short_answer_to_a_question_needs_no_notes(chat):
+    chat("không vắt được đồ")
+    chat.llm.notes = notes("new", "must not be read")
+    chat("là máy giặt ạ")
+    assert chat.retriever.searches[-1][0] == "Máy giặt không vắt được đồ"
+
+
+def test_without_usable_notes_the_messages_are_joined_as_before(chat):
+    chat("Máy giặt Samsung không vắt")
+    chat.llm.notes = notes("fact", "Máy giặt Panasonic không vắt")  # nobody said Panasonic
+    r = chat("máy còn kêu to")
+    assert r.slots.brand_id == "samsung"
+    assert chat.retriever.searches[-1][0] == "Máy giặt Samsung không vắt máy còn kêu to"

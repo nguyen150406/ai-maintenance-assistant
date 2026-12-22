@@ -174,6 +174,12 @@ class PipelineRetriever:
             ),
         )
 
+    def sections(self, section_ids: list[str]) -> list[RetrievedSection]:
+        """Sections by id, for a later turn. One that left the index since then is skipped."""
+        self.warm()
+        known = [sid for sid in section_ids if sid in self._system.index.sections]
+        return [self._section(sid, rank, 0.0) for rank, sid in enumerate(known, 1)]
+
     def _section(self, section_id: str, rank: int, score: float) -> RetrievedSection:
         index = self._system.index
         data = index.section(section_id, rank, float(score), {})

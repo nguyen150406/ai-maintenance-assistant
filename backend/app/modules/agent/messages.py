@@ -84,3 +84,8 @@ FIXED = re.compile(
     r"\b(được rồi|hết lỗi|hết rồi|chạy lại (được|bình thường)|bình thường (lại|rồi)|ổn rồi|xong rồi|ok rồi|duoc roi|"
     r"het loi|binh thuong roi|on roi|fixed|works? (now|again|fine)|working (now|again)|solved)\b"
 )
+# "làm hết rồi", "chùi lưới lọc xong rồi", "còn cách nào nữa không": the steps are done, the fault is not said to be gone
+NOT_FIXED = re.compile(
+    r"\b(làm|thử|lau|chùi|rửa|tháo|lắp|vệ sinh|kiểm tra|dọn|cắm|rút|thay|lam|thu|chui|rua|thao|ve sinh|kiem tra)\b.*\b(hết|xong|het) (rồi|roi)\b|"
+    r"\b(còn|con) (cách|bước|gì|cach|buoc|gi)\b|\b(nữa|nua) (không|ko|hông|khong)\b|\b(what|anything) else\b"
+)

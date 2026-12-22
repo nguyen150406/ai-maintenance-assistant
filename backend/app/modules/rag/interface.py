@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Literal, Protocol
 
 from app.core.errors import ModuleError
+from app.core.pipeline import context
 from app.core.types import Degraded, Dto, LlmCallMeta, SlotName, Slots
 from app.modules.retrieval.interface import RetrievedSection
 
@@ -44,5 +45,9 @@ class Generator(Protocol):
     def assess_evidence(self, query: str, sections: list[RetrievedSection]) -> EvidenceAssessment: ...
     def generate_steps(
         self, cause: str, sections: list[RetrievedSection], slots: Slots, done_step_ids: list[str]
+    ) -> GenerationResult: ...
+    def read_message(self, case: context.Case, said: str, vocab) -> tuple[dict | None, list[LlmCallMeta]]: ...
+    def follow_up(
+        self, case: context.Case, kind: str, sections: list[RetrievedSection], lang: str, question: str | None
     ) -> GenerationResult: ...
     def abstain(self, reason: str, slots: Slots) -> str: ...

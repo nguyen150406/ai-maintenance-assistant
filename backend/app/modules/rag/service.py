@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from app.core.pipeline import steps
+from app.core.pipeline import context, steps
 from app.core.types import LlmCallMeta, Slots
 from app.modules.llm.interface import ChatRequest, LlmClient, LlmError, LlmUnavailable, Message
 from app.modules.rag.interface import EvidenceAssessment, GeneratedStep, GenerationResult
@@ -19,6 +19,10 @@ SLOT_OF = {
     "error_code": "error_code_id",
 }
 ABSTAIN = "Mình chưa có hướng dẫn đủ tin cậy cho trường hợp này, nên không đoán bừa."
+
+
+def block(sections: list[RetrievedSection]) -> str:
+    return steps.block([(s.heading_path or [s.title], s.publisher or s.title, s.text) for s in sections])
 
 
 class LlmGenerator:
@@ -39,24 +43,42 @@ class LlmGenerator:
     ) -> GenerationResult:
         """`cause` is the user's problem in their own words. No steps and no answer = abstain."""
         sections = sections[:TOP_K]
-        passages = steps.block(
-            [(s.heading_path or [s.title], s.publisher or s.title, s.text) for s in sections]
-        )
-        prompt = steps.messages(cause, passages, steps.reply_language(cause))
+        return self._answer(steps.messages(cause, block(sections), steps.reply_language(cause)), sections)
+
+    def read_message(self, case: context.Case, said: str, vocab) -> tuple[dict | None, list[LlmCallMeta]]:
+        """What the new message does to the case (data/pipeline/context.py). None: go on without the notes."""
         try:
-            out = self.llm.chat(
-                ChatRequest(messages=[Message(**m) for m in prompt], max_tokens=2048, purpose="rag.generate")
-            )
+            out, call = self._chat(context.notes_messages(case), 400, "rag.notes")
         except (LlmUnavailable, LlmError) as e:
-            log.warning("rag.generate failed: %s", type(e).__name__)
-            return GenerationResult(steps=[], dropped=0, llm_used=False, degraded=["llm_unavailable"])
+            log.warning("rag.notes failed: %s", type(e).__name__)
+            return None, []
+        return context.parse_notes(out.content, case, said, vocab), [call]
+
+    def follow_up(
+        self, case: context.Case, kind: str, sections: list[RetrievedSection], lang: str, question: str | None
+    ) -> GenerationResult:
+        """A question about the last answer, or what is left to try after the steps in `case.done`."""
+        return self._answer(context.answer_messages(case, kind, block(sections), lang, question), sections)
+
+    def _chat(self, prompt: list[dict], max_tokens: int, purpose: str):
+        out = self.llm.chat(
+            ChatRequest(messages=[Message(**m) for m in prompt], max_tokens=max_tokens, purpose=purpose)
+        )
         call = LlmCallMeta(
             model=out.model,
-            purpose="rag.generate",
+            purpose=purpose,
             latency_ms=out.latency_ms,
             cache_hit=out.cache_hit,
             **out.usage.model_dump(),
         )
+        return out, call
+
+    def _answer(self, prompt: list[dict], sections: list[RetrievedSection]) -> GenerationResult:
+        try:
+            out, call = self._chat(prompt, 2048, "rag.generate")
+        except (LlmUnavailable, LlmError) as e:
+            log.warning("rag.generate failed: %s", type(e).__name__)
+            return GenerationResult(steps=[], dropped=0, llm_used=False, degraded=["llm_unavailable"])
         try:
             got = steps.parse(out.content, len(sections))
         except ValueError:
