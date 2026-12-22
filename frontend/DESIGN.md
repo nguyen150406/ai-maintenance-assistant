@@ -9,19 +9,19 @@ Someone at home whose appliance has stopped working, often with a phone in one h
 ## Principles
 
 1. **One thing to do now.** The current step is the only panel in a conversation. Finished steps fold to a line. A new screen has one primary button at most.
-2. **Safety outranks everything.** Warnings come before the instruction they belong to. A safety stop fills the column, does not animate, and is announced to screen readers.
-3. **Show the source, never decorate it.** Every claim that has a citation shows it. We show only what the API returns: no invented ratings, confidence, page numbers or progress.
-4. **The appliance is on screen.** People recognise their machine faster than its name, so each device has a drawing, and its display shows the user's own error code. The drawing never points at a part: the API does not say where parts are.
-5. **Say a thing once.** One indicator for a fact, one line for an edge. If a box, tint or icon can go and the screen still reads, it goes.
-6. **Colour has a meaning.** Paper, ink and one accent. See "Edges, colour, icons".
+2. **One column, in the order of the work.** Which machine, what is wrong, what AMA found, the steps, the one to do now. Nothing stands beside it that repeats it: a case panel did, and was removed on 2026-12-22 because it showed the device, steps and sources a second and third time.
+3. **Safety outranks everything.** Warnings come before the instruction they belong to. A safety stop fills the column, does not animate, and is announced to screen readers.
+4. **Show the source, never decorate it.** Every claim that has a citation shows it. We show only what the API returns: no invented ratings, confidence, page numbers or progress.
+5. **The appliance is on screen.** People recognise their machine faster than its name, so each device has a drawing, and its display shows the user's own error code. The drawing never points at a part: the API does not say where parts are.
+6. **Say a thing once.** One indicator for a fact, one line for an edge. If a box, tint or icon can go and the screen still reads, it goes.
+7. **Colour has a meaning.** Paper, ink and one accent. See "Edges, colour, icons".
 
 ## Identity
 
-| Element | Drawings | `--d-line`, `--d-body`, `--d-shade`, `--d-warm`, `--d-sage`, `--d-screen`…; `--plate`, `--plate-line`, `--lines` | Only in `Appliance.tsx` and the panel behind a drawing |
-| Meaning | Use |
+| Element | Meaning | Use |
 |---|---|---|
-| **Appliance** (`<Appliance>`, `<DevicePlate>`) | The user's machine: washer, air conditioner, refrigerator, television | Device choice, case file, hand-off sheet, sign-in: only where there is room to see it. Lists use the line icon (`<DeviceIcon>`). An ink line over loose patches of colour, from the `--d-*` tokens; honey appears only there. Where there is room they stand on a coloured panel (`--plate`) with loose lines over it (`--lines`). A new category needs a drawing in `Appliance.tsx` and an icon in `icons.tsx` |
-| **Dial** (`<Dial>`) | The programme knob of an appliance; the AMA mark | The logo, beside the greeting, the hand-off sheet, and the waiting state, where it turns. Do not add it as decoration elsewhere |
+| **Appliance** (`<Appliance>`, `<DevicePlate>`) | The user's machine: washer, air conditioner, refrigerator, television | Device choice (the four stand on one floor, `.devices`), the head of a session, hand-off sheet, sign-in: only where there is room to see it. Lists use the line icon (`<DeviceIcon>`). An ink line over loose patches of colour, from the `--d-*` tokens; honey appears only there. Where there is room they stand on a coloured panel (`--plate`) with loose lines over it (`--lines`). A new category needs a drawing in `Appliance.tsx` and an icon in `icons.tsx` |
+| **Dial** (`<Dial>`) | The programme knob of an appliance; the AMA mark | The logo, the hand-off sheet on paper, and the waiting state, where it turns. Do not add it as decoration elsewhere |
 | **Paper and ink** | A repair manual that talks: ivory paper, dark ink | Every surface, line and text colour |
 | **Pine** (`--brand`, `--accent` as text) | AMA itself. Green also keeps red free for danger | The dial, the send button, "Chẩn đoán mới", links, what is ticked. Not on other buttons: those are ink |
 | **Newsreader** | The voice of AMA. A text serif whose stacked marks (ẫ, ưỡ, uỷ) stay clear; it thins at large sizes by itself (`opsz`) | Page names, headings, answers, the step to do, quotes from a source. Weights 400 and 500 |
@@ -44,11 +44,9 @@ The team asked for the quality of the Claude interface in our own colours (2026-
 | Muted colour panels with loose drawn lines | `--plate`, `--lines` |
 | Sign-in: a white card beside a large picture | `/login` |
 | Changes in 0.15 to 0.25 s | `--fast`, `--base` |
-| New look: fold button before the name, "New" as a filled row, recent chats indented under one heading, pages at the foot | `Shell` |
+| New look: "New" as a filled row, recent chats indented under one heading, pages at the foot | `Shell` |
 | New look: a second button is a grey key without a line | `--key` |
-| New look: what is unfinished stands in a line-only box over the message box | `.resume` |
-| New look: steps as circles: done, a ring for now, dashed for what is left | `StepIcon`, `CasePanel` |
-| New look: the panel beside the chat is flat, behind one line | `.case-side` |
+| New look: a finished step is marked by a circle | `StepIcon` |
 | New look: pages in a tab bar at the bottom of a phone | `.tabbar`; a conversation has its message box there instead |
 
 ## Edges, colour, icons
@@ -83,7 +81,7 @@ Only `tokens.css` may hold raw colours, durations and shadows. `light-dark()` ho
 | Space | `--s1` to `--s16` | 4 px steps |
 | Shape, depth | `--r-s` to `--r-xl`; `--e1`, `--e-box`, `--e2` | See above |
 | Motion | `--fast`, `--base`, `--slow`, `--ease` | |
-| Sizes | `--hit` (44 px), `--measure` (44 rem), `--head`, `--sidebar`, `--rail`, `--case` | |
+| Sizes | `--hit` (44 px), `--measure` (44 rem), `--head`, `--sidebar`, `--rail`, `--tabbar` | |
 
 Never use a meaning colour for decoration, and never rely on colour alone: a status has a word, a warning has an icon.
 
@@ -99,7 +97,7 @@ Never use a meaning colour for decoration, and never rely on colour alone: a sta
 | Filter a list | `SearchField`, `Tabs` | Search ignores accents through `matches()` in `lib/search.ts` |
 | Device | `DeviceIcon` in a row, `DevicePlate` (default, `large`) where there is room | |
 | Name and value | `<dl className="facts">` | Device, hand-off, source |
-| Suggested question | `.examples` | Shown for the chosen device. One tap sends it, so it must read as a complete question |
+| Suggested question | `.examples` | One of each device, or three of the chosen one. One tap sends it, so it must read as a complete question |
 | Status | `Badge` with a `Tone` | The tone comes from `lib/labels.ts`, not from the page |
 | Message in the page | `Notice` | `role="alert"` only when the user must act now |
 | Message after an action | `toast()` | Never for errors: they stay beside their cause |
@@ -107,7 +105,7 @@ Never use a meaning colour for decoration, and never rely on colour alone: a sta
 | A page that did not load | `LoadError` | Something deleted offers the way back; a lost connection or a server fault offers "Thử lại" |
 | Loading | `Skeleton` | |
 | Ask before deleting | `Confirm` | Names the item and says it cannot be undone. Also for a status that cannot be left again. Never `window.confirm`. Afterwards call `focusTitle()` if the focused row is gone |
-| Focused task | `Dialog` (`sheet` = side panel, bottom sheet on phones; `"photo"` = one large picture) | Native `<dialog>`: focus, Escape and the Android Back button come for free. On phones the sheet can be pulled down by its head |
+| Focused task | `Dialog` (`sheet="photo"` = one large picture, a bottom sheet on phones) | Native `<dialog>`: focus, Escape and the Android Back button come for free. On phones the sheet can be pulled down by its head |
 
 ### Where the patterns come from
 
@@ -126,7 +124,7 @@ We studied these and rebuilt the pattern with our own tokens; no code or artwork
 
 ### Product parts
 
-`Appliance` (drawings and tiles), `Shell` (sidebar, menus, sign-in check), `Composer`, `Reply` (finding, step, safety stop, endings), `Evidence` (markers, source card, source list), `CasePanel` (what is known so far), `SlotPicker`, `PhotoUpload`, `Report` (sheet for a technician), `Thinking`, `StateBar`, `ReadAloud` (the current step, warnings first; only where the device has its own Vietnamese voice, so no text leaves it).
+`Appliance` (drawings and tiles), `Shell` (sidebar, menus, sign-in check), `Composer`, `Reply` (finding, step, safety stop, endings), `Evidence` (markers, source card, source list), `SlotPicker`, `PhotoUpload`, `Report` (sheet for a technician), `Thinking`, `StateBar`, `ReadAloud` (the current step, warnings first; only where the device has its own Vietnamese voice, so no text leaves it).
 
 ## When something goes wrong
 
@@ -150,7 +148,7 @@ We studied these and rebuilt the pattern with our own tokens; no code or artwork
 4. Put API enum labels in `lib/labels.ts`. A raw enum value must never reach the page.
 5. Check it at 360, 768 and 1440 px, light and dark, with the keyboard only, and with reduced motion.
 
-Breakpoints: 80 rem (the case panel moves into a sheet), 56 rem (the sidebar becomes a drawer), 40 rem (phone).
+Breakpoints: 56 rem (the sidebar becomes a drawer, the head of a session a bar), 40 rem (phone).
 
 ## Accessibility: WCAG 2.2 AA
 

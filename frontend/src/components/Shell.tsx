@@ -4,6 +4,7 @@ import { Check, ChevronsUpDown, ClipboardList, History, LogOut, Menu, MessageCir
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Dial } from "@/components/icons";
 import { Confirm, IconButton, LoadError, Notice, Skeleton, Toaster } from "@/components/ui";
 import { ApiError, SIGNED_OUT, api, ok, type SessionSummary, type User } from "@/lib/api";
 import { forgetAll } from "@/lib/draft";
@@ -140,10 +141,10 @@ export function Shell({ children }: { children: ReactNode }) {
         </p>
         <aside className="sidebar" aria-label="Thanh điều hướng">
           <div className="sidebar-head">
-            <IconButton label="Thu gọn hoặc mở rộng" icon={PanelLeft} side="right" className="collapse" onClick={() => setCollapsed(!isCollapsed())} />
             <Link href="/" className="brand" aria-label="AMA, trang đầu">
-              AMA
+              <Dial size={24} /> AMA
             </Link>
+            <IconButton label="Thu gọn hoặc mở rộng" icon={PanelLeft} side="right" className="collapse" onClick={() => setCollapsed(!isCollapsed())} />
             <button ref={closeButton} type="button" className="icon-btn close" aria-label="Đóng menu" onClick={() => setOpen(false)}>
               <X aria-hidden />
             </button>
@@ -183,7 +184,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <header className="topbar">
             <IconButton label="Mở menu" icon={Menu} side="right" aria-expanded={open} onClick={() => setOpen(true)} />
             <Link href="/" className="brand" aria-label="AMA, trang đầu">
-              AMA
+              <Dial size={22} /> AMA
             </Link>
           </header>
           <main id="main">{user ? children : account instanceof Error ? <LoadError error={account} title="Chưa mở được AMA" onRetry={whoAmI} /> : <PageSkeleton />}</main>

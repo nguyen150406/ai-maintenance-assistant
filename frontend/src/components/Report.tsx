@@ -27,19 +27,14 @@ export function Report({ summary }: { summary: EscalationSummary }) {
 
   return (
     <article className="report">
-      <header>
-        <div>
-          <h2>Phiếu bàn giao kỹ thuật</h2>
-          <p>
-            Phiên <span className="code">{session_id.slice(0, 8)}</span>, lập lúc {fmtTime(summary.generated_at)}
-          </p>
-        </div>
+      <header className="paper-only">
+        <h2>Phiếu bàn giao kỹ thuật</h2>
         <Dial size={24} />
       </header>
       <div className="report-device">
         <DevicePlate category={categoryOf(summary)} code={summary.error_codes[0]} />
         <div>
-          <p>{deviceOf(summary)}</p>
+          <h2>{deviceOf(summary)}</h2>
           <dl className="facts">
             <dt>Model</dt>
             <dd>{summary.device.model_code ? <span className="code">{summary.device.model_code}</span> : "Chưa có"}</dd>
@@ -51,6 +46,10 @@ export function Report({ summary }: { summary: EscalationSummary }) {
             )}
           </dl>
         </div>
+        <small>
+          Phiên <span className="code">{session_id.slice(0, 8)}</span>
+          <br /> {fmtTime(summary.generated_at)}
+        </small>
       </div>
       <dl className="facts">
         <dt>Triệu chứng</dt>
@@ -125,8 +124,8 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** Ways to get the sheet to the technician. Share appears only where the device supports it (phones). */
-export function ReportActions({ summary }: { summary: EscalationSummary }) {
+/** Ways to get the sheet to the technician; with `main`, the first one is the main action of the page. Share appears only where the device supports it (phones). */
+export function ReportActions({ summary, main }: { summary: EscalationSummary; main?: boolean }) {
   const [canShare, setCanShare] = useState(false);
   const [copied, setCopied] = useState(false);
   useEffect(() => setCanShare(Boolean(navigator.share)), []);
@@ -139,11 +138,12 @@ export function ReportActions({ summary }: { summary: EscalationSummary }) {
   return (
     <div className="report-actions">
       {canShare && (
-        <Button onClick={() => navigator.share({ title: `Bàn giao: ${deviceOf(summary)}`, text }).catch(() => {})}>
+        <Button variant={main ? "primary" : "secondary"} onClick={() => navigator.share({ title: `Bàn giao: ${deviceOf(summary)}`, text }).catch(() => {})}>
           <Share2 aria-hidden /> Gửi cho kỹ thuật viên
         </Button>
       )}
       <Button
+        variant={main && !canShare ? "primary" : "secondary"}
         onClick={async () => {
           const done = await copyText(text);
           setCopied(done);

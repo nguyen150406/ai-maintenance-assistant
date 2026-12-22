@@ -161,8 +161,8 @@ dialog::backdrop { background: var(--scrim); }
 .device-plate { display: grid; place-items: center; flex: none; width: 5.5rem; padding: 0.5rem; aspect-ratio: 1; background: var(--bg-sunken); border-radius: var(--r-l); }
 .device-plate.large { width: 100%; padding: 1rem; aspect-ratio: 1.45; background: var(--plate); }
 /* loose lines, as if drawn over the coloured paper */
-:is(.device-plate.large, .plate) { position: relative; isolation: isolate; overflow: hidden; }
-:is(.device-plate.large, .plate)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate-line); mask: var(--lines) center / cover; }
+:is(.device-plate.large, .plate, .devices) { position: relative; isolation: isolate; overflow: hidden; }
+:is(.device-plate.large, .plate, .devices)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate-line); mask: var(--lines) center / cover; }
 .device-plate.large .appliance { width: auto; height: 100%; min-height: 0; }
 
 @media (prefers-reduced-motion: no-preference) {

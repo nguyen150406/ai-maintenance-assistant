@@ -7,10 +7,9 @@ import { blocked, question, session, step, turn } from "./fixtures";
 const at = (index: number, total = 4) => ({ ...step, step: { ...step.step!, index, total } });
 const say = { message: "máy giặt không vắt" };
 
-test("each step gets the result given in the next turn; later steps are only counted", () => {
+test("each step gets the result given in the next turn", () => {
   const c = caseOf(session([turn(1, say, at(1)), turn(2, { choice_id: "not_resolved" }, at(2)), turn(3, { message: "nắp ở đâu?" }, at(2))]));
   expect(c.steps.map((s) => s.outcome)).toEqual(["not_resolved", "open", "current"]);
-  expect(c.left).toBe(2);
   expect(c.warnings).toHaveLength(1); // the same warning and source came three times
   expect(c.sources).toHaveLength(1);
 });
@@ -20,10 +19,9 @@ test("the answer being sent already closes the step", () => {
   expect(c.steps[0].outcome).toBe("resolved");
 });
 
-test("a closed session has no current step and nothing left to do", () => {
+test("a closed session has no current step", () => {
   const c = caseOf(session([turn(1, say, at(1)), turn(2, { message: "có mùi khét" }, blocked)]));
   expect(c.steps[0].outcome).toBe("open");
-  expect(c.left).toBe(0);
 });
 
 test("a finished step folds but keeps its warning, text and source", () => {

@@ -61,7 +61,7 @@ export default function WorkOrderPage() {
         <ChevronLeft aria-hidden /> Tất cả phiếu
       </Link>
       <header className="page-head">
-        <h1>{deviceOf(wo.summary)}</h1>
+        <h1>Phiếu công việc</h1>
         <Badge tone={STATUS_TONE[wo.status]}>{STATUS_LABEL[wo.status]}</Badge>
       </header>
       <div className="two">

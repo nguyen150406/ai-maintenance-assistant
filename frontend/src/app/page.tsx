@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, ImagePlus, Menu } from "lucide-react";
+import { ImagePlus, Menu } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -8,7 +8,6 @@ import { Appliance } from "@/components/Appliance";
 import { Composer } from "@/components/Composer";
 import { PHOTO_TYPES, photoProblem, takeFile } from "@/components/PhotoUpload";
 import { useUser } from "@/components/Shell";
-import { Dial } from "@/components/icons";
 import { Thinking } from "@/components/Thinking";
 import { IconButton, Notice, PageTitle } from "@/components/ui";
 import { ApiError, api, ok } from "@/lib/api";
@@ -76,7 +75,9 @@ export default function NewSessionPage() {
         <PageTitle>Phiên chẩn đoán mới</PageTitle>
         <header className="chat-head">
           <IconButton label="Mở menu" icon={Menu} side="right" className="to-menu" onClick={openMenu} />
-          <h1>Phiên chẩn đoán mới</h1>
+          <div>
+            <h1>Phiên chẩn đoán mới</h1>
+          </div>
         </header>
         <div className="chat">
           <div className="turns">
@@ -89,73 +90,73 @@ export default function NewSessionPage() {
       </div>
     );
   }
+  // Before a machine is chosen: the first example of each one.
+  const examples = category ? EXAMPLES[category] : CATEGORIES.map((c) => EXAMPLES[c][0]);
   return (
     <div className="start">
       <PageTitle>Chẩn đoán mới</PageTitle>
       <header>
-        <Dial size={40} />
         <h1>
           {greeting()}, <span>máy nào đang trục trặc?</span>
         </h1>
+        <p>Chọn máy, tả sự cố hoặc gửi ảnh. AMA dẫn bạn sửa từng bước, theo đúng tài liệu sửa chữa.</p>
       </header>
+      <div className="ask">
+        <div className="devices" role="group" aria-label="Loại thiết bị">
+          {CATEGORIES.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className="device"
+              aria-pressed={category === c}
+              onClick={() => {
+                setCategory(category === c ? null : c);
+                input.current?.focus({ preventScroll: true });
+              }}
+            >
+              <Appliance category={c} />
+              <span>{CATEGORY_LABEL[c]}</span>
+            </button>
+          ))}
+        </div>
+        <Composer
+          tall
+          inputRef={input}
+          value={message}
+          onChange={setMessage}
+          onSubmit={() => start(message.trim())}
+          onPhoto={(f) => start(message.trim(), f)}
+          busy={opening}
+          placeholder={category ? `${CATEGORY_LABEL[category]} bị làm sao?` : "Ví dụ: máy giặt Samsung báo lỗi 5C, nước không thoát"}
+          tools={
+            <label className="btn btn-ghost tool">
+              <ImagePlus aria-hidden />
+              {opening ? "Đang mở ảnh…" : "Gửi ảnh lỗi"}
+              <input type="file" accept={PHOTO_TYPES} disabled={opening} onChange={takeFile((f) => start(message.trim(), f))} />
+            </label>
+          }
+        />
+      </div>
+      {error && (
+        <Notice tone="danger" role="alert">
+          {error}
+        </Notice>
+      )}
+      <ul className="examples" aria-label="Câu hỏi mẫu">
+        {examples.map((text) => (
+          <li key={text}>
+            <button type="button" onClick={() => start(text)}>
+              {text}
+            </button>
+          </li>
+        ))}
+      </ul>
       {unfinished && (
         <Link href={`/sessions/${unfinished.session_id}`} className="resume">
           <span>Đang sửa dở: {unfinished.title}</span>
           <strong>Tiếp tục</strong>
         </Link>
       )}
-      <Composer
-        tall
-        inputRef={input}
-        value={message}
-        onChange={setMessage}
-        onSubmit={() => start(message.trim())}
-        onPhoto={(f) => start(message.trim(), f)}
-        busy={opening}
-        placeholder={category ? `${CATEGORY_LABEL[category]} bị làm sao?` : "Ví dụ: máy giặt Samsung báo lỗi 5C, nước không thoát"}
-        tools={
-          <label className="btn btn-ghost tool">
-            <ImagePlus aria-hidden />
-            {opening ? "Đang mở ảnh…" : "Gửi ảnh lỗi"}
-            <input type="file" accept={PHOTO_TYPES} disabled={opening} onChange={takeFile((f) => start(message.trim(), f))} />
-          </label>
-        }
-      />
-      {error && (
-        <Notice tone="danger" role="alert">
-          {error}
-        </Notice>
-      )}
-      <div className="devices" role="group" aria-label="Loại thiết bị">
-        {CATEGORIES.map((c) => (
-          <button
-            key={c}
-            type="button"
-            className="device"
-            aria-pressed={category === c}
-            onClick={() => {
-              setCategory(category === c ? null : c);
-              input.current?.focus({ preventScroll: true });
-            }}
-          >
-            <Appliance category={c} />
-            <span>{CATEGORY_LABEL[c]}</span>
-            {category === c && <Check aria-hidden />}
-          </button>
-        ))}
-      </div>
-      {category && (
-        <ul key={category} className="examples" aria-label="Câu hỏi mẫu">
-          {EXAMPLES[category].map((text) => (
-            <li key={text}>
-              <button type="button" onClick={() => start(text)}>
-                {text} <ArrowRight aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="about">Chọn máy, tả sự cố hoặc gửi ảnh. AMA dẫn bạn sửa từng bước, theo đúng tài liệu sửa chữa.</p>
     </div>
   );
 }

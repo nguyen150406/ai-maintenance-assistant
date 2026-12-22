@@ -107,7 +107,7 @@ export function Sources({ citations }: { citations: Citation[] }) {
             <span className="source-n" aria-hidden>
               {c.citation_id.slice(1)}
             </span>
-            <div>
+            <p>
               {c.url ? (
                 <a href={c.url} target="_blank" rel="noreferrer noopener">
                   {c.title}
@@ -117,7 +117,7 @@ export function Sources({ citations }: { citations: Citation[] }) {
                 <span>{c.title}</span>
               )}
               <small>{[c.url && siteOf(c.url), SOURCE_LABEL[c.source_type], where(c), c.attribution].filter(Boolean).join(" · ")}</small>
-            </div>
+            </p>
           </li>
         ))}
       </ol>

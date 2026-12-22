@@ -151,9 +151,9 @@ export function Skeleton({ lines = [45, 92, 78, 84] }: { lines?: number[] }) {
   );
 }
 
-type DialogProps = { open: boolean; onClose: () => void; title: string; sheet?: boolean | "photo"; children: ReactNode };
-/** Native modal dialog: focus is trapped, Escape and a click outside close it. `sheet`: from the side, from below on phones;
- *  "photo": one large picture. */
+type DialogProps = { open: boolean; onClose: () => void; title: string; sheet?: "photo"; children: ReactNode };
+/** Native modal dialog: focus is trapped, Escape and a click outside close it. `sheet="photo"`: one large picture, from
+ *  below on phones, where its head can be pulled down. */
 export function Dialog({ open, onClose, title, sheet, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -165,7 +165,7 @@ export function Dialog({ open, onClose, title, sheet, children }: DialogProps) {
   }, []);
   if (!open) return null;
   return (
-    <dialog ref={show} className={sheet === "photo" ? "sheet photo-view" : sheet ? "sheet" : "dialog"} aria-labelledby={id} onClose={onClose} onClick={(e) => e.target === ref.current && !inside(e.currentTarget, e) && onClose()}>
+    <dialog ref={show} className={sheet ? "sheet photo-view" : "dialog"} aria-labelledby={id} onClose={onClose} onClick={(e) => e.target === ref.current && !inside(e.currentTarget, e) && onClose()}>
       {sheet ? (
         <div className="sheet-head" {...pullDown(ref, onClose)}>
           <h2 id={id}>{title}</h2>

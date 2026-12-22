@@ -58,7 +58,7 @@ export default function SummaryPage() {
         <aside>
           <section>
             <h2>Gửi phiếu</h2>
-            <ReportActions summary={summary} />
+            <ReportActions summary={summary} main />
           </section>
           <section>
             <h2>Theo dõi việc sửa chữa</h2>
@@ -73,7 +73,7 @@ export default function SummaryPage() {
                   <textarea className="input" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} placeholder="Địa chỉ, giờ hẹn, số điện thoại" />
                 </Field>
                 {error && <Notice tone="danger" role="alert">{error}</Notice>}
-                <Button variant="primary" busy={saving} onClick={save}>
+                <Button busy={saving} onClick={save}>
                   Lưu phiếu
                 </Button>
               </>

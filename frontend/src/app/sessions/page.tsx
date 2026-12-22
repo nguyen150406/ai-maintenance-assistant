@@ -76,13 +76,13 @@ export default function HistoryPage() {
         />
       </header>
       <div className="filters">
-        <SearchField aria-label="Tìm phiên chẩn đoán" placeholder="Tìm thiết bị, mã lỗi" value={query} onChange={(e) => setQuery(e.target.value)} />
         <Tabs
           label="Lọc theo kết quả"
           items={(Object.keys(FILTERS) as Filter[]).map((id) => ({ id, label: FILTERS[id].label, count: found.filter(FILTERS[id].test).length }))}
           value={filter}
           onChange={setFilter}
         />
+        <SearchField aria-label="Tìm phiên chẩn đoán" placeholder="Tìm thiết bị, mã lỗi" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
       {error && <Notice tone="danger" role="alert">{error.message}</Notice>}
       {shown.length === 0 && (

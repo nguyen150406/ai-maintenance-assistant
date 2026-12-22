@@ -46,6 +46,7 @@
   --d-sage: light-dark(#a8c8b7, #628a79);
   --d-sage-2: light-dark(#7ba893, #4d7263);
   --plate: light-dark(#cbdccf, #26352d); /* a coloured panel behind a drawing, with loose lines over it */
+  --plate-2: light-dark(#b5ccbc, #1f2c25); /* the floor the machines stand on */
   --plate-line: light-dark(rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.055));
   --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='560' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M-10 92c120-46 190 58 300 22s120-130 226-108 118 96 220 70M-10 330c96 40 138-60 232-34s96 150 214 132 130-130 300-96M120-10c-22 120 78 150 62 262s-120 128-98 318M560-10c36 110-64 170-34 280s128 130 92 300M-10 486c130-20 170 50 300 84'/%3E%3C/svg%3E");
   --d-screen: #1b211d;
@@ -103,7 +104,6 @@
   --rail: 4rem;
   --head: 3.25rem;
   --tabbar: 3.5rem; /* phones */
-  --case: 22rem;
 }
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }

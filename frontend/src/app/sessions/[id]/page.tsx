@@ -1,10 +1,10 @@
 "use client";
 
-import { FileText, ImagePlus, Menu, SlidersHorizontal, X } from "lucide-react";
+import { ImagePlus, Menu, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CasePanel } from "@/components/CasePanel";
+import { DevicePlate } from "@/components/Appliance";
 import { Composer } from "@/components/Composer";
 import { PhotoUpload } from "@/components/PhotoUpload";
 import { Reply } from "@/components/Reply";
@@ -12,16 +12,16 @@ import { PageSkeleton, useUser } from "@/components/Shell";
 import { SlotPicker } from "@/components/SlotPicker";
 import { StateBar } from "@/components/StateBar";
 import { Thinking } from "@/components/Thinking";
-import { Button, Dialog, IconButton, LoadError, PageTitle, btn } from "@/components/ui";
+import { Button, IconButton, LoadError, PageTitle, btn } from "@/components/ui";
 import { ApiError, api, ok, type SessionDetail, type SlotsPatch, type Turn } from "@/lib/api";
 import { caseOf, outcomeOf } from "@/lib/case";
 import { keepDraft, resumeWait, takeDraft, useKeepText, wait, waiting, type Missed, type Waiting } from "@/lib/draft";
-import { slotText, TERMINAL } from "@/lib/labels";
+import { codeName, modelName, slotText, TERMINAL } from "@/lib/labels";
 
 type TurnInput = Turn["input"];
 
-/** Diagnostic workspace: the conversation (questions, steps, warnings, sources) and the case file beside it,
- *  until a terminal state (FR-05..FR-10). */
+/** Diagnostic workspace, in one column: the machine, what was said, the steps, and the one to do now, until a terminal
+ *  state (FR-05..FR-10). */
 export default function SessionPage() {
   const { id } = useParams<{ id: string }>();
   const { recent, refreshRecent, openMenu } = useUser();
@@ -33,7 +33,6 @@ export default function SessionPage() {
   const [panel, setPanel] = useState<"none" | "photo" | "device">("none");
   const [photo, setPhoto] = useState<File | null>(null);
   const [slots, setSlots] = useState<SlotsPatch>({});
-  const [caseOpen, setCaseOpen] = useState(false);
   const turns = useRef<HTMLDivElement>(null);
   const typed = useKeepText(`/sessions/${id}`, text);
   const here = useRef(true);
@@ -154,24 +153,28 @@ export default function SessionPage() {
     setPhoto(null);
     setPanel(panel === p ? "none" : p);
   };
-  const editDevice = closed
-    ? undefined
-    : () => {
-        setCaseOpen(false);
-        if (panel !== "device") toggle("device");
-      };
-  const hasCase = Boolean(session.slots.category_id || session.slots.brand_id || session.slots.error_code_id || data.steps.length);
+  const { category_id, model_id, error_code_id } = session.slots;
 
   return (
     <div className="workspace">
       <PageTitle>{title}</PageTitle>
       <header className="chat-head">
         <IconButton label="Mở menu" icon={Menu} side="right" className="to-menu" onClick={openMenu} />
-        <h1>{title}</h1>
-        <StateBar state={session.state} />
-        {hasCase && (
-          <IconButton label="Hồ sơ chẩn đoán" icon={FileText} side="left" className="to-case" onClick={() => setCaseOpen(true)} />
-        )}
+        <DevicePlate category={category_id} code={error_code_id && codeName(error_code_id)} className="large" />
+        <div>
+          <h1>{title}</h1>
+          <StateBar state={session.state} />
+          {category_id && (
+            <p className="model">
+              Model {model_id ? <span className="code">{modelName(model_id)}</span> : "chưa rõ"}
+              {!closed && panel !== "device" && (
+                <button type="button" className="text-link" onClick={() => toggle("device")}>
+                  {model_id ? "Sửa" : "Bổ sung"}
+                </button>
+              )}
+            </p>
+          )}
+        </div>
       </header>
 
       <div className={session.turns.length === 0 && !busy ? "chat fresh" : "chat"}>
@@ -261,15 +264,6 @@ export default function SessionPage() {
           </div>
         )}
       </div>
-
-      {hasCase && (
-        <aside className="case-side" aria-label="Hồ sơ chẩn đoán">
-          <CasePanel slots={session.slots} data={data} onEdit={editDevice} />
-        </aside>
-      )}
-      <Dialog sheet open={caseOpen} onClose={() => setCaseOpen(false)} title="Hồ sơ chẩn đoán">
-        <CasePanel slots={session.slots} data={data} onEdit={editDevice} />
-      </Dialog>
     </div>
   );
 }
