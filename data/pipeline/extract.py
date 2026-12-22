@@ -23,7 +23,7 @@ from .common import (
 )
 
 MIN_SECTION_CHARS = 40
-MIN_DOCUMENT_CHARS = 200
+MIN_DOCUMENT_CHARS = 100  # the official Bosch pages of one error code have about 110 to 170 characters
 # Real headings in the corpus are at most ~100 chars; longer "headings" are lead paragraphs that a site
 # marks up as <h2> (Điện máy Xanh puts the article intro there) and are kept as body text instead.
 MAX_HEADING_CHARS = 120
@@ -39,7 +39,12 @@ ROOTS = {
     "www.ifixit.com": ("div#main", "div.resource-box, div.imageBox, div#related-problems"),  # cards, captions, links
     "www.dienmayxanh.com": ("div.contentnews", "div.detail-menu-quickview, div.shortcode-info, div.imgwrap, "
                                                "p.captionnews, p.titleOfImages, div.generate-promotion-products"),
+    "mediamart.vn": ("div#news-content", None),
+    "sunhouse.com.vn": ("div.noidung", None),  # see BOLD_HEADINGS
+    "www.toshiba-lifestyle.com": ("div.tsws-faq-detail-wrapper", None),
+    "www.midea.com": ("div.news-contariner-richtext", None),  # the class name is misspelt on the site
 }
+BOLD_HEADINGS = {"sunhouse.com.vn"}  # sites whose headings are paragraphs set wholly in bold
 ITALIC_LINE = re.compile(r"\*[^*].*[^*]\*")  # markdown line set in italics: image captions and sign-offs
 MD_ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!])")  # trafilatura escapes "1." and "-" at line start
 MD_TAG = re.compile(r"</?[a-z][a-z0-9]*>")  # inline tags trafilatura leaves in, e.g. <u>Tip</u>
@@ -47,7 +52,8 @@ MD_TAG = re.compile(r"</?[a-z][a-z0-9]*>")  # inline tags trafilatura leaves in,
 NOISE_LINE = re.compile(r"\W*|[-•●·*\s]*([^:]{1,40}:\s*)?(https?://|www\.)\S+")
 DROP_HEADING = re.compile(r"xem thêm|bài viết liên quan|tham khảo thêm|sản phẩm (liên quan|nổi bật)|tạm kết|kết luận|tổng kết"
                           r"|gợi ý (các )?(mẫu|sản phẩm)|muốn mua"
-                          r"|sửa chữa hay lên đời|additional resources|related (pages|answers)|^causes$", re.I)
+                          r"|sửa chữa hay lên đời|additional resources|related (pages|answers)|^causes$"
+                          r"|^links which might be|^have these advices|^book a repair$|^repair hotline$", re.I)  # Bosch
 PROMO_LINE = re.compile(r"nhanh tay|mua ngay|đặt mua|xem (thêm|ngay)|tham khảo ngay|tư vấn ngay|đăng ký để nhận|"
                         r"giảm giá|đang kinh doanh|mời bạn tham khảo|tham khảo thêm về dịch vụ|tối ưu trải nghiệm|"
                         r"^(trên đây là|hy vọng|hi vọng|mong rằng)|you're seeing solutions|"
@@ -187,6 +193,10 @@ def extract_html(path: Path, url: str, title: str) -> tuple[list[Section], str |
             return [], "main content container not found"
         for el in root.select(chrome) if chrome else []:
             el.decompose()
+        for p in root.find_all("p") if host in BOLD_HEADINGS else []:
+            text = norm(p.get_text(" "))
+            if 0 < len(text) <= MAX_HEADING_CHARS and text == norm(" ".join(b.get_text(" ") for b in p.find_all(["strong", "b"]))):
+                p.name = "h3"
         hint = "video-only page (YouTube sources are pending a team decision)" if root.select("[data-video-type]") \
             else "image-only page (would need OCR, not in scope)"
         return build_sections(html_events(root), title), hint
