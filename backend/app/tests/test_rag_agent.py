@@ -374,7 +374,7 @@ def test_a_short_answer_to_a_question_needs_no_notes(chat):
     chat("không vắt được đồ")
     chat.llm.notes = notes("new", "must not be read")
     chat("là máy giặt ạ")
-    assert chat.retriever.searches[-1][0] == "Máy giặt không vắt được đồ"
+    assert chat.retriever.searches[-1][0] == "không vắt được đồ là máy giặt ạ"
 
 
 def test_without_usable_notes_the_messages_are_joined_as_before(chat):

@@ -173,9 +173,8 @@ class RagAgent:
                     turn, "question", "VERIFY", turn.t["check_again"], choices=self._outcome(turn, "")
                 )
         if text and turn.memory["problem"]:
-            if self._answers_question(state, turn, text):
-                return self._diagnose(turn)
-            if notes := self._read(state, turn, text):
+            answers = self._answers_question(state, turn, text)
+            if not answers and (notes := self._read(state, turn, text)):
                 return self._follow(state, turn, text, notes)
         if text:
             self._remember(turn, text)
@@ -183,15 +182,12 @@ class RagAgent:
 
     # ------------------------------------------------------------------ what a later message does (A4)
     def _answers_question(self, state: SessionState, turn: _Turn, text: str) -> bool:
-        """After "which appliance?", "là máy giặt ạ" fills the slot; its chat words go nowhere."""
+        """ "là máy giặt ạ" after "which appliance?" needs no notes call: it is joined (measured: no gain)."""
         asked = turn.memory["asked"][-1] if turn.memory["asked"] and state.fsm_state != "VERIFY" else ""
         if asked not in DEVICE:
             return False
         said = self.retriever.understand(text, _blank(turn.slots)).slots
-        if not getattr(said, asked) or said.symptom_ids or len(analyze.WORD.findall(text)) > 6:
-            return False
-        turn.slots = self.retriever.understand(text, turn.slots).slots
-        return True
+        return bool(getattr(said, asked)) and not said.symptom_ids and len(analyze.WORD.findall(text)) <= 6
 
     def _case(self, state: SessionState, turn: _Turn, text: str) -> context.Case:
         memory, label = turn.memory, self.catalog.describe(turn.slots)

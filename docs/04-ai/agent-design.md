@@ -188,7 +188,7 @@ The FSM needs **no column beyond the ERD** (answers database-erd.md open point 1
 
 | The message | Kind | What the agent does | Search | LLM calls after the notes call |
 |---|---|---|---|---|
-| is a short answer to the slot question just asked | (rule, no notes call) | fills the slot; the chat words are not kept | yes | rerank, answer |
+| is a short answer to the slot question just asked | (rule, no notes call) | fills the slot and is joined to the problem, as before A4 | yes | rerank, answer |
 | adds or corrects a fact | `fact` | the problem is restated; a corrected brand replaces the old one, also one picked from a list; code and model are read again | yes | rerank, answer |
 | is about another fault or appliance | `new` | as `fact`, and the tried steps, the questions and the error code are dropped | yes | rerank, answer |
 | asks about the step or the answer | `question` | answers in `info` from the step's own sections plus the search; the answer passes `check_step`; the user stays at the same step | yes | rerank, answer |

@@ -328,6 +328,7 @@ def ask(bench: Bench, strategy: str, r: dict, state: SessionState, notes: dict |
                 turn.slots = bench.slots(first, turn.slots.model_copy(update={"error_code_id": None}))
             problem = f"{first} {said}" if alone.symptom_ids or alone.error_code_id else first
     elif strategy == "notes" and bench.agent._answers_question(state, turn, message):
+        turn.slots = bench.slots(message, known)  # tried here only: the app joins this message, see the card
         problem = first
     elif strategy == "notes" and notes:
         if notes["kind"] in ("new", "fact"):
@@ -360,6 +361,14 @@ def load(half: str) -> tuple:
     replies = {r["first"]: r for r in map(json.loads, REPLIES.read_text(encoding="utf-8").splitlines())}
     states = [session(bench, r, None if r["kind"] == "device" else replies[r["first"]]) for r in rows]
     return bench, read_qrels(benchmark.BENCH / "qrels/dev.qrels"), rows, states
+
+
+def parsed(raw: str, n: int) -> dict:
+    """A reply that is no JSON is no answer, as in the app (found on the held half: 1 reply)."""
+    try:
+        return steps.parse(raw, n)
+    except ValueError:
+        return {"answerable": False, "answer": "", "answer_sources": [], "steps": [], "invalid": True}
 
 
 def stale(bench: Bench, r: dict, text: str) -> bool:
@@ -429,7 +438,7 @@ def run(half: str) -> None:
         out.append(row)
     for (arm, i, top, _), o in zip(jobs, made, strict=True):
         r, memory = rows[i], states[i].agent_memory
-        rels, got = qrels[r["query_id"]], steps.parse(o["content"], len(top))
+        rels, got = qrels[r["query_id"]], parsed(o["content"], len(top))
         cited = [
             top[n - 1]
             for n in sorted({*got["answer_sources"], *(n for s in got["steps"] for n in s["sources"])})
@@ -439,6 +448,7 @@ def run(half: str) -> None:
             [s["text"] for s in memory["plan"][: memory["shown"]]],
         )
         out[i]["answer"][arm] = {
+            "invalid": got.get("invalid", False),
             "answered": got["answerable"], "steps": len(got["steps"]), "stale": stale(bench, r, " ".join(said)),
             "cites_grade2": any(rels.get(s, 0) >= 2 for s in cited),
             "cited_relevant": float(np.mean([rels.get(s, 0) >= 1 for s in cited])) if cited else None,
