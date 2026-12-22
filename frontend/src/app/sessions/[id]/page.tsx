@@ -14,7 +14,7 @@ import { StateBar } from "@/components/StateBar";
 import { Thinking } from "@/components/Thinking";
 import { Badge, Button, IconButton, LoadError, Notice, PageTitle, btn, toast } from "@/components/ui";
 import { ApiError, api, ok, type SessionDetail, type SlotsPatch, type Turn } from "@/lib/api";
-import { caseOf, outcomeOf, planOf } from "@/lib/case";
+import { caseOf, outcomeOf, planOf, warningsOf } from "@/lib/case";
 import { keepDraft, resumeWait, takeDraft, useKeepText, wait, waiting, type Missed, type Waiting } from "@/lib/draft";
 import { codeName, modelName, shownTitle, slotText, STATE_LABEL, stateTone, TERMINAL } from "@/lib/labels";
 
@@ -35,10 +35,10 @@ export default function SessionPage() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [slots, setSlots] = useState<SlotsPatch>({});
   const turns = useRef<HTMLDivElement>(null);
-  const [passed, setPassed] = useState(false); // the head has scrolled away
+  const [passed, setPassed] = useState(false); // the name has scrolled away
   const watched = useCallback((el: HTMLElement | null) => {
     if (!el || !("IntersectionObserver" in globalThis)) return;
-    const o = new IntersectionObserver(([e]) => setPassed(!e.isIntersecting));
+    const o = new IntersectionObserver(([e]) => setPassed(!e.isIntersecting), { rootMargin: "-30px 0px 0px" });
     o.observe(el);
     return () => o.disconnect();
   }, []);
@@ -90,8 +90,9 @@ export default function SessionPage() {
     // The newest turn goes to the top; when it is too long for the screen, its step does, with the buttons in sight.
     const turn = [...(turns.current?.querySelectorAll<HTMLElement>(".turn") ?? [])].at(-1);
     const card = turn?.querySelector<HTMLElement>(".step");
-    const room = innerHeight - 220; // less the head and the message box
-    const long = card && turn!.offsetHeight > room;
+    const room = innerHeight - 84 - (document.querySelector<HTMLElement>(".dock")?.offsetHeight ?? 0); // less the head and the message box
+    const buttons = card?.querySelector(".choices")?.getBoundingClientRect().bottom;
+    const long = card && (buttons ?? card.getBoundingClientRect().bottom) - turn!.getBoundingClientRect().top > room;
     (long ? card : turn)?.scrollIntoView?.({ behavior: "smooth", block: long && card.offsetHeight <= room ? "end" : "start" });
   }, [session?.turns.length, pending]);
   const data = useMemo(() => session && caseOf(session, pending), [session, pending]);
@@ -184,6 +185,7 @@ export default function SessionPage() {
   const escalated = session.state === "ESCALATED" || session.state === "BLOCKED";
   const last = session.turns.length - 1;
   const plans = planOf(session.turns);
+  const said = warningsOf(session.turns, !closed && !pending);
   const firstFinding = session.turns.findIndex((t) => t.reply.step);
   const title = shownTitle(recent.find((s) => s.session_id === id)?.title ?? session.title); // renamed as the device becomes known
   const toggle = (p: "photo" | "device") => {
@@ -202,11 +204,11 @@ export default function SessionPage() {
         <strong>{title}</strong>
         <Badge tone={stateTone(session.state)}>{STATE_LABEL[session.state]}</Badge>
       </div>
-      <header className="chat-head" ref={watched}>
+      <header className="chat-head">
         <IconButton label="Mở menu" icon={Menu} side="right" className="to-menu" onClick={openMenu} />
         <DevicePlate category={category_id} code={error_code_id && codeName(error_code_id)} className="large" />
         <div>
-          <h1>{title}</h1>
+          <h1 ref={watched}>{title}</h1>
           <StateBar state={session.state} />
           {category_id && (
             <p className="model">
@@ -234,7 +236,8 @@ export default function SessionPage() {
                 anchor={`t${t.seq}`}
                 first={i === firstFinding}
                 replaced={plans[i] !== plans.at(-1)}
-                keep={t.reply.warnings.filter((w) => !session.turns.slice(i + 1).some((x) => x.reply.warnings.some((y) => y.rule_id === w.rule_id)))}
+                keep={said.keep[i]}
+                carry={i === last ? said.carry : undefined}
                 onChoice={!closed && i === last && !busy ? (c) => quietly({ choice_id: c }) : undefined}
                 outcome={outcomeOf(session.turns, i, pending, closed)}
                 steps={i === last && closed ? data.steps : undefined}
@@ -263,6 +266,7 @@ export default function SessionPage() {
             {error && (
               <Notice tone="danger" role="alert">
                 {error}
+                {text.trim() && !busy && <Button onClick={() => quietly({ message: text.trim() })}>Gửi lại</Button>}
               </Notice>
             )}
             <Composer

@@ -23,7 +23,7 @@ Someone at home whose appliance has stopped working, often with a phone in one h
 | **Appliance** (`<Appliance>`, `<DevicePlate>`) | The user's machine: washer, air conditioner, refrigerator, television | Device choice (the four stand on one floor, `.devices`), the head of a session, hand-off sheet, sign-in: only where there is room to see it. Lists use the line icon (`<DeviceIcon>`). An ink line over loose patches of colour, from the `--d-*` tokens; honey appears only there. Where there is room they stand before a wall and on a floor (`--plate`, `--plate-2`). A new category needs a drawing in `Appliance.tsx` and an icon in `icons.tsx` |
 | **Dial** (`<Dial>`) | The programme knob of an appliance; the AMA mark | The logo, the hand-off sheet on paper, and the waiting state, where it turns. Do not add it as decoration elsewhere |
 | **Paper and ink** | A repair manual that talks: ivory paper, dark ink | Every surface, line and text colour |
-| **Pine** (`--brand`, `--accent` as text) | AMA itself. Green also keeps red free for danger | The dial, the send button, links, the page you are on. Other buttons, and what is chosen, are ink |
+| **Pine** (`--brand`, `--accent` as text) | AMA itself. Green also keeps red free for danger | The dial, the send button, links, the page you are on. Other buttons are ink. What is chosen is pale green with a green edge, so it does not compete with the main button |
 | **Newsreader** | The voice of AMA. A text serif whose stacked marks (ẫ, ưỡ, uỷ) stay clear; it thins at large sizes by itself (`opsz`) | Page names, headings, answers, the step to do, quotes from a source. Weights 400 and 500 |
 | **Be Vietnam Pro** | The voice of the interface, drawn for Vietnamese | Buttons, fields, lists, labels, metadata, and what the user wrote. JetBrains Mono for codes |
 
@@ -148,7 +148,7 @@ We studied these and rebuilt the pattern with our own tokens; no code or artwork
 | Which answer is the main button | "Chưa, sang bước tiếp theo" until the last step, then "Đã hết lỗi": the solid button is the likely one, and pressing the other by mistake would end the session | `likely` in `Reply` |
 | Sources of the step to do now | Under its buttons; the numbers stay beside every claim | `inStep` |
 | A finished step | A row with a grey check, "Đã làm, chưa hết lỗi". Green only for the one that worked | `StepIcon` |
-| Its safety warning | Never folds away. The last step that carries a rule shows it in full | `keep` |
+| Its safety warning | Never folds away, words unchanged. While a step is being done it stands in that card, under "Đã nhắc ở bước trước"; not above a step that switches the machine on again, where it would contradict it. Otherwise the last step that had it shows it | `warningsOf()` |
 | An answer that brings a new plan | Counts from 1 again; the old steps lose their numbers and read "Trước đó" | `planOf()` |
 | Safety stop | The first button is the call, with the number that the gate's own text names; none if it names none | `Critical` |
 | Technician | One card: why, support, the sheet, the hotline as a button. On a phone, sending comes before the sheet | `Handoff`, `.lead` |

@@ -17,6 +17,7 @@ type Props = {
   onChoice?: (id: string) => void; // only on the latest reply of an open session
   replaced?: boolean; // its step belongs to a plan that a later answer took the place of
   keep?: Schemas["SafetyWarning"][]; // warnings of a finished step that nothing after it repeats
+  carry?: Schemas["SafetyWarning"][]; // warnings of earlier steps that still hold while this one is done
   first?: boolean; // the first finding of the session gets the heading; an answer to a later question does not
   outcome?: Outcome; // how its step ended: a finished step folds to one line
   steps?: CaseStep[]; // all steps of the session, for the closing summary
@@ -25,7 +26,7 @@ type Props = {
 
 /** One assistant reply: finding, sources, the step to do now, or how the session ended.
  *  Safety warnings and citations are always shown when present (AMA-38 AC). */
-export function Reply({ reply, anchor, onChoice, first = true, replaced = false, keep = [], outcome = "current", steps = [], summaryHref }: Props) {
+export function Reply({ reply, anchor, onChoice, first = true, replaced = false, keep = [], carry = [], outcome = "current", steps = [], summaryHref }: Props) {
   const { kind, step, warnings, citations } = reply;
   // The step has its own panel, so its paragraph ("Bước 1: …") is left out of the text above it.
   const text = reply.message.split(/\n{2,}/).filter((p) => !(step && /^(Bước|Step) \d+\s*:/.test(p)));
@@ -69,7 +70,7 @@ export function Reply({ reply, anchor, onChoice, first = true, replaced = false,
         )}
 
         {step ? (
-          <Step step={step} replaced={replaced} keep={keep} outcome={outcome} warnings={warnings} choices={choices} sources={(inStep || text.length === 0) && sources} />
+          <Step step={step} replaced={replaced} keep={keep} carry={carry} outcome={outcome} warnings={warnings} choices={choices} sources={(inStep || text.length === 0) && sources} />
         ) : (
           <>
             {kind !== "blocked" && <Warnings items={warnings} />}
@@ -96,11 +97,12 @@ function Choices({ items, likely, onChoice }: { items: Schemas["Choice"][]; like
   );
 }
 
-/** `quiet`: said before, still true. */
-function Warnings({ items, quiet }: { items: Schemas["SafetyWarning"][]; quiet?: boolean }) {
+/** `quiet`: said before, still true. `earlier`: from a step before this one. */
+function Warnings({ items, quiet, earlier }: { items: Schemas["SafetyWarning"][]; quiet?: boolean; earlier?: boolean }) {
   if (items.length === 0) return null;
   return (
-    <Notice tone="warn" role={quiet ? undefined : "alert"}>
+    <Notice tone="warn" role={quiet || earlier ? undefined : "alert"}>
+      {earlier && <small>Đã nhắc ở bước trước</small>}
       {items.map((w) => (
         <p key={w.rule_id}>
           <strong>{HAZARD_LABEL[w.hazard]}:</strong> {w.message}
@@ -126,13 +128,14 @@ export function StepIcon({ outcome }: { outcome: Outcome }) {
 }
 export const outcomeLabel = (o: Outcome) => (o === "current" ? "Đang làm" : OUTCOME[o].label);
 
-type StepProps = { step: Schemas["Step"]; replaced: boolean; keep: Schemas["SafetyWarning"][]; outcome: Outcome; warnings: Schemas["SafetyWarning"][]; choices: ReactNode; sources: ReactNode };
+type StepProps = { step: Schemas["Step"]; replaced: boolean; keep: Schemas["SafetyWarning"][]; carry: Schemas["SafetyWarning"][]; outcome: Outcome; warnings: Schemas["SafetyWarning"][]; choices: ReactNode; sources: ReactNode };
 
 /** The step to do now is one panel: where we are, what to watch out for, what to do, how it went.
  *  A finished step folds to a line with its result and opens again on request. */
-function Step({ step, replaced, keep, outcome, warnings, choices, sources }: StepProps) {
+function Step({ step, replaced, keep, carry, outcome, warnings, choices, sources }: StepProps) {
   const body = (
     <>
+      <Warnings items={carry} earlier />
       <Warnings items={outcome === "current" ? warnings : warnings.filter((w) => !keep.includes(w))} />
       <p className="step-text">
         {step.text} {step.citation_ids.map((id) => <Marker key={id} id={id} />)}
@@ -179,7 +182,7 @@ function Step({ step, replaced, keep, outcome, warnings, choices, sources }: Ste
           Bước {step.index}
           {step.total ? `/${step.total}` : ""}
         </h2>
-        <ReadAloud text={[...warnings.map((w) => `Chú ý: ${w.message}`), step.text, ...(step.precautions ?? [])].join(". ")} />
+        <ReadAloud text={[...[...carry, ...warnings].map((w) => `Chú ý: ${w.message}`), step.text, ...(step.precautions ?? [])].join(". ")} />
       </header>
       {body}
       {choices && (

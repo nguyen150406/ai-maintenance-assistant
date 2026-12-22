@@ -11,6 +11,7 @@
   --bg-sunken: light-dark(#f0f2ed, #292c29); /* the user's message, the plate behind a drawing */
   --key: light-dark(#edefea, #3b403b); /* a second button */
   --key-strong: light-dark(#e2e5de, #474d47);
+  --tab: light-dark(#fff, #4a504a); /* the chosen tab in its slot */
   --surface: light-dark(#fff, #2b2e2b); /* the message box, the current step, fields */
   --surface-raised: light-dark(#fff, #313531); /* menus, dialogs */
   --hover: light-dark(oklch(0.3 0.02 150 / 0.055), oklch(0.96 0.01 130 / 0.06));

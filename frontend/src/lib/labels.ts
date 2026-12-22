@@ -10,7 +10,7 @@ export const STATE_LABEL: Record<FsmState, string> = {
   RETRIEVE: "Tra cứu tài liệu",
   DIAGNOSE: "Chẩn đoán",
   GUIDE: "Hướng dẫn",
-  VERIFY: "Đang sửa",
+  VERIFY: "Đang sửa dở",
   RESOLVED: "Đã khắc phục",
   ESCALATED: "Cần kỹ thuật viên",
   BLOCKED: "Dừng vì an toàn",

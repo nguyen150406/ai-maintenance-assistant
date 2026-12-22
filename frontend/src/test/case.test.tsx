@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { Reply } from "@/components/Reply";
-import { caseOf, planOf } from "@/lib/case";
+import { caseOf, planOf, warningsOf } from "@/lib/case";
 import { matches } from "@/lib/search";
 import { blocked, question, session, step, turn } from "./fixtures";
 
@@ -79,4 +79,15 @@ test("before the last step the usual answer is the main button, on the last one 
   expect(screen.getByRole("button", { name: "Chưa được" })).toHaveClass("btn-primary");
   rerender(<Reply reply={at(2, 2)} anchor="t1" onChoice={() => {}} />);
   expect(screen.getByRole("button", { name: "Đã khắc phục" })).toHaveClass("btn-primary");
+});
+
+test("while a step is done, earlier warnings stand in its card, but not above a step that switches the machine on", () => {
+  const warnings = [{ rule_id: "SAF-STEP-002", hazard: "electrical" as const, message: "Rút phích cắm điện trước khi thực hiện." }];
+  const doing = (text: string) => ({ ...step, warnings: [], step: { ...step.step!, text } });
+  const turns = (text: string) => [turn(1, say, { ...step, warnings }), turn(2, say, doing(text))];
+  expect(warningsOf(turns("Mở nắp lọc ở góc dưới."), true)).toEqual({ keep: [[], []], carry: warnings });
+  for (const on of ["Cắm điện lại và chạy thử chế độ xả.", "Cắm lại phích rồi thử máy.", "Bật máy lên."]) expect(warningsOf(turns(on), true)).toEqual({ keep: [warnings, []], carry: [] });
+  expect(warningsOf(turns("Mở nắp lọc ở góc dưới."), false).keep[0]).toEqual(warnings); // the session has ended
+  const ended = [turns("x")[0], turn(2, say, { ...question, kind: "resolved" as const, state: "RESOLVED" as const }), turn(3, say, doing("Dàn đều đồ giặt."))];
+  expect(warningsOf(ended, true).carry).toEqual([]); // another problem after the end
 });

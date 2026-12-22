@@ -25,6 +25,21 @@ export function planOf(turns: Turn[]): number[] {
   });
 }
 
+type Warning = Schemas["SafetyWarning"];
+/** Steps that switch the machine on again: "unplug first" above them would contradict them. */
+const POWER_ON = /cắm\s+(lại\s+)?(điện|phích|nguồn|máy)|(điện|phích)[^.]{0,20}\slại|bật\s|khởi động|chạy thử|plug\s.*\bin\b|turn (it |the \w+ )?on|switch (it |the \w+ )?on/i;
+
+/** Where each earlier warning is shown. While a step is being done they stand in its card (`carry`), because the row of
+ *  the step they came with is off the screen by then; otherwise each stays at the last step that had it (`keep`). */
+export function warningsOf(turns: Turn[], doing: boolean): { keep: Warning[][]; carry: Warning[] } {
+  const last = turns.at(-1)?.reply;
+  const keep = turns.map((t, i) => t.reply.warnings.filter((w) => !turns.slice(i + 1).some((x) => x.reply.warnings.some((y) => y.rule_id === w.rule_id))));
+  if (!doing || !last?.step || POWER_ON.test(last.step.text)) return { keep, carry: [] };
+  const start = turns.findLastIndex((t) => TERMINAL.includes(t.reply.state)) + 1; // a session that goes on after its end is a new problem
+  const moves = (i: number) => i >= start && i < turns.length - 1 && Boolean(turns[i].reply.step);
+  return { keep: keep.map((w, i) => (moves(i) ? [] : w)), carry: keep.flatMap((w, i) => (moves(i) ? w : [])) };
+}
+
 /** The session as one case: steps with their results, every safety warning and every source used so far. */
 export function caseOf(session: SessionDetail, pending: Turn["input"] | null = null): Case {
   const { turns } = session;

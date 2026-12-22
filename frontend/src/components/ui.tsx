@@ -155,7 +155,7 @@ export function Skeleton({ of }: { of: "session" | "list" | "report" | "start" }
           </div>
         </header>
       )}
-      <Rows of={{ session: ["bubble block", "96", "88", "block"], list: ["title", "row", "row", "row", "row", "row"], report: ["title", "block"], start: ["title", "50", "block"] }[of]} />
+      <Rows of={{ session: ["bubble block", "96", "88", "block"], list: ["title", "bar", "row", "row", "row", "row", "row"], report: ["title", "block"], start: ["title", "50", "block"] }[of]} />
     </div>
   );
 }

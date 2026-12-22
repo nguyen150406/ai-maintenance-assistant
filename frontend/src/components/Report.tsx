@@ -11,7 +11,7 @@ import { api, ok, type EscalationSummary } from "@/lib/api";
 import { caseOf, type Case } from "@/lib/case";
 import { CATEGORY_LABEL, HAZARD_LABEL, REASON_LABEL, fmtTime } from "@/lib/labels";
 
-const OUTCOME = { resolved: "Đã hết lỗi", not_resolved: "Đã làm, chưa hết", skipped: "Bỏ qua", unknown: "Chưa rõ" };
+const OUTCOME = { resolved: "Đã hết lỗi", not_resolved: "Đã làm, chưa hết lỗi", skipped: "Bỏ qua", unknown: "Chưa rõ" };
 export const deviceOf = ({ device: d }: EscalationSummary) => [d.category, d.brand].filter(Boolean).join(" ") || "Thiết bị chưa rõ";
 /** The summary names the category in Vietnamese; the icon needs its id. */
 export const categoryOf = (s: EscalationSummary) => Object.keys(CATEGORY_LABEL).find((k) => CATEGORY_LABEL[k] === s.device.category);

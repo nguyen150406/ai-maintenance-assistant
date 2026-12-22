@@ -15,7 +15,8 @@ const FILTERS = {
   all: { label: "Tất cả", test: (_: SessionSummary) => true },
   open: { label: "Đang sửa dở", test: (s: SessionSummary) => !TERMINAL.includes(s.state) },
   resolved: { label: "Đã khắc phục", test: (s: SessionSummary) => s.state === "RESOLVED" },
-  technician: { label: "Cần kỹ thuật viên", test: (s: SessionSummary) => s.state === "ESCALATED" || s.state === "BLOCKED" },
+  technician: { label: "Cần kỹ thuật viên", test: (s: SessionSummary) => s.state === "ESCALATED" },
+  stopped: { label: STATE_LABEL.BLOCKED, test: (s: SessionSummary) => s.state === "BLOCKED" },
 };
 type Filter = keyof typeof FILTERS;
 
@@ -84,7 +85,7 @@ export default function HistoryPage() {
       <div className="filters">
         <Tabs
           label="Lọc theo kết quả"
-          items={(Object.keys(FILTERS) as Filter[]).map((id) => ({ id, label: FILTERS[id].label, count: found.filter(FILTERS[id].test).length }))}
+          items={(Object.keys(FILTERS) as Filter[]).filter((id) => id !== "stopped" || id === filter || items.some(FILTERS.stopped.test)).map((id) => ({ id, label: FILTERS[id].label, count: found.filter(FILTERS[id].test).length }))}
           value={filter}
           onChange={setFilter}
         />
