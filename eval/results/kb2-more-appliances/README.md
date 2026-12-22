@@ -84,7 +84,7 @@ Four are about a code whose table gives the meaning but not what to do (Sharp E1
 | Opening sentence tells the user to do technician work | 0 | 0 | 0 |
 
 The last row was a hole. Each step passes the Safety Gate, but the sentence in front of the steps did not, and the new code
-tables are full of "fix: replace the main board". In a trial of 64 chats in the app one reply told the user to replace the board
+tables are full of "fix: replace the main board". In a trial of 68 chats in the app one reply told the user to replace the board
 of a dryer (Electrolux E32); the same happened once on each index in the dev answers. The prompt now forbids it, and
 `safety.technician_work` adds a sentence about the technician when it still happens.
 
