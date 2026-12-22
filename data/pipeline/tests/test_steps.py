@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from pipeline.steps import parse, reply_language
+from pipeline.steps import parse, reply_language, unreported_codes
 
 
 def reply(**fields) -> str:
@@ -43,3 +43,9 @@ def test_a_reply_without_an_object_raises(raw):
     ("My washer does not spin", "en")])
 def test_reply_language(text, lang):
     assert reply_language(text) == lang
+
+
+def test_a_code_counts_only_when_it_is_stated_and_was_not_reported():
+    codes_in = lambda t: {c for c in ("Er OFF", "5C") if c in t}
+    said = ["Tủ lạnh LG hiện mã Er OFF.", "Nếu màn hình hiện Er OFF thì tắt chế độ trưng bày.", "Mã 5C là lỗi xả."]
+    assert unreported_codes("tủ lạnh lg không lạnh, trước báo 5C", said, codes_in) == said[:1]

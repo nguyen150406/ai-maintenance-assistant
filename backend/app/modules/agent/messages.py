@@ -71,9 +71,11 @@ TEXT = {
 FILLER = frozenset(
     "may bi loi hong hu nha toi minh em anh chi cua giup voi sua can muon cach nao gi la nhe a oi roi dang duoc "
     "is my the a an not working broken broke fix repair help please with problem issue it has i need how to "
+    "nhung lai ma hang hieu loai nay kia vay chu dung xai chiec cai ban con chuyen nua them khac model but actually brand mine this that "
     "hom nay qua tu lanh giat dieu hoa tivi ti vi tv washing machine washer fridge refrigerator air conditioner "
     "aircon television".split()
 )
+THANKS = re.compile(r"\b(c[aả]m ơn|cám ơn|cam on|thanks?|thank you|tks)\b")
 STILL_BROKEN = re.compile(
     r"\b(chưa (được|hết|ổn|khỏi|xong)|vẫn (bị|chưa|không|vậy|thế|như|còn|lỗi)|không (được|ăn thua|hết|khỏi)|van chua|van bi|"
     r"van khong|chua duoc|khong duoc|chua het|still|didn'?t (work|help)|not (fixed|working|yet)|no luck)\b"

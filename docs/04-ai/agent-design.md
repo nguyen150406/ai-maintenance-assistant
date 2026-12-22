@@ -108,7 +108,9 @@ Rows G1–G4 apply in every non-terminal state, before the rows of that state. "
 | 20 | DIAGNOSE, VERIFY | ESCALATED | user turn | the message matches an `escalate_if` condition of a matched card | `escalated`, `escalate_if_matched` |
 | 21 | VERIFY | RETRIEVE | user turn | the slots changed (for example a new error code). `causes_tried` is kept | — |
 | 22 | VERIFY | VERIFY | user turn | none of rows 17–21 holds | `question` that repeats the check, same choices |
-| 23 | RESOLVED | IDENTIFY | user turn | — | a new problem of the same machine: `category_id`, `brand_id`, `model_id` stay; error code, symptoms, problem text and tried steps are dropped. Then the rows of IDENTIFY, in the same turn |
+| 23 | RESOLVED | IDENTIFY | user turn | the message describes a problem | a new problem of the same machine: `category_id`, `brand_id`, `model_id` stay; error code, symptoms, problem text and tried steps are dropped. Then the rows of IDENTIFY, in the same turn |
+| 23a | RESOLVED | IDENTIFY | user turn | it only adds a fact ("nhưng tủ lạnh của tôi là LG") or says that it is still broken | the old problem goes on, as in row 24 |
+| 23b | RESOLVED | RESOLVED | user turn | it only says thanks | `resolved` again |
 | 24 | ESCALATED | IDENTIFY | user turn | — | the message adds to the problem; slots and tried steps stay. Then the rows of IDENTIFY, in the same turn |
 | 25 | VERIFY | IDENTIFY | choice `not_resolved` | the reply before was an answer without a step (`info`), and "what is wrong" was not asked yet | `question` for the problem |
 

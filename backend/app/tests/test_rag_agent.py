@@ -142,6 +142,31 @@ def test_writing_on_after_fixed_is_a_new_problem_of_the_same_machine(chat):  # r
     assert "5c" not in chat.retriever.searches[-1][0].lower()
 
 
+def test_a_brand_told_after_fixed_belongs_to_the_old_problem(chat):  # a real conversation, 2026-12-22
+    chat("máy làm đá của tủ lạnh bị hư")
+    assert chat(choice="resolved").new_state == "RESOLVED"
+    r = chat("nhưng tủ lạnh tôi lại là tủ lạnh LG")
+    assert r.slots.brand_id == "lg" and r.reply.kind == "step"
+    assert (
+        "máy làm đá" in chat.retriever.searches[-1][0]
+    )  # it was lost, and the answer was about an error code
+
+
+@pytest.mark.parametrize("text", ["vẫn chưa được bạn ơi", "nó vẫn không ra đá"])
+def test_still_broken_after_fixed_goes_on_with_the_old_problem(chat, text):
+    chat("máy làm đá của tủ lạnh LG bị hư")
+    chat(choice="resolved")
+    assert chat(text).new_state == "VERIFY" and "máy làm đá" in chat.retriever.searches[-1][0]
+
+
+def test_small_talk_after_fixed(chat):
+    chat("Máy giặt Samsung không vắt")
+    chat(choice="resolved")
+    assert chat("cảm ơn bạn nhé").new_state == "RESOLVED" and len(chat.llm.prompts) == 1
+    r = chat("à còn chuyện này nữa")
+    assert (r.reply.kind, r.new_state) == ("question", "IDENTIFY")  # asks instead of guessing
+
+
 def test_an_answer_without_steps_that_did_not_help_asks_what_is_wrong(chat):  # row 25
     chat.llm.reply["steps"] = []
     assert chat("các dòng máy giặt LG thường hay có lỗi gì").reply.kind == "info"
