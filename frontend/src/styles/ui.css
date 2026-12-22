@@ -1,6 +1,6 @@
 /* Reusable parts. Each block belongs to one component in src/components/ui.tsx. */
 
-/* Button: ink for the main action, white with a line for the rest */
+/* Button: ink for the main action, a grey key for the rest */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 2.25rem; padding: 0.35rem 1rem;
   font: 500 0.9375rem/1.35 var(--sans); text-align: center; text-decoration: none; color: var(--text);
@@ -16,10 +16,9 @@
 @keyframes turn { to { rotate: 1turn; } }
 .btn-primary { color: var(--on-solid); background: var(--solid); }
 .btn-primary:is(:hover, :active):not(:disabled) { background: var(--solid-strong); }
-.btn-secondary { background: var(--surface); border-color: var(--border); box-shadow: var(--e1); }
-.btn-secondary > .lucide { color: var(--text-3); }
-.btn-secondary:hover:not(:disabled) { background: var(--bg-sunken); }
-.btn-secondary:active:not(:disabled) { background: var(--selected); }
+.btn-secondary { background: var(--key); }
+.btn-secondary > .lucide { color: var(--text-2); }
+.btn-secondary:hover:not(:disabled) { background: var(--key-strong); }
 .btn-ghost { color: var(--text-2); }
 .btn-ghost:hover:not(:disabled, [aria-pressed="true"]) { color: var(--text); background: var(--hover); }
 .btn-ghost[aria-pressed="true"] { color: var(--text); background: var(--selected); }

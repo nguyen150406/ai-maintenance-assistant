@@ -29,7 +29,7 @@ Someone at home whose appliance has stopped working, often with a phone in one h
 
 ### What we learned from Claude
 
-The team asked for the quality of the Claude interface in our own colours (2026-12-22). We measured what is public: the pages of claude.com in the browser, and the [design guidelines](https://claude.com/docs/connectors/building/mcp-apps/design-guidelines) that Anthropic publishes for apps inside Claude. The signed-in app was not opened. We took the rules, not the assets: the mark, drawings, fonts, colours and code here are our own or openly licensed.
+The team asked for the quality of the Claude interface in our own colours (2026-12-22). We measured what is public: the pages of claude.com in the browser, and the [design guidelines](https://claude.com/docs/connectors/building/mcp-apps/design-guidelines) that Anthropic publishes for apps inside Claude. The newest version (the "new look", in beta since 4 December 2026) comes from its [help article](https://support.claude.com/en/articles/18694317-get-started-with-the-new-look-in-claude) and [published screenshots](https://www.testingcatalog.com/anthropic-rolling-out-a-new-look-for-claude-on-the-web/); the signed-in app was not opened. We took the rules, not the assets: the mark, drawings, fonts, colours and code here are our own or openly licensed.
 
 | Measured | Ours |
 |---|---|
@@ -44,6 +44,12 @@ The team asked for the quality of the Claude interface in our own colours (2026-
 | Muted colour panels with loose drawn lines | `--plate`, `--lines` |
 | Sign-in: a white card beside a large picture | `/login` |
 | Changes in 0.15 to 0.25 s | `--fast`, `--base` |
+| New look: fold button before the name, "New" as a filled row, recent chats indented under one heading, pages at the foot | `Shell` |
+| New look: a second button is a grey key without a line | `--key` |
+| New look: what is unfinished stands in a line-only box over the message box | `.resume` |
+| New look: steps as circles: done, a ring for now, dashed for what is left | `StepIcon`, `CasePanel` |
+| New look: the panel beside the chat is flat, behind one line | `.case-side` |
+| New look: pages in a tab bar at the bottom of a phone | `.tabbar`; a conversation has its message box there instead |
 
 ## Edges, colour, icons
 
@@ -52,10 +58,10 @@ We measured 19 live products (Vercel, ChatGPT, Perplexity, Notion, GitHub, Strip
 | | What they do | Our rule |
 |---|---|---|
 | Border | 1 px, solid, one grey, about black at 5 to 15% | `1px solid var(--border)` around an object, `var(--divider)` between its parts. Nothing thicker, no side stripes |
-| Shadow | Soft and wide, or none | `--e1` on secondary buttons, `--e-box` under the message box and the current step, `--e2` only for what floats: menus, dialogs, the source card |
+| Shadow | Soft and wide, or none | `--e1` on the chosen tab, `--e-box` under the message box and the current step, `--e2` only for what floats: menus, dialogs, the source card |
 | Radius | Buttons 6 to 10 px, boxes 8 to 14 px, few values | `--r-s` 6, `--r-m` 8 (buttons, fields, notices), `--r-l` 14 (cards, menus, tiles), `--r-xl` 20 (the message box). A part inside another takes the smaller one |
 | Greys | Mixed from the brand's ink (Perplexity, Stripe) or neutral, never two temperatures | Every grey has a trace of green. No blue or pure grey |
-| Buttons | One solid button in a view | Ink (`--solid`). A second action is white with a line, never a tint |
+| Buttons | One solid button in a view | Ink (`--solid`). A second action is a grey key (`--key`), never a coloured tint |
 | Accent | One, used little | Pine. Red means danger and nothing else. A focused field has an ink edge: a coloured edge is kept for an error |
 | Status | A small dot, icon or word | `Badge` is a dot and a word. Only a safety warning gets a tinted box, with a line of its own hue |
 | Icons | 16 px, line about 1.3 px, in the colour of the text or one step lighter | `.lucide` in `base.css` sets this once: do not pass `size` or `strokeWidth`. 18 px in icon-only buttons |

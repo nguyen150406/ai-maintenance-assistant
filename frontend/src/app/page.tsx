@@ -98,6 +98,12 @@ export default function NewSessionPage() {
           {greeting()}, <span>máy nào đang trục trặc?</span>
         </h1>
       </header>
+      {unfinished && (
+        <Link href={`/sessions/${unfinished.session_id}`} className="resume">
+          <span>Đang sửa dở: {unfinished.title}</span>
+          <strong>Tiếp tục</strong>
+        </Link>
+      )}
       <Composer
         tall
         inputRef={input}
@@ -148,12 +154,6 @@ export default function NewSessionPage() {
             </li>
           ))}
         </ul>
-      )}
-      {unfinished && (
-        <Link href={`/sessions/${unfinished.session_id}`} className="resume">
-          <span>Đang sửa dở: {unfinished.title}</span>
-          <strong>Tiếp tục</strong>
-        </Link>
       )}
       <p className="about">Chọn máy, tả sự cố hoặc gửi ảnh. AMA dẫn bạn sửa từng bước, theo đúng tài liệu sửa chữa.</p>
     </div>

@@ -1,4 +1,4 @@
-import { TriangleAlert } from "lucide-react";
+import { CircleDashed, TriangleAlert } from "lucide-react";
 import { DevicePlate } from "@/components/Appliance";
 import { StepIcon, outcomeLabel } from "@/components/Reply";
 import { siteOf } from "@/components/Evidence";
@@ -44,6 +44,9 @@ export function CasePanel({ slots, data, onEdit }: { slots: Slots; data: Case; o
             ))}
             {left > 0 && (
               <li className="left">
+                <span className="step-mark" aria-hidden>
+                  <CircleDashed />
+                </span>
                 <small>Còn {left} bước nếu chưa hết lỗi</small>
               </li>
             )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, CircleCheck, Minus, OctagonX, TriangleAlert, X } from "lucide-react";
+import { ChevronDown, CircleCheck, CircleMinus, CircleX, OctagonX, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ReadAloud } from "@/components/ReadAloud";
@@ -102,11 +102,11 @@ function Warnings({ items }: { items: Schemas["SafetyWarning"][] }) {
 }
 
 const OUTCOME: Record<Exclude<Outcome, "current">, { label: string; icon: typeof CircleCheck }> = {
-  resolved: { label: "Đã hết lỗi", icon: Check },
-  not_resolved: { label: "Chưa hết lỗi", icon: X },
-  open: { label: "Chưa có kết quả", icon: Minus },
+  resolved: { label: "Đã hết lỗi", icon: CircleCheck },
+  not_resolved: { label: "Chưa hết lỗi", icon: CircleX },
+  open: { label: "Chưa có kết quả", icon: CircleMinus },
 };
-/** How a step ended, as a plain mark; a dot while it is being done. */
+/** How a step ended, as a round mark; a ring while it is being done. */
 export function StepIcon({ outcome }: { outcome: Outcome }) {
   const Icon = outcome === "current" ? null : OUTCOME[outcome].icon;
   return (

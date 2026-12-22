@@ -1,10 +1,9 @@
 "use client";
 
-import { Check, ChevronsUpDown, ClipboardList, History, LogOut, Menu, PanelLeft, Plus, UserX, WifiOff, X } from "lucide-react";
+import { Check, ChevronsUpDown, ClipboardList, History, LogOut, Menu, MessageCircle, PanelLeft, Plus, UserX, WifiOff, Wrench, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Dial } from "@/components/icons";
 import { Confirm, IconButton, LoadError, Notice, Skeleton, Toaster } from "@/components/ui";
 import { ApiError, SIGNED_OUT, api, ok, type SessionSummary, type User } from "@/lib/api";
 import { forgetAll } from "@/lib/draft";
@@ -22,7 +21,7 @@ const UserContext = createContext<Context>({ user: null, setUser: () => {}, rece
 export const useUser = () => useContext(UserContext);
 
 const PUBLIC = ["/login"];
-const RECENT = 15;
+const RECENT = 10; // the rest is in the history
 
 const watchLine = (changed: () => void) => {
   for (const e of ["online", "offline"]) window.addEventListener(e, changed);
@@ -120,6 +119,12 @@ export function Shell({ children }: { children: ReactNode }) {
       <span>{label}</span>
     </Link>
   );
+  const tab = (href: string, label: string, Icon: typeof Plus, here: boolean) => (
+    <Link href={href} aria-current={here ? "page" : undefined}>
+      <Icon aria-hidden />
+      {label}
+    </Link>
+  );
   return (
     <UserContext.Provider value={context}>
       <div className={`app${open ? " drawer-open" : ""}${online ? "" : " offline"}`}>
@@ -135,42 +140,41 @@ export function Shell({ children }: { children: ReactNode }) {
         </p>
         <aside className="sidebar" aria-label="Thanh điều hướng">
           <div className="sidebar-head">
-            <Link href="/" className="brand" aria-label="AMA, trang đầu">
-              <Dial size={24} />
-              <span>AMA</span>
-            </Link>
             <IconButton label="Thu gọn hoặc mở rộng" icon={PanelLeft} side="right" className="collapse" onClick={() => setCollapsed(!isCollapsed())} />
+            <Link href="/" className="brand" aria-label="AMA, trang đầu">
+              AMA
+            </Link>
             <button ref={closeButton} type="button" className="icon-btn close" aria-label="Đóng menu" onClick={() => setOpen(false)}>
               <X aria-hidden />
             </button>
           </div>
-          <nav aria-label="Trang">
-            <Link href="/" className="nav-item new" data-tip="Chẩn đoán mới" data-tip-side="right" aria-current={path === "/" ? "page" : undefined}>
-              <Plus aria-hidden />
-              <span>Chẩn đoán mới</span>
-            </Link>
+          <Link href="/" className="nav-item new" data-tip="Chẩn đoán mới" data-tip-side="right" aria-current={path === "/" ? "page" : undefined}>
+            <Plus aria-hidden />
+            <span>Chẩn đoán mới</span>
+          </Link>
+          <nav className="recent" aria-label="Phiên gần đây">
+            {recent.length > 0 && (
+              <h2>
+                <MessageCircle aria-hidden /> Gần đây
+              </h2>
+            )}
+            {recent.map((s) => (
+              <Link
+                key={s.session_id}
+                href={`/sessions/${s.session_id}`}
+                className="nav-item"
+                title={s.title}
+                aria-current={path.startsWith(`/sessions/${s.session_id}`) ? "page" : undefined}
+              >
+                <span>{s.title.replace("mã lỗi ", "")}</span>
+                {/* the same machine and code twice: the time tells them apart */}
+                {recent.some((x) => x !== s && x.title === s.title) && <time dateTime={s.updated_at}>{isToday(s.updated_at) ? fmtClock(s.updated_at) : fmtDay(s.updated_at)}</time>}
+              </Link>
+            ))}
+          </nav>
+          <nav className="places" aria-label="Trang">
             {nav("/sessions", "Lịch sử chẩn đoán", History)}
             {nav("/work-orders", "Phiếu công việc", ClipboardList)}
-          </nav>
-          <nav className="recent" aria-label="Phiên gần đây">
-            {groups(recent).map(([label, items]) => (
-              <section key={label}>
-                <h2>{label}</h2>
-                {items.map((s) => (
-                  <Link
-                    key={s.session_id}
-                    href={`/sessions/${s.session_id}`}
-                    className="nav-item"
-                    title={s.title}
-                    aria-current={path.startsWith(`/sessions/${s.session_id}`) ? "page" : undefined}
-                  >
-                    <span>{s.title.replace("mã lỗi ", "")}</span>
-                    {/* the same machine and code twice: the time tells them apart */}
-                    {recent.some((x) => x !== s && x.title === s.title) && <time dateTime={s.updated_at}>{label === "Hôm nay" ? fmtClock(s.updated_at) : fmtDay(s.updated_at)}</time>}
-                  </Link>
-                ))}
-              </section>
-            ))}
           </nav>
           {user && <Account user={user} />}
         </aside>
@@ -178,15 +182,17 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="content" inert={open}>
           <header className="topbar">
             <IconButton label="Mở menu" icon={Menu} side="right" aria-expanded={open} onClick={() => setOpen(true)} />
-            <Link href="/" className="brand">
-              <Dial size={24} />
-              <span>AMA</span>
-            </Link>
-            <Link href="/" className="icon-btn" aria-label="Chẩn đoán mới">
-              <Plus aria-hidden />
+            <Link href="/" className="brand" aria-label="AMA, trang đầu">
+              AMA
             </Link>
           </header>
           <main id="main">{user ? children : account instanceof Error ? <LoadError error={account} title="Chưa mở được AMA" onRetry={whoAmI} /> : <PageSkeleton />}</main>
+          {/* phones: the three pages under the thumb. A conversation has its message box there instead */}
+          <nav className="tabbar" aria-label="Chuyển trang">
+            {tab("/", "Chẩn đoán", Wrench, path === "/")}
+            {tab("/sessions", "Lịch sử", History, path.startsWith("/sessions"))}
+            {tab("/work-orders", "Phiếu", ClipboardList, path.startsWith("/work-orders"))}
+          </nav>
         </div>
       </div>
       <Toaster />
@@ -272,13 +278,4 @@ export function PageSkeleton() {
   );
 }
 
-function groups(items: SessionSummary[]): [string, SessionSummary[]][] {
-  const today = new Date().setHours(0, 0, 0, 0);
-  const label = (s: SessionSummary) => {
-    const at = new Date(s.updated_at).getTime();
-    return at >= today ? "Hôm nay" : at >= today - 7 * 86_400_000 ? "7 ngày qua" : "Trước đó";
-  };
-  return ["Hôm nay", "7 ngày qua", "Trước đó"]
-    .map((g): [string, SessionSummary[]] => [g, items.filter((s) => label(s) === g)])
-    .filter(([, list]) => list.length > 0);
-}
+const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString();
