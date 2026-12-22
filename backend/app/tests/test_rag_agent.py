@@ -248,6 +248,13 @@ def test_one_brand_sources_are_named(chat):
     assert "Samsung" in chat("Máy giặt không vắt").reply.message
 
 
+def test_an_answer_that_asks_for_technician_work_says_who_does_it(chat):
+    note = "việc của thợ"
+    assert note not in chat("Máy giặt không vắt").reply.message
+    chat.llm.reply = {**chat.llm.reply, "answer": "Hãy kiểm tra và thay bo mạch chính."}
+    assert note in chat("Tủ lạnh không lạnh").reply.message
+
+
 def test_typed_outcomes_and_new_facts(chat):
     chat("Máy giặt không vắt")
     assert chat("vẫn không được").reply.step.index == 2

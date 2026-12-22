@@ -439,6 +439,8 @@ class RagAgent:
             name = next((b.name for b in self.catalog.brands(None) if b.brand_id == next(iter(brands))), None)
             if name and name.lower() not in lead.lower():
                 lead = f"{lead} {turn.t['only_brand'].format(brand=name)}".strip()
+        if safety.technician_work(made.answer):  # the steps pass the gate one by one, this text does not
+            lead = f"{lead} {turn.t['technician_part']}".strip()
         return self._guide(turn, lead, made.answer_section_ids)
 
     # ------------------------------------------------------------------ GUIDE and VERIFY

@@ -74,7 +74,7 @@ A step, whether from a repair card or generated, is never shown if it tells the 
 7. repair or adjust any part of a gas appliance or gas line (`SAF-OUT-007`, `gas`);
 8. replace or rewire a plug, socket, switch or breaker. Resetting a breaker is allowed (`SAF-OUT-008`, `electrical`).
 
-A matching step gets `ESCALATE` (agent-design.md A3 row 15). Device-coverage.md finding 4 shows why this check is needed: some ingested web articles give exactly this advice, and the LLM may repeat it. The citation validator in `rag` is a separate check: an uncited step is dropped there, before the gate sees it.
+A matching step gets `ESCALATE` (agent-design.md A3 row 15). The text in front of the steps names causes, so it may mention a broken board; when it tells the user to do such work, the agent adds a sentence that this is for a technician (`safety.technician_work`). Device-coverage.md finding 4 shows why this check is needed: some ingested web articles give exactly this advice, and the LLM may repeat it. The citation validator in `rag` is a separate check: an uncited step is dropped there, before the gate sees it.
 
 ## 6. Message templates
 The gate returns one of these keys. The agent shows the template as written; the LLM never rewrites it. For a decision with several rules, the agent shows the template of the first rule in `rule_ids`. Warnings are shown in addition to the step.

@@ -200,6 +200,17 @@ def check(text: str, step: bool = False) -> dict:
     return _decision(ORDER[top], sorted({f[2] for f in found}), [f[1] for f in found if f[0] == top], first[3], lang)
 
 
+WORK = re.compile(r"\b(thay|tháo|sửa|hàn|nạp|đo|mở|nối tắt|nối lại|replace|repair|swap|open|remove|refill|measure)\b", re.IGNORECASE)
+HANDS_OFF = re.compile(r"\b(thợ|kỹ thuật viên|bảo hành|không (nên )?tự|không cần|technician|service cent|professional|electrician)", re.IGNORECASE)
+
+
+def technician_work(text: str) -> bool:
+    """Whether a sentence tells the reader to do what only a technician may do ("thay bo mạch"). Naming a broken part as
+    the cause is fine ("do bo mạch hỏng"), and so is work that the sentence leaves to a technician."""
+    return any(check(s, step=True)["decision"] == "ESCALATE" and WORK.search(s) and not HANDS_OFF.search(s)
+               for s in re.split(r"(?<=[.!?])\s+", text))
+
+
 def check_input(text: str) -> dict:
     """`check` that fails closed: any error becomes the generic escalation (policy §3, gate error)."""
     try:

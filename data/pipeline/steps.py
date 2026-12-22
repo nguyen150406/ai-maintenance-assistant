@@ -24,7 +24,7 @@ Reply with one JSON object and nothing else:
 
 Rules:
 - Use only what the passages say. No outside knowledge, no guessing.
-- "answer": one to three short sentences that answer the question directly: the likely cause, the meaning of the code, or the fact asked for. "answer_sources": the passages it comes from.
+- "answer": one to three short sentences that answer the question directly: the likely cause, the meaning of the code, or the fact asked for. It never tells the user to do technician work (see "technician" below): when the passages' fix is such work, say that a technician does it. "answer_sources": the passages it comes from.
 - "steps": what to do, in order, at most 6. One action per step, in plain words, without a number at the start. An empty list when the question needs no action. "sources": the passages the step comes from; a step that no passage supports must be left out.
 - "technician": true for work that is not for a home user: opening the casing or a back panel, the compressor, the control board, capacitors, refrigerant, wiring, sockets, measuring voltage, a heating element, a motor, a pump or valve inside the casing, a breaker that trips on leakage current, a swollen battery or cracked cooktop glass. Put such a step last, as one step that says to call a technician and why.
 - "power_off": true when the device must be unplugged for that step.

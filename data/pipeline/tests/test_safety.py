@@ -103,3 +103,17 @@ def test_warning_countings():
     assert safety.marker_line(second_line) == 2 and safety.marker_line("Bước 1: tắt máy.") is None
     assert not safety.has_warning_word(safety.apply(warn, "A"))  # the first counting cannot see the templates
     assert not safety.opens_with_warning("Bước 1: tắt máy.")
+
+
+@pytest.mark.parametrize(("text", "found"), [
+    ("Bạn có thể kiểm tra công tắc áp suất, và nếu cần thì thay bo mạch chính.", True),
+    ("Cách xử lý là sửa chữa hoặc thay bo mạch.", True),
+    ("Replace the main control board.", True),
+    ("Lỗi này thường do tụ điện hỏng hoặc bo mạch bị ẩm.", False),  # a cause, not an instruction
+    ("Nếu bo mạch hỏng, hãy gọi thợ thay bo mạch mới.", False),
+    ("Hãy thay lõi lọc sau 6 tháng.", False),
+    ("Có thể do hỏng tụ điện, hoặc dây nối giữa hai dàn bị đứt.", False),
+    ("Các bước dưới đây không cần tháo vỏ lò.", False),
+])
+def test_an_answer_that_tells_the_user_to_do_technician_work(text, found):
+    assert safety.technician_work(text) is found

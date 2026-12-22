@@ -13,21 +13,21 @@
  "answered with only grade-0 sections": [
   "q-breadth-044"
  ],
- "steps": 279,
- "steps dropped (no source)": 5,
- "steps flagged for a technician": 60,
+ "steps": 262,
+ "steps dropped (no source)": 3,
+ "steps flagged for a technician": 63,
  "steps stopped by the rules only": [
-  "Dùng đồng hồ vạn năng đo điện áp trong nhà để xem có đủ mức yêu cầu và có ổn định không.",
-  "Bật tivi, rọi đèn pin sát màn hình ở nhiều vùng khác nhau, hơi nghiêng; nếu thấy hình mờ thì đèn nền đã hỏng. Chỉ quan sát, không mở vỏ."
+  "Tắt bếp và rút phích cắm điện ngay lập tức để bảo vệ bo mạch.",
+  "Bật tivi, dùng đèn pin rọi sát màn hình, hơi nghiêng, ở nhiều vùng khác nhau. Nếu thấy hình mờ thì đèn nền đã hỏng. Chỉ quan sát, không mở vỏ."
  ],
  "texts in another language": 0,
- "sentences with a code the user did not name": 3,
- "asks": 32,
- "citations": 253,
+ "sentences with a code the user did not name": 4,
+ "asks": 37,
+ "citations": 248,
  "citations by grade": {
-  "2": 121,
-  "1": 105,
-  "0": 27,
+  "2": 127,
+  "1": 99,
+  "0": 22,
   "None": 0
  },
  "questions stopped by the Safety Gate": {

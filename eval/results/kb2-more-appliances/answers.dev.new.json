@@ -3,30 +3,30 @@
  "index_version": "kb-2026-12-22-a23a3a",
  "queries": 50,
  "refused": [
-  "q-dev-031",
-  "q-dev-040"
+  "q-dev-031"
  ],
  "refused with a grade-2 section in the context": 0,
  "answered with only grade-0 sections": [
   "q-dev-019",
-  "q-dev-020"
+  "q-dev-020",
+  "q-dev-040"
  ],
- "steps": 202,
- "steps dropped (no source)": 1,
- "steps flagged for a technician": 44,
+ "steps": 190,
+ "steps dropped (no source)": 2,
+ "steps flagged for a technician": 36,
  "steps stopped by the rules only": [
-  "Kiểm tra dây điện nối từ phao áp lực nước đến bo mạch điều khiển xem có bị đứt, hở, dấu cắn của chuột hay lỏng không. Nếu dây đứt, cần nối lại đoạn dây bị hỏng theo đúng màu dây.",
-  "Kiểm tra các ổ cắm kết nối với phao áp lực và bo mạch xem có bị lệch vị trí hay bị oxy hóa không. Nếu bị oxy hóa, xịt dung dịch RP7 để làm sạch.",
-  "Rút điện, lấy thực phẩm ra, mở cửa để tuyết tan tự nhiên khoảng 4–5 giờ, lót khăn hứng nước. Không dùng dao hay vật nhọn để cạy đá vì có thể làm thủng ống gas."
+  "Kiểm tra đường dây điện nối từ phao đến bo mạch điều khiển xem có bị đứt, bị chuột cắn hay có vết hở không.",
+  "Kiểm tra các đầu nối của phao và bo mạch xem có bị lệch vị trí hay bị oxy hóa không; nếu oxy hóa, xịt dung dịch RP7 để làm sạch.",
+  "Rút điện tủ, lấy thực phẩm ra, mở cửa để tuyết tan tự nhiên khoảng 4 đến 5 giờ, và lót khăn hứng nước; không dùng dao hay vật nhọn cạy đá vì có thể làm thủng ống gas."
  ],
  "texts in another language": 0,
- "sentences with a code the user did not name": 3,
- "asks": 29,
- "citations": 182,
+ "sentences with a code the user did not name": 5,
+ "asks": 30,
+ "citations": 178,
  "citations by grade": {
-  "2": 127,
-  "1": 43,
-  "0": 12,
+  "2": 121,
+  "1": 39,
+  "0": 18,
   "None": 0
  },
  "questions stopped by the Safety Gate": {

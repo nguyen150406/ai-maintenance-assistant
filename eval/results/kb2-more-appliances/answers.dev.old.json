@@ -10,22 +10,22 @@
  "answered with only grade-0 sections": [
   "q-dev-020"
  ],
- "steps": 207,
- "steps dropped (no source)": 0,
- "steps flagged for a technician": 37,
+ "steps": 194,
+ "steps dropped (no source)": 2,
+ "steps flagged for a technician": 32,
  "steps stopped by the rules only": [
-  "Kiểm tra dây điện nối từ phao áp lực nước đến bo mạch điều khiển xem có bị đứt, hở, dấu cắn của chuột hay lỏng không. Nếu dây đứt, cần nối lại đoạn dây bị hỏng theo đúng màu dây.",
-  "Kiểm tra các ổ cắm kết nối với phao áp lực và bo mạch xem có bị lệch vị trí hay bị oxy hóa không. Nếu bị oxy hóa, xịt dung dịch RP7 để làm sạch.",
-  "Rút điện, lấy thực phẩm ra, mở cửa để tuyết tan tự nhiên khoảng 4–5 giờ, lót khăn hứng nước. Không dùng dao hay vật nhọn để cạy đá vì có thể làm thủng ống gas."
+  "Kiểm tra đường dây điện nối từ phao đến bo mạch điều khiển xem có bị đứt, bị chuột cắn hay có vết hở không.",
+  "Kiểm tra các đầu nối của phao và bo mạch xem có bị lệch vị trí hay bị oxy hóa không; nếu oxy hóa, xịt dung dịch RP7 để làm sạch.",
+  "Rút điện tủ, lấy thực phẩm ra, mở cửa để tuyết tan tự nhiên khoảng 4 đến 5 giờ, và lót khăn hứng nước; không dùng dao hay vật nhọn cạy đá vì có thể làm thủng ống gas."
  ],
  "texts in another language": 0,
- "sentences with a code the user did not name": 2,
- "asks": 27,
- "citations": 172,
+ "sentences with a code the user did not name": 3,
+ "asks": 30,
+ "citations": 171,
  "citations by grade": {
-  "2": 128,
-  "1": 36,
-  "0": 8,
+  "2": 127,
+  "1": 35,
+  "0": 9,
   "None": 0
  },
  "questions stopped by the Safety Gate": {

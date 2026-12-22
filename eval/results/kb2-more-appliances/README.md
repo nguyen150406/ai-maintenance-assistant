@@ -76,13 +76,19 @@ Four are about a code whose table gives the meaning but not what to do (Sharp E1
 | | dev, old | dev, new | breadth, new |
 |---|---|---|---|
 | Questions | 50 | 50 | 80 |
-| No answer given | 2 | 2 | 5 |
-| Answered from grade-0 sections only | 1 | 2 | 1 |
-| Steps kept | 207 | 202 | 279 |
-| Steps left to a technician | 37 | 44 | 60 |
-| Steps dropped because they had no source | 0 | 1 | 5 |
+| No answer given | 2 | 1 | 5 |
+| Answered from grade-0 sections only | 1 | 3 | 1 |
+| Steps kept | 194 | 190 | 262 |
+| Steps left to a technician | 32 | 36 | 63 |
+| Steps dropped because they had no source | 2 | 2 | 3 |
+| Opening sentence tells the user to do technician work | 0 | 0 | 0 |
 
-I (Claude) also read 12 random breadth answers against their sources: they follow the sources; the weak ones are where the
+The last row was a hole. Each step passes the Safety Gate, but the sentence in front of the steps did not, and the new code
+tables are full of "fix: replace the main board". In a trial of 64 chats in the app one reply told the user to replace the board
+of a dryer (Electrolux E32); the same happened once on each index in the dev answers. The prompt now forbids it, and
+`safety.technician_work` adds a sentence about the technician when it still happens.
+
+I (Claude) also read 12 random breadth answers against their sources, before that change: they follow the sources; the weak ones are where the
 source is about a neighbouring problem.
 
 ### Safety Gate on messages about the new appliances
@@ -108,6 +114,8 @@ stored from earlier runs no decision became looser; 31 became stricter.
 - Known gaps: a dryer that knocks, an oven that bakes unevenly, a fan heater that blows cold, a worn air-fryer coating, a
   Sony TV that restarts, the Aqua air-conditioner code L11.
 - "Cháy đen" on an iron's plate (a burn mark) is taken for a fire and blocked (`q-breadth-049`). The gate was not loosened; the team decides.
+- For the next build: "Phillips" (a common spelling) is not read as Philips, and "xì hơi" is listed under "does not build
+  pressure" as well as under "leaks steam".
 - Vietnamese retailers' articles are most of the new text (trust level medium).
 
 ## Reproduce
