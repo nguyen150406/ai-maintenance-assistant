@@ -103,8 +103,8 @@ class RagAgent:
 
     @staticmethod
     def _reopen(state: SessionState, memory: dict) -> SessionState:
-        """Rows 23-24. After "fixed" the message is a new problem of the same machine; after "ask a technician"
-        it adds to the old one, and the steps already tried stay known. Questions and turns count anew."""
+        """Rows 23-24. After "fixed" the message is a new problem of the same machine; after "ask a
+        technician" it adds to the old one, whose tried steps stay known. Questions and turns count anew."""
         before = sum(h.role == "user" for h in state.history)
         memory |= {"plan": [], "shown": 0, "asked": [], "before": before}
         slots = state.slots
