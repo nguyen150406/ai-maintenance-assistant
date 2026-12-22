@@ -141,12 +141,21 @@ export const focusTitle = () =>
     h1?.focus();
   });
 
-export function Skeleton({ lines = [45, 92, 78, 84] }: { lines?: number[] }) {
+const Rows = ({ of }: { of: string[] }) => of.map((c, i) => (/\d/.test(c) ? <i key={i} style={{ width: `${c}%` }} /> : <i key={i} className={c} />));
+/** Where the page will be, while it loads: a session, a list, a hand-off sheet or the start page. */
+export function Skeleton({ of }: { of: "session" | "list" | "report" | "start" }) {
   return (
-    <div className="skeleton" role="status" aria-label="Đang tải">
-      {lines.map((w, i) => (
-        <i key={i} style={{ width: `${w}%` }} />
-      ))}
+    <div className={`skeleton sk-${of}`} role="status" aria-label="Đang tải">
+      {of === "session" && (
+        <header>
+          <i className="plate-sk" />
+          <div>
+            <i className="title" />
+            <Rows of={["30"]} />
+          </div>
+        </header>
+      )}
+      <Rows of={{ session: ["bubble block", "96", "88", "block"], list: ["title", "row", "row", "row", "row", "row"], report: ["title", "block"], start: ["title", "50", "block"] }[of]} />
     </div>
   );
 }

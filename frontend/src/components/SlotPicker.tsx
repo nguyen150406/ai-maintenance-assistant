@@ -120,7 +120,7 @@ export function SlotPicker({ value, onChange }: { value: SlotsPatch; onChange: (
           {value.error_code_id && !c.codes.some((x) => x.error_code_id === value.error_code_id) && <option value={value.error_code_id}>{codeName(value.error_code_id)}</option>}
           {c.codes.map((x) => (
             <option key={x.error_code_id} value={x.error_code_id}>
-              {x.code}: {x.meaning.vi}
+              {x.code} · {x.meaning.vi}
             </option>
           ))}
         </Select>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList } from "lucide-react";
+import { Appliance } from "@/components/Appliance";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DeviceIcon } from "@/components/icons";
@@ -24,9 +24,15 @@ export default function WorkOrdersPage() {
   if (!items) return error ? <LoadError error={error} title="Không tải được danh sách phiếu" onRetry={load} /> : <PageSkeleton />;
   if (items.length === 0) {
     return (
-      <EmptyState icon={ClipboardList} title="Chưa có phiếu công việc" action={<Link href="/sessions" className={btn()}>Xem lịch sử chẩn đoán</Link>}>
-        Khi một sự cố cần kỹ thuật viên, bạn có thể lưu phiếu bàn giao và theo dõi việc sửa chữa ở đây.
-      </EmptyState>
+      <section className="page">
+        <PageTitle>Phiếu công việc</PageTitle>
+        <header className="page-head">
+          <h1>Phiếu công việc</h1>
+        </header>
+        <EmptyState inline art={<Appliance category="refrigerator" />} title="Chưa có phiếu nào" action={<Link href="/sessions" className={btn()}>Xem lịch sử chẩn đoán</Link>}>
+          Khi một sự cố cần kỹ thuật viên, bạn có thể lưu phiếu bàn giao và theo dõi việc sửa chữa ở đây.
+        </EmptyState>
+      </section>
     );
   }
   return (

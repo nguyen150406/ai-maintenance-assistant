@@ -10,9 +10,9 @@ export const STATE_LABEL: Record<FsmState, string> = {
   RETRIEVE: "Tra cứu tài liệu",
   DIAGNOSE: "Chẩn đoán",
   GUIDE: "Hướng dẫn",
-  VERIFY: "Kiểm tra kết quả",
+  VERIFY: "Đang sửa",
   RESOLVED: "Đã khắc phục",
-  ESCALATED: "Chuyển kỹ thuật viên",
+  ESCALATED: "Cần kỹ thuật viên",
   BLOCKED: "Dừng vì an toàn",
 };
 export const PROGRESS: FsmState[] = ["IDENTIFY", "SAFETY_CHECK", "RETRIEVE", "DIAGNOSE", "GUIDE", "VERIFY"];
@@ -133,3 +133,6 @@ export const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("vi-VN",
 export function fmtTime(iso: string): string {
   return new Date(iso).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
 }
+
+/** A title made of the user's own first words starts with a capital, like the others. */
+export const shownTitle = (title: string) => title.charAt(0).toLocaleUpperCase("vi") + title.slice(1);

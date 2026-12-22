@@ -12,6 +12,19 @@ export function outcomeOf(turns: Turn[], i: number, pending: Turn["input"] | nul
   return next.choice_id === "resolved" || next.choice_id === "not_resolved" ? next.choice_id : "open";
 }
 
+/** Which plan each turn belongs to: steps count up inside a plan, and a new answer may bring a plan that starts again. */
+export function planOf(turns: Turn[]): number[] {
+  let plan = 0;
+  let last = 0;
+  return turns.map(({ reply: { step } }) => {
+    if (step) {
+      if (step.index <= last) plan++;
+      last = step.index;
+    }
+    return plan;
+  });
+}
+
 /** The session as one case: steps with their results, every safety warning and every source used so far. */
 export function caseOf(session: SessionDetail, pending: Turn["input"] | null = null): Case {
   const { turns } = session;

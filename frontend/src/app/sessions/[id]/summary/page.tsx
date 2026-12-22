@@ -54,12 +54,12 @@ export default function SummaryPage() {
         <h1>Bàn giao cho kỹ thuật viên</h1>
       </header>
       <div className="two">
+        <section className="lead">
+          <h2>Gửi phiếu</h2>
+          <ReportActions summary={summary} main />
+        </section>
         <Report summary={summary} />
         <aside>
-          <section>
-            <h2>Gửi phiếu</h2>
-            <ReportActions summary={summary} main />
-          </section>
           <section>
             <h2>Theo dõi việc sửa chữa</h2>
             <p className="muted">Lưu thành phiếu công việc để ghi lại tiến độ.</p>

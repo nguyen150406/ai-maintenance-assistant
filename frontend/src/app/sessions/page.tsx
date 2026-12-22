@@ -8,12 +8,12 @@ import { DeviceIcon } from "@/components/icons";
 import { PageSkeleton, useUser } from "@/components/Shell";
 import { Badge, Button, Confirm, EmptyState, IconButton, LoadError, Notice, PageTitle, SearchField, Tabs, btn, focusTitle, toast } from "@/components/ui";
 import { allPages, api, ok, type SessionSummary } from "@/lib/api";
-import { STATE_LABEL, TERMINAL, dayLabel, fmtClock, stateTone } from "@/lib/labels";
+import { shownTitle, STATE_LABEL, TERMINAL, dayLabel, fmtClock, stateTone } from "@/lib/labels";
 import { matches } from "@/lib/search";
 
 const FILTERS = {
   all: { label: "Tất cả", test: (_: SessionSummary) => true },
-  open: { label: "Đang làm dở", test: (s: SessionSummary) => !TERMINAL.includes(s.state) },
+  open: { label: "Đang sửa dở", test: (s: SessionSummary) => !TERMINAL.includes(s.state) },
   resolved: { label: "Đã khắc phục", test: (s: SessionSummary) => s.state === "RESOLVED" },
   technician: { label: "Cần kỹ thuật viên", test: (s: SessionSummary) => s.state === "ESCALATED" || s.state === "BLOCKED" },
 };
@@ -47,9 +47,15 @@ export default function HistoryPage() {
   if (!items) return error ? <LoadError error={error} title="Không tải được lịch sử" onRetry={load} /> : <PageSkeleton />;
   if (items.length === 0) {
     return (
-      <EmptyState art={<Appliance category="washer" />} title="Chưa có phiên chẩn đoán nào" action={<Link href="/" className={btn("primary")}>Bắt đầu chẩn đoán</Link>}>
-        Mỗi lần bạn hỏi về một sự cố, các bước và kết quả được lưu ở đây để xem lại.
-      </EmptyState>
+      <section className="page">
+        <PageTitle>Lịch sử chẩn đoán</PageTitle>
+        <header className="page-head">
+          <h1>Lịch sử chẩn đoán</h1>
+        </header>
+        <EmptyState inline art={<Appliance category="washer" />} title="Chưa có phiên nào" action={<Link href="/" className={btn("primary")}>Bắt đầu chẩn đoán</Link>}>
+          Mỗi lần bạn hỏi về một sự cố, các bước và kết quả được lưu ở đây để xem lại.
+        </EmptyState>
+      </section>
     );
   }
   const found = items.filter((s) => matches(s.title, query));
@@ -62,7 +68,7 @@ export default function HistoryPage() {
         <h1>Lịch sử chẩn đoán</h1>
         <Confirm
           trigger={(ask) => (
-            <Button variant="danger" onClick={ask}>
+            <Button variant="ghost" onClick={ask}>
               Xóa toàn bộ
             </Button>
           )}
@@ -108,8 +114,8 @@ export default function HistoryPage() {
             {shown.filter((s) => dayLabel(s.updated_at) === day).map((s) => (
               <li key={s.session_id}>
                 <DeviceIcon category={s.slots.category_id} />
-                <Link href={`/sessions/${s.session_id}`}>{s.title.replace("mã lỗi ", "mã\u00a0lỗi\u00a0")}</Link>
-                <Badge tone={stateTone(s.state)}>{TERMINAL.includes(s.state) ? STATE_LABEL[s.state] : "Đang làm dở"}</Badge>
+                <Link href={`/sessions/${s.session_id}`}>{shownTitle(s.title).replace("mã lỗi ", "mã\u00a0lỗi\u00a0")}</Link>
+                <Badge tone={stateTone(s.state)}>{TERMINAL.includes(s.state) ? STATE_LABEL[s.state] : "Đang sửa dở"}</Badge>
                 <time dateTime={s.updated_at}>{fmtClock(s.updated_at)}</time>
                 <Confirm
                   trigger={(ask) => <IconButton label={`Xóa ${s.title}`} data-tip="Xóa" icon={Trash2} side="left" onClick={ask} />}

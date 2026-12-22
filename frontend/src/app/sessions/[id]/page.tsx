@@ -12,11 +12,11 @@ import { PageSkeleton, useUser } from "@/components/Shell";
 import { SlotPicker } from "@/components/SlotPicker";
 import { StateBar } from "@/components/StateBar";
 import { Thinking } from "@/components/Thinking";
-import { Button, IconButton, LoadError, PageTitle, btn } from "@/components/ui";
+import { Badge, Button, IconButton, LoadError, Notice, PageTitle, btn, toast } from "@/components/ui";
 import { ApiError, api, ok, type SessionDetail, type SlotsPatch, type Turn } from "@/lib/api";
-import { caseOf, outcomeOf } from "@/lib/case";
+import { caseOf, outcomeOf, planOf } from "@/lib/case";
 import { keepDraft, resumeWait, takeDraft, useKeepText, wait, waiting, type Missed, type Waiting } from "@/lib/draft";
-import { codeName, modelName, slotText, TERMINAL } from "@/lib/labels";
+import { codeName, modelName, shownTitle, slotText, STATE_LABEL, stateTone, TERMINAL } from "@/lib/labels";
 
 type TurnInput = Turn["input"];
 
@@ -35,6 +35,13 @@ export default function SessionPage() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [slots, setSlots] = useState<SlotsPatch>({});
   const turns = useRef<HTMLDivElement>(null);
+  const [passed, setPassed] = useState(false); // the head has scrolled away
+  const watched = useCallback((el: HTMLElement | null) => {
+    if (!el || !("IntersectionObserver" in globalThis)) return;
+    const o = new IntersectionObserver(([e]) => setPassed(!e.isIntersecting));
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
   const typed = useKeepText(`/sessions/${id}`, text);
   const here = useRef(true);
   const missed = useRef<Missed | null>(null);
@@ -80,8 +87,12 @@ export default function SessionPage() {
     };
   }, [id, open, load]);
   useEffect(() => {
-    // The newest turn goes to the top, so its warning is read before its steps.
-    [...(turns.current?.querySelectorAll(".turn") ?? [])].at(-1)?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    // The newest turn goes to the top; when it is too long for the screen, its step does, with the buttons in sight.
+    const turn = [...(turns.current?.querySelectorAll<HTMLElement>(".turn") ?? [])].at(-1);
+    const card = turn?.querySelector<HTMLElement>(".step");
+    const room = innerHeight - 220; // less the head and the message box
+    const long = card && turn!.offsetHeight > room;
+    (long ? card : turn)?.scrollIntoView?.({ behavior: "smooth", block: long && card.offsetHeight <= room ? "end" : "start" });
   }, [session?.turns.length, pending]);
   const data = useMemo(() => session && caseOf(session, pending), [session, pending]);
 
@@ -122,6 +133,7 @@ export default function SessionPage() {
       }
       refreshRecent();
     } catch (e) {
+      if (e instanceof ApiError && e.code === "session_closed" && session && session.state !== "BLOCKED" && TERMINAL.includes(session.state) && input.message) return await goOn(input.message);
       // The server may have answered although the answer did not reach us, or the session was closed in another tab.
       const fresh = await load().catch(() => null);
       if (fresh && answered(fresh, w)) return refreshRecent();
@@ -138,8 +150,8 @@ export default function SessionPage() {
       setPending(null);
     }
   }
-  /** The API takes no more turns once a session has ended, so what is written then starts the next session about the
-   *  same machine. The old error code stays behind: the new question may be about something else. */
+  /** For a server that takes no more turns once a session has ended (before agent-design.md rows 23-24): what is written
+   *  then starts the next session about the same machine, without the old error code. */
   async function goOn(message: string) {
     const { category_id, brand_id, model_id } = session!.slots;
     setPending({ message });
@@ -148,7 +160,10 @@ export default function SessionPage() {
     try {
       const slots = { ...(category_id && { category_id }), ...(brand_id && { brand_id }), ...(model_id && { model_id }) };
       const next = await ok(api.POST("/sessions", { body: { message, ...(Object.keys(slots).length > 0 && { slots }) } }));
-      if (here.current) router.push(`/sessions/${next.session.session_id}`);
+      if (here.current) {
+        toast("Phiên cũ đã đóng, mình trả lời tiếp ở phiên mới");
+        router.push(`/sessions/${next.session.session_id}`);
+      }
       else refreshRecent(); // the user went elsewhere: the answer waits in the sidebar
     } catch (e) {
       const signedOut = e instanceof ApiError && e.status === 401;
@@ -168,7 +183,9 @@ export default function SessionPage() {
   const ended = session.state === "BLOCKED"; // a danger: no next question about this machine from here
   const escalated = session.state === "ESCALATED" || session.state === "BLOCKED";
   const last = session.turns.length - 1;
-  const title = recent.find((s) => s.session_id === id)?.title ?? session.title; // renamed as the device becomes known
+  const plans = planOf(session.turns);
+  const firstFinding = session.turns.findIndex((t) => t.reply.step);
+  const title = shownTitle(recent.find((s) => s.session_id === id)?.title ?? session.title); // renamed as the device becomes known
   const toggle = (p: "photo" | "device") => {
     const { category_id, brand_id, model_id, error_code_id } = session.slots;
     setSlots({ ...(category_id && { category_id }), ...(brand_id && { brand_id }), ...(model_id && { model_id }), ...(error_code_id && { error_code_id }) });
@@ -180,7 +197,12 @@ export default function SessionPage() {
   return (
     <div className="workspace">
       <PageTitle>{title}</PageTitle>
-      <header className="chat-head">
+      {/* wide screens: the name and the state stay in sight; narrow ones keep the head itself */}
+      <div className={passed ? "mini on" : "mini"} aria-hidden>
+        <strong>{title}</strong>
+        <Badge tone={stateTone(session.state)}>{STATE_LABEL[session.state]}</Badge>
+      </div>
+      <header className="chat-head" ref={watched}>
         <IconButton label="Mở menu" icon={Menu} side="right" className="to-menu" onClick={openMenu} />
         <DevicePlate category={category_id} code={error_code_id && codeName(error_code_id)} className="large" />
         <div>
@@ -210,6 +232,9 @@ export default function SessionPage() {
               <Reply
                 reply={t.reply}
                 anchor={`t${t.seq}`}
+                first={i === firstFinding}
+                replaced={plans[i] !== plans.at(-1)}
+                keep={t.reply.warnings.filter((w) => !session.turns.slice(i + 1).some((x) => x.reply.warnings.some((y) => y.rule_id === w.rule_id)))}
                 onChoice={!closed && i === last && !busy ? (c) => quietly({ choice_id: c }) : undefined}
                 outcome={outcomeOf(session.turns, i, pending, closed)}
                 steps={i === last && closed ? data.steps : undefined}
@@ -236,15 +261,14 @@ export default function SessionPage() {
         {!ended && (
           <div className="dock">
             {error && (
-              <p className="error" role="alert">
+              <Notice tone="danger" role="alert">
                 {error}
-              </p>
+              </Notice>
             )}
-            {closed && <p className="next-note">Phiên này đã kết thúc. Nhắn tiếp sẽ mở phiên mới{category_id ? ", giữ nguyên thông tin máy" : ""}.</p>}
             <Composer
               value={text}
               onChange={setText}
-              onSubmit={() => (closed ? goOn(text.trim()) : quietly({ message: text.trim() }))}
+              onSubmit={() => quietly({ message: text.trim() })}
               onPhoto={closed ? undefined : takePhoto}
               busy={busy}
               placeholder={closed ? "Hỏi tiếp về máy này…" : "Trả lời hoặc tả thêm…"}
@@ -272,14 +296,16 @@ export default function SessionPage() {
                     ) : (
                       <>
                         <SlotPicker value={slots} onChange={setSlots} />
-                        <Button
-                          variant="primary"
-                          busy={busy}
-                          disabled={Object.keys(slots).length === 0}
-                          onClick={() => quietly({ confirmed_slots: slots })}
-                        >
-                          Xác nhận thiết bị
-                        </Button>
+                        <div className="confirm">
+                          <Button
+                            variant="primary"
+                            busy={busy}
+                            disabled={Object.keys(slots).length === 0}
+                            onClick={() => quietly({ confirmed_slots: slots })}
+                          >
+                            Xác nhận thiết bị
+                          </Button>
+                        </div>
                       </>
                     )}
                   </>

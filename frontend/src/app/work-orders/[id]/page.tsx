@@ -65,29 +65,29 @@ export default function WorkOrderPage() {
         <Badge tone={STATUS_TONE[wo.status]}>{STATUS_LABEL[wo.status]}</Badge>
       </header>
       <div className="two">
+        <section className="lead">
+          <h2>Tiến độ</h2>
+          <dl className="facts">
+            <dt>Tạo lúc</dt>
+            <dd>{fmtTime(wo.created_at)}</dd>
+            <dt>Cập nhật</dt>
+            <dd>{fmtTime(wo.updated_at)}</dd>
+          </dl>
+          {NEXT_STATUS[wo.status].map((s) => {
+            const change = [{ status: s }, `Phiếu đã chuyển sang “${STATUS_LABEL[s]}”`] as const;
+            const button = (press: () => void) => (
+              <Button key={s} variant={s === "CANCELLED" ? "danger" : "primary"} busy={saving === "status"} onClick={press}>
+                {ACTION[s]}
+              </Button>
+            );
+            const ask = FINAL[s];
+            if (!ask) return button(() => update("status", ...change));
+            return <Confirm key={s} trigger={button} {...ask} action={ACTION[s]!} variant={s === "CANCELLED" ? "stop" : "primary"} onConfirm={() => patch(...change).then(() => void focusTitle())} />;
+          })}
+          {error?.at === "status" && <Notice tone="danger" role="alert">{error.message}</Notice>}
+        </section>
         <Report summary={wo.summary} />
         <aside>
-          <section>
-            <h2>Tiến độ</h2>
-            <dl className="facts">
-              <dt>Tạo lúc</dt>
-              <dd>{fmtTime(wo.created_at)}</dd>
-              <dt>Cập nhật</dt>
-              <dd>{fmtTime(wo.updated_at)}</dd>
-            </dl>
-            {NEXT_STATUS[wo.status].map((s) => {
-              const change = [{ status: s }, `Phiếu đã chuyển sang “${STATUS_LABEL[s]}”`] as const;
-              const button = (press: () => void) => (
-                <Button key={s} variant={s === "CANCELLED" ? "danger" : "primary"} busy={saving === "status"} onClick={press}>
-                  {ACTION[s]}
-                </Button>
-              );
-              const ask = FINAL[s];
-              if (!ask) return button(() => update("status", ...change));
-              return <Confirm key={s} trigger={button} {...ask} action={ACTION[s]!} variant={s === "CANCELLED" ? "stop" : "primary"} onConfirm={() => patch(...change).then(() => void focusTitle())} />;
-            })}
-            {error?.at === "status" && <Notice tone="danger" role="alert">{error.message}</Notice>}
-          </section>
           <section>
             <Field label="Ghi chú">
               <textarea className="input" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CircleCheck, CircleMinus, CircleX, OctagonX, TriangleAlert } from "lucide-react";
+import { ChevronDown, CircleCheck, CircleMinus, OctagonX, Phone } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ReadAloud } from "@/components/ReadAloud";
@@ -15,6 +15,9 @@ type Props = {
   reply: AssistantReply;
   anchor: string; // unique per turn, for citation links
   onChoice?: (id: string) => void; // only on the latest reply of an open session
+  replaced?: boolean; // its step belongs to a plan that a later answer took the place of
+  keep?: Schemas["SafetyWarning"][]; // warnings of a finished step that nothing after it repeats
+  first?: boolean; // the first finding of the session gets the heading; an answer to a later question does not
   outcome?: Outcome; // how its step ended: a finished step folds to one line
   steps?: CaseStep[]; // all steps of the session, for the closing summary
   summaryHref?: string;
@@ -22,17 +25,21 @@ type Props = {
 
 /** One assistant reply: finding, sources, the step to do now, or how the session ended.
  *  Safety warnings and citations are always shown when present (AMA-38 AC). */
-export function Reply({ reply, anchor, onChoice, outcome = "current", steps = [], summaryHref }: Props) {
+export function Reply({ reply, anchor, onChoice, first = true, replaced = false, keep = [], outcome = "current", steps = [], summaryHref }: Props) {
   const { kind, step, warnings, citations } = reply;
   // The step has its own panel, so its paragraph ("Bước 1: …") is left out of the text above it.
   const text = reply.message.split(/\n{2,}/).filter((p) => !(step && /^(Bước|Step) \d+\s*:/.test(p)));
-  const choices = onChoice && reply.choices && reply.choices.length > 0 && <Choices items={reply.choices} onChoice={onChoice} />;
+  // Before the last step "not yet" is the usual answer, and "fixed" the last thing to press by mistake.
+  const likely = step?.total && step.index < step.total ? "not_resolved" : "resolved";
+  const choices = onChoice && reply.choices && reply.choices.length > 0 && <Choices items={reply.choices} likely={likely} onChoice={onChoice} />;
   const paragraphs = text.map((p, i) => (
     <p key={i} className="message">
       {withMarkers(p)}
     </p>
   ));
+  const inStep = step && outcome === "current"; // the step to do now comes before the list of its sources
   const sources = <Sources citations={citations} />;
+  const handoff = reply.escalation && <Handoff info={reply.escalation} href={summaryHref} stopped={kind === "blocked"} />;
 
   return (
     <Evidence anchor={anchor} citations={citations}>
@@ -49,19 +56,20 @@ export function Reply({ reply, anchor, onChoice, outcome = "current", steps = []
           <section className="ending">
             <h2>Nên nhờ kỹ thuật viên</h2>
             {paragraphs}
+            {handoff}
           </section>
         ) : (
           text.length > 0 && (
             <div className="finding">
-              {step && <h2>Nhận định</h2>}
+              {step && first && <h2>Nhận định</h2>}
               {paragraphs}
-              {sources}
+              {!inStep && sources}
             </div>
           )
         )}
 
         {step ? (
-          <Step step={step} outcome={outcome} warnings={warnings} choices={choices} sources={text.length === 0 && sources} />
+          <Step step={step} replaced={replaced} keep={keep} outcome={outcome} warnings={warnings} choices={choices} sources={(inStep || text.length === 0) && sources} />
         ) : (
           <>
             {kind !== "blocked" && <Warnings items={warnings} />}
@@ -69,17 +77,17 @@ export function Reply({ reply, anchor, onChoice, outcome = "current", steps = []
           </>
         )}
 
-        {reply.escalation && <Handoff info={reply.escalation} tried={steps.length} href={summaryHref} />}
+        {kind !== "escalated" && handoff}
       </div>
     </Evidence>
   );
 }
 
-function Choices({ items, onChoice }: { items: Schemas["Choice"][]; onChoice: (id: string) => void }) {
+function Choices({ items, likely, onChoice }: { items: Schemas["Choice"][]; likely: string; onChoice: (id: string) => void }) {
   return (
     <div className="choices" role="group" aria-label="Trả lời nhanh">
-      {items.map((c) => (
-        <Button key={c.id} variant={c.id === "resolved" ? "primary" : "secondary"} className="choice" onClick={() => onChoice(c.id)}>
+      {items.toSorted((a, b) => Number(b.id === likely) - Number(a.id === likely)).map((c) => (
+        <Button key={c.id} variant={c.id === likely ? "primary" : "secondary"} className="choice" onClick={() => onChoice(c.id)}>
           {c.id.startsWith("slot:category_id:") && <DeviceIcon category={c.id.split(":")[2]} />}
           {c.label}
         </Button>
@@ -88,10 +96,11 @@ function Choices({ items, onChoice }: { items: Schemas["Choice"][]; onChoice: (i
   );
 }
 
-function Warnings({ items }: { items: Schemas["SafetyWarning"][] }) {
+/** `quiet`: said before, still true. */
+function Warnings({ items, quiet }: { items: Schemas["SafetyWarning"][]; quiet?: boolean }) {
   if (items.length === 0) return null;
   return (
-    <Notice tone="warn" role="alert">
+    <Notice tone="warn" role={quiet ? undefined : "alert"}>
       {items.map((w) => (
         <p key={w.rule_id}>
           <strong>{HAZARD_LABEL[w.hazard]}:</strong> {w.message}
@@ -103,7 +112,7 @@ function Warnings({ items }: { items: Schemas["SafetyWarning"][] }) {
 
 const OUTCOME: Record<Exclude<Outcome, "current">, { label: string; icon: typeof CircleCheck }> = {
   resolved: { label: "Đã hết lỗi", icon: CircleCheck },
-  not_resolved: { label: "Chưa hết lỗi", icon: CircleX },
+  not_resolved: { label: "Đã làm, chưa hết lỗi", icon: CircleCheck },
   open: { label: "Chưa có kết quả", icon: CircleMinus },
 };
 /** How a step ended, as a round mark; a ring while it is being done. */
@@ -117,14 +126,14 @@ export function StepIcon({ outcome }: { outcome: Outcome }) {
 }
 export const outcomeLabel = (o: Outcome) => (o === "current" ? "Đang làm" : OUTCOME[o].label);
 
-type StepProps = { step: Schemas["Step"]; outcome: Outcome; warnings: Schemas["SafetyWarning"][]; choices: ReactNode; sources: ReactNode };
+type StepProps = { step: Schemas["Step"]; replaced: boolean; keep: Schemas["SafetyWarning"][]; outcome: Outcome; warnings: Schemas["SafetyWarning"][]; choices: ReactNode; sources: ReactNode };
 
 /** The step to do now is one panel: where we are, what to watch out for, what to do, how it went.
  *  A finished step folds to a line with its result and opens again on request. */
-function Step({ step, outcome, warnings, choices, sources }: StepProps) {
+function Step({ step, replaced, keep, outcome, warnings, choices, sources }: StepProps) {
   const body = (
     <>
-      <Warnings items={warnings} />
+      <Warnings items={outcome === "current" ? warnings : warnings.filter((w) => !keep.includes(w))} />
       <p className="step-text">
         {step.text} {step.citation_ids.map((id) => <Marker key={id} id={id} />)}
       </p>
@@ -139,21 +148,28 @@ function Step({ step, outcome, warnings, choices, sources }: StepProps) {
   );
   if (outcome !== "current") {
     return (
-      <details className="fold">
-        <summary>
-          <StepIcon outcome={outcome} />
-          <span className="fold-text">
-            <strong>Bước {step.index}</strong> {step.text}
-          </span>
-          {warnings.length > 0 && <TriangleAlert aria-label="Có cảnh báo an toàn" />}
-          <span className="fold-end">{outcomeLabel(outcome)}</span>
-          <ChevronDown className="chevron" aria-hidden />
-        </summary>
-        <div className="fold-body">
-          {body}
-          {sources}
-        </div>
-      </details>
+      <div className="fold">
+        <details>
+          <summary>
+            <StepIcon outcome={outcome} />
+            <span className="fold-text">
+              {/* a new plan counts from 1 again, so the numbers of the old one would contradict it */}
+              <strong>{replaced ? "Trước đó" : `Bước ${step.index}`}</strong> {step.text}
+            </span>
+            <span className="fold-end">{replaced && outcome === "open" ? "Đã đổi hướng dẫn" : outcomeLabel(outcome)}</span>
+            <ChevronDown className="chevron" aria-hidden />
+          </summary>
+          <div className="fold-body">
+            {body}
+            {sources}
+          </div>
+        </details>
+        {keep.length > 0 && (
+          <div className="fold-warn">
+            <Warnings items={keep} quiet />
+          </div>
+        )}
+      </div>
     );
   }
   return (
@@ -179,6 +195,7 @@ function Step({ step, outcome, warnings, choices, sources }: StepProps) {
 
 /** Safety stop: the first thing seen on the page, one action per line, no motion. The words are the Safety Gate's. */
 function Critical({ message, warnings }: { message: string; warnings: Schemas["SafetyWarning"][] }) {
+  const numbers = [...new Set([...message.matchAll(/(?:gọi|call)\s+(\d{3})\b/gi)].map((m) => m[1]))]; // only numbers the gate names
   const actions = message.split(/(?<=[.!])\s+/).filter(Boolean);
   return (
     <section className="critical" role="alert">
@@ -195,6 +212,15 @@ function Critical({ message, warnings }: { message: string; warnings: Schemas["S
             <li key={a}>{a}</li>
           ))}
         </ul>
+        {numbers.length > 0 && (
+          <p className="calls">
+            {numbers.map((n) => (
+              <a key={n} href={`tel:${n}`} className={btn()}>
+                <Phone aria-hidden /> Gọi {n}
+              </a>
+            ))}
+          </p>
+        )}
       </div>
     </section>
   );
@@ -217,25 +243,33 @@ function Resolved({ steps, children }: { steps: CaseStep[]; children: ReactNode 
   );
 }
 
-function Handoff({ info, tried, href }: { info: Schemas["EscalationInfo"]; tried: number; href?: string }) {
+/** `stopped`: the safety stop above has said why. */
+function Handoff({ info, href, stopped }: { info: Schemas["EscalationInfo"]; href?: string; stopped: boolean }) {
   return (
     <section className="handoff">
-      <dl className="facts">
-        <dt>Lý do</dt>
-        <dd>{REASON_LABEL[info.reason]}</dd>
-        {tried > 0 && (
-          <>
-            <dt>Đã thử</dt>
-            <dd>{tried} bước</dd>
-          </>
-        )}
-        <Support support={info.support} />
-      </dl>
-      {href && (
-        <Link href={href} className={btn("primary")}>
-          Xem tóm tắt cho kỹ thuật viên
-        </Link>
+      {(!stopped || info.support?.url) && (
+        <dl className="facts">
+          {!stopped && (
+            <>
+              <dt>Lý do</dt>
+              <dd>{REASON_LABEL[info.reason]}</dd>
+            </>
+          )}
+          <Support support={{ ...info.support, hotline: undefined }} />
+        </dl>
       )}
+      <div className="actions">
+        {href && (
+          <Link href={href} className={btn(stopped ? "secondary" : "primary")}>
+            Xem tóm tắt cho kỹ thuật viên
+          </Link>
+        )}
+        {info.support?.hotline && (
+          <a href={`tel:${info.support.hotline}`} className={btn()}>
+            <Phone aria-hidden /> Gọi {info.support.hotline}
+          </a>
+        )}
+      </div>
     </section>
   );
 }

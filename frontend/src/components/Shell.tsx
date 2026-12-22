@@ -1,14 +1,14 @@
 "use client";
 
-import { Check, ChevronsUpDown, ClipboardList, History, LogOut, Menu, MessageCircle, PanelLeft, Plus, UserX, WifiOff, Wrench, X } from "lucide-react";
+import { Check, ChevronsUpDown, ClipboardList, History, LogOut, Menu, PanelLeft, Plus, UserX, WifiOff, Wrench, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Dial } from "@/components/icons";
-import { Confirm, IconButton, LoadError, Notice, Skeleton, Toaster } from "@/components/ui";
+import { Badge, Confirm, IconButton, LoadError, Notice, Skeleton, Toaster } from "@/components/ui";
 import { ApiError, SIGNED_OUT, api, ok, type SessionSummary, type User } from "@/lib/api";
 import { forgetAll } from "@/lib/draft";
-import { fmtClock, fmtDay } from "@/lib/labels";
+import { fmtClock, fmtDay, shownTitle, STATE_LABEL, stateTone } from "@/lib/labels";
 import { getTheme, isCollapsed, setCollapsed, setTheme, type Theme } from "@/lib/preferences";
 
 type Context = {
@@ -155,9 +155,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
           <nav className="recent" aria-label="Phiên gần đây">
             {recent.length > 0 && (
-              <h2>
-                <MessageCircle aria-hidden /> Gần đây
-              </h2>
+              <h2>Gần đây</h2>
             )}
             {recent.map((s) => (
               <Link
@@ -167,9 +165,11 @@ export function Shell({ children }: { children: ReactNode }) {
                 title={s.title}
                 aria-current={path.startsWith(`/sessions/${s.session_id}`) ? "page" : undefined}
               >
-                <span>{s.title.replace("mã lỗi ", "")}</span>
-                {/* the same machine and code twice: the time tells them apart */}
-                {recent.some((x) => x !== s && x.title === s.title) && <time dateTime={s.updated_at}>{isToday(s.updated_at) ? fmtClock(s.updated_at) : fmtDay(s.updated_at)}</time>}
+                <Badge tone={stateTone(s.state)}>
+                  <span className="sr-only">{STATE_LABEL[s.state]}:</span>
+                </Badge>
+                <span>{shownTitle(s.title).replace("mã lỗi ", "")}</span>
+                <time dateTime={s.updated_at}>{isToday(s.updated_at) ? fmtClock(s.updated_at) : fmtDay(s.updated_at)}</time>
               </Link>
             ))}
           </nav>
@@ -270,11 +270,14 @@ function Account({ user }: { user: User }) {
   );
 }
 
+/** The page that is coming, by its address. */
 export function PageSkeleton() {
+  const path = usePathname();
+  const of = path === "/" ? "start" : /\/summary$|^\/work-orders\/./.test(path) ? "report" : /^\/sessions\/./.test(path) ? "session" : "list";
   return (
-    <div className="page">
+    <div className={{ session: "", start: "", list: "page", report: "page wide" }[of]}>
       <title>AMA · Trợ lý sửa chữa thiết bị</title>
-      <Skeleton />
+      <Skeleton of={of} />
     </div>
   );
 }

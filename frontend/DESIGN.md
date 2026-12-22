@@ -20,10 +20,10 @@ Someone at home whose appliance has stopped working, often with a phone in one h
 
 | Element | Meaning | Use |
 |---|---|---|
-| **Appliance** (`<Appliance>`, `<DevicePlate>`) | The user's machine: washer, air conditioner, refrigerator, television | Device choice (the four stand on one floor, `.devices`), the head of a session, hand-off sheet, sign-in: only where there is room to see it. Lists use the line icon (`<DeviceIcon>`). An ink line over loose patches of colour, from the `--d-*` tokens; honey appears only there. Where there is room they stand on a coloured panel (`--plate`) with loose lines over it (`--lines`). A new category needs a drawing in `Appliance.tsx` and an icon in `icons.tsx` |
+| **Appliance** (`<Appliance>`, `<DevicePlate>`) | The user's machine: washer, air conditioner, refrigerator, television | Device choice (the four stand on one floor, `.devices`), the head of a session, hand-off sheet, sign-in: only where there is room to see it. Lists use the line icon (`<DeviceIcon>`). An ink line over loose patches of colour, from the `--d-*` tokens; honey appears only there. Where there is room they stand before a wall and on a floor (`--plate`, `--plate-2`). A new category needs a drawing in `Appliance.tsx` and an icon in `icons.tsx` |
 | **Dial** (`<Dial>`) | The programme knob of an appliance; the AMA mark | The logo, the hand-off sheet on paper, and the waiting state, where it turns. Do not add it as decoration elsewhere |
 | **Paper and ink** | A repair manual that talks: ivory paper, dark ink | Every surface, line and text colour |
-| **Pine** (`--brand`, `--accent` as text) | AMA itself. Green also keeps red free for danger | The dial, the send button, "Chẩn đoán mới", links, what is ticked. Not on other buttons: those are ink |
+| **Pine** (`--brand`, `--accent` as text) | AMA itself. Green also keeps red free for danger | The dial, the send button, links, the page you are on. Other buttons, and what is chosen, are ink |
 | **Newsreader** | The voice of AMA. A text serif whose stacked marks (ẫ, ưỡ, uỷ) stay clear; it thins at large sizes by itself (`opsz`) | Page names, headings, answers, the step to do, quotes from a source. Weights 400 and 500 |
 | **Be Vietnam Pro** | The voice of the interface, drawn for Vietnamese | Buttons, fields, lists, labels, metadata, and what the user wrote. JetBrains Mono for codes |
 
@@ -36,15 +36,15 @@ The team asked for the quality of the Claude interface in our own colours (2026-
 | Three surfaces a step apart: page, sunken, white | `--bg`, `--bg-sunken`, `--surface` |
 | Lines are the ink at 15 to 40% | `--divider`, `--border`, `--border-field` |
 | Buttons 36 px high, radius 8, 15 px medium; the main one is ink | `.btn` (44 px on touch screens) |
-| Radii 4, 6, 8, 10, 12; 16 to 32 for a large card | `--r-s` 6, `--r-m` 8, `--r-l` 14, `--r-xl` 20 |
+| Radii 4, 6, 8, 10, 12; 16 to 32 for a large card | `--r-s` 6, `--r-m` 8, `--r-l` 14, `--r-xl` 18 |
 | Shadow `0 4px 24px` at 5% | `--e-box` |
-| Two or three text sizes on a screen; weights 400 and 500 | `--t-*` |
+| Few text sizes; weights 400 and 500 | Sans 13, 14, 16; serif 19, 22, 30, 34. A session shows 10 styles (14 before the review), a list 6 |
 | Headings in a serif, controls in a sans | Newsreader, Be Vietnam Pro |
 | One choice of a few: a white key in a grey slot | `Tabs` |
-| Muted colour panels with loose drawn lines | `--plate`, `--lines` |
+| Muted colour panels behind a drawing | `--plate`, `--plate-2` |
 | Sign-in: a white card beside a large picture | `/login` |
 | Changes in 0.15 to 0.25 s | `--fast`, `--base` |
-| New look: "New" as a filled row, recent chats indented under one heading, pages at the foot | `Shell` |
+| New look: "New" as its own row, recent chats under one heading, pages at the foot. Each session has a dot for its state | `Shell` |
 | New look: a second button is a grey key without a line | `--key` |
 | New look: a finished step is marked by a circle | `StepIcon` |
 | New look: pages in a tab bar at the bottom of a phone | `.tabbar`; a conversation has its message box there instead |
@@ -57,7 +57,7 @@ We measured 19 live products (Vercel, ChatGPT, Perplexity, Notion, GitHub, Strip
 |---|---|---|
 | Border | 1 px, solid, one grey, about black at 5 to 15% | `1px solid var(--border)` around an object, `var(--divider)` between its parts. Nothing thicker, no side stripes |
 | Shadow | Soft and wide, or none | `--e1` on the chosen tab, `--e-box` under the message box and the current step, `--e2` only for what floats: menus, dialogs, the source card |
-| Radius | Buttons 6 to 10 px, boxes 8 to 14 px, few values | `--r-s` 6, `--r-m` 8 (buttons, fields, notices), `--r-l` 14 (cards, menus, tiles), `--r-xl` 20 (the message box). A part inside another takes the smaller one |
+| Radius | Buttons 6 to 10 px, boxes 8 to 14 px, few values | `--r-s` 6, `--r-m` 8 (buttons, fields, notices), `--r-l` 14 (cards, menus, tiles), `--r-xl` 18 (the message box). A part inside another takes the smaller one |
 | Greys | Mixed from the brand's ink (Perplexity, Stripe) or neutral, never two temperatures | Every grey has a trace of green. No blue or pure grey |
 | Buttons | One solid button in a view | Ink (`--solid`). A second action is a grey key (`--key`), never a coloured tint |
 | Accent | One, used little | Pine. Red means danger and nothing else. A focused field has an ink edge: a coloured edge is kept for an error |
@@ -75,7 +75,7 @@ Only `tokens.css` may hold raw colours, durations and shadows. `light-dark()` ho
 | Text | `--text`, `--text-2`, `--text-3` | Content, supporting, metadata. All reach 4.5:1 on `--bg` and `--surface` |
 | Lines | `--divider`, `--border`, `--border-field` | Between rows, edge of a card or button, edge of a form field (3:1) |
 | Brand | `--brand`, `--brand-strong`, `--on-brand` (shapes); `--accent`, `--accent-soft` (text, a ticked choice); `--solid`, `--solid-strong`, `--on-solid` (the main button) | |
-| Drawings | `--d-line`, `--d-body`, `--d-shade`, `--d-warm`, `--d-sage`, `--d-screen`…; `--plate`, `--plate-line`, `--lines` | Only in `Appliance.tsx` and the panel behind a drawing |
+| Drawings | `--d-line`, `--d-body`, `--d-shade`, `--d-warm`, `--d-sage`, `--d-screen`…; `--plate`, `--plate-2` | Only in `Appliance.tsx` and the panel behind a drawing |
 | Meaning | `--ok`, `--warn`, `--danger`, `--stop`; `-soft` and `-line` for the box of a warning or error; `--caution` for the amber dot | Fixed, safety note, destructive or failed, safety stop |
 | Type | Serif: `--t-display`, `--t-page`, `--t-title`, `--t-prose`, `--t-instruction`. Sans: `--t-heading`, `--t-body`, `--t-ui`, `--t-label`, `--t-meta` | Use as `font: var(--t-ui)`. `--t-instruction` is for the current step only |
 | Space | `--s1` to `--s16` | 4 px steps |
@@ -136,10 +136,23 @@ We studied these and rebuilt the pattern with our own tokens; no code or artwork
 | Answer lost on the way, or the session changed in another tab | The page loads the session again before it says anything failed. If the answer comes later, the error and the text are taken back, so nothing is sent twice | `follow()` and `missed` in the session page |
 | Left or reloaded while waiting | The wait is still there on return, then the answer | `wait()`, `resumeWait()` in `lib/draft.ts` |
 | A message failed after the user left its page | Its text and the reason are there on return | `keepDraft()` |
-| The user writes in a session that has ended | A line says so; the message opens a new session about the same machine (kind, brand, model, not the old error code). Not after a safety stop | `goOn()` in the session page |
+| The server keeps an ended session closed (409, before agent-design.md rows 23–24) | A toast says so, and the answer comes in a new session about the same machine | `goOn()` in the session page |
 | Another person signs in on the same tab | Nothing of the first one is left | `forgetAll()` |
 | A photo of the wrong type or over 8 MB | Told before anything is sent | `photoProblem()` |
 | A page crashes | A way to open it again; the sidebar stays | `app/error.tsx` |
+
+## Steps, safety and endings
+
+| Case | Rule | Where |
+|---|---|---|
+| Which answer is the main button | "Chưa, sang bước tiếp theo" until the last step, then "Đã hết lỗi": the solid button is the likely one, and pressing the other by mistake would end the session | `likely` in `Reply` |
+| Sources of the step to do now | Under its buttons; the numbers stay beside every claim | `inStep` |
+| A finished step | A row with a grey check, "Đã làm, chưa hết lỗi". Green only for the one that worked | `StepIcon` |
+| Its safety warning | Never folds away. The last step that carries a rule shows it in full | `keep` |
+| An answer that brings a new plan | Counts from 1 again; the old steps lose their numbers and read "Trước đó" | `planOf()` |
+| Safety stop | The first button is the call, with the number that the gate's own text names; none if it names none | `Critical` |
+| Technician | One card: why, support, the sheet, the hotline as a button. On a phone, sending comes before the sheet | `Handoff`, `.lead` |
+| Writing after the end | The same session goes on (agent-design.md rows 23–24). Not after a safety stop | `follow()` |
 
 ## Add a screen
 

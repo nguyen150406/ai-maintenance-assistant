@@ -7,6 +7,7 @@ const SID = "6b1f3c2e-2a4d-4f0e-9c1b-7d2e8a9f0b11";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
+  usePathname: () => "/sessions/x",
   useParams: () => ({ id: "6b1f3c2e-2a4d-4f0e-9c1b-7d2e8a9f0b11" }),
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -24,7 +25,7 @@ test("answering a question posts the choice and shows the next step", async () =
   expect(await screen.findByText("Bước 1/1")).toBeInTheDocument();
   expect(screen.getByText("Có", { selector: ".bubble.user" })).toBeInTheDocument(); // choice label, not id
   expect(screen.getAllByRole("listitem").find((li) => li.getAttribute("aria-current"))).toHaveTextContent(
-    "Kiểm tra kết quả",
+    "Đang sửa",
   );
   // Only the latest reply is interactive.
   expect(screen.queryByRole("button", { name: "Không" })).toBeNull();
@@ -38,11 +39,25 @@ test("a blocked session is closed: no composer, link to the technician summary",
   expect(screen.getAllByRole("link", { name: /tóm tắt cho kỹ thuật viên/i }).length).toBeGreaterThan(0);
 });
 
-test("writing in a finished session opens the next one about the same machine, without the old error code", async () => {
+const finished = () => {
   const done = { ...question, kind: "resolved", state: "RESOLVED", choices: [], message: "Tuyệt vời." };
   const old = { ...session([turn(1, { message: "không vắt" }, step), turn(2, { choice_id: "resolved" }, done as typeof question)]), state: "RESOLVED" };
   old.slots = { ...old.slots, category_id: "washer", brand_id: "samsung", error_code_id: "samsung_5c" };
-  const calls = stubApi({ [`GET /sessions/${SID}`]: old, "POST /sessions": { session: { ...old, session_id: "next" }, turn: null } });
+  return old;
+};
+
+test("a finished session goes on in the same session", async () => {
+  const calls = stubApi({ [`GET /sessions/${SID}`]: finished(), [`POST /sessions/${SID}/turns`]: turn(3, { message: "giờ máy kêu to" }, step) });
+  render(<SessionPage />);
+  await userEvent.type(await screen.findByRole("textbox", { name: "Tin nhắn" }), "giờ máy kêu to{Enter}");
+  expect(await screen.findByText("Bước 1/1")).toBeInTheDocument();
+  expect(calls.filter((c) => c.method === "POST")).toHaveLength(1);
+  expect(push).not.toHaveBeenCalled();
+});
+
+test("a server that keeps finished sessions closed: the next one opens, about the same machine and without the old error code", async () => {
+  const closed = [409, { code: "session_closed", message: "Phiên chẩn đoán đã kết thúc.", request_id: "r" }];
+  const calls = stubApi({ [`GET /sessions/${SID}`]: finished(), [`POST /sessions/${SID}/turns`]: closed, "POST /sessions": { session: { ...finished(), session_id: "next" }, turn: null } });
   render(<SessionPage />);
   await userEvent.type(await screen.findByRole("textbox", { name: "Tin nhắn" }), "giờ máy kêu to{Enter}");
   await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/sessions/next"));
@@ -57,7 +72,7 @@ test("a backend error is shown in Vietnamese", async () => {
   });
   render(<SessionPage />);
   await userEvent.click(await screen.findByRole("button", { name: "Không" }));
-  expect(await screen.findByText("Phiên chẩn đoán đã kết thúc.")).toHaveClass("error");
+  expect(await screen.findByText("Phiên chẩn đoán đã kết thúc.")).toHaveProperty("parentElement.className", "notice tone-danger");
 });
 
 test("the answer was recorded but did not arrive: the page catches up and does not ask to send again", async () => {

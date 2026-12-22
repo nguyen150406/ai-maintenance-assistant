@@ -22,6 +22,6 @@ test("old replies show no choice buttons", () => {
 test("a safety block shows the warning and the reason, even without citations", () => {
   render(<Reply reply={blocked} anchor="t1" summaryHref="/sessions/x/summary" />);
   expect(screen.getByRole("alert")).toHaveTextContent("Nguy cơ chập điện");
-  expect(screen.getByText("Tình huống nguy hiểm")).toBeInTheDocument();
+  expect(screen.getByText("Dừng lại, tình huống này nguy hiểm")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Xem tóm tắt cho kỹ thuật viên" })).toBeInTheDocument();
 });

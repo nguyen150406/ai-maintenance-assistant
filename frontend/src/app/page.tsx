@@ -8,11 +8,12 @@ import { Appliance } from "@/components/Appliance";
 import { Composer } from "@/components/Composer";
 import { PHOTO_TYPES, photoProblem, takeFile } from "@/components/PhotoUpload";
 import { useUser } from "@/components/Shell";
+import { DeviceIcon } from "@/components/icons";
 import { Thinking } from "@/components/Thinking";
 import { IconButton, Notice, PageTitle } from "@/components/ui";
 import { ApiError, api, ok } from "@/lib/api";
 import { keepDraft, takeDraft, useKeepText } from "@/lib/draft";
-import { CATEGORY_LABEL, TERMINAL } from "@/lib/labels";
+import { CATEGORY_LABEL, shownTitle, TERMINAL } from "@/lib/labels";
 
 const EXAMPLES: Record<string, string[]> = {
   washer: ["Máy giặt Samsung báo lỗi 5C", "Máy giặt không vắt, đồ còn ướt sũng", "Máy giặt rung lắc, kêu rất to"],
@@ -86,6 +87,9 @@ export default function NewSessionPage() {
               <Thinking />
             </div>
           </div>
+          <div className="dock">
+            <Composer value="" onChange={() => {}} onSubmit={() => {}} busy placeholder="Trả lời hoặc tả thêm…" />
+          </div>
         </div>
       </div>
     );
@@ -142,6 +146,13 @@ export default function NewSessionPage() {
           {error}
         </Notice>
       )}
+      {unfinished && (
+        <Link href={`/sessions/${unfinished.session_id}`} className="resume">
+          <DeviceIcon category={unfinished.slots.category_id} />
+          <span>Đang sửa dở: {shownTitle(unfinished.title)}</span>
+          <strong>Tiếp tục</strong>
+        </Link>
+      )}
       <ul className="examples" aria-label="Câu hỏi mẫu">
         {examples.map((text) => (
           <li key={text}>
@@ -151,12 +162,6 @@ export default function NewSessionPage() {
           </li>
         ))}
       </ul>
-      {unfinished && (
-        <Link href={`/sessions/${unfinished.session_id}`} className="resume">
-          <span>Đang sửa dở: {unfinished.title}</span>
-          <strong>Tiếp tục</strong>
-        </Link>
-      )}
     </div>
   );
 }

@@ -11,7 +11,7 @@ import { api, ok, type EscalationSummary } from "@/lib/api";
 import { caseOf, type Case } from "@/lib/case";
 import { CATEGORY_LABEL, HAZARD_LABEL, REASON_LABEL, fmtTime } from "@/lib/labels";
 
-const OUTCOME = { resolved: "Đã hết lỗi", not_resolved: "Chưa hết lỗi", skipped: "Bỏ qua", unknown: "Chưa rõ" };
+const OUTCOME = { resolved: "Đã hết lỗi", not_resolved: "Đã làm, chưa hết", skipped: "Bỏ qua", unknown: "Chưa rõ" };
 export const deviceOf = ({ device: d }: EscalationSummary) => [d.category, d.brand].filter(Boolean).join(" ") || "Thiết bị chưa rõ";
 /** The summary names the category in Vietnamese; the icon needs its id. */
 export const categoryOf = (s: EscalationSummary) => Object.keys(CATEGORY_LABEL).find((k) => CATEGORY_LABEL[k] === s.device.category);
@@ -37,7 +37,7 @@ export function Report({ summary }: { summary: EscalationSummary }) {
           <h2>{deviceOf(summary)}</h2>
           <dl className="facts">
             <dt>Model</dt>
-            <dd>{summary.device.model_code ? <span className="code">{summary.device.model_code}</span> : "Chưa có"}</dd>
+            <dd>{summary.device.model_code ? <span className="code">{summary.device.model_code}</span> : "Chưa rõ"}</dd>
             {summary.error_codes.length > 0 && (
               <>
                 <dt>Mã lỗi</dt>
@@ -138,25 +138,27 @@ export function ReportActions({ summary, main }: { summary: EscalationSummary; m
   return (
     <div className="report-actions">
       {canShare && (
-        <Button variant={main ? "primary" : "secondary"} onClick={() => navigator.share({ title: `Bàn giao: ${deviceOf(summary)}`, text }).catch(() => {})}>
+        <Button className="share" variant={main ? "primary" : "secondary"} onClick={() => navigator.share({ title: `Bàn giao: ${deviceOf(summary)}`, text }).catch(() => {})}>
           <Share2 aria-hidden /> Gửi cho kỹ thuật viên
         </Button>
       )}
       <Button
+        className={main && !canShare ? "share" : ""}
         variant={main && !canShare ? "primary" : "secondary"}
+        aria-label="Chép nội dung phiếu"
         onClick={async () => {
           const done = await copyText(text);
           setCopied(done);
-          toast(done ? "Đã chép nội dung phiếu" : "Trình duyệt không cho chép. Hãy dùng nút Tải xuống.");
+          toast(done ? "Đã chép nội dung phiếu" : "Trình duyệt không cho chép. Hãy dùng nút Tải.");
         }}
       >
-        {copied ? <Check key="done" className="swap" aria-hidden /> : <Copy key="copy" className="swap" aria-hidden />} Chép nội dung
+        {copied ? <Check key="done" className="swap" aria-hidden /> : <Copy key="copy" className="swap" aria-hidden />} Chép
       </Button>
-      <a className={btn()} href={`data:text/plain;charset=utf-8,${encodeURIComponent(text)}`} download={`ban-giao-${session_id.slice(0, 8)}.txt`}>
-        <Download aria-hidden /> Tải xuống
+      <a className={btn()} aria-label="Tải phiếu xuống" href={`data:text/plain;charset=utf-8,${encodeURIComponent(text)}`} download={`ban-giao-${session_id.slice(0, 8)}.txt`}>
+        <Download aria-hidden /> Tải
       </a>
-      <Button onClick={() => window.print()}>
-        <Printer aria-hidden /> In phiếu
+      <Button aria-label="In phiếu" onClick={() => window.print()}>
+        <Printer aria-hidden /> In
       </Button>
     </div>
   );

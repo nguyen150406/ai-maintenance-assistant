@@ -31,10 +31,11 @@ export function Evidence({ anchor, citations, children }: { anchor: string; cita
     e.preventDefault();
     setShown(c);
     const r = e.currentTarget.getBoundingClientRect();
-    const below = r.bottom < innerHeight * 0.6;
+    const below = innerHeight - r.bottom > 260; // else above the whole sentence, so that both can be read
+    const over = below ? r : (e.currentTarget.closest("p") ?? e.currentTarget).getBoundingClientRect();
     el.style.setProperty("--x", `${Math.max(12, Math.min(r.left - 20, innerWidth - 364))}px`);
     el.style.setProperty("--top", below ? `${r.bottom + 8}px` : "auto");
-    el.style.setProperty("--bottom", below ? "auto" : `${innerHeight - r.top + 8}px`);
+    el.style.setProperty("--bottom", below ? "auto" : `${innerHeight - over.top + 8}px`);
     // `source` puts the card next in the Tab order; TypeScript does not know the argument yet
     (el as unknown as { showPopover(o: { source: Element }): void }).showPopover({ source: e.currentTarget });
   }
@@ -111,6 +112,7 @@ export function Sources({ citations }: { citations: Citation[] }) {
               {c.url ? (
                 <a href={c.url} target="_blank" rel="noreferrer noopener">
                   {c.title}
+                  {"\u00a0"}
                   <ExternalLink aria-hidden />
                 </a>
               ) : (

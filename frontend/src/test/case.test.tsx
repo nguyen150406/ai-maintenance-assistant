@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { Reply } from "@/components/Reply";
-import { caseOf } from "@/lib/case";
+import { caseOf, planOf } from "@/lib/case";
 import { matches } from "@/lib/search";
 import { blocked, question, session, step, turn } from "./fixtures";
 
@@ -26,7 +26,7 @@ test("a closed session has no current step", () => {
 
 test("a finished step folds but keeps its warning, text and source", () => {
   render(<Reply reply={step} anchor="t1" outcome="not_resolved" />);
-  expect(screen.getByText("Chưa hết lỗi")).toBeInTheDocument();
+  expect(screen.getByText("Đã làm, chưa hết lỗi")).toBeInTheDocument();
   expect(screen.getByText(/Chờ lồng dừng hẳn/)).toBeInTheDocument();
   expect(document.getElementById("t1-c1")).toBeInTheDocument();
 });
@@ -46,4 +46,37 @@ test("search ignores marks, case and word order", () => {
   expect(matches("Tủ lạnh đóng tuyết", "dong tuyet")).toBe(true);
   expect(matches("Tủ lạnh", "tivi")).toBe(false);
   expect(matches("Tủ lạnh", " ")).toBe(true);
+});
+
+test("folding a step does not fold its warning away", () => {
+  const warnings = [{ rule_id: "SAF-STEP-002", hazard: "electrical" as const, message: "Rút phích cắm điện trước khi thực hiện." }];
+  render(<Reply reply={{ ...step, warnings }} keep={warnings} anchor="t1" outcome="not_resolved" />);
+  const said = screen.getAllByText(/Rút phích cắm điện/);
+  expect(said).toHaveLength(1);
+  expect(said[0].closest("details")).toBeNull();
+});
+
+test("the step to do now always shows its warning, whatever else the page keeps", () => {
+  const warnings = [{ rule_id: "SAF-STEP-002", hazard: "electrical" as const, message: "Rút phích cắm điện trước khi thực hiện." }];
+  render(<Reply reply={{ ...step, warnings }} keep={warnings} anchor="t1" />);
+  expect(screen.getByRole("alert")).toHaveTextContent("Rút phích cắm điện");
+});
+
+test("a number that a safety stop names can be called; others are not made up", () => {
+  const stop = { ...blocked, message: "Không chạm vào thiết bị. Gọi thợ điện; gọi 114 nếu có lửa." };
+  const { rerender } = render(<Reply reply={stop} anchor="t1" />);
+  expect(screen.getByRole("link", { name: "Gọi 114" })).toHaveAttribute("href", "tel:114");
+  rerender(<Reply reply={blocked} anchor="t1" />);
+  expect(screen.queryByRole("link", { name: /Gọi/ })).toBeNull();
+});
+
+test("a plan that starts again at step 1 is a new plan", () => {
+  expect(planOf([turn(1, say, at(1)), turn(2, say, at(2)), turn(3, say, question), turn(4, say, at(1)), turn(5, say, at(2))])).toEqual([0, 0, 0, 1, 1]);
+});
+
+test("before the last step the usual answer is the main button, on the last one it is \"fixed\"", () => {
+  const { rerender } = render(<Reply reply={at(1, 2)} anchor="t1" onChoice={() => {}} />);
+  expect(screen.getByRole("button", { name: "Chưa được" })).toHaveClass("btn-primary");
+  rerender(<Reply reply={at(2, 2)} anchor="t1" onChoice={() => {}} />);
+  expect(screen.getByRole("button", { name: "Đã khắc phục" })).toHaveClass("btn-primary");
 });
