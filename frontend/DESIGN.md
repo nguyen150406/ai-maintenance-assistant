@@ -13,16 +13,21 @@ Someone at home whose appliance has stopped working, often with a phone in one h
 3. **Show the source, never decorate it.** Every claim that has a citation shows it. We show only what the API returns: no invented ratings, confidence, page numbers or progress.
 4. **The appliance is on screen.** People recognise their machine faster than its name, so each device has a drawing, and its display shows the user's own error code. The drawing never points at a part: the API does not say where parts are.
 5. **Say a thing once.** One indicator for a fact, one line for an edge. If a box, tint or icon can go and the screen still reads, it goes.
-6. **Colour has a meaning.** One hue, solid in one place. See "Edges, colour, icons".
+6. **Colour has a meaning.** Paper, ink and one accent. See "Edges, colour, icons".
 
 ## Identity
 
-| Element | Meaning | Use |
+| Element | Drawings | `--d-line`, `--d-body`, `--d-shade`, `--d-clay`, `--d-sage`, `--d-screen`… | Only in `Appliance.tsx` |
+| Meaning | Use |
 |---|---|---|
-| **Appliance** (`<Appliance>`, `<DevicePlate>`) | The user's machine: washer, air conditioner, refrigerator, television | Device choice, case file, hand-off sheet, sign-in: only where there is room to see it. Lists use the line icon (`<DeviceIcon>`). Drawings use petroleum tints only. A new category needs a drawing in `Appliance.tsx` and an icon in `icons.tsx` |
-| **Dial** (`<Dial>`) | The programme knob of an appliance; the AMA mark | The logo, the hand-off sheet, and the waiting state, where it turns. Do not add it as decoration elsewhere |
-| **Petroleum green** (`--accent`) | AMA, and whatever is pressed or active | The one primary button, links, the selected item |
-| **Be Vietnam Pro** | Drawn for Vietnamese, so stacked marks (ế, ậ, ỡ) stay clear | All text, weights 400, 500, 600. JetBrains Mono for codes |
+| **Appliance** (`<Appliance>`, `<DevicePlate>`) | The user's machine: washer, air conditioner, refrigerator, television | Device choice, case file, hand-off sheet, sign-in: only where there is room to see it. Lists use the line icon (`<DeviceIcon>`). An ink line over loose patches of colour, from the `--d-*` tokens; sage appears only there. A new category needs a drawing in `Appliance.tsx` and an icon in `icons.tsx` |
+| **Dial** (`<Dial>`) | The programme knob of an appliance; the AMA mark | The logo, beside the greeting, the hand-off sheet, and the waiting state, where it turns. Do not add it as decoration elsewhere |
+| **Paper and ink** | A repair manual that talks: warm paper, dark ink, no cold grey | Every surface, line and text colour |
+| **Clay** (`--clay`, `--accent` as text) | AMA itself | The dial, the send button, "Chẩn đoán mới", links, what is ticked. Not on other buttons: those are ink |
+| **Newsreader** | The voice of AMA. A text serif whose stacked marks (ẫ, ưỡ, uỷ) stay clear; it thins at large sizes by itself (`opsz`) | Page names, headings, answers, the step to do, quotes from a source. Weights 400 and 500 |
+| **Be Vietnam Pro** | The voice of the interface, drawn for Vietnamese | Buttons, fields, lists, labels, metadata, and what the user wrote. JetBrains Mono for codes |
+
+The look follows the Claude app, as the team asked on 2026-12-22: warm paper, a serif for the answer, a large quiet message box, very little chrome. We took the approach, not the assets: the mark, the drawings, the fonts and every value here are our own or openly licensed.
 
 ## Edges, colour, icons
 
@@ -31,10 +36,11 @@ We measured 19 live products (Vercel, ChatGPT, Perplexity, Notion, GitHub, Strip
 | | What they do | Our rule |
 |---|---|---|
 | Border | 1 px, solid, one grey, about black at 5 to 15% | `1px solid var(--border)` around an object, `var(--divider)` between its parts. Nothing thicker, no side stripes |
-| Shadow | A line or a shadow, not both. On the page at most `0 1px 2px` at about 5% | `--e1` on secondary buttons and the message box. `--e2` only for what floats: menus, dialogs, the source card |
-| Radius | Buttons 6 to 10 px, boxes 8 to 14 px, few values | `--r-s` 6, `--r-m` 8 (buttons, fields, notices), `--r-l` 12 (cards, menus). A part inside another takes the smaller one |
-| Greys | Mixed from the brand's ink (Perplexity, Stripe) or neutral, never two temperatures | Every grey is hue 205 with little colour in it |
-| Accent | One, solid on one button, plus links and selection | `--accent`. A second action is white with a line, never a tint |
+| Shadow | Soft and wide, or none | `--e1` on secondary buttons, `--e-box` under the message box and the current step, `--e2` only for what floats: menus, dialogs, the source card |
+| Radius | Buttons 6 to 10 px, boxes 8 to 14 px, few values | `--r-s` 6, `--r-m` 9 (buttons, fields, notices), `--r-l` 14 (cards, menus, tiles), `--r-xl` 20 (the message box). A part inside another takes the smaller one |
+| Greys | Mixed from the brand's ink (Perplexity, Stripe) or neutral, never two temperatures | Every grey is warm (hue about 95). No blue or neutral grey |
+| Buttons | One solid button in a view | Ink (`--solid`). A second action is white with a line, never a tint |
+| Accent | One, used little | Clay. Danger is a crimson (hue 20) far darker than clay, always with an icon or a word, so the two are not confused. A focused field has an ink edge, because a clay one looks like an error |
 | Status | A small dot, icon or word | `Badge` is a dot and a word. Only a safety warning gets a tinted box, with a line of its own hue |
 | Icons | 16 px, line about 1.3 px, in the colour of the text or one step lighter | `.lucide` in `base.css` sets this once: do not pass `size` or `strokeWidth`. 18 px in icon-only buttons |
 | Where icons go | Navigation, fields, menus, warnings, external links | Not in front of every label, never in a coloured circle or square, never two colours |
@@ -48,11 +54,12 @@ Only `tokens.css` may hold raw colours, durations and shadows. `light-dark()` ho
 | Surfaces | `--canvas`, `--bg`, `--bg-sunken`, `--surface`, `--surface-raised`, `--hover`, `--selected` | From back to front. `--bg-sunken` is the user's message and the plate behind a drawing |
 | Text | `--text`, `--text-2`, `--text-3` | Content, supporting, metadata. All reach 4.5:1 on `--bg` and `--surface` |
 | Lines | `--divider`, `--border`, `--border-field` | Between rows, edge of a card or button, edge of a form field (3:1) |
-| Brand | `--accent`, `--accent-strong`, `--accent-soft`, `--on-accent` | |
+| Brand | `--clay`, `--clay-strong`, `--on-clay` (shapes); `--accent`, `--accent-soft` (text, a ticked choice); `--solid`, `--solid-strong`, `--on-solid` (the main button) | |
+| Drawings | `--d-line`, `--d-body`, `--d-shade`, `--d-clay`, `--d-sage`, `--d-screen`… | Only in `Appliance.tsx` |
 | Meaning | `--ok`, `--warn`, `--danger`, `--stop`; `-soft` and `-line` for the box of a warning or error; `--caution` for the amber dot | Fixed, safety note, destructive or failed, safety stop |
-| Type | `--t-display`, `--t-title`, `--t-heading`, `--t-instruction`, `--t-body`, `--t-ui`, `--t-label`, `--t-meta` | Use as `font: var(--t-ui)`. `--t-instruction` is for the current step only |
+| Type | Serif: `--t-display`, `--t-page`, `--t-title`, `--t-prose`, `--t-instruction`. Sans: `--t-heading`, `--t-body`, `--t-ui`, `--t-label`, `--t-meta` | Use as `font: var(--t-ui)`. `--t-instruction` is for the current step only |
 | Space | `--s1` to `--s16` | 4 px steps |
-| Shape, depth | `--r-s`, `--r-m`, `--r-l`; `--e1`, `--e2` | See above |
+| Shape, depth | `--r-s` to `--r-xl`; `--e1`, `--e-box`, `--e2` | See above |
 | Motion | `--fast`, `--base`, `--slow`, `--ease` | |
 | Sizes | `--hit` (44 px), `--measure` (44 rem), `--head`, `--sidebar`, `--rail`, `--case` | |
 
@@ -70,7 +77,7 @@ Never use a meaning colour for decoration, and never rely on colour alone: a sta
 | Filter a list | `SearchField`, `Tabs` | Search ignores accents through `matches()` in `lib/search.ts` |
 | Device | `DeviceIcon` in a row, `DevicePlate` (default, `large`) where there is room | |
 | Name and value | `<dl className="facts">` | Device, hand-off, source |
-| Suggested question | `.examples` | One tap sends it, so it must read as a complete question |
+| Suggested question | `.examples` | Shown for the chosen device. One tap sends it, so it must read as a complete question |
 | Status | `Badge` with a `Tone` | The tone comes from `lib/labels.ts`, not from the page |
 | Message in the page | `Notice` | `role="alert"` only when the user must act now |
 | Message after an action | `toast()` | Never for errors: they stay beside their cause |
@@ -87,9 +94,7 @@ We studied these and rebuilt the pattern with our own tokens; no code or artwork
 | Part | Studied |
 |---|---|
 | Sidebar, plain history without icons | ChatGPT, Perplexity |
-| Device choice: one box with lines inside | Vercel Geist |
-| Device drawings | RonDesignLab car assistant, Nebs smart home (Dribbble) |
-| Message box | Perplexity, ChatGPT, Attio |
+| Overall look, start page, message box, serif answer | Claude |
 | Steps | iFixit guides |
 | Sources | Perplexity |
 | Buttons, notices | Vercel Geist, shadcn/ui, Primer |
@@ -155,7 +160,7 @@ A safety stop never moves. We left out effects that say nothing here: tilt, conf
 
 ## Do not
 
-- add gradients (the appliance drawings are the exception), glass, glow, coloured side stripes, or cards inside cards
+- add gradients (the fade under the head and over the message box is the exception), glass, glow, coloured side stripes, or cards inside cards
 - tint a button or card to make it friendlier, or give a device its own colour
 - repeat a fact in two marks (a number in a circle beside "Bước 2/4" and a progress bar)
 - add a button that does nothing, or a number the API did not send

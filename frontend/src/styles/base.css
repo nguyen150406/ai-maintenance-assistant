@@ -19,7 +19,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 legend { padding: 0; }
 textarea { caret-color: var(--accent); }
 ::placeholder { color: var(--text-3); opacity: 1; }
-::selection { color: var(--text); background: light-dark(oklch(0.88 0.04 200), oklch(0.42 0.05 203)); }
+::selection { color: var(--text); background: light-dark(#f0d9cc, #6b4434); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .muted { color: var(--text-2); }

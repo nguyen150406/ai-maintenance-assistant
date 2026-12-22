@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ImagePlus, Menu } from "lucide-react";
+import { ArrowRight, Check, ImagePlus, Menu } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -8,6 +8,7 @@ import { Appliance } from "@/components/Appliance";
 import { Composer } from "@/components/Composer";
 import { PHOTO_TYPES, photoProblem, takeFile } from "@/components/PhotoUpload";
 import { useUser } from "@/components/Shell";
+import { Dial } from "@/components/icons";
 import { Thinking } from "@/components/Thinking";
 import { IconButton, Notice, PageTitle } from "@/components/ui";
 import { ApiError, api, ok } from "@/lib/api";
@@ -88,33 +89,15 @@ export default function NewSessionPage() {
       </div>
     );
   }
-  // Before a device is chosen: the first example of each one.
-  const examples = category ? EXAMPLES[category] : CATEGORIES.map((c) => EXAMPLES[c][0]);
   return (
     <div className="start">
       <PageTitle>Chẩn đoán mới</PageTitle>
       <header>
-        <h1>{greeting()}, máy nào đang trục trặc?</h1>
-        <p>Chọn máy, tả sự cố hoặc gửi ảnh. AMA dẫn bạn sửa từng bước, theo đúng tài liệu sửa chữa.</p>
+        <Dial size={40} />
+        <h1>
+          {greeting()}, <span>máy nào đang trục trặc?</span>
+        </h1>
       </header>
-      <div className="devices" role="group" aria-label="Loại thiết bị">
-        {CATEGORIES.map((c) => (
-          <button
-            key={c}
-            type="button"
-            className="device"
-            aria-pressed={category === c}
-            onClick={() => {
-              setCategory(category === c ? null : c);
-              input.current?.focus({ preventScroll: true });
-            }}
-          >
-            <Appliance category={c} />
-            <span>{CATEGORY_LABEL[c]}</span>
-            {category === c && <Check aria-hidden />}
-          </button>
-        ))}
-      </div>
       <Composer
         tall
         inputRef={input}
@@ -137,21 +120,42 @@ export default function NewSessionPage() {
           {error}
         </Notice>
       )}
-      <ul className="examples" aria-label="Câu hỏi mẫu">
-        {examples.map((text) => (
-          <li key={text}>
-            <button type="button" onClick={() => start(text)}>
-              {text}
-            </button>
-          </li>
+      <div className="devices" role="group" aria-label="Loại thiết bị">
+        {CATEGORIES.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className="device"
+            aria-pressed={category === c}
+            onClick={() => {
+              setCategory(category === c ? null : c);
+              input.current?.focus({ preventScroll: true });
+            }}
+          >
+            <Appliance category={c} />
+            <span>{CATEGORY_LABEL[c]}</span>
+            {category === c && <Check aria-hidden />}
+          </button>
         ))}
-      </ul>
+      </div>
+      {category && (
+        <ul key={category} className="examples" aria-label="Câu hỏi mẫu">
+          {EXAMPLES[category].map((text) => (
+            <li key={text}>
+              <button type="button" onClick={() => start(text)}>
+                {text} <ArrowRight aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {unfinished && (
         <Link href={`/sessions/${unfinished.session_id}`} className="resume">
           <span>Đang sửa dở: {unfinished.title}</span>
           <strong>Tiếp tục</strong>
         </Link>
       )}
+      <p className="about">Chọn máy, tả sự cố hoặc gửi ảnh. AMA dẫn bạn sửa từng bước, theo đúng tài liệu sửa chữa.</p>
     </div>
   );
 }

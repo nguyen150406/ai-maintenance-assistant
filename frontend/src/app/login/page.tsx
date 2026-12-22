@@ -62,7 +62,7 @@ function LoginForm() {
   return (
     <div className="login">
       <PageTitle>{login ? "Đăng nhập" : "Tạo tài khoản"}</PageTitle>
-      <section className="plate on-plate">
+      <section className="plate">
         <p className="brand">
           <Dial size={26} />
           <span>AMA</span>
