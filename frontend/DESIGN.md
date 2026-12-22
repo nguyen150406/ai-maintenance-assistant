@@ -17,17 +17,33 @@ Someone at home whose appliance has stopped working, often with a phone in one h
 
 ## Identity
 
-| Element | Drawings | `--d-line`, `--d-body`, `--d-shade`, `--d-clay`, `--d-sage`, `--d-screen`… | Only in `Appliance.tsx` |
+| Element | Drawings | `--d-line`, `--d-body`, `--d-shade`, `--d-warm`, `--d-sage`, `--d-screen`…; `--plate`, `--plate-line`, `--lines` | Only in `Appliance.tsx` and the panel behind a drawing |
 | Meaning | Use |
 |---|---|---|
-| **Appliance** (`<Appliance>`, `<DevicePlate>`) | The user's machine: washer, air conditioner, refrigerator, television | Device choice, case file, hand-off sheet, sign-in: only where there is room to see it. Lists use the line icon (`<DeviceIcon>`). An ink line over loose patches of colour, from the `--d-*` tokens; sage appears only there. A new category needs a drawing in `Appliance.tsx` and an icon in `icons.tsx` |
+| **Appliance** (`<Appliance>`, `<DevicePlate>`) | The user's machine: washer, air conditioner, refrigerator, television | Device choice, case file, hand-off sheet, sign-in: only where there is room to see it. Lists use the line icon (`<DeviceIcon>`). An ink line over loose patches of colour, from the `--d-*` tokens; honey appears only there. Where there is room they stand on a coloured panel (`--plate`) with loose lines over it (`--lines`). A new category needs a drawing in `Appliance.tsx` and an icon in `icons.tsx` |
 | **Dial** (`<Dial>`) | The programme knob of an appliance; the AMA mark | The logo, beside the greeting, the hand-off sheet, and the waiting state, where it turns. Do not add it as decoration elsewhere |
-| **Paper and ink** | A repair manual that talks: warm paper, dark ink, no cold grey | Every surface, line and text colour |
-| **Clay** (`--clay`, `--accent` as text) | AMA itself | The dial, the send button, "Chẩn đoán mới", links, what is ticked. Not on other buttons: those are ink |
+| **Paper and ink** | A repair manual that talks: ivory paper, dark ink | Every surface, line and text colour |
+| **Pine** (`--brand`, `--accent` as text) | AMA itself. Green also keeps red free for danger | The dial, the send button, "Chẩn đoán mới", links, what is ticked. Not on other buttons: those are ink |
 | **Newsreader** | The voice of AMA. A text serif whose stacked marks (ẫ, ưỡ, uỷ) stay clear; it thins at large sizes by itself (`opsz`) | Page names, headings, answers, the step to do, quotes from a source. Weights 400 and 500 |
 | **Be Vietnam Pro** | The voice of the interface, drawn for Vietnamese | Buttons, fields, lists, labels, metadata, and what the user wrote. JetBrains Mono for codes |
 
-The look follows the Claude app, as the team asked on 2026-12-22: warm paper, a serif for the answer, a large quiet message box, very little chrome. We took the approach, not the assets: the mark, the drawings, the fonts and every value here are our own or openly licensed.
+### What we learned from Claude
+
+The team asked for the quality of the Claude interface in our own colours (2026-12-22). We measured what is public: the pages of claude.com in the browser, and the [design guidelines](https://claude.com/docs/connectors/building/mcp-apps/design-guidelines) that Anthropic publishes for apps inside Claude. The signed-in app was not opened. We took the rules, not the assets: the mark, drawings, fonts, colours and code here are our own or openly licensed.
+
+| Measured | Ours |
+|---|---|
+| Three surfaces a step apart: page, sunken, white | `--bg`, `--bg-sunken`, `--surface` |
+| Lines are the ink at 15 to 40% | `--divider`, `--border`, `--border-field` |
+| Buttons 36 px high, radius 8, 15 px medium; the main one is ink | `.btn` (44 px on touch screens) |
+| Radii 4, 6, 8, 10, 12; 16 to 32 for a large card | `--r-s` 6, `--r-m` 8, `--r-l` 14, `--r-xl` 20 |
+| Shadow `0 4px 24px` at 5% | `--e-box` |
+| Two or three text sizes on a screen; weights 400 and 500 | `--t-*` |
+| Headings in a serif, controls in a sans | Newsreader, Be Vietnam Pro |
+| One choice of a few: a white key in a grey slot | `Tabs` |
+| Muted colour panels with loose drawn lines | `--plate`, `--lines` |
+| Sign-in: a white card beside a large picture | `/login` |
+| Changes in 0.15 to 0.25 s | `--fast`, `--base` |
 
 ## Edges, colour, icons
 
@@ -37,10 +53,10 @@ We measured 19 live products (Vercel, ChatGPT, Perplexity, Notion, GitHub, Strip
 |---|---|---|
 | Border | 1 px, solid, one grey, about black at 5 to 15% | `1px solid var(--border)` around an object, `var(--divider)` between its parts. Nothing thicker, no side stripes |
 | Shadow | Soft and wide, or none | `--e1` on secondary buttons, `--e-box` under the message box and the current step, `--e2` only for what floats: menus, dialogs, the source card |
-| Radius | Buttons 6 to 10 px, boxes 8 to 14 px, few values | `--r-s` 6, `--r-m` 9 (buttons, fields, notices), `--r-l` 14 (cards, menus, tiles), `--r-xl` 20 (the message box). A part inside another takes the smaller one |
-| Greys | Mixed from the brand's ink (Perplexity, Stripe) or neutral, never two temperatures | Every grey is warm (hue about 95). No blue or neutral grey |
+| Radius | Buttons 6 to 10 px, boxes 8 to 14 px, few values | `--r-s` 6, `--r-m` 8 (buttons, fields, notices), `--r-l` 14 (cards, menus, tiles), `--r-xl` 20 (the message box). A part inside another takes the smaller one |
+| Greys | Mixed from the brand's ink (Perplexity, Stripe) or neutral, never two temperatures | Every grey has a trace of green. No blue or pure grey |
 | Buttons | One solid button in a view | Ink (`--solid`). A second action is white with a line, never a tint |
-| Accent | One, used little | Clay. Danger is a crimson (hue 20) far darker than clay, always with an icon or a word, so the two are not confused. A focused field has an ink edge, because a clay one looks like an error |
+| Accent | One, used little | Pine. Red means danger and nothing else. A focused field has an ink edge: a coloured edge is kept for an error |
 | Status | A small dot, icon or word | `Badge` is a dot and a word. Only a safety warning gets a tinted box, with a line of its own hue |
 | Icons | 16 px, line about 1.3 px, in the colour of the text or one step lighter | `.lucide` in `base.css` sets this once: do not pass `size` or `strokeWidth`. 18 px in icon-only buttons |
 | Where icons go | Navigation, fields, menus, warnings, external links | Not in front of every label, never in a coloured circle or square, never two colours |
@@ -54,8 +70,8 @@ Only `tokens.css` may hold raw colours, durations and shadows. `light-dark()` ho
 | Surfaces | `--canvas`, `--bg`, `--bg-sunken`, `--surface`, `--surface-raised`, `--hover`, `--selected` | From back to front. `--bg-sunken` is the user's message and the plate behind a drawing |
 | Text | `--text`, `--text-2`, `--text-3` | Content, supporting, metadata. All reach 4.5:1 on `--bg` and `--surface` |
 | Lines | `--divider`, `--border`, `--border-field` | Between rows, edge of a card or button, edge of a form field (3:1) |
-| Brand | `--clay`, `--clay-strong`, `--on-clay` (shapes); `--accent`, `--accent-soft` (text, a ticked choice); `--solid`, `--solid-strong`, `--on-solid` (the main button) | |
-| Drawings | `--d-line`, `--d-body`, `--d-shade`, `--d-clay`, `--d-sage`, `--d-screen`… | Only in `Appliance.tsx` |
+| Brand | `--brand`, `--brand-strong`, `--on-brand` (shapes); `--accent`, `--accent-soft` (text, a ticked choice); `--solid`, `--solid-strong`, `--on-solid` (the main button) | |
+| Drawings | `--d-line`, `--d-body`, `--d-shade`, `--d-warm`, `--d-sage`, `--d-screen`…; `--plate`, `--plate-line`, `--lines` | Only in `Appliance.tsx` and the panel behind a drawing |
 | Meaning | `--ok`, `--warn`, `--danger`, `--stop`; `-soft` and `-line` for the box of a warning or error; `--caution` for the amber dot | Fixed, safety note, destructive or failed, safety stop |
 | Type | Serif: `--t-display`, `--t-page`, `--t-title`, `--t-prose`, `--t-instruction`. Sans: `--t-heading`, `--t-body`, `--t-ui`, `--t-label`, `--t-meta` | Use as `font: var(--t-ui)`. `--t-instruction` is for the current step only |
 | Space | `--s1` to `--s16` | 4 px steps |
@@ -94,12 +110,11 @@ We studied these and rebuilt the pattern with our own tokens; no code or artwork
 | Part | Studied |
 |---|---|
 | Sidebar, plain history without icons | ChatGPT, Perplexity |
-| Overall look, start page, message box, serif answer | Claude |
+| Overall look, start page, message box, serif answer, tabs, sign-in | Claude (see above) |
 | Steps | iFixit guides |
 | Sources | Perplexity |
 | Buttons, notices | Vercel Geist, shadcn/ui, Primer |
-| Tabs, lists | Stripe docs, Primer, shadcn/ui |
-| Sign-in | shadcn/ui login-02 |
+| Lists | Stripe docs, Primer, shadcn/ui |
 | Read the step aloud, photo zoom, busy button, password field, character count, offline line, pull-down sheet, "nothing in this tab" | [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt) (MIT) nos. [476](https://lucianlabs.dev/uxui-prompt/#476), [061](https://lucianlabs.dev/uxui-prompt/#061), [438](https://lucianlabs.dev/uxui-prompt/#438), [404](https://lucianlabs.dev/uxui-prompt/#404), [434](https://lucianlabs.dev/uxui-prompt/#434), [467](https://lucianlabs.dev/uxui-prompt/#467), [091](https://lucianlabs.dev/uxui-prompt/#091), [336](https://lucianlabs.dev/uxui-prompt/#336), [092](https://lucianlabs.dev/uxui-prompt/#092) |
 | Rules for form states, sheets and critique | [Taste skill](https://github.com/Leonxlnx/taste-skill) 2.6 |
 

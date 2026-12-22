@@ -23,8 +23,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   interactiveWidget: "resizes-content", // the phone keyboard pushes the message box up instead of covering it
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf9f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#262624" },
+    { media: "(prefers-color-scheme: light)", color: "#fafbf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#212422" },
   ],
 };
 

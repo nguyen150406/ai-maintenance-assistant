@@ -2,11 +2,12 @@
 
 /* Button: ink for the main action, white with a line for the rest */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 2.5rem; padding: 0.4rem 1rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 2.25rem; padding: 0.35rem 1rem;
   font: 500 0.9375rem/1.35 var(--sans); text-align: center; text-decoration: none; color: var(--text);
   border: 1px solid transparent; border-radius: var(--r-m);
-  transition: background-color var(--fast), border-color var(--fast), color var(--fast);
+  transition: background-color var(--fast), border-color var(--fast), color var(--fast), scale var(--fast);
 }
+.btn:active:not(:disabled) { scale: 0.985; }
 .btn:disabled { opacity: 0.5; }
 /* busy: a ring in front of the words; the words stay */
 .btn[aria-busy="true"] { cursor: progress; }
@@ -58,7 +59,7 @@
 .password .icon-btn { position: absolute; top: 50%; right: 0.25rem; translate: 0 -50%; }
 .input { width: 100%; min-height: var(--hit); padding: 0.55rem 0.75rem; font: var(--t-body); font-size: 1rem; background: var(--surface); border: 1px solid var(--border-field); border-radius: var(--r-m); transition: border-color var(--fast); }
 .input:hover { border-color: var(--text-3); }
-.input:focus-visible { outline: 2px solid var(--text); outline-offset: -1px; border-color: transparent; } /* ink: clay here would look like an error */
+.input:focus-visible { outline: 2px solid var(--text); outline-offset: -1px; border-color: transparent; } /* ink: a coloured edge is kept for an error */
 .input[aria-invalid="true"] { border-color: var(--danger); }
 .input[aria-invalid="true"]:focus-visible { outline-color: var(--danger); }
 textarea.input { min-height: 5.5rem; resize: vertical; }
@@ -70,18 +71,20 @@ textarea.input { min-height: 5.5rem; resize: vertical; }
 .search svg { position: absolute; top: 50%; left: 0.75rem; translate: 0 -50%; pointer-events: none; color: var(--text-3); }
 .search input::-webkit-search-cancel-button { filter: grayscale(1); opacity: 0.7; }
 
-/* Tabs: one choice out of a few, on one line. The line under the chosen one is the only mark */
-.tabs { display: flex; gap: var(--s5); overflow-x: auto; scrollbar-width: none; box-shadow: inset 0 -1px var(--border); }
-.tabs button { flex: none; min-height: var(--hit); font: var(--t-label); white-space: nowrap; color: var(--text-2); border-bottom: 2px solid transparent; transition: color var(--fast), border-color var(--fast); }
+/* Tabs: one choice out of a few. The chosen one is a white key in a grey slot */
+.tabs { display: flex; gap: 0.125rem; width: fit-content; max-width: 100%; padding: 0.25rem; overflow-x: auto; scrollbar-width: none; background: var(--bg-sunken); border-radius: var(--r-l); }
+.tabs button { flex: none; min-height: 2rem; padding: 0.2rem 0.75rem; font: var(--t-label); white-space: nowrap; color: var(--text-2); border-radius: 0.625rem; transition: background-color var(--fast), color var(--fast); }
 .tabs button:hover { color: var(--text); }
-.tabs button[aria-pressed="true"] { color: var(--text); border-color: var(--text); }
-.tabs button:focus-visible { outline-offset: -2px; border-radius: var(--r-s); }
+.tabs button[aria-pressed="true"] { color: var(--text); background: var(--surface); box-shadow: var(--e1); }
+.tabs button:focus-visible { outline-offset: -2px; }
 .tabs .n { margin-left: 0.4rem; font: var(--t-meta); font-variant-numeric: tabular-nums; color: var(--text-3); }
+@media (pointer: coarse) { .tabs button { min-height: var(--hit); } }
+@media (max-width: 40rem) { .tabs { gap: 0; } .tabs button { padding-inline: 0.5rem; } } /* the next tab shows its edge: there is more */
 
 /* Badge: a state in words; the dot repeats it in colour */
 .badge { display: inline-flex; align-items: center; flex: none; gap: 0.5rem; font: var(--t-meta); white-space: nowrap; color: var(--text-2); }
 .badge::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; background: var(--text-3); border-radius: 50%; }
-.badge.tone-active::before { background: none; border: 2px solid var(--clay); } /* hollow: not finished */
+.badge.tone-active::before { background: none; border: 2px solid var(--brand); } /* hollow: not finished */
 .badge.tone-ok::before { background: var(--ok); }
 .badge.tone-warn::before { background: var(--caution); }
 .badge.tone-danger { color: var(--danger); }
@@ -146,10 +149,10 @@ dialog::backdrop { background: var(--scrim); }
 
 /* Dial: the AMA mark, a programme knob. Its pointer moves to a position when a stage starts. */
 .dial { overflow: visible; }
-.dial .knob { fill: var(--clay); }
-.dial .pointer { stroke: var(--on-clay); stroke-width: 2.6; stroke-linecap: round; transform-origin: 16px 16px; transition: rotate var(--slow) var(--ease); }
+.dial .knob { fill: var(--brand); }
+.dial .pointer { stroke: var(--on-brand); stroke-width: 2.6; stroke-linecap: round; transform-origin: 16px 16px; transition: rotate var(--slow) var(--ease); }
 .dial .tick { fill: var(--border-field); transition: fill var(--base); }
-.dial .tick.on { fill: var(--clay); }
+.dial .tick.on { fill: var(--brand); }
 .dial.waiting .tick.on { animation: pulse 0.7s ease-in-out infinite alternate; }
 
 /* DevicePlate: the drawn appliance, where there is room to see it */
@@ -157,7 +160,10 @@ dialog::backdrop { background: var(--scrim); }
 .d-line { fill: none; stroke: var(--d-line); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .d-soft { fill: none; stroke: var(--d-shade); stroke-width: 6; stroke-linecap: round; }
 .device-plate { display: grid; place-items: center; flex: none; width: 5.5rem; padding: 0.5rem; aspect-ratio: 1; background: var(--bg-sunken); border-radius: var(--r-l); }
-.device-plate.large { width: 100%; padding: 1rem; aspect-ratio: 1.45; }
+.device-plate.large { width: 100%; padding: 1rem; aspect-ratio: 1.45; background: var(--plate); }
+/* loose lines, as if drawn over the coloured paper */
+:is(.device-plate.large, .plate) { position: relative; isolation: isolate; overflow: hidden; }
+:is(.device-plate.large, .plate)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate-line); mask: var(--lines) center / cover; }
 .device-plate.large .appliance { width: auto; height: 100%; min-height: 0; }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -3,59 +3,62 @@
 :root {
   color-scheme: light dark;
 
-  /* Paper and ink: every surface, line and grey is one warm neutral (hue 95). Clay is the only accent. */
+  /* Paper and ink: every surface, line and grey is one ivory neutral with a trace of green. Pine is the only accent. */
 
   /* surfaces, from the back to the front */
-  --canvas: light-dark(#f5f4ee, #1f1e1c); /* sidebar */
-  --bg: light-dark(#faf9f5, #262624); /* the page */
-  --bg-sunken: light-dark(#f0eee6, #1c1b19); /* the user's message, the plate behind a drawing */
-  --surface: light-dark(#fff, #30302d); /* the message box, the current step, fields */
-  --surface-raised: light-dark(#fff, #353531); /* menus, dialogs */
-  --hover: light-dark(oklch(0.3 0.02 90 / 0.055), oklch(0.96 0.01 95 / 0.06));
-  --selected: light-dark(oklch(0.3 0.02 90 / 0.09), oklch(0.96 0.01 95 / 0.11));
-  --scrim: light-dark(oklch(0.2 0.01 90 / 0.36), oklch(0.08 0.005 90 / 0.62));
+  --canvas: light-dark(#f3f5ef, #1a1d1b); /* sidebar */
+  --bg: light-dark(#fafbf7, #212422); /* the page */
+  --bg-sunken: light-dark(#eef0e8, #181a18); /* the user's message, the plate behind a drawing */
+  --surface: light-dark(#fff, #2b2f2c); /* the message box, the current step, fields */
+  --surface-raised: light-dark(#fff, #313632); /* menus, dialogs */
+  --hover: light-dark(oklch(0.3 0.02 150 / 0.055), oklch(0.96 0.01 130 / 0.06));
+  --selected: light-dark(oklch(0.3 0.02 150 / 0.09), oklch(0.96 0.01 130 / 0.11));
+  --scrim: light-dark(oklch(0.2 0.015 150 / 0.38), oklch(0.08 0.008 150 / 0.62));
 
   /* text */
-  --text: light-dark(#1f1e1b, #f5f3ec);
-  --text-2: light-dark(#53514a, #c5c2b7); /* supporting */
-  --text-3: light-dark(#6a6860, #a5a296); /* metadata, placeholder, icons: still 4.5:1 */
+  --text: light-dark(#151a16, #f3f5ef);
+  --text-2: light-dark(#434943, #c2c7bf); /* supporting */
+  --text-3: light-dark(#626861, #a0a69e); /* metadata, placeholder, icons: still 4.5:1 */
 
   /* lines: always 1px, always solid */
-  --divider: light-dark(#e8e6dc, #3a3935); /* between rows */
-  --border: light-dark(#dedbcf, #474640); /* edge of a card or button */
-  --border-field: light-dark(#8f8c80, #807d72); /* edge of a form field: 3:1 */
+  --divider: light-dark(#e6e9e0, #343935); /* between rows */
+  --border: light-dark(#d6dacf, #434944); /* edge of a card or button */
+  --border-field: light-dark(#858b82, #7a817a); /* edge of a form field: 3:1 */
 
-  /* the main button is ink; clay marks AMA itself, links and what is chosen */
-  --solid: light-dark(#262521, #f5f3ec);
+  /* the main button is ink; pine marks AMA itself, links and what is chosen */
+  --solid: light-dark(#171c18, #f3f5ef);
   --solid-strong: light-dark(#000, #fff);
-  --on-solid: light-dark(#fff, #1f1e1b);
-  --clay: light-dark(#c6613f, #d0704e); /* a shape: the dial, the send button */
-  --clay-strong: light-dark(#ad5031, #dd8160);
-  --on-clay: #fff;
-  --accent: light-dark(#a1472a, #eb9b7c); /* clay that can be read as text */
-  --accent-soft: light-dark(#f7ebe4, #41302a);
-  --focus: light-dark(#a1472a, #eb9b7c);
+  --on-solid: light-dark(#fff, #171c18);
+  --brand: light-dark(#2f6d55, #4c9577); /* a shape: the dial, the send button */
+  --brand-strong: light-dark(#235642, #5ba788);
+  --on-brand: #fff;
+  --accent: light-dark(#28604a, #92cdb2); /* pine that can be read as text */
+  --accent-soft: light-dark(#e7f0e9, #273a31);
+  --focus: light-dark(#28604a, #92cdb2);
 
-  /* the drawings: an ink line over loose patches of colour. Sage is used nowhere else */
-  --d-line: light-dark(#2b2923, #ece8dc);
-  --d-body: light-dark(#fffefa, #4b4943);
-  --d-shade: light-dark(#ddd8c8, #3a3833);
-  --d-clay: light-dark(#d97b5b, #d97b5b);
-  --d-sage: light-dark(#b9cfc7, #6f8f86);
-  --d-sage-2: light-dark(#8fb0a6, #55756c);
-  --d-screen: #23211d;
-  --d-code: #f6c9b4;
+  /* the drawings: an ink line over loose patches of colour. Honey is used nowhere else */
+  --d-line: light-dark(#232822, #e6eadf);
+  --d-body: light-dark(#fffffb, #474e48);
+  --d-shade: light-dark(#dbe0d3, #373d38);
+  --d-warm: light-dark(#e3a857, #d99f52);
+  --d-sage: light-dark(#a8c8b7, #628a79);
+  --d-sage-2: light-dark(#7ba893, #4d7263);
+  --plate: light-dark(#cbdccf, #26352d); /* a coloured panel behind a drawing, with loose lines over it */
+  --plate-line: light-dark(rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.055));
+  --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='560' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M-10 92c120-46 190 58 300 22s120-130 226-108 118 96 220 70M-10 330c96 40 138-60 232-34s96 150 214 132 130-130 300-96M120-10c-22 120 78 150 62 262s-120 128-98 318M560-10c36 110-64 170-34 280s128 130 92 300M-10 486c130-20 170 50 300 84'/%3E%3C/svg%3E");
+  --d-screen: #1b211d;
+  --d-code: #f5d59c;
 
-  /* meaning only: a dot, an icon, a warning. Never a decoration. Danger is a crimson, away from clay */
-  --ok: light-dark(oklch(0.49 0.09 145), oklch(0.8 0.1 145));
+  /* meaning only: a dot, an icon, a warning. Never a decoration. Red means danger and nothing else */
+  --ok: light-dark(oklch(0.48 0.1 155), oklch(0.8 0.11 155));
   --warn: light-dark(oklch(0.45 0.085 72), oklch(0.86 0.09 85));
   --caution: light-dark(oklch(0.74 0.135 78), oklch(0.82 0.12 82)); /* the amber dot */
-  --warn-soft: light-dark(#fbf3dd, #3b3423);
+  --warn-soft: light-dark(#fbf4de, #393425);
   --warn-line: light-dark(#ead9ab, #5f5333);
-  --danger: light-dark(oklch(0.47 0.175 20), oklch(0.8 0.115 15));
+  --danger: light-dark(oklch(0.49 0.185 25), oklch(0.8 0.115 20));
   --danger-soft: light-dark(#fbeeee, #422a2c);
   --danger-line: light-dark(#eccaca, #6e4044);
-  --stop: light-dark(oklch(0.44 0.165 20), oklch(0.45 0.15 18)); /* the critical block, white text on it */
+  --stop: light-dark(oklch(0.465 0.178 26), oklch(0.46 0.16 25)); /* the critical block, white text on it */
   --on-stop: #fff;
 
   /* type: a serif for what AMA says, a sans for what you press, a mono for codes and model numbers */
@@ -63,7 +66,7 @@
   --sans: var(--font-sans), system-ui, sans-serif;
   --mono: var(--font-mono), ui-monospace, monospace;
   --t-display: 400 clamp(1.875rem, 1.5rem + 1.2vw, 2.4375rem) / 1.2 var(--serif);
-  --t-page: 400 clamp(1.625rem, 1.5rem + 0.6vw, 2rem) / 1.25 var(--serif); /* the name of a page */
+  --t-page: 500 clamp(1.625rem, 1.5rem + 0.6vw, 2rem) / 1.25 var(--serif); /* the name of a page */
   --t-title: 500 1.375rem / 1.35 var(--serif);
   --t-heading: 600 1rem / 1.5 var(--sans);
   --t-instruction: 400 1.375rem / 1.5 var(--serif); /* the step to do now: read at arm's length */
@@ -78,17 +81,17 @@
   --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.25rem; --s6: 1.5rem; --s8: 2rem; --s10: 2.5rem; --s12: 3rem; --s16: 4rem;
 
   /* shape: four radii. A part inside another takes the smaller one */
-  --r-s: 0.375rem; --r-m: 0.5625rem; --r-l: 0.875rem; --r-xl: 1.25rem; --r-full: 99rem;
+  --r-s: 0.375rem; --r-m: 0.5rem; --r-l: 0.875rem; --r-xl: 1.25rem; --r-full: 99rem;
   --hit: 2.75rem; /* 44 px: smallest touch target */
   --measure: 44rem; /* reading column, 65 to 75 characters */
 
   /* depth: an edge is a line. e1 grounds a button; e-box lifts the message box off the paper; e2 floats over the page */
-  --e1: 0 1px 2px light-dark(oklch(0.3 0.02 90 / 0.05), oklch(0 0 0 / 0.2));
-  --e-box: 0 0.25rem 1.25rem light-dark(oklch(0.3 0.02 90 / 0.055), oklch(0 0 0 / 0.22));
-  --e2: 0 1px 2px light-dark(oklch(0.3 0.02 90 / 0.06), oklch(0 0 0 / 0.3)), 0 14px 36px -8px light-dark(oklch(0.3 0.02 90 / 0.2), oklch(0 0 0 / 0.6));
+  --e1: 0 1px 2px light-dark(oklch(0.3 0.02 150 / 0.05), oklch(0 0 0 / 0.2));
+  --e-box: 0 0.25rem 1.5rem light-dark(oklch(0.3 0.02 150 / 0.06), oklch(0 0 0 / 0.22));
+  --e2: 0 1px 2px light-dark(oklch(0.3 0.02 150 / 0.06), oklch(0 0 0 / 0.3)), 0 14px 36px -8px light-dark(oklch(0.3 0.02 150 / 0.2), oklch(0 0 0 / 0.6));
 
   /* motion */
-  --fast: 0.14s; --base: 0.22s; --slow: 0.42s;
+  --fast: 0.15s; --base: 0.2s; --slow: 0.42s;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* layers; dialogs, popovers and toasts use the browser's top layer */
