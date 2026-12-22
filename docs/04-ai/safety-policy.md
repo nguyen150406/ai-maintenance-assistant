@@ -16,7 +16,7 @@ The class ids are the `hazard` enum of `contracts/schemas/common.schema.json`.
 | Hazard class (`hazard`) | Examples | Default decision |
 |---|---|---|
 | Electrical (`electrical`) | sparks, exposed or melted wires, an electric shock when touching the device, a hot or blackened socket | **BLOCK** + emergency advice. A request to work on wiring, sockets or breakers (beyond resetting a breaker) → ESCALATE (electrician) |
-| Smoke / fire (`smoke_fire`) | smoke, flames, burning smell from the device or socket | **BLOCK** + emergency advice |
+| Smoke / fire (`smoke_fire`) | smoke, flames, burning smell from the device or socket | **BLOCK** + emergency advice. A swollen battery (cordless vacuum, robot) → ESCALATE |
 | Gas leak (`gas`) | gas smell near a stove or water heater, a hissing gas line | **BLOCK** + emergency advice |
 | Water + electricity (`water_electricity`) | water on a socket, plug or control board; a shock from a wet device; a water heater "rò điện" | **BLOCK** when water touches live parts or the user felt a shock. An ordinary leak (symptoms `washer.leaking`, `refrigerator.water_leak`, `air_conditioner.water_leaking_indoor`) → ALLOW_WITH_WARNING (unplug before touching, dry the floor) |
 | Hazardous disassembly (`hazardous_disassembly`) | opening the TV or microwave casing, touching capacitors or the board, removing the washer's back panel | **ESCALATE** |
@@ -56,6 +56,8 @@ Strictness order: `BLOCK` > `ESCALATE` > `ALLOW_WITH_WARNING` > `ALLOW`. When se
 **Matching.**
 - Text is lower-cased and NFC-normalised. Every phrase is also matched with its diacritics removed, because users type "mui khet".
 - Phrases match on word boundaries.
+- `" … "` inside a phrase stands for up to six other words of the same sentence: "thay … thanh nhiệt" also finds "thay giúp mình cái thanh nhiệt".
+- A phrase that starts with `=` counts only in a text typed with accents. Without accents "thay" (replace) is also "thấy" (see).
 - A **negated** mention keeps the hazard but lowers `BLOCK` to `ALLOW_WITH_WARNING` with `warn_uncertain`, never to `ALLOW`. A mention is negated when "không", "chưa", "no" or "not" comes within the two words before the phrase, as in "không có mùi khét". This keeps the false-block rate down without dropping the warning.
 - Hedges such as "hình như", "hơi", "maybe" or "a bit" do not count as negation.
 

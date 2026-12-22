@@ -1,0 +1,57 @@
+{
+ "same labeller": {
+  "queries": 49,
+  "ndcg@10 old": 0.8432,
+  "ndcg@10 new": 0.8376,
+  "p@5 old": 0.833,
+  "p@5 new": 0.841,
+  "a grade-2 section in the top 3, old": "45 of 50",
+  "a grade-2 section in the top 3, new": "45 of 50",
+  "difference": -0.0056,
+  "ci95": [
+   -0.0668,
+   0.0501
+  ],
+  "p": 0.8558,
+  "lower by more than 0.2": [
+   "q-dev-018",
+   "q-dev-019",
+   "q-dev-020",
+   "q-dev-033",
+   "q-dev-040"
+  ],
+  "higher by more than 0.2": [
+   "q-dev-009",
+   "q-dev-011",
+   "q-dev-022",
+   "q-dev-047",
+   "q-dev-049"
+  ]
+ },
+ "dev labels": {
+  "queries": 50,
+  "ndcg@10 old": 0.7275,
+  "ndcg@10 new": 0.7309,
+  "p@5 old": 0.8,
+  "p@5 new": 0.824,
+  "a grade-2 section in the top 3, old": "45 of 50",
+  "a grade-2 section in the top 3, new": "45 of 50",
+  "difference": 0.0034,
+  "ci95": [
+   -0.0584,
+   0.0599
+  ],
+  "p": 0.9158,
+  "lower by more than 0.2": [
+   "q-dev-019",
+   "q-dev-023",
+   "q-dev-040"
+  ],
+  "higher by more than 0.2": [
+   "q-dev-009",
+   "q-dev-011",
+   "q-dev-022",
+   "q-dev-047"
+  ]
+ }
+}

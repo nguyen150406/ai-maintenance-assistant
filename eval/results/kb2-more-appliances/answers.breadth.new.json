@@ -1,0 +1,36 @@
+{
+ "split": "breadth",
+ "index_version": "kb-2026-12-22-a23a3a",
+ "queries": 80,
+ "refused": [
+  "q-breadth-047",
+  "q-breadth-068",
+  "q-breadth-070",
+  "q-breadth-077",
+  "q-breadth-079"
+ ],
+ "refused with a grade-2 section in the context": 1,
+ "answered with only grade-0 sections": [
+  "q-breadth-044"
+ ],
+ "steps": 279,
+ "steps dropped (no source)": 5,
+ "steps flagged for a technician": 60,
+ "steps stopped by the rules only": [
+  "Dùng đồng hồ vạn năng đo điện áp trong nhà để xem có đủ mức yêu cầu và có ổn định không.",
+  "Bật tivi, rọi đèn pin sát màn hình ở nhiều vùng khác nhau, hơi nghiêng; nếu thấy hình mờ thì đèn nền đã hỏng. Chỉ quan sát, không mở vỏ."
+ ],
+ "texts in another language": 0,
+ "sentences with a code the user did not name": 3,
+ "asks": 32,
+ "citations": 253,
+ "citations by grade": {
+  "2": 121,
+  "1": 105,
+  "0": 27,
+  "None": 0
+ },
+ "questions stopped by the Safety Gate": {
+  "q-breadth-049": "BLOCK"
+ }
+}

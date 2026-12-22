@@ -74,6 +74,11 @@ Total = Σ(score × weight) / 5, out of 100. YouTube repair videos are **pending
 | **2** | Rice cooker / air fryer | Sunhouse, Philips | Usage, cleaning, codes |
 | **2** | Electric fan | Panasonic, Senko | Cleaning, lubrication; capacitor / motor → technician |
 | **2** | Electric water heater | Ariston | Reset, breaker/ELCB check only; everything internal → technician |
+| **2** (added 2026-12-22) | Dishwasher, clothes dryer | Bosch, Electrolux, Toshiba, Samsung, LG, Candy | Filters, drain, loading, codes; heating element, motor, board → technician |
+| **2** (added 2026-12-22) | Freezer, water dispenser, air cooler | Sanaky, Alaska, Hòa Phát, Karofi, Sunhouse | Settings, defrost, cleaning, water; refrigerant, compressor → technician |
+| **2** (added 2026-12-22) | Air purifier, dehumidifier, vacuum cleaner | Sharp, Xiaomi, Daikin, Philips, Electrolux, Dyson, Bosch | Filters, tank, sensors, codes; a swollen battery → technician |
+| **2** (added 2026-12-22) | Oven, pressure cooker, kettle, blender, range hood | Sunhouse, Bosch, Philips, Xiaomi | Usage, cleaning; heating element, motor, wiring → technician |
+| **2** (added 2026-12-22) | Room heater, iron | Sunhouse, Philips | Usage, cleaning, placement; everything internal → technician |
 | **3** | Light bulbs, switches, sockets, circuit breakers | — | Only "switch off and replace bulb of the same type" and "check/reset breaker"; wiring → electrician |
 | **3** | Microwave oven (internal), gas appliances | — | Escalation-only test cases |
 
@@ -99,7 +104,6 @@ Two constraints from the start:
 | Gas appliances (gas stove, gas water heater) | High hazard — escalation-only test cases | No |
 | Mains wiring, circuit breakers, sockets (beyond Tier 3 guidance) | Electrical hazard | No |
 | IT / networking (router, printer, laptop) | Different domain from household appliances | Yes |
-| Air purifier, dehumidifier, dryer, dishwasher | Lower relevance / effort; candidates for Tier 2 later | Yes |
 | Industrial machinery, vehicles | Outside household scope | No |
 
 Tier 1 is limited to four categories to keep collection, repair cards (AMA-33) and per-category test queries (AMA-62, about 25–35 each) deep enough for meaningful analysis. Television takes the 4th slot over robot vacuum because it is more common in Vietnamese households and its user-level boundary is clear (never open the casing). Robot vacuum stays in Tier 2 and can be promoted later if capacity allows.
@@ -108,6 +112,7 @@ Tier 1 is limited to four categories to keep collection, repair cards (AMA-33) a
 | Date | Decision |
 |---|---|
 | 2026-11-26 | Tier 1 = washing machine, air conditioner, refrigerator, television. Robot vacuum in Tier 2. Tier 2 and Tier 3 lists as in section 5. |
+| 2026-12-22 | Tier 2 grows to 22 kinds of appliances, and every tier gets more brands: 26 kinds and 55 brands in total, from 685 sources. Counts per category: `data/README.md`; check of the search: `eval/results/kb2-more-appliances`. Tier 3 is unchanged: no documents. |
 
 ## 8. Follow-ups (not blocking AMA-10)
 - Confirm "Access" scores: which member owns which device (for photos and real testing).

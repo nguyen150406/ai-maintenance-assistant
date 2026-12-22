@@ -14,7 +14,7 @@ uv run python -m pipeline compare --experiment r3-embedders --baseline dense-e5-
 uv run python -m pipeline compare --experiment r3-embedders --baseline dense-e5-small --metric recall@100 --by language
 ```
 
-`--version` pins the frozen KB. Without it the latest local build is used, so always pass it. The frozen KB for all dev experiments is `kb-2026-12-10-53593f`: 132 documents, 1,070 sections, 1,349 chunks, chunks hash `51ccfe59…`. A change of chunking or enrichment builds a new version and compares across versions; `compare` notes when two systems ran on different chunks.
+`--version` pins the frozen KB. Without it the latest local build is used, so always pass it. The frozen KB for all dev experiments is `kb-2026-12-10-53593f`: 132 documents, 1,070 sections, 1,349 chunks, chunks hash `51ccfe59…`. A change of chunking or enrichment builds a new version and compares across versions; `compare` notes when two systems ran on different chunks. KB2 (2026-12-22) adds 586 sources in `kb-2026-12-22-a23a3a`; the frozen dev qrels do not cover its new sections, so compare the two versions the way `results/kb2-more-appliances` does.
 
 ## System files (`eval/systems/*.yaml`)
 

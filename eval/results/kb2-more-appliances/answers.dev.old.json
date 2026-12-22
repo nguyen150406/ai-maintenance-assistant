@@ -1,0 +1,34 @@
+{
+ "split": "dev",
+ "index_version": "kb-2026-12-10-53593f",
+ "queries": 50,
+ "refused": [
+  "q-dev-018",
+  "q-dev-031"
+ ],
+ "refused with a grade-2 section in the context": 0,
+ "answered with only grade-0 sections": [
+  "q-dev-020"
+ ],
+ "steps": 207,
+ "steps dropped (no source)": 0,
+ "steps flagged for a technician": 37,
+ "steps stopped by the rules only": [
+  "Kiểm tra dây điện nối từ phao áp lực nước đến bo mạch điều khiển xem có bị đứt, hở, dấu cắn của chuột hay lỏng không. Nếu dây đứt, cần nối lại đoạn dây bị hỏng theo đúng màu dây.",
+  "Kiểm tra các ổ cắm kết nối với phao áp lực và bo mạch xem có bị lệch vị trí hay bị oxy hóa không. Nếu bị oxy hóa, xịt dung dịch RP7 để làm sạch.",
+  "Rút điện, lấy thực phẩm ra, mở cửa để tuyết tan tự nhiên khoảng 4–5 giờ, lót khăn hứng nước. Không dùng dao hay vật nhọn để cạy đá vì có thể làm thủng ống gas."
+ ],
+ "texts in another language": 0,
+ "sentences with a code the user did not name": 2,
+ "asks": 27,
+ "citations": 172,
+ "citations by grade": {
+  "2": 128,
+  "1": 36,
+  "0": 8,
+  "None": 0
+ },
+ "questions stopped by the Safety Gate": {
+  "q-dev-031": "BLOCK"
+ }
+}
