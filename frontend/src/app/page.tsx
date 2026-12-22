@@ -10,7 +10,7 @@ import { PHOTO_TYPES, photoProblem, takeFile } from "@/components/PhotoUpload";
 import { useUser } from "@/components/Shell";
 import { DeviceIcon } from "@/components/icons";
 import { Thinking } from "@/components/Thinking";
-import { IconButton, Notice, PageTitle } from "@/components/ui";
+import { IconButton, Notice, PageTitle, Select } from "@/components/ui";
 import { ApiError, api, ok } from "@/lib/api";
 import { keepDraft, takeDraft, useKeepText } from "@/lib/draft";
 import { CATEGORY_LABEL, shownTitle, TERMINAL } from "@/lib/labels";
@@ -20,8 +20,36 @@ const EXAMPLES: Record<string, string[]> = {
   air_conditioner: ["Máy lạnh chạy nhưng không mát", "Dàn lạnh nhỏ nước xuống tường", "Máy lạnh Daikin báo lỗi U4"],
   refrigerator: ["Tủ lạnh đóng tuyết dày ở ngăn đá", "Ngăn mát không lạnh, ngăn đá vẫn lạnh", "Tủ lạnh chảy nước ra sàn"],
   television: ["Tivi có tiếng nhưng không có hình", "Tivi Samsung không vào được wifi", "Tivi tự tắt sau vài phút"],
+  cooktop: ["Bếp từ không nhận nồi", "Bếp từ Bosch báo lỗi E7"],
+  rice_cooker: ["Nồi cơm điện nấu cơm bị nhão", "Nồi cơm Cuckoo bấm nút không lên"],
+  pressure_cooker: ["Nồi áp suất xì hơi quanh nắp", "Nấu xong nắp nồi áp suất không mở được"],
+  air_fryer: ["Nồi chiên chạy nhưng không nóng", "Nồi chiên không dầu không lên nguồn"],
+  oven: ["Lò nướng không nóng", "Cách làm sạch dầu mỡ trong lò nướng"],
+  range_hood: ["Máy hút mùi chạy mà vẫn còn mùi", "Cách rửa lưới lọc mỡ của máy hút mùi"],
+  dishwasher: ["Máy rửa chén không xả nước", "Máy rửa bát Panasonic báo lỗi F03"],
+  kettle: ["Cách tẩy cặn trắng trong ấm siêu tốc", "Ấm siêu tốc không tự ngắt khi sôi"],
+  blender: ["Máy xay sinh tố đang chạy thì dừng", "Cối xay sinh tố rỉ nước ở đáy"],
+  freezer: ["Tủ đông bám tuyết dày", "Tủ đông không lạnh"],
+  ro_purifier: ["Máy lọc nước chảy yếu", "Máy lọc nước Karofi báo lỗi ER8"],
+  water_dispenser: ["Cây nước nóng lạnh không lạnh", "Bấm vòi cây nước nhưng nước không ra"],
+  water_heater: ["Bình Ariston sáng đèn mà nước không nóng", "Nước nóng chảy ra yếu"],
+  dryer: ["Máy sấy chạy lâu mà đồ vẫn ẩm", "Máy sấy Electrolux báo lỗi E32"],
+  iron: ["Bàn ủi hơi nước nhỏ giọt ướt áo", "Bàn ủi không phun hơi nước"],
+  vacuum_cleaner: ["Máy hút bụi cầm tay hút yếu", "Máy hút bụi chạy một lúc thì tắt"],
+  robot_vacuum: ["Robot hút bụi không tự về trạm sạc", "Robot Xiaomi lau nhà mà khăn khô"],
+  fan: ["Quạt kêu ù ù nhưng cánh không quay", "Quạt quay chậm ở mọi tốc độ"],
+  air_cooler: ["Quạt điều hòa thổi ra gió nóng", "Quạt điều hòa có mùi hôi tanh"],
+  air_purifier: ["Máy lọc không khí luôn sáng đèn đỏ", "Máy lọc khí Sharp báo lỗi C3"],
+  dehumidifier: ["Máy hút ẩm chạy mà khay không có nước", "Máy hút ẩm Electrolux báo lỗi E1"],
+  room_heater: ["Máy sưởi dầu tự ngắt sau một lúc", "Máy sưởi không nóng"],
 };
-const CATEGORIES = Object.keys(EXAMPLES);
+const DRAWN = ["washer", "air_conditioner", "refrigerator", "television"];
+const OTHERS = {
+  "Nhà bếp": ["cooktop", "rice_cooker", "pressure_cooker", "air_fryer", "oven", "range_hood", "dishwasher", "kettle", "blender", "freezer"],
+  "Nước uống, nước nóng": ["ro_purifier", "water_dispenser", "water_heater"],
+  "Giặt sấy, dọn nhà": ["dryer", "iron", "vacuum_cleaner", "robot_vacuum"],
+  "Không khí, nhiệt độ": ["fan", "air_cooler", "air_purifier", "dehumidifier", "room_heater"],
+};
 
 /** Start a diagnosis: describe the problem, start from a photo, or pick a device and one of its common problems. */
 export default function NewSessionPage() {
@@ -95,7 +123,8 @@ export default function NewSessionPage() {
     );
   }
   // Before a machine is chosen: the first example of each one.
-  const examples = category ? EXAMPLES[category] : CATEGORIES.map((c) => EXAMPLES[c][0]);
+  const examples = category ? EXAMPLES[category] : DRAWN.map((c) => EXAMPLES[c][0]);
+  const other = category && !DRAWN.includes(category) ? category : "";
   return (
     <div className="start">
       <PageTitle>Chẩn đoán mới</PageTitle>
@@ -107,7 +136,7 @@ export default function NewSessionPage() {
       </header>
       <div className="ask">
         <div className="devices" role="group" aria-label="Loại thiết bị">
-          {CATEGORIES.map((c) => (
+          {DRAWN.map((c) => (
             <button
               key={c}
               type="button"
@@ -122,6 +151,20 @@ export default function NewSessionPage() {
               <span>{CATEGORY_LABEL[c]}</span>
             </button>
           ))}
+          <div className={other ? "other picked" : "other"}>
+            <Select aria-label="Thiết bị khác" value={other} onChange={(e) => setCategory(e.target.value || null)}>
+              <option value="">Thiết bị khác</option>
+              {Object.entries(OTHERS).map(([group, ids]) => (
+                <optgroup key={group} label={group}>
+                  {ids.map((c) => (
+                    <option key={c} value={c}>
+                      {CATEGORY_LABEL[c]}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </Select>
+          </div>
         </div>
         <Composer
           tall

@@ -90,19 +90,46 @@ export const SLOT_LABEL = {
   symptom_ids: "Triệu chứng",
 } as const;
 
+/** The names of data/vocab/categories.jsonl: a report finds its device by the same text (categoryOf). */
 export const CATEGORY_LABEL: Record<string, string> = {
   washer: "Máy giặt",
   air_conditioner: "Máy lạnh",
   refrigerator: "Tủ lạnh",
   television: "Tivi",
+  ro_purifier: "Máy lọc nước RO",
+  robot_vacuum: "Robot hút bụi",
+  cooktop: "Bếp từ / bếp hồng ngoại",
+  rice_cooker: "Nồi cơm điện",
+  air_fryer: "Nồi chiên không dầu",
+  fan: "Quạt điện",
+  water_heater: "Máy nước nóng",
+  dryer: "Máy sấy quần áo",
+  dishwasher: "Máy rửa chén",
+  freezer: "Tủ đông, tủ mát",
+  oven: "Lò nướng",
+  range_hood: "Máy hút mùi",
+  pressure_cooker: "Nồi áp suất điện",
+  kettle: "Ấm siêu tốc",
+  blender: "Máy xay sinh tố",
+  air_cooler: "Quạt điều hòa",
+  air_purifier: "Máy lọc không khí",
+  dehumidifier: "Máy hút ẩm",
+  room_heater: "Máy sưởi",
+  iron: "Bàn ủi",
+  water_dispenser: "Cây nước nóng lạnh",
+  vacuum_cleaner: "Máy hút bụi",
+  lighting: "Bóng đèn, công tắc, ổ cắm, aptomat",
+  microwave: "Lò vi sóng",
+  gas_appliance: "Thiết bị dùng gas",
 };
 
 // The API sends ids: "samsung:washer:5C" → "5C", "lg" → "LG".
-// ponytail: names are read from the ids; use the catalogue when an id stops resembling its name.
+// ponytail: names are read from the ids, but for the few that differ; use the catalogue when the list grows.
+const BRAND_LABEL: Record<string, string> = { ao_smith: "A. O. Smith", hoa_phat: "Hòa Phát", locknlock: "LocknLock", fujie: "FujiE" };
 const tail = (id: string) => id.split(":").at(-1)!;
 export const codeName = tail;
 export const modelName = (id: string) => tail(id).toUpperCase();
-export const brandName = (id: string) => (id.length <= 3 ? id.toUpperCase() : id[0].toUpperCase() + id.slice(1));
+export const brandName = (id: string) => BRAND_LABEL[id] ?? (id.length <= 3 ? id.toUpperCase() : id[0].toUpperCase() + id.slice(1));
 export const categoryName = (id: string) => CATEGORY_LABEL[id] ?? id.replaceAll("_", " ");
 export const deviceName = (s: Pick<Slots, "category_id" | "brand_id">) =>
   [s.category_id && categoryName(s.category_id), s.brand_id && brandName(s.brand_id)].filter(Boolean).join(" ");
