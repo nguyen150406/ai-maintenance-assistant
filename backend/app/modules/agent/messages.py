@@ -24,7 +24,7 @@ TEXT = {
         "info_resolved": "Đã rõ, cảm ơn",
         "info_not_resolved": "Mình cần thêm hỗ trợ",
         "check_again": "Sau khi làm bước vừa rồi, thiết bị đã hoạt động bình thường chưa?",
-        "bye": "Tuyệt vời, thiết bị đã hoạt động lại. Nếu lỗi quay lại, bạn cứ mở phiên mới nhé.",
+        "bye": "Tuyệt vời, thiết bị đã hoạt động lại. Nếu lỗi quay lại hay máy có vấn đề khác, bạn cứ nhắn tiếp ở đây nhé.",
         "exhausted": "Bạn đã thử hết các bước an toàn có thể tự làm mà máy vẫn chưa hết lỗi. Lúc này nên nhờ kỹ thuật "
         "viên kiểm tra. Mình đã tóm tắt những gì bạn đã thử để gửi cho họ.",
         "abstain": "Mình chưa có hướng dẫn đủ tin cậy cho trường hợp này nên không đoán bừa. Bạn có thể liên hệ "
@@ -54,7 +54,7 @@ TEXT = {
         "info_resolved": "That's clear, thanks",
         "info_not_resolved": "I need more help",
         "check_again": "After that step, does the appliance work normally?",
-        "bye": "Great, it works again. If the problem comes back, just start a new session.",
+        "bye": "Great, it works again. If the problem comes back or something else is wrong, just write here.",
         "exhausted": "You have tried every step that is safe to do yourself and the problem is still there. Please have "
         "a technician check it. I summarised what you tried so you can send it to them.",
         "abstain": "I do not have reliable instructions for this case, so I will not guess. Please contact the service "

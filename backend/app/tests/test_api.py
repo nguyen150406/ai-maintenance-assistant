@@ -71,9 +71,6 @@ def test_diagnosis_until_escalation(api, other):
 
     done = api("POST", S + "/turns", params=sid, json={"choice_id": "not_resolved"}, expect=200).json()
     assert done["reply"]["state"] == "ESCALATED"
-    r = api("POST", S + "/turns", params=sid, json={"message": "còn đó không?"}, expect=409)
-    assert r.json()["code"] == "session_closed"
-
     summary = api("GET", S + "/escalation-summary", params=sid, expect=200).json()
     assert summary["reason"] == "causes_exhausted"
     assert summary["steps_tried"][0]["outcome"] == "not_resolved"
@@ -84,6 +81,13 @@ def test_diagnosis_until_escalation(api, other):
     assert [t["seq"] for t in detail["turns"]] == [1, 2, 3] and detail["closed_at"]
     page = api("GET", "/sessions?page_size=1", expect=200).json()
     assert page["total"] == 1 and page["items"][0]["state"] == "ESCALATED"
+
+    more = api("POST", S + "/turns", params=sid, json={"message": "còn cách nào không?"}, expect=200).json()
+    assert (more["seq"], more["reply"]["state"]) == (4, "VERIFY")  # the same session goes on
+    assert api("GET", S, params=sid, expect=200).json().get("closed_at") is None
+    api("POST", S + "/turns", params=sid, json={"message": "ổ cắm có tia lửa"}, expect=200)
+    r = api("POST", S + "/turns", params=sid, json={"message": "còn đó không?"}, expect=409)
+    assert r.json()["code"] == "session_closed"  # but never after a safety stop
 
     other.register("b@example.com")
     other("GET", S, params=sid, expect=404)  # someone else's session is "not found"

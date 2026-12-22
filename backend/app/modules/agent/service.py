@@ -23,7 +23,7 @@ from app.core.api_models import (
     Step,
 )
 from app.core.pipeline import analyze, detect, safety
-from app.core.types import TERMINAL_STATES, Slots
+from app.core.types import CLOSED_STATES, TERMINAL_STATES, Slots
 from app.modules.agent.interface import AgentError, SessionState, TurnRequest, TurnResult
 from app.modules.agent.messages import FILLER, FIXED, STILL_BROKEN, TEXT
 from app.modules.agent.mock import apply_confirmed
@@ -67,11 +67,13 @@ class RagAgent:
 
     # ------------------------------------------------------------------ one turn
     def handle_turn(self, state: SessionState, request: TurnRequest) -> TurnResult:
-        if state.fsm_state in TERMINAL_STATES:
+        if state.fsm_state in CLOSED_STATES:
             raise AgentError("invalid_transition")
         text = (request.message or "").strip()
         memory = {"language": "vi", "problem": [], "asked": [], "plan": [], "shown": 0, "tried": []}
         memory |= state.agent_memory
+        if state.fsm_state in TERMINAL_STATES:
+            state = self._reopen(state, memory)
         turn = _Turn(apply_confirmed(state.slots, request), memory)
         if text and not memory["problem"]:  # the first message sets the language of the whole session
             memory["language"] = self.retriever.understand(text, turn.slots).language
@@ -94,16 +96,32 @@ class RagAgent:
         self._warn(turn, decision)
 
         result = self._next(state, request, text, turn)
-        users = sum(h.role == "user" for h in state.history) + 1
+        users = sum(h.role == "user" for h in state.history) + 1 - memory.get("before", 0)
         if users >= MAX_TURNS and result.new_state not in TERMINAL_STATES:  # G4
             return self._end(turn, "escalated", "ESCALATED", "turn_limit", turn.t["turn_limit"])
         return result
+
+    @staticmethod
+    def _reopen(state: SessionState, memory: dict) -> SessionState:
+        """Rows 23-24. After "fixed" the message is a new problem of the same machine; after "ask a technician"
+        it adds to the old one, and the steps already tried stay known. Questions and turns count anew."""
+        before = sum(h.role == "user" for h in state.history)
+        memory |= {"plan": [], "shown": 0, "asked": [], "before": before}
+        slots = state.slots
+        if state.fsm_state == "RESOLVED":
+            memory |= {"problem": [], "tried": []}
+            slots = slots.model_copy(update={"error_code_id": None, "symptom_ids": []})
+        return state.model_copy(update={"fsm_state": "IDENTIFY", "slots": slots})
 
     def _next(self, state: SessionState, request: TurnRequest, text: str, turn: _Turn) -> TurnResult:
         choice = request.choice_id or ""
         if choice == "resolved":  # row 17
             return self._end(turn, "resolved", "RESOLVED", None, turn.t["bye"])
         if choice == "not_resolved":  # rows 18-19
+            if not turn.memory["plan"] and self._may_ask(turn, "problem"):
+                return self._ask(
+                    turn, "problem", "IDENTIFY"
+                )  # row 25: an answer did not help, no step was tried
             self._mark_tried(turn)
             return self._guide(turn)
         if choice.startswith(SLOT_PREFIX):

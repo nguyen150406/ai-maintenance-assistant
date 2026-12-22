@@ -127,6 +127,30 @@ def test_steps_one_by_one_and_the_technician_step_is_never_shown(chat):
     assert last.reply.escalation.reason == "technician_only_step" and "curoa" not in last.reply.message
     assert last.reply.escalation.support.hotline  # Samsung's, from the vocabulary
     assert len(chat.llm.prompts) == 1  # the plan was made once
+    again = chat("máy còn kêu rất to nữa")  # row 24: the same problem goes on, and what was tried is known
+    assert (again.new_state, again.reply.step.index) == ("VERIFY", 1)
+    assert again.slots.brand_id == "samsung" and "vắt" in chat.retriever.searches[-1][0]
+    assert "Already tried" in chat.llm.prompts[-1][-1].content
+
+
+def test_writing_on_after_fixed_is_a_new_problem_of_the_same_machine(chat):  # row 23
+    chat("Máy giặt Samsung báo lỗi 5C")
+    assert chat(choice="resolved").new_state == "RESOLVED"
+    r = chat("giờ máy kêu rất to khi chạy")
+    assert (r.new_state, r.reply.step.index) == ("VERIFY", 1)
+    assert (r.slots.category_id, r.slots.brand_id, r.slots.error_code_id) == ("washer", "samsung", None)
+    assert "5c" not in chat.retriever.searches[-1][0].lower()
+
+
+def test_an_answer_without_steps_that_did_not_help_asks_what_is_wrong(chat):  # row 25
+    chat.llm.reply["steps"] = []
+    assert chat("các dòng máy giặt LG thường hay có lỗi gì").reply.kind == "info"
+    r = chat(choice="not_resolved")
+    assert (r.reply.kind, r.new_state) == ("question", "IDENTIFY")
+
+
+def test_a_safety_stop_cannot_be_reopened(chat):
+    assert chat("ổ cắm máy giặt có tia lửa").new_state == "BLOCKED"
     with pytest.raises(AgentError):
         chat("còn cách nào không")
 
@@ -217,6 +241,7 @@ def test_turn_limit(chat):
         r = chat("ừ")
     assert r.new_state == "VERIFY"
     assert chat("ừ").reply.escalation.reason == "turn_limit"
+    assert chat("máy vẫn không vắt").new_state == "VERIFY"  # writing on starts the count again
 
 
 def test_english_session(chat):

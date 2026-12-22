@@ -368,7 +368,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409":
-          description: Session is in a terminal state (`code` = `session_closed`)
+          description: Session ended with a safety stop, state `BLOCKED` (`code` = `session_closed`)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -409,7 +409,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409":
-          description: Session is in a terminal state (`code` = `session_closed`)
+          description: Session ended with a safety stop, state `BLOCKED` (`code` = `session_closed`)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -739,7 +739,7 @@ components:
 
     # ---------- sessions
     FsmState:
-      description: Diagnostic FSM state (AMA-14). The last three are terminal.
+      description: Diagnostic FSM state (AMA-14). The last three are terminal. A new message reopens `RESOLVED` and `ESCALATED`; `BLOCKED` stays closed.
       enum: [IDENTIFY, SAFETY_CHECK, RETRIEVE, DIAGNOSE, GUIDE, VERIFY, RESOLVED, ESCALATED, BLOCKED]
     Slots:
       type: object
