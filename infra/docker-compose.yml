@@ -33,7 +33,7 @@ services:
       WATCHFILES_FORCE_POLLING: "true" # file events do not cross Windows/macOS bind mounts
     # Migrations run at every start (no-op when up to date). --reload + bind mount: code edits
     # apply without rebuilding the image.
-    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"]
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --timeout-keep-alive 75 --reload"]
     volumes:
       - ../backend/app:/repo/backend/app
       - ../backend/migrations:/repo/backend/migrations

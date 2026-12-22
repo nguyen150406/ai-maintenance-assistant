@@ -30,4 +30,5 @@ USER ama
 ENV UPLOAD_DIR=/data/uploads
 
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# The web proxy reuses connections: the default of 5 s closes them under it (ECONNRESET, a 500 for the user).
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --timeout-keep-alive 75"]
