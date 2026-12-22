@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.core.quota import DailyQuota
 from app.main import create_app
 from app.modules.sessions.tables import AuditLog
 from app.tests.contract import SPEC
@@ -170,3 +171,23 @@ def test_delete_account(api):
     api("POST", "/auth/login", json={"email": "a@example.com", "password": "password-123"}, expect=401)
     api.register()  # the email is free again
     assert api("GET", "/sessions", expect=200).json()["total"] == 0
+
+
+def test_daily_limit_for_each_account_and_for_all(api, other, app):
+    app.state.quota = DailyQuota(per_user=2, total=3)
+    api.register()
+    other.register("b@example.com")
+    ask = {"message": "Máy giặt Samsung không vắt"}
+    first = api("POST", "/sessions", json=ask, expect=201).json()["session"]["session_id"]
+    turns = {"params": {"session_id": first}}
+    api("POST", S + "/turns", **turns, json={"choice_id": "yes"}, expect=200)
+    api("POST", S + "/turns", **turns, json={"choice_id": "not_resolved"}, expect=200)  # costs nothing
+    r = api("POST", S + "/turns", **turns, json={"message": "còn cách nào không?"}, expect=429)
+    assert "2 lượt" in r.json()["message"]
+    api("DELETE", S, **turns, expect=204)
+    api("POST", "/sessions", json=ask, expect=429)  # deleting the session does not give the turns back
+    api("POST", "/sessions", expect=201)  # an empty session asks nothing
+
+    other("POST", "/sessions", json=ask, expect=201)
+    r = other("POST", "/sessions", json=ask, expect=429)
+    assert "mọi người" in r.json()["message"]  # a second account does not get around the total

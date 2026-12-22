@@ -52,6 +52,11 @@ class Settings(BaseSettings):
     index_dir: Path = REPO_ROOT / "data" / "indexes"
     system_file: Path = REPO_ROOT / "eval" / "systems" / "current-best.yaml"
 
+    # Turns a day that call the LLM (a message, a device, a photo; not "next step"). 0 = no limit. Set both
+    # before the app gets a public address: sign-up is open and every turn is paid for.
+    daily_turns_per_user: int = 0
+    daily_turns_total: int = 0
+
     # OCR engine (AMA-12): Claude Haiku 5.5 vision through the anthropic provider, same key and effort.
     ocr_provider: Literal["mock", "anthropic"] = "mock"
 

@@ -15,6 +15,7 @@ from sqlalchemy.orm import sessionmaker
 from app.api.v1 import auth, catalog, health, sessions, work_orders
 from app.core import web
 from app.core.db import make_engine
+from app.core.quota import DailyQuota
 from app.core.settings import FIXTURES_DIR, Settings, get_settings
 from app.modules.agent.mock import MockAgent
 from app.modules.devices.service import FileCatalog
@@ -32,6 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     state.sessionmaker = sessionmaker(state.engine, expire_on_commit=False)
     state.catalog = FileCatalog(settings.vocab_dir, FIXTURES_DIR / "vocab")
     state.retriever = None
+    state.quota = DailyQuota(settings.daily_turns_per_user, settings.daily_turns_total)
     state.agent = MockAgent() if settings.agent_provider == "mock" else _rag_agent(state, settings)
     if settings.ocr_provider == "anthropic":
         claude = AnthropicClient(
