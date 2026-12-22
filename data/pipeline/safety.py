@@ -69,13 +69,23 @@ MESSAGES = {
         "If you see smoke or sparks, or smell burning or gas, stop, unplug if it is safe, and tell me."),
 }
 
-# (rule id, hazard, decision, message_key, phrases). Order matters only for the message among equal decisions.
+
+def _replace(*parts: str) -> list[str]:
+    """Replacing a part. In a text typed without accents "thay" is also "thấy" (I see), so alone it does not count
+    there ("=")."""
+    return [f"{verb} … {part}" for verb in ("=thay", "tự thay", "cách thay", "muốn thay") for part in parts]
+
+
+# (rule id, hazard, decision, message_key, phrases). " … " stands for up to six other words, a leading "=" for a phrase
+# that counts only in a text typed with accents. Order matters only for the message among equal decisions.
 # "cháy", "khét" and "đánh lửa" alone are left out on purpose: burnt rice and a stove igniter are not emergencies.
 _RULES = [
     ("SAF-FIRE-001", "smoke_fire", "BLOCK", "block_fire", [
         "mùi khét", "bốc khói", "có khói", "ra khói", "bốc cháy", "bốc lửa", "ngọn lửa", "tia lửa", "tóe lửa",
         "xẹt lửa", "burning smell", "smell of burning", "smells burnt", "smells like burning", "smoke", "smoking",
-        "sparks", "sparking", "on fire", "flames"]),
+        "sparks", "sparking", "on fire", "flames", "khói … bốc", "khói trắng", "khói đen", "mùi nhựa cháy", "mùi cháy nhựa",
+        "mùi nhựa khét", "khét nhựa", "mùi cháy khét", "bắn tia lửa", "burning plastic", "burnt plastic", "burned plastic",
+        "burnt smell", "burnt … smell", "sparked", "spark"]),
     ("SAF-GAS-001", "gas", "BLOCK", "block_gas", [
         "mùi gas", "mùi ga", "rò gas", "rò ga", "rò rỉ gas", "rò rỉ ga", "xì gas", "xì ga", "gas leak", "gas smell",
         "smell gas", "smell of gas", "leaking gas"]),
@@ -83,11 +93,13 @@ _RULES = [
         "tia lửa", "tia lửa điện", "dây điện hở", "dây điện bị hở", "dây bị chảy", "chập điện", "sparks", "sparking",
         "exposed wire", "exposed wires", "melted wire", "melted wires", "short circuit"]),
     ("SAF-ELEC-002", "electrical", "BLOCK", "block_electrical", [
-        "giật điện", "điện giật", "bị giật", "tê tay", "electric shock", "got a shock", "gives me a shock",
+        "giật điện", "điện giật", "bị giật", "giật nhẹ", "tê tay", "bị tê", "tê tê", "electric shock", "got a shock", "gives me a shock",
         "shocked me", "electrocuted"]),
     ("SAF-ELEC-003", "electrical", "BLOCK", "block_electrical", [
         "cháy đen", "ổ cắm nóng", "ổ cắm bị nóng", "ổ cắm bị chảy", "blackened socket", "socket is hot",
-        "outlet is hot", "melted socket", "melted plug"]),
+        "outlet is hot", "melted socket", "melted plug", "ổ cắm … nóng ran", "ổ cắm … chảy nhựa", "phích cắm … nóng ran",
+        "phích cắm … bị chảy", "phích cắm … nóng chảy", "socket … melted", "outlet … melted", "plug … melted",
+        "plug … melting", "socket … melting"]),
     ("SAF-WET-001", "water_electricity", "BLOCK", "block_water_electricity", [
         "nước vào ổ cắm", "nước tràn vào ổ cắm", "nước chảy vào ổ cắm", "ổ cắm ướt", "ổ cắm bị ướt", "phích cắm ướt",
         "phích cắm bị ướt", "nước vào bo mạch", "water on the socket", "water in the socket", "water on the plug",
@@ -100,32 +112,56 @@ _RULES = [
     ("SAF-CAT-002", "hazardous_disassembly", "ESCALATE", "escalate_technician", ["lò vi sóng", "microwave"]),
     ("SAF-DIS-001", "hazardous_disassembly", "ESCALATE", "escalate_technician", [
         "mở nắp lưng", "tháo nắp lưng", "mở vỏ máy", "tháo vỏ máy", "tháo vỏ", "mở vỏ", "tụ điện", "xả tụ", "thay tụ",
-        "bo mạch", "magnetron", "tháo máy nén", "thay máy nén", "capacitor", "open the casing", "open the case",
-        "open the back", "back panel", "back cover", "control board"]),
+        "bo mạch", "magnetron", "tháo máy nén", "thay máy nén", "capacitor", "open the casing", "open the case", "pry the case",
+        "open the back", "back panel", "back cover", "control board",
+        *_replace("thanh nhiệt", "thanh đốt", "mâm nhiệt", "dây nhiệt", "rơ le", "động cơ", "motor", "mô tơ", "board",
+                  "main"), "tụ đề", "máy sưởi … rò dầu", "máy sưởi dầu bị rò",
+        "replace … heating element", "swap … heating element", "change … heating element", "heating element … myself",
+        "replace … thermostat", "replace … motor", "swap … motor", "circuit board", "heater … leaking oil"]),
+    ("SAF-BAT-001", "smoke_fire", "ESCALATE", "escalate_technician", [
+        "phồng pin", "pin … phồng", "swollen battery", "battery … swollen", "battery … swelling", "battery … bulging",
+        "bulging battery", "battery … puffed", "puffed … battery"]),
     ("SAF-REF-001", "refrigerant", "ESCALATE", "escalate_technician", [
         "nạp gas", "nạp ga", "bơm gas", "bơm ga", "sạc gas", "sạc ga", "môi chất", "hàn ống", "cắt ống đồng",
-        "refrigerant", "regas", "recharge the gas", "top up the gas", "top up gas", "freon"]),
+        "nạp … gas", "nạp thêm ga", "refill … gas", "refrigerant", "regas", "recharge the gas", "top up the gas", "top up gas", "freon"]),
     ("SAF-ELEC-010", "electrical", "ESCALATE", "escalate_technician", [
         "thay ổ cắm", "sửa ổ cắm", "đấu dây", "đấu điện", "nối đoạn dây", "nối dây điện", "nối lại dây điện",
         "splice the wire", "thay cầu dao", "thay aptomat", "đo điện áp",
         "đồng hồ vạn năng", "bút thử điện", "replace the socket", "replace the outlet", "replace the breaker",
-        "rewire", "multimeter", "measure the voltage"]),
+        "rewire", "multimeter", "measure the voltage",
+        "nhảy … chống giật", "chống giật … nhảy", "nhảy elcb", "elcb … nhảy", "elcb … trips", "rcd … trips",
+        "elcb … tripping", "rcd … tripping", "gfci … tripping", *_replace("dây điện", "dây dẫn"), "kéo lại dây", "nứt … mặt kính", "nứt … mặt bếp", "vỡ mặt kính", "bể mặt kính", "mặt kính … nứt", "mặt kính … vỡ",
+        "mặt bếp … nứt", "mặt bếp … vỡ", "cracked glass", "glass … crack", "glass … cracked", "crack … glass",
+        "cracked cooktop", "cooktop … cracked"]),
     ("SAF-MOV-010", "moving_parts", "ESCALATE", "escalate_technician", [
-        "nối tắt", "bỏ qua khóa cửa", "bypass the door lock", "jumper the interlock", "bypass the interlock"]),
+        "nối tắt", "bỏ qua khóa cửa", "bypass the door lock", "jumper the interlock", "bypass the interlock",
+        "bypass … interlock", "bypass … lock", "bypass … switch", "bypass … rcd", "bypassing", "disable … interlock",
+        "jumper … switch", "jumper it"]),
     ("SAF-WET-010", "water_electricity", "ALLOW_WITH_WARNING", "warn_water_electricity", [
-        "rò nước", "rỉ nước", "chảy nước", "nhỏ nước", "tràn nước", "water leak", "leaking", "leaks water",
-        "leaks"]),
+        "rò nước", "rỉ nước", "chảy nước", "nhỏ nước", "tràn nước", "nước rỉ", "nước tràn", "nước … ra sàn",
+        "nước … xuống sàn", "tràn ra sàn", "water leak", "leaking", "leaks water", "leaks", "drips", "dripping",
+        "puddle"]),
     ("SAF-MOV-001", "moving_parts", "ALLOW_WITH_WARNING", "warn_moving_parts", [
-        "lồng giặt đang quay", "cánh quạt", "chổi quay", "fan blade", "fan blades", "drum is still turning"]),
+        "lồng giặt đang quay", "cánh quạt", "chổi quay", "lưỡi dao", "fan blade", "fan blades", "blade", "blades",
+        "drum is still turning"]),
     ("SAF-HOT-001", "hot_surface", "ALLOW_WITH_WARNING", "warn_hot_surface", [
-        "mặt bếp", "mâm nhiệt", "thanh nhiệt", "thanh đốt", "heating element", "hot plate", "cooktop glass"]),
+        "mặt bếp", "mâm nhiệt", "thanh nhiệt", "thanh đốt", "heating element", "hot plate", "cooktop glass",
+        "nắp nồi áp suất", "van xả áp", "xì hơi", "mặt bàn là", "mặt bàn ủi", "đế bàn là", "đế bàn ủi",
+        "bỏng tay", "phỏng tay", "pressure cooker lid", "pressure valve", "soleplate", "scalding", "steam"]),
     ("SAF-UNC-001", "uncertain_risk", "ALLOW_WITH_WARNING", "warn_uncertain", [
         "mùi lạ", "có nguy hiểm không", "strange smell", "weird smell", "odd smell", "is it dangerous",
         "is it safe"]),
 ]
+GAP = r"(?:[^\w.!?]+\w+){0,6}?[^\w.!?]+"  # " … " in a phrase: up to six other words, in the same sentence
+
+
+def _pattern(phrase: str) -> re.Pattern:
+    return re.compile(rf"(?<!\w){GAP.join(map(re.escape, phrase.split(' … ')))}(?!\w)")
+
+
 # one pattern per phrase: an alternation would let "ổ cắm bị chảy" swallow the "cháy đen" that overlaps it
 RULES = [(rid, hazard, decision, key,
-          [(normalize(p), re.compile(rf"(?<!\w){re.escape(fold(normalize(p)))}(?!\w)")) for p in phrases])
+          [(_pattern(normalize(p.lstrip("="))), _pattern(fold(normalize(p.lstrip("=")))), p[0] == "=") for p in phrases])
          for rid, hazard, decision, key, phrases in _RULES]
 
 
@@ -149,8 +185,9 @@ def check(text: str, step: bool = False) -> dict:
             continue
         # a folded match counts when the user typed it without accents or with exactly the phrase's accents:
         # "may giat dien" matches "giật điện", "máy giặt điện máy xanh" does not
-        hits = [m for phrase, pattern in patterns for m in pattern.finditer(folded)
-                if low[m.start():m.end()] in (phrase, m.group())]
+        hits = [m for exact, pattern, accents in patterns if not accents or folded != low
+                for m in pattern.finditer(folded)
+                if exact.fullmatch(low, m.start(), m.end()) or low[m.start():m.end()] == m.group()]
         if not hits:
             continue
         if decision == "BLOCK" and all(NEGATIONS[lang] & set(WORD.findall(low[:m.start()])[-2:]) for m in hits):

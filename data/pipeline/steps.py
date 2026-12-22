@@ -17,7 +17,7 @@ from .safety import language
 
 ASK = ("category", "brand", "model", "error_code")  # what the model may ask for when the passages depend on it
 CITE = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\]")
-SYSTEM = """You help home users in Vietnam with their household appliances (washer, refrigerator, air conditioner, TV). You answer only from the numbered passages of a repair knowledge base.
+SYSTEM = """You help home users in Vietnam with their household appliances. You answer only from the numbered passages of a repair knowledge base.
 
 Reply with one JSON object and nothing else:
 {{"answerable": true or false, "ask": null or "category" or "brand" or "model" or "error_code", "answer": "...", "answer_sources": [passage numbers], "steps": [{{"text": "...", "sources": [passage numbers], "technician": true or false, "power_off": true or false}}]}}
@@ -26,7 +26,7 @@ Rules:
 - Use only what the passages say. No outside knowledge, no guessing.
 - "answer": one to three short sentences that answer the question directly: the likely cause, the meaning of the code, or the fact asked for. "answer_sources": the passages it comes from.
 - "steps": what to do, in order, at most 6. One action per step, in plain words, without a number at the start. An empty list when the question needs no action. "sources": the passages the step comes from; a step that no passage supports must be left out.
-- "technician": true for work that is not for a home user: opening the casing or a back panel, the compressor, the control board, capacitors, refrigerant, wiring, sockets or measuring voltage. Put such a step last, as one step that says to call a technician and why.
+- "technician": true for work that is not for a home user: opening the casing or a back panel, the compressor, the control board, capacitors, refrigerant, wiring, sockets, measuring voltage, a heating element, a motor, a pump or valve inside the casing, a breaker that trips on leakage current, a swollen battery or cracked cooktop glass. Put such a step last, as one step that says to call a technician and why.
 - "power_off": true when the device must be unplugged for that step.
 - The user reported only what the question says. Never state that their device shows a code, a light or a message that they did not mention. A passage about such a code may be used only as a condition ("if the display shows ..."), after the causes that fit what they describe.
 - A passage written for all brands, or for the same kind of device without naming a brand, may be used for the brand asked about.
@@ -41,7 +41,10 @@ def reply_language(text: str) -> str:
     return "en" if language(text) == "en" and sum(w.isalpha() and len(w) > 2 for w in WORD.findall(text)) >= 3 else "vi"
 
 
-def block(passages: list[tuple[list[str], str, str]], limit: int = 2000) -> str:
+LIMIT = 8000  # characters of a passage; 2000 hid one code in ten, in the lower rows of long code tables (KB2)
+
+
+def block(passages: list[tuple[list[str], str, str]], limit: int = LIMIT) -> str:
     """Numbered passages from (heading path, publisher or title, text), like generate.context()."""
     return "\n\n".join(f"[{n}] {' > '.join(path)} ({label})\n{text[:limit]}"
                        for n, (path, label, text) in enumerate(passages, 1))
@@ -120,7 +123,7 @@ def main(system: str = "k6-haiku-n20", source: str = "k6-llm-rerank", model: str
     rows, latency, tokens = [], [], {"prompt_tokens": 0, "completion_tokens": 0}
     for q in benchmark.queries("dev"):
         sids, lang = [s for s, _ in run[q["query_id"]][:k]], reply_language(q["text"])
-        out = llm.chat(messages(q["text"], context(index, sids), lang), max_tokens=2048)
+        out = llm.chat(messages(q["text"], context(index, sids, LIMIT), lang), max_tokens=2048)
         got = parse(out["content"], len(sids))
         for s in got["steps"]:
             s["gate"] = "ESCALATE" if s["technician"] else check(s["text"], step=True)["decision"]

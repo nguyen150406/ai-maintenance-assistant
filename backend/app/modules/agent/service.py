@@ -42,7 +42,12 @@ MAIN_CATEGORIES = (
     "air_conditioner",
     "refrigerator",
     "television",
-)  # covered by the KB
+    "water_heater",
+    "ro_purifier",
+    "cooktop",
+    "fan",
+)  # offered as buttons; the KB covers more, and the question says that any other can be typed
+MAX_BRANDS = 8  # buttons of the brand question, in the order of vocab/brands.jsonl; another brand can be typed
 DEVICE = ("category_id", "brand_id", "model_id", "error_code_id")
 TECHNICIAN = "technician_only_step"
 SLOT_PREFIX = "slot:"  # choice ids of a slot question: "slot:brand_id:lg", "slot:brand_id:" = I don't know
@@ -79,6 +84,11 @@ class RagAgent:
         self._brands = {
             w for b in catalog.brands(None) for w in analyze.WORD.findall(analyze.fold(b.name.lower()))
         }
+
+    def _said(self, text: str, slots: Slots) -> Slots:
+        """What a message says by itself, read by someone who knows the session: with a known air conditioner,
+        "quạt không quay" is about its fan, and "E4" is the code of that machine."""
+        return self.retriever.understand(text, _blank(slots), known=slots).slots
 
     # ------------------------------------------------------------------ one turn
     def handle_turn(self, state: SessionState, request: TurnRequest) -> TurnResult:
@@ -127,7 +137,7 @@ class RagAgent:
         the message after "fixed" describes another one: "nhưng tủ lạnh của tôi là LG" adds a fact to the old
         problem. None: the user only says thanks."""
         rest = THANKS.sub(" ", text.lower())
-        said = self.retriever.understand(rest, _blank(state.slots)).slots
+        said = self._said(rest, state.slots)
         told = [n for n in ("category_id", "brand_id", "model_id") if getattr(said, n)]
         fact = any(getattr(said, n) != getattr(state.slots, n) for n in told) or bool(request.confirmed_slots)
         new = bool(said.symptom_ids or said.error_code_id) or self._described(rest)
@@ -186,7 +196,7 @@ class RagAgent:
         asked = turn.memory["asked"][-1] if turn.memory["asked"] and state.fsm_state != "VERIFY" else ""
         if asked not in DEVICE:
             return False
-        said = self.retriever.understand(text, _blank(turn.slots)).slots
+        said = self._said(text, turn.slots)
         return bool(getattr(said, asked)) and not said.symptom_ids and len(analyze.WORD.findall(text)) <= 6
 
     def _case(self, state: SessionState, turn: _Turn, text: str) -> context.Case:
@@ -241,7 +251,7 @@ class RagAgent:
     def _restate(self, turn: _Turn, notes: dict) -> None:
         """The problem as the notes state it. What the user says now wins over an earlier pick from a list."""
         memory, problem, slots = turn.memory, notes["problem"], turn.slots
-        said = self.retriever.understand(problem, _blank(slots)).slots
+        said = self._said(problem, slots)
         changed = [n for n in DEVICE if getattr(said, n) and getattr(said, n) != getattr(slots, n)]
         if notes["kind"] == "new":
             memory |= {"asked": [], "tried": []}
@@ -261,7 +271,7 @@ class RagAgent:
 
     def _explain(self, state: SessionState, turn: _Turn, text: str, question: str) -> TurnResult:
         """Answer a question about the last answer; the user stays at the step they are on."""
-        said = filters_of(self.retriever.understand(question, _blank(turn.slots)).slots)
+        said = filters_of(self._said(question, turn.slots))
         turn.slots = turn.slots.model_copy(  # "it is a Samsung, by the way. Where is the filter?"
             update={n: v for n, v in said.items() if not getattr(turn.slots, n)}
         )
@@ -330,7 +340,7 @@ class RagAgent:
 
     def _remember(self, turn: _Turn, text: str) -> None:
         """Add the message to the problem. Another appliance than before starts a new problem (row 21)."""
-        said = self.retriever.understand(text, _blank(turn.slots)).slots
+        said = self._said(text, turn.slots)
         if turn.slots.category_id and said.category_id not in (None, turn.slots.category_id):
             turn.slots, turn.memory["problem"], turn.memory["asked"] = said, [], []
             turn.memory["tried"] = []
@@ -508,7 +518,7 @@ class RagAgent:
                 if c.category_id in MAIN_CATEGORIES
             ]
         elif target == "brand_id":
-            options = [(b.brand_id, b.name) for b in self.catalog.brands(turn.slots.category_id)]
+            options = [(b.brand_id, b.name) for b in self.catalog.brands(turn.slots.category_id)[:MAX_BRANDS]]
         choices = [Choice(id=f"{SLOT_PREFIX}{target}:{value}", label=label) for value, label in options]
         if target in ("brand_id", "model_id", "error_code_id"):
             label = turn.t[{"error_code_id": "none", "brand_id": "other_brand"}.get(target, "unknown")]
@@ -517,7 +527,7 @@ class RagAgent:
 
     def _described(self, problem: str) -> bool:
         """Two words that are neither filler nor the name of a machine or a brand."""
-        words = analyze.WORD.findall(analyze.fold(analyze.normalize(problem)))
+        words = analyze.WORD.findall(detect.without_devices(analyze.fold(analyze.normalize(problem))))
         return sum(w not in FILLER and w not in self._brands and not w.isdigit() for w in words) >= 2
 
     def _shared_code(self, problem: str, slots: Slots) -> bool:

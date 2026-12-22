@@ -7,7 +7,7 @@ from app.modules.retrieval.interface import Filters, SearchResult, Understanding
 
 
 class MockRetriever:
-    def understand(self, text: str, slots: Slots) -> Understanding:
+    def understand(self, text: str, slots: Slots, known: Slots | None = None) -> Understanding:
         missing = [n for n in ("category_id", "brand_id", "model_id") if getattr(slots, n) is None]
         return Understanding(
             slots=slots, language="vi", normalized_query=" ".join(text.lower().split()), missing_slots=missing

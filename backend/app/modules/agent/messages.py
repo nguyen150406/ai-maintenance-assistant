@@ -6,7 +6,7 @@ import re
 
 TEXT = {
     "vi": {
-        "ask_category_id": "Bạn đang hỏi về thiết bị nào?",
+        "ask_category_id": "Bạn đang hỏi về thiết bị nào? Nếu không có trong danh sách, bạn gõ tên thiết bị.",
         "ask_problem": "Thiết bị đang gặp hiện tượng gì? Bạn tả giúp mình: máy có lên nguồn không, có tiếng lạ, "
         "chảy nước hay hiện mã lỗi nào không?",
         "ask_brand_id": "Thiết bị của hãng nào? Cách xử lý khác nhau giữa các hãng.",
@@ -36,7 +36,7 @@ TEXT = {
         "ifixit": "iFixit và các tác giả, CC BY-NC-SA 3.0",
     },
     "en": {
-        "ask_category_id": "Which appliance is it?",
+        "ask_category_id": "Which appliance is it? If it is not in the list, type its name.",
         "ask_problem": "What is it doing? For example: does it power on, make a strange noise, leak, or show an error "
         "code?",
         "ask_brand_id": "Which brand is it? The fix differs between brands.",
