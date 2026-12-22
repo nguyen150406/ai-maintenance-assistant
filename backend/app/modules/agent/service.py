@@ -47,7 +47,7 @@ MAIN_CATEGORIES = (
     "cooktop",
     "fan",
 )  # offered as buttons; the KB covers more, and the question says that any other can be typed
-MAX_BRANDS = 8  # buttons of the brand question, in the order of vocab/brands.jsonl; another brand can be typed
+MAX_BRANDS = 8  # buttons of the brand question, in the order of vocab/brands.jsonl; others can be typed
 DEVICE = ("category_id", "brand_id", "model_id", "error_code_id")
 TECHNICIAN = "technician_only_step"
 SLOT_PREFIX = "slot:"  # choice ids of a slot question: "slot:brand_id:lg", "slot:brand_id:" = I don't know

@@ -1,0 +1,11 @@
+# KB2 (eval/results/kb2-more-appliances): the current best system on the index with the documents added on 2026-12-22
+# (choose the index with --version). Same configuration as k6-haiku-n20; only the name differs.
+name: kb2-new
+retrievers:
+  - {mode: bm25, analyzer: syllable+fold}
+  - {mode: dense, model: intfloat/multilingual-e5-small, revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3}
+fusion: {method: rrf, k: 60, depth: 100}
+query: {restore: {model: kb-bigram, mode: fuse}}
+rerank: {model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, revision: 1427fd652930e4ba29e8149678df786c240d8825, top_n: 50, max_length: 256}
+filters: detected
+rerank2: {model: claude-haiku-5-5, top_n: 20, effort: low}

@@ -5,7 +5,7 @@
   "description": "A query of the retrieval test collection (AMA-62, evaluation-plan.md section 4). Slots are the gold slots for query understanding (RQ2): set only when the query states them, or when they follow from a stated model or error code by vocab lookup. Entities missing from the vocab (e.g. an unlisted brand) get no slot; say so in notes. Annotation conventions: data/benchmark/retrieval/README.md. Relevance lives in the qrels, not here.",
   "type": "object",
   "properties": {
-    "query_id": {"type": "string", "pattern": "^q-(dev|test)-[0-9]{3}$", "examples": ["q-dev-001"]},
+    "query_id": {"type": "string", "pattern": "^q-(dev|test|breadth)-[0-9]{3}$", "examples": ["q-dev-001"]},
     "text": {"type": "string", "minLength": 1, "description": "The query as a user would type it; never copied from section or card text (no shared 5-word sequence)."},
     "language": {"$ref": "common.schema.json#/$defs/language"},
     "query_type": {"enum": ["symptom", "error_code", "how_to", "model_specific", "ambiguous"]},

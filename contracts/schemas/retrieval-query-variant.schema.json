@@ -5,7 +5,7 @@
   "description": "A reworded copy of a retrieval query that shares its qrels, slots and strata (AMA-62). Stored in benchmark/retrieval/variants/<split>.<variant>.jsonl. `nodiac`: diacritics removed by code (`pipeline variants`), for queries typed with diacritics. `xl`: the query in the other language (Vietnamese <-> English), drafted and approved like dev queries.",
   "type": "object",
   "properties": {
-    "query_id": {"type": "string", "pattern": "^q-(dev|test)-[0-9]{3}$", "description": "The original query whose qrels this variant uses."},
+    "query_id": {"type": "string", "pattern": "^q-(dev|test|breadth)-[0-9]{3}$", "description": "The original query whose qrels this variant uses."},
     "variant": {"enum": ["nodiac", "xl", "minus-brand", "minus-category", "minus-code"], "description": "minus-<slot>: the A1 first turn, the query with that slot cut out by rules (`python -m pipeline.simulator`)."},
     "text": {"type": "string", "minLength": 1, "description": "Same leakage rule as the original: no 5-syllable sequence shared with KB wording."},
     "language": {"$ref": "common.schema.json#/$defs/language"},
