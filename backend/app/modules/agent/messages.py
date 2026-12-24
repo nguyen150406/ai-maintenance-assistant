@@ -24,7 +24,7 @@ TEXT = {
         "info_resolved": "Đã rõ, cảm ơn",
         "info_not_resolved": "Mình cần thêm hỗ trợ",
         "check_again": "Sau khi làm bước vừa rồi, thiết bị đã hoạt động bình thường chưa?",
-        "bye": "Tuyệt vời, thiết bị đã hoạt động lại. Nếu lỗi quay lại, bạn cứ mở phiên mới nhé.",
+        "bye": "Tuyệt vời, thiết bị đã hoạt động lại. Nếu lỗi quay lại hay máy có vấn đề khác, bạn cứ nhắn tiếp ở đây nhé.",
         "exhausted": "Bạn đã thử hết các bước an toàn có thể tự làm mà máy vẫn chưa hết lỗi. Lúc này nên nhờ kỹ thuật "
         "viên kiểm tra. Mình đã tóm tắt những gì bạn đã thử để gửi cho họ.",
         "abstain": "Mình chưa có hướng dẫn đủ tin cậy cho trường hợp này nên không đoán bừa. Bạn có thể liên hệ "
@@ -54,7 +54,7 @@ TEXT = {
         "info_resolved": "That's clear, thanks",
         "info_not_resolved": "I need more help",
         "check_again": "After that step, does the appliance work normally?",
-        "bye": "Great, it works again. If the problem comes back, just start a new session.",
+        "bye": "Great, it works again. If the problem comes back or something else is wrong, just write here.",
         "exhausted": "You have tried every step that is safe to do yourself and the problem is still there. Please have "
         "a technician check it. I summarised what you tried so you can send it to them.",
         "abstain": "I do not have reliable instructions for this case, so I will not guess. Please contact the service "
@@ -71,9 +71,11 @@ TEXT = {
 FILLER = frozenset(
     "may bi loi hong hu nha toi minh em anh chi cua giup voi sua can muon cach nao gi la nhe a oi roi dang duoc "
     "is my the a an not working broken broke fix repair help please with problem issue it has i need how to "
+    "nhung lai ma hang hieu loai nay kia vay chu dung xai chiec cai ban con chuyen nua them khac model but actually brand mine this that "
     "hom nay qua tu lanh giat dieu hoa tivi ti vi tv washing machine washer fridge refrigerator air conditioner "
     "aircon television".split()
 )
+THANKS = re.compile(r"\b(c[aả]m ơn|cám ơn|cam on|thanks?|thank you|tks)\b")
 STILL_BROKEN = re.compile(
     r"\b(chưa (được|hết|ổn|khỏi|xong)|vẫn (bị|chưa|không|vậy|thế|như|còn|lỗi)|không (được|ăn thua|hết|khỏi)|van chua|van bi|"
     r"van khong|chua duoc|khong duoc|chua het|still|didn'?t (work|help)|not (fixed|working|yet)|no luck)\b"

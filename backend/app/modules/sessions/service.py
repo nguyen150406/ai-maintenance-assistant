@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core import api_models as api
 from app.core.db import utcnow
-from app.core.types import TERMINAL_STATES, HistoryItem, Slots
+from app.core.types import CLOSED_STATES, TERMINAL_STATES, HistoryItem, Slots
 from app.core.web import ApiError
 from app.modules.agent.interface import Agent, SessionState, TurnRequest
 from app.modules.devices.interface import Catalog
@@ -135,7 +135,7 @@ class SessionsService:
         return turn
 
     def _handle(self, s: DiagnosticSession, body: api.TurnInput) -> api.Turn:
-        if s.fsm_state in TERMINAL_STATES:
+        if s.fsm_state in CLOSED_STATES:
             raise ApiError(409, "session_closed")
         started = time.perf_counter()
         turns = self._turns(s.session_id)
@@ -208,8 +208,7 @@ class SessionsService:
         s.turn_count += 1
         s.updated_at = now
         s.title = self._title(result.slots, s.title, body.message)
-        if result.new_state in TERMINAL_STATES:
-            s.closed_at = now
+        s.closed_at = now if result.new_state in TERMINAL_STATES else None
         return self._turn(row)
 
     def _title(self, slots: Slots, current: str, message: str | None) -> str:
@@ -224,7 +223,7 @@ class SessionsService:
 
     def upload(self, user_id: UUID, session_id: UUID, data: bytes) -> api.Upload:
         s = self._own(user_id, session_id)
-        if s.fsm_state in TERMINAL_STATES:
+        if s.fsm_state in CLOSED_STATES:
             raise ApiError(409, "session_closed")
         if len(data) > self.upload_max_mb * 1024 * 1024:
             raise ApiError(413, "payload_too_large", f"Ảnh vượt quá {self.upload_max_mb} MB.")

@@ -45,7 +45,8 @@ class Base(DeclarativeBase):
 
 def make_engine(url: str) -> Engine:
     if url.startswith("sqlite"):
-        engine = create_engine(url, connect_args={"check_same_thread": False})
+        # One writer at a time, and a turn writes while the LLM answers: wait instead of failing (dev only).
+        engine = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
 
         @event.listens_for(engine, "connect")
         def _foreign_keys_on(dbapi_conn, _):  # SQLite ignores ON DELETE without this

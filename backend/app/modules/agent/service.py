@@ -23,9 +23,9 @@ from app.core.api_models import (
     Step,
 )
 from app.core.pipeline import analyze, detect, safety
-from app.core.types import TERMINAL_STATES, Slots
+from app.core.types import CLOSED_STATES, TERMINAL_STATES, Slots
 from app.modules.agent.interface import AgentError, SessionState, TurnRequest, TurnResult
-from app.modules.agent.messages import FILLER, FIXED, STILL_BROKEN, TEXT
+from app.modules.agent.messages import FILLER, FIXED, STILL_BROKEN, TEXT, THANKS
 from app.modules.agent.mock import apply_confirmed
 from app.modules.devices.interface import Catalog
 from app.modules.rag.interface import GenerationResult, Generator
@@ -60,18 +60,31 @@ class _Turn:
         return TEXT[self.memory["language"]]
 
 
+def _blank(slots: Slots) -> Slots:
+    """The same record without what is known: what a message says by itself."""
+    known = {"category_id": None, "brand_id": None, "model_id": None, "error_code_id": None}
+    return slots.model_copy(update=known | {"symptom_ids": [], "confirmed": []})
+
+
 class RagAgent:
     def __init__(self, retriever: Retriever, generator: Generator, gate: SafetyGate, catalog: Catalog):
         self.retriever, self.generator, self.gate, self.catalog = retriever, generator, gate, catalog
         self._symptom_labels = {s.symptom_id: s.label.vi for s in catalog.symptoms(None)}
+        self._brands = {
+            w for b in catalog.brands(None) for w in analyze.WORD.findall(analyze.fold(b.name.lower()))
+        }
 
     # ------------------------------------------------------------------ one turn
     def handle_turn(self, state: SessionState, request: TurnRequest) -> TurnResult:
-        if state.fsm_state in TERMINAL_STATES:
+        if state.fsm_state in CLOSED_STATES:
             raise AgentError("invalid_transition")
         text = (request.message or "").strip()
         memory = {"language": "vi", "problem": [], "asked": [], "plan": [], "shown": 0, "tried": []}
         memory |= state.agent_memory
+        polite = False
+        if state.fsm_state in TERMINAL_STATES:
+            reopened = self._reopen(state, memory, text, request)
+            polite, state = reopened is None, reopened or state
         turn = _Turn(apply_confirmed(state.slots, request), memory)
         if text and not memory["problem"]:  # the first message sets the language of the whole session
             memory["language"] = self.retriever.understand(text, turn.slots).language
@@ -92,18 +105,46 @@ class RagAgent:
                 turn, "escalated", "ESCALATED", "technician_only_step", self._say(turn, decision)
             )
         self._warn(turn, decision)
+        if polite:  # "cảm ơn nhé" after "fixed" is no new problem
+            return self._end(turn, "resolved", "RESOLVED", None, turn.t["bye"])
 
         result = self._next(state, request, text, turn)
-        users = sum(h.role == "user" for h in state.history) + 1
+        users = sum(h.role == "user" for h in state.history) + 1 - memory.get("before", 0)
         if users >= MAX_TURNS and result.new_state not in TERMINAL_STATES:  # G4
             return self._end(turn, "escalated", "ESCALATED", "turn_limit", turn.t["turn_limit"])
         return result
+
+    def _reopen(
+        self, state: SessionState, memory: dict, text: str, request: TurnRequest
+    ) -> SessionState | None:
+        """Rows 23-24. The machine stays known; questions and turns count anew. The problem stays too, unless
+        the message after "fixed" describes another one: "nhưng tủ lạnh của tôi là LG" adds a fact to the old
+        problem. None: the user only says thanks."""
+        rest = THANKS.sub(" ", text.lower())
+        said = self.retriever.understand(rest, _blank(state.slots)).slots
+        told = [n for n in ("category_id", "brand_id", "model_id") if getattr(said, n)]
+        fact = any(getattr(said, n) != getattr(state.slots, n) for n in told) or bool(request.confirmed_slots)
+        new = bool(said.symptom_ids or said.error_code_id) or self._described(rest)
+        fixed = state.fsm_state == "RESOLVED"
+        if fixed and not fact and not new and rest != text.lower():
+            return None
+        before = sum(h.role == "user" for h in state.history)
+        memory |= {"plan": [], "shown": 0, "asked": [], "before": before}
+        slots = state.slots
+        if fixed and not STILL_BROKEN.search(rest) and (new or not fact):
+            memory |= {"problem": [], "tried": []}
+            slots = slots.model_copy(update={"error_code_id": None, "symptom_ids": []})
+        return state.model_copy(update={"fsm_state": "IDENTIFY", "slots": slots})
 
     def _next(self, state: SessionState, request: TurnRequest, text: str, turn: _Turn) -> TurnResult:
         choice = request.choice_id or ""
         if choice == "resolved":  # row 17
             return self._end(turn, "resolved", "RESOLVED", None, turn.t["bye"])
         if choice == "not_resolved":  # rows 18-19
+            if not turn.memory["plan"] and self._may_ask(turn, "problem"):
+                return self._ask(
+                    turn, "problem", "IDENTIFY"
+                )  # row 25: an answer did not help, no step was tried
             self._mark_tried(turn)
             return self._guide(turn)
         if choice.startswith(SLOT_PREFIX):
@@ -137,11 +178,7 @@ class RagAgent:
 
     def _remember(self, turn: _Turn, text: str) -> None:
         """Add the message to the problem. Another appliance than before starts a new problem (row 21)."""
-        blank = turn.slots.model_copy(
-            update={"category_id": None, "brand_id": None, "model_id": None, "error_code_id": None}
-            | {"symptom_ids": [], "confirmed": []}
-        )
-        said = self.retriever.understand(text, blank).slots
+        said = self.retriever.understand(text, _blank(turn.slots)).slots
         if turn.slots.category_id and said.category_id not in (None, turn.slots.category_id):
             turn.slots, turn.memory["problem"], turn.memory["asked"] = said, [], []
             turn.memory["tried"] = []
@@ -327,10 +364,10 @@ class RagAgent:
             choices.append(Choice(id=f"{SLOT_PREFIX}{target}:", label=label))
         return self._reply(turn, "question", state, turn.t[f"ask_{target}"], choices=choices or None)
 
-    @staticmethod
-    def _described(problem: str) -> bool:
+    def _described(self, problem: str) -> bool:
+        """Two words that are neither filler nor the name of a machine or a brand."""
         words = analyze.WORD.findall(analyze.fold(analyze.normalize(problem)))
-        return sum(w not in FILLER and not w.isdigit() for w in words) >= 2
+        return sum(w not in FILLER and w not in self._brands and not w.isdigit() for w in words) >= 2
 
     def _shared_code(self, problem: str, slots: Slots) -> bool:
         vocab = getattr(self.retriever, "vocab", None)

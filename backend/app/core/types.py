@@ -10,6 +10,8 @@ FsmState = Literal[
     "IDENTIFY", "SAFETY_CHECK", "RETRIEVE", "DIAGNOSE", "GUIDE", "VERIFY", "RESOLVED", "ESCALATED", "BLOCKED"
 ]
 TERMINAL_STATES = frozenset({"RESOLVED", "ESCALATED", "BLOCKED"})
+# A message reopens the first two (agent-design.md rows 23-24), never a safety stop.
+CLOSED_STATES = frozenset({"BLOCKED"})
 Decision = Literal["ALLOW", "ALLOW_WITH_WARNING", "BLOCK", "ESCALATE"]  # strictness order
 Degraded = Literal["llm_unavailable", "dense_unavailable", "rerank_skipped", "ocr_unavailable"]
 SlotName = Literal["category_id", "brand_id", "model_id", "error_code_id", "symptom_ids"]

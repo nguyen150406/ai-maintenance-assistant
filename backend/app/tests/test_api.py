@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.core.quota import DailyQuota
 from app.main import create_app
 from app.modules.sessions.tables import AuditLog
 from app.tests.contract import SPEC
@@ -71,9 +72,6 @@ def test_diagnosis_until_escalation(api, other):
 
     done = api("POST", S + "/turns", params=sid, json={"choice_id": "not_resolved"}, expect=200).json()
     assert done["reply"]["state"] == "ESCALATED"
-    r = api("POST", S + "/turns", params=sid, json={"message": "còn đó không?"}, expect=409)
-    assert r.json()["code"] == "session_closed"
-
     summary = api("GET", S + "/escalation-summary", params=sid, expect=200).json()
     assert summary["reason"] == "causes_exhausted"
     assert summary["steps_tried"][0]["outcome"] == "not_resolved"
@@ -84,6 +82,13 @@ def test_diagnosis_until_escalation(api, other):
     assert [t["seq"] for t in detail["turns"]] == [1, 2, 3] and detail["closed_at"]
     page = api("GET", "/sessions?page_size=1", expect=200).json()
     assert page["total"] == 1 and page["items"][0]["state"] == "ESCALATED"
+
+    more = api("POST", S + "/turns", params=sid, json={"message": "còn cách nào không?"}, expect=200).json()
+    assert (more["seq"], more["reply"]["state"]) == (4, "VERIFY")  # the same session goes on
+    assert api("GET", S, params=sid, expect=200).json().get("closed_at") is None
+    api("POST", S + "/turns", params=sid, json={"message": "ổ cắm có tia lửa"}, expect=200)
+    r = api("POST", S + "/turns", params=sid, json={"message": "còn đó không?"}, expect=409)
+    assert r.json()["code"] == "session_closed"  # but never after a safety stop
 
     other.register("b@example.com")
     other("GET", S, params=sid, expect=404)  # someone else's session is "not found"
@@ -166,3 +171,23 @@ def test_delete_account(api):
     api("POST", "/auth/login", json={"email": "a@example.com", "password": "password-123"}, expect=401)
     api.register()  # the email is free again
     assert api("GET", "/sessions", expect=200).json()["total"] == 0
+
+
+def test_daily_limit_for_each_account_and_for_all(api, other, app):
+    app.state.quota = DailyQuota(per_user=2, total=3)
+    api.register()
+    other.register("b@example.com")
+    ask = {"message": "Máy giặt Samsung không vắt"}
+    first = api("POST", "/sessions", json=ask, expect=201).json()["session"]["session_id"]
+    turns = {"params": {"session_id": first}}
+    api("POST", S + "/turns", **turns, json={"choice_id": "yes"}, expect=200)
+    api("POST", S + "/turns", **turns, json={"choice_id": "not_resolved"}, expect=200)  # costs nothing
+    r = api("POST", S + "/turns", **turns, json={"message": "còn cách nào không?"}, expect=429)
+    assert "2 lượt" in r.json()["message"]
+    api("DELETE", S, **turns, expect=204)
+    api("POST", "/sessions", json=ask, expect=429)  # deleting the session does not give the turns back
+    api("POST", "/sessions", expect=201)  # an empty session asks nothing
+
+    other("POST", "/sessions", json=ask, expect=201)
+    r = other("POST", "/sessions", json=ask, expect=429)
+    assert "mọi người" in r.json()["message"]  # a second account does not get around the total

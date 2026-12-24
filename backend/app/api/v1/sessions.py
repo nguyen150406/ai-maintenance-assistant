@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Query, UploadFile
+from fastapi import APIRouter, Body, Query, Request, UploadFile
 from fastapi.responses import JSONResponse
 
 from app.api.deps import CurrentUser, Sessions
@@ -22,8 +22,13 @@ def list_sessions(user: CurrentUser, sessions: Sessions, page: PageQ = 1, page_s
 
 @router.post("", status_code=201, response_model=api.SessionCreated, **NONE)
 def create_session(
-    user: CurrentUser, sessions: Sessions, body: Annotated[api.SessionCreate | None, Body()] = None
+    request: Request,
+    user: CurrentUser,
+    sessions: Sessions,
+    body: Annotated[api.SessionCreate | None, Body()] = None,
 ):
+    if body and (body.message or body.slots):
+        request.app.state.quota.take(user.user_id)
     created = sessions.create(user.user_id, body or api.SessionCreate())
     content = created.model_dump(mode="json", exclude_none=True)
     content.setdefault("turn", None)  # `turn` is required and nullable: keep the explicit null
@@ -47,12 +52,15 @@ def delete_session(session_id: UUID, user: CurrentUser, sessions: Sessions):
 
 
 @router.post("/{session_id}/turns", response_model=api.Turn, **NONE)
-def post_turn(session_id: UUID, body: api.TurnInput, user: CurrentUser, sessions: Sessions):
+def post_turn(session_id: UUID, body: api.TurnInput, request: Request, user: CurrentUser, sessions: Sessions):
+    if body.choice_id not in ("resolved", "not_resolved"):  # the next step of a plan is already written
+        request.app.state.quota.take(user.user_id)
     return sessions.post_turn(user.user_id, session_id, body)
 
 
 @router.post("/{session_id}/uploads", status_code=201, response_model=api.Upload, **NONE)
-def upload_photo(session_id: UUID, file: UploadFile, user: CurrentUser, sessions: Sessions):
+def upload_photo(session_id: UUID, file: UploadFile, request: Request, user: CurrentUser, sessions: Sessions):
+    request.app.state.quota.take(user.user_id)
     # ponytail: reads the whole file (≤ UPLOAD_MAX_MB) before checking; a proxy limit can cap it earlier.
     return sessions.upload(user.user_id, session_id, file.file.read())
 

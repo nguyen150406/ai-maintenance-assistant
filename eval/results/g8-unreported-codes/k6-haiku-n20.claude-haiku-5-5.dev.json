@@ -1,0 +1,34 @@
+{
+ "system": "k6-haiku-n20",
+ "source": "k6-llm-rerank",
+ "split": "dev",
+ "model": "claude-haiku-5-5",
+ "effort": "low",
+ "thinking": "disabled",
+ "k": 5,
+ "index_version": "kb-2026-12-10-53593f",
+ "queries": 50,
+ "tokens": {
+  "prompt_tokens": 144762,
+  "completion_tokens": 24371
+ },
+ "latency_ms": {
+  "p50": 2447,
+  "p95": 3153
+ },
+ "counts": {
+  "abstained": 2,
+  "abstained_with_grade2_in_context": 1,
+  "answered_without_relevant_context": 2,
+  "steps": 196,
+  "steps_dropped_uncited": 0,
+  "steps_technician": 35,
+  "steps_stopped_by_gate_only": 2,
+  "texts_in_wrong_language": 0,
+  "sentences_with_unreported_code": 5,
+  "asks": 26,
+  "citations": 170,
+  "citations_grade2": 126,
+  "citations_grade0": 10
+ }
+}

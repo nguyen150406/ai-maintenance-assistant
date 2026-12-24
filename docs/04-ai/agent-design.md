@@ -16,7 +16,7 @@ Sources this part must agree with: openapi `FsmState`, `AssistantReply`, `Escala
 
 - waiting: `IDENTIFY`, `DIAGNOSE`, `VERIFY`;
 - transient, never saved: `SAFETY_CHECK`, `RETRIEVE`, `GUIDE`;
-- terminal: `RESOLVED`, `ESCALATED`, `BLOCKED`.
+- terminal: `RESOLVED`, `ESCALATED`, `BLOCKED`. A new message reopens the first two (rows 23–24); `BLOCKED` stays closed.
 
 A turn that would end in a transient state is an invalid transition (A4.4). A reply with `kind = step` is therefore saved with state `VERIFY`, as in `turn_result.step.json`.
 
@@ -65,6 +65,8 @@ stateDiagram-v2
   VERIFY --> VERIFY: unclear, ask again
   VERIFY --> RETRIEVE: slots changed
   VERIFY --> ESCALATED: causes exhausted / escalate_if
+  RESOLVED --> IDENTIFY: user writes on
+  ESCALATED --> IDENTIFY: user writes on
   RESOLVED --> [*]
   ESCALATED --> [*]
   BLOCKED --> [*]
@@ -106,6 +108,13 @@ Rows G1–G4 apply in every non-terminal state, before the rows of that state. "
 | 20 | DIAGNOSE, VERIFY | ESCALATED | user turn | the message matches an `escalate_if` condition of a matched card | `escalated`, `escalate_if_matched` |
 | 21 | VERIFY | RETRIEVE | user turn | the slots changed (for example a new error code). `causes_tried` is kept | — |
 | 22 | VERIFY | VERIFY | user turn | none of rows 17–21 holds | `question` that repeats the check, same choices |
+| 23 | RESOLVED | IDENTIFY | user turn | the message describes a problem | a new problem of the same machine: `category_id`, `brand_id`, `model_id` stay; error code, symptoms, problem text and tried steps are dropped. Then the rows of IDENTIFY, in the same turn |
+| 23a | RESOLVED | IDENTIFY | user turn | it only adds a fact ("nhưng tủ lạnh của tôi là LG") or says that it is still broken | the old problem goes on, as in row 24 |
+| 23b | RESOLVED | RESOLVED | user turn | it only says thanks | `resolved` again |
+| 24 | ESCALATED | IDENTIFY | user turn | — | the message adds to the problem; slots and tried steps stay. Then the rows of IDENTIFY, in the same turn |
+| 25 | VERIFY | IDENTIFY | choice `not_resolved` | the reply before was an answer without a step (`info`), and "what is wrong" was not asked yet | `question` for the problem |
+
+Rows 23 and 24 start the question budget and the turn limit (G4) again. The Safety Gate checks the message first, as in every turn (G1–G3).
 
 How some rows are decided:
 - **Hypotheses (rows 6–7).** Take the causes of the repair cards whose `trigger` and `applies_to` match the slots. Order them by `likelihood` (common, occasional, rare), then by the retrieval rank of their `section_id`. Causes in `causes_tried` are skipped. When no card matches but the evidence is sufficient, the hypothesis is the retrieved evidence itself: RAG generates one plan from it.
