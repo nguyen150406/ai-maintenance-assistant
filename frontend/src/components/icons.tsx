@@ -1,10 +1,38 @@
-import { AirVent, Refrigerator, Tv, WashingMachine, Wrench, type LucideProps } from "lucide-react";
+import {
+  AirVent, Bot, Brush, Coffee, CookingPot, CupSoda, Drumstick, Droplet, Droplets, Fan, Filter, Flame, GlassWater, Heater, Lightbulb,
+  Microwave, Refrigerator, Shirt, ShowerHead, Snowflake, Soup, Target, Tv, Utensils, WashingMachine, Wind, Wrench, type LucideProps,
+} from "lucide-react";
 
 const DEVICE: Record<string, typeof Wrench> = {
   washer: WashingMachine,
   air_conditioner: AirVent,
   refrigerator: Refrigerator,
   television: Tv,
+  ro_purifier: Droplet,
+  robot_vacuum: Bot,
+  cooktop: Target, // the rings of a hob
+  rice_cooker: CookingPot,
+  air_fryer: Drumstick,
+  fan: Fan,
+  water_heater: ShowerHead,
+  dryer: Shirt,
+  dishwasher: Utensils,
+  freezer: Snowflake,
+  oven: Microwave,
+  range_hood: Wind,
+  pressure_cooker: Soup,
+  kettle: Coffee,
+  blender: CupSoda,
+  air_cooler: Fan,
+  air_purifier: Filter,
+  dehumidifier: Droplets,
+  room_heater: Heater,
+  iron: Shirt,
+  water_dispenser: GlassWater,
+  vacuum_cleaner: Brush,
+  lighting: Lightbulb,
+  microwave: Microwave,
+  gas_appliance: Flame,
 };
 
 export function DeviceIcon({ category, ...props }: { category?: string | null } & LucideProps) {
