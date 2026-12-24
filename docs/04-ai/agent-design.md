@@ -181,7 +181,21 @@ The FSM needs **no column beyond the ERD** (answers database-erd.md open point 1
 | Shared error codes | A code that exists for two brands is asked about before the search | `dE` means different things on two brands |
 | Regeneration (row 16) | None. The generator returns JSON; a step without a valid source is dropped | The repair round removed safety warnings from answers (G4) |
 | Evidence-only mode (A4.3) | Shows titles and links of the top 3 sections, never raw instructions | Card steps cannot be shown before the cards are approved |
-| `agent_memory` | `language`, `problem`, `asked`, `plan`, `shown`, `tried`, `sources` | `sessions` treats it as opaque |
+| Later messages (rows 13, 18, 19, 21; order inside a turn, step 2) | After the first message one short LLM call reads the new message against the case notes and returns what it does and, for a new fact or problem, the problem in one clean line. See "Context of a later message" below | Joining all messages kept corrected brands, small talk and the old problem in the search (`eval/results/a4-multi-turn-context/`) |
+| `agent_memory` | `language`, `problem`, `asked`, `plan`, `shown`, `tried`, `sources`, `answer` (the last direct answer) | `sessions` treats it as opaque |
+
+**Context of a later message (A4).** Code: `data/pipeline/context.py`, `RagAgent._follow`. The Safety Gate has checked the message before this, and typed outcomes ("vẫn chưa được", "được rồi") are still decided by rules.
+
+| The message | Kind | What the agent does | Search | LLM calls after the notes call |
+|---|---|---|---|---|
+| is a short answer to the slot question just asked | (rule, no notes call) | fills the slot and is joined to the problem, as before A4 | yes | rerank, answer |
+| adds or corrects a fact | `fact` | the problem is restated; a corrected brand replaces the old one, also one picked from a list; code and model are read again | yes | rerank, answer |
+| is about another fault or appliance | `new` | as `fact`, and the tried steps, the questions and the error code are dropped | yes | rerank, answer |
+| asks about the step or the answer | `question` | answers in `info` from the step's own sections plus the search; the answer passes `check_step`; the user stays at the same step | yes | rerank, answer |
+| says that the step is done or did not help | `done` | next step (row 18); at the end of the plan one more search for what is left, then row 19 | only at the end of the plan | none, or rerank and answer |
+| says that it will be done later | `later` | the same step again | no | none |
+
+The notes are refused when they are not valid JSON or name a brand, model or error code that the user never gave. Then, and when the LLM is down, the messages are joined as before A4. The notes never decide on safety and never close a session.
 
 ---
 

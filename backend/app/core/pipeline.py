@@ -1,7 +1,8 @@
 """Makes data/pipeline importable: the app answers with the code that the experiments measured.
 
-`analyze`, `detect`, `safety` and `steps` need the standard library only. `evaluate` (the retrieval system)
-needs the `rag` extra of backend/pyproject.toml; retrieval/service.py imports it when AGENT_PROVIDER=rag.
+`analyze`, `context`, `detect`, `safety` and `steps` need the standard library only. `evaluate` (the
+retrieval system) needs the `rag` extra of backend/pyproject.toml; retrieval/service.py imports it when
+AGENT_PROVIDER=rag.
 """
 
 from __future__ import annotations
@@ -14,4 +15,4 @@ DATA = REPO_ROOT / "data"
 if str(DATA) not in sys.path:
     sys.path.append(str(DATA))
 
-from pipeline import analyze, detect, safety, steps  # noqa: E402, F401
+from pipeline import analyze, context, detect, safety, steps  # noqa: E402, F401

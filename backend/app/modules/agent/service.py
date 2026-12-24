@@ -22,10 +22,10 @@ from app.core.api_models import (
     SafetyWarning,
     Step,
 )
-from app.core.pipeline import analyze, detect, safety
+from app.core.pipeline import analyze, context, detect, safety
 from app.core.types import CLOSED_STATES, TERMINAL_STATES, Slots
 from app.modules.agent.interface import AgentError, SessionState, TurnRequest, TurnResult
-from app.modules.agent.messages import FILLER, FIXED, STILL_BROKEN, TEXT, THANKS
+from app.modules.agent.messages import FILLER, FIXED, NOT_FIXED, STILL_BROKEN, TEXT, THANKS
 from app.modules.agent.mock import apply_confirmed
 from app.modules.devices.interface import Catalog
 from app.modules.rag.interface import GenerationResult, Generator
@@ -35,6 +35,7 @@ from app.modules.safety.service import message as safety_message
 
 log = logging.getLogger(__name__)
 MAX_QUESTIONS, MAX_TURNS = 3, 12  # A4.2
+FOLLOW_UP_K, LEFT_K = 5, 10  # sections for a question about a step, and for what is left to try (A4)
 MIN_SECTIONS = 3  # fewer hits than this: search again without the model and the code (row 5)
 MAIN_CATEGORIES = (
     "washer",
@@ -42,6 +43,7 @@ MAIN_CATEGORIES = (
     "refrigerator",
     "television",
 )  # covered by the KB
+DEVICE = ("category_id", "brand_id", "model_id", "error_code_id")
 TECHNICIAN = "technician_only_step"
 SLOT_PREFIX = "slot:"  # choice ids of a slot question: "slot:brand_id:lg", "slot:brand_id:" = I don't know
 
@@ -58,6 +60,10 @@ class _Turn:
     @property
     def t(self) -> dict[str, str]:
         return TEXT[self.memory["language"]]
+
+
+def filters_of(slots: Slots) -> dict:
+    return {n: v for n in DEVICE if (v := getattr(slots, n))}
 
 
 def _blank(slots: Slots) -> Slots:
@@ -80,7 +86,7 @@ class RagAgent:
             raise AgentError("invalid_transition")
         text = (request.message or "").strip()
         memory = {"language": "vi", "problem": [], "asked": [], "plan": [], "shown": 0, "tried": []}
-        memory |= state.agent_memory
+        memory |= {"answer": ""} | state.agent_memory
         polite = False
         if state.fsm_state in TERMINAL_STATES:
             reopened = self._reopen(state, memory, text, request)
@@ -160,15 +166,161 @@ class RagAgent:
             if short and not changed and STILL_BROKEN.search(low):
                 self._mark_tried(turn)
                 return self._guide(turn)
-            if short and not changed and FIXED.search(low):
+            if short and not changed and FIXED.search(low) and not NOT_FIXED.search(low):
                 return self._end(turn, "resolved", "RESOLVED", None, turn.t["bye"])
             if not changed and len(analyze.WORD.findall(low)) < 3:  # row 22
                 return self._reply(
                     turn, "question", "VERIFY", turn.t["check_again"], choices=self._outcome(turn, "")
                 )
+        if text and turn.memory["problem"]:
+            answers = self._answers_question(state, turn, text)
+            if not answers and (notes := self._read(state, turn, text)):
+                return self._follow(state, turn, text, notes)
         if text:
             self._remember(turn, text)
         return self._diagnose(turn)
+
+    # ------------------------------------------------------------------ what a later message does (A4)
+    def _answers_question(self, state: SessionState, turn: _Turn, text: str) -> bool:
+        """ "là máy giặt ạ" after "which appliance?" needs no notes call: it is joined (measured: no gain)."""
+        asked = turn.memory["asked"][-1] if turn.memory["asked"] and state.fsm_state != "VERIFY" else ""
+        if asked not in DEVICE:
+            return False
+        said = self.retriever.understand(text, _blank(turn.slots)).slots
+        return bool(getattr(said, asked)) and not said.symptom_ids and len(analyze.WORD.findall(text)) <= 6
+
+    def _case(self, state: SessionState, turn: _Turn, text: str) -> context.Case:
+        memory, label = turn.memory, self.catalog.describe(turn.slots)
+        asked = state.fsm_state != "VERIFY" and memory["asked"]
+        step = (
+            memory["plan"][memory["shown"] - 1]["text"] if 0 < memory["shown"] <= len(memory["plan"]) else ""
+        )
+        return context.Case(
+            problem=" ".join(memory["problem"]),
+            machine=" ".join(n for n in (self._category(turn), label.brand, label.model_code) if n),
+            code=" ".join(label.error_codes),
+            answer=turn.t[f"ask_{asked[-1]}"] if asked else memory["answer"],
+            step="" if asked else step,
+            done=memory["tried"],
+            message=text,
+        )
+
+    def _read(self, state: SessionState, turn: _Turn, text: str) -> dict | None:
+        case = self._case(state, turn, text)
+        said = " ".join(
+            [
+                *(h.text for h in state.history if h.role == "user"),
+                case.problem,
+                case.machine,
+                case.code,
+                text,
+            ]
+        )
+        notes, calls = self.generator.read_message(case, said, self.retriever.vocab)
+        turn.calls += calls
+        return notes
+
+    def _follow(self, state: SessionState, turn: _Turn, text: str, notes: dict) -> TurnResult:
+        memory, kind = turn.memory, notes["kind"]
+        if kind in ("new", "fact"):
+            self._restate(turn, notes)
+        elif state.fsm_state == "VERIFY" and kind == "question":
+            return self._explain(state, turn, text, notes["question"])
+        elif state.fsm_state == "VERIFY" and memory["shown"]:
+            if kind == "later":  # the same step again
+                memory["shown"] -= 1
+                return self._guide(turn)
+            self._mark_tried(turn)
+            return (
+                self._guide(turn)
+                if memory["shown"] < len(memory["plan"])
+                else self._what_is_left(state, turn)
+            )
+        return self._diagnose(turn)
+
+    def _restate(self, turn: _Turn, notes: dict) -> None:
+        """The problem as the notes state it. What the user says now wins over an earlier pick from a list."""
+        memory, problem, slots = turn.memory, notes["problem"], turn.slots
+        said = self.retriever.understand(problem, _blank(slots)).slots
+        changed = [n for n in DEVICE if getattr(said, n) and getattr(said, n) != getattr(slots, n)]
+        if notes["kind"] == "new":
+            memory |= {"asked": [], "tried": []}
+            other = "category_id" in changed
+            slots = (
+                _blank(slots)
+                if other
+                else slots.model_copy(update={"error_code_id": None, "symptom_ids": []})
+            )
+        elif changed:  # a code or model read with the wrong brand is read again
+            slots = slots.model_copy(
+                update={"error_code_id": None, "model_id": None if "brand_id" in changed else slots.model_id}
+                | {"confirmed": [c for c in slots.confirmed if c not in changed]}
+            )
+        turn.slots = self.retriever.understand(problem, slots).slots
+        memory["problem"] = [problem]
+
+    def _explain(self, state: SessionState, turn: _Turn, text: str, question: str) -> TurnResult:
+        """Answer a question about the last answer; the user stays at the step they are on."""
+        said = filters_of(self.retriever.understand(question, _blank(turn.slots)).slots)
+        turn.slots = turn.slots.model_copy(  # "it is a Samsung, by the way. Where is the filter?"
+            update={n: v for n, v in said.items() if not getattr(turn.slots, n)}
+        )
+        memory, case = turn.memory, self._case(state, turn, text)
+        step = memory["plan"][memory["shown"] - 1] if 0 < memory["shown"] <= len(memory["plan"]) else None
+        found = self.retriever.search(self._query(turn, question), Filters(**filters_of(turn.slots)), k=10)
+        turn.traces.append(found.trace)
+        turn.degraded += found.trace.degraded
+        own = self.retriever.sections(step["citation_section_ids"]) if step else []
+        sections = list({s.section_id: s for s in [*own, *found.sections]}.values())[:FOLLOW_UP_K]
+        made = self.generator.follow_up(case, "question", sections, memory["language"], question)
+        turn.calls += made.llm_calls
+        turn.degraded += made.degraded
+        if not made.llm_used or not made.answer:
+            return self._reply(turn, "info", "VERIFY", turn.t["llm_down"], choices=self._outcome(turn, ""))
+        try:  # it may describe work, so it passes the gate like a step
+            decision = self.gate.check_step(
+                StepCandidate(
+                    step_id="answer", text=made.answer, safety_level="safe", hazards=[], card_id=None
+                ),
+                turn.slots,
+            )
+        except Exception:  # noqa: BLE001  fail closed (G3)
+            log.exception("safety gate failed")
+            return self._safety_error(turn)
+        turn.decisions.append(decision)
+        if decision.decision not in ("ALLOW", "ALLOW_WITH_WARNING"):
+            return self._end(
+                turn, "escalated", "ESCALATED", "technician_only_step", self._say(turn, decision)
+            )
+        self._warn(turn, decision)
+        by_id = {s.section_id: self._citation(turn, s) for s in sections}
+        sources = list({by_id[i].document_id: by_id[i] for i in made.answer_section_ids}.values())
+        cited = [c.model_copy(update={"citation_id": f"c{n}"}) for n, c in enumerate(sources, 1)]
+        marks = "".join(f"[{c.citation_id}]" for c in cited)
+        total = sum(s["safety_level"] != "technician_only" for s in memory["plan"])
+        return self._reply(
+            turn,
+            "info",
+            "VERIFY",
+            f"{made.answer} {marks}".strip(),
+            citations=cited,
+            choices=self._outcome(turn, "" if step else "info_", more=memory["shown"] < total),
+        )
+
+    def _what_is_left(self, state: SessionState, turn: _Turn) -> TurnResult:
+        """Every step was done and the user asks for more: other causes from more sections, or row 19."""
+        case = self._case(state, turn, "")
+        found = self.retriever.search(
+            self._query(turn, case.problem), Filters(**filters_of(turn.slots)), k=LEFT_K
+        )
+        turn.traces.append(found.trace)
+        turn.degraded += found.trace.degraded
+        made = self.generator.follow_up(case, "done", found.sections, turn.memory["language"], None)
+        turn.calls += made.llm_calls
+        turn.degraded += made.degraded
+        if not made.steps:
+            return self._end(turn, "escalated", "ESCALATED", "causes_exhausted", turn.t["exhausted"])
+        return self._start_plan(turn, made, found.sections)
 
     @staticmethod
     def _mark_tried(turn: _Turn) -> None:
@@ -200,9 +352,7 @@ class RagAgent:
                 return self._ask(turn, "brand_id", "IDENTIFY")
 
         query = self._query(turn, problem)
-        filters = Filters(
-            **slots.model_dump(include={"category_id", "brand_id", "model_id", "error_code_id"})
-        )
+        filters = Filters(**filters_of(slots))
         found = self.retriever.search(query, filters, k=10)
         turn.traces.append(found.trace)
         if len(found.sections) < MIN_SECTIONS and (filters.model_id or filters.error_code_id):  # row 5
@@ -242,11 +392,7 @@ class RagAgent:
         slots, vi = turn.slots, turn.memory["language"] == "vi"
         label = self.catalog.describe(slots)
         names = [
-            *(
-                c.name.vi if vi else c.name.en
-                for c in self.catalog.categories()
-                if c.category_id == slots.category_id
-            ),
+            self._category(turn),
             label.brand,
             label.model_code,
             *label.error_codes,
@@ -261,6 +407,11 @@ class RagAgent:
         extra = [n for n in names if n and analyze.fold(analyze.normalize(n)) not in said]
         return " ".join([*extra, problem]).strip()
 
+    def _category(self, turn: _Turn) -> str | None:
+        names = {c.category_id: c.name for c in self.catalog.categories()}
+        name = names.get(turn.slots.category_id)
+        return name and (name.vi if turn.memory["language"] == "vi" else name.en)
+
     def _start_plan(
         self, turn: _Turn, made: GenerationResult, sections: list[RetrievedSection]
     ) -> TurnResult:
@@ -271,7 +422,7 @@ class RagAgent:
         sources = {i: self._citation(turn, by_id[i]) for i in used}
         turn.memory["sources"] = {i: c.model_dump(mode="json", exclude_none=True) for i, c in sources.items()}
         turn.memory["plan"] = [s.model_dump(mode="json") for s in made.steps]
-        turn.memory["shown"] = 0
+        turn.memory |= {"shown": 0, "answer": made.answer}
         lead = made.answer
         brands = {b for i in used for b in (by_id[i].brand_ids or ["*"])}
         if not turn.slots.brand_id and len(brands) == 1 and "*" not in brands:
