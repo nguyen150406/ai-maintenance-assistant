@@ -6,7 +6,7 @@ import re
 
 TEXT = {
     "vi": {
-        "ask_category_id": "Bạn đang hỏi về thiết bị nào?",
+        "ask_category_id": "Bạn đang hỏi về thiết bị nào? Nếu không có trong danh sách, bạn gõ tên thiết bị.",
         "ask_problem": "Thiết bị đang gặp hiện tượng gì? Bạn tả giúp mình: máy có lên nguồn không, có tiếng lạ, "
         "chảy nước hay hiện mã lỗi nào không?",
         "ask_brand_id": "Thiết bị của hãng nào? Cách xử lý khác nhau giữa các hãng.",
@@ -18,6 +18,7 @@ TEXT = {
         "none": "Không có mã lỗi",
         "step": "Bước {n}: {text}",
         "only_brand": "Hướng dẫn này viết cho máy {brand}; máy hãng khác có thể có nút và menu khác.",
+        "technician_part": "Phần sửa bên trong máy là việc của thợ, bạn không nên tự làm.",
         "resolved": "Đã hết lỗi",
         "not_resolved": "Vẫn chưa được",
         "next_step": "Chưa, sang bước tiếp theo",
@@ -36,7 +37,7 @@ TEXT = {
         "ifixit": "iFixit và các tác giả, CC BY-NC-SA 3.0",
     },
     "en": {
-        "ask_category_id": "Which appliance is it?",
+        "ask_category_id": "Which appliance is it? If it is not in the list, type its name.",
         "ask_problem": "What is it doing? For example: does it power on, make a strange noise, leak, or show an error "
         "code?",
         "ask_brand_id": "Which brand is it? The fix differs between brands.",
@@ -48,6 +49,7 @@ TEXT = {
         "none": "No error code",
         "step": "Step {n}: {text}",
         "only_brand": "These instructions are written for {brand}; buttons and menus may differ on other brands.",
+        "technician_part": "Repairs inside the device are for a technician; please do not do them yourself.",
         "resolved": "It works now",
         "not_resolved": "Not fixed yet",
         "next_step": "Not yet, next step",

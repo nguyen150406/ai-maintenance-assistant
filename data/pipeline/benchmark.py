@@ -301,7 +301,7 @@ def qrels(split: str, root: Path = BENCH) -> int:
             if annotator != "adj" and annotator not in PRELABELS:
                 final[key] = min(g, final.get(key, g))  # disagreements count low until adjudicated
     members = len(final)
-    if split == "dev":  # a member's grade wins; test qrels are members only
+    if split != "test":  # a member's grade wins; test qrels are members only
         for annotator in PRELABELS:
             for key, g in judged.get(annotator, {}).items():
                 final.setdefault(key, g)

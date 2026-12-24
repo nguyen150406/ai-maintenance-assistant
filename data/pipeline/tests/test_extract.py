@@ -80,3 +80,14 @@ def test_daikin_lookup_keeps_residential_tab_with_code_headings(tmp_path):
     secs, _ = extract_html(f, "https://www.daikin.com.vn/tra-cuu-ma-loi", "Mã lỗi Daikin")
     assert [s.heading_path for s in secs if s.text] == [["Mã lỗi Daikin", "Mã lỗi điều hòa dân dụng", "U4 - Lỗi truyền tín hiệu"]]
     assert "- bo mạch bị lỗi" in secs[-1].lines
+
+
+def test_bold_paragraphs_are_headings_on_the_sites_that_use_them(tmp_path):
+    f = tmp_path / "d.html"
+    f.write_text("""<div class="noidung"><p>Bếp từ báo lỗi E0 khi mặt bếp không có nồi phù hợp ở trên.</p>
+<p><strong>1. Lỗi E0</strong></p><p>Đặt nồi đáy từ vào giữa vùng nấu rồi <b>bật lại</b> bếp và chờ vài giây.</p></div>""",
+                 encoding="utf-8")
+    secs, _ = extract_html(f, "https://sunhouse.com.vn/x", "Mã lỗi")
+    assert [s.heading_path for s in secs] == [["Mã lỗi"], ["Mã lỗi", "1. Lỗi E0"]]  # part of a line in bold is no heading
+    f.write_text(f.read_text(encoding="utf-8").replace("noidung", "contentnews"), encoding="utf-8")
+    assert len(extract_html(f, "https://www.dienmayxanh.com/x", "Mã lỗi")[0]) == 1  # other sites: unchanged

@@ -1,0 +1,36 @@
+{
+ "split": "breadth",
+ "index_version": "kb-2026-12-22-a23a3a",
+ "queries": 80,
+ "refused": [
+  "q-breadth-047",
+  "q-breadth-068",
+  "q-breadth-070",
+  "q-breadth-077",
+  "q-breadth-079"
+ ],
+ "refused with a grade-2 section in the context": 1,
+ "answered with only grade-0 sections": [
+  "q-breadth-044"
+ ],
+ "steps": 262,
+ "steps dropped (no source)": 3,
+ "steps flagged for a technician": 63,
+ "steps stopped by the rules only": [
+  "Tắt bếp và rút phích cắm điện ngay lập tức để bảo vệ bo mạch.",
+  "Bật tivi, dùng đèn pin rọi sát màn hình, hơi nghiêng, ở nhiều vùng khác nhau. Nếu thấy hình mờ thì đèn nền đã hỏng. Chỉ quan sát, không mở vỏ."
+ ],
+ "texts in another language": 0,
+ "sentences with a code the user did not name": 4,
+ "asks": 37,
+ "citations": 248,
+ "citations by grade": {
+  "2": 127,
+  "1": 99,
+  "0": 22,
+  "None": 0
+ },
+ "questions stopped by the Safety Gate": {
+  "q-breadth-049": "BLOCK"
+ }
+}

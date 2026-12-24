@@ -9,3 +9,5 @@ kb-2026-12-10-53593f+c1-rows600  # table_rows up to 600 characters (1,721)
 kb-2026-12-10-53593f+c2-noprefix  # no heading path in front of the chunk (1,349)
 kb-2026-12-10-53593f+c2-meta  # device names and brand line before the heading path (1,349)
 kb-2026-12-10-53593f+c2-ctx  # one Claude Haiku 5.5 context sentence before the chunk (1,349)
+# KB2 (eval/results/kb2-more-appliances): the same 132 documents plus 586 new sources, for 26 kinds of appliances.
+kb-2026-12-22-a23a3a  # 718 documents (685 sources, 33 cards), table_rows

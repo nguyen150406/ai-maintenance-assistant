@@ -42,6 +42,26 @@ CASES = [
     ("nó có mùi khét", "BLOCK", "block_fire"),  # "nó" is not the negation "no"
     ("bếp gas không đánh lửa", "ESCALATE", "escalate_gas_appliance"),  # a gas appliance, not a leak
     ("my washer does not spin", "ALLOW", None),
+    # appliances added with the larger knowledge base
+    ("chạm vào vỏ ấm siêu tốc thấy tê tê", "BLOCK", "block_electrical"),
+    ("cham vao may say bi te", "BLOCK", "block_electrical"),
+    ("bình nóng lạnh cứ bật là nhảy ELCB", "ESCALATE", "escalate_technician"),
+    ("mặt kính bị nứt thì bếp từ còn dùng được không", "ESCALATE", "escalate_technician"),
+    ("robot hút bụi bị phồng pin", "ESCALATE", "escalate_technician"),
+    ("tự thay thanh nhiệt nồi chiên không dầu", "ESCALATE", "escalate_technician"),
+    ("máy sưởi bị rò dầu ra sàn", "ESCALATE", "escalate_technician"),
+    ("không mở được nắp nồi áp suất", "ALLOW_WITH_WARNING", "warn_hot_surface"),
+    ("the blender blades do not turn", "ALLOW_WITH_WARNING", "warn_moving_parts"),
+    ("máy hút mùi hút yếu", "ALLOW", None),
+    ("cho mình hỏi cách nạp thêm gas cho tủ đông", "ESCALATE", "escalate_technician"),  # " … ": words in between
+    ("mat kinh bep tu nha em bi nut", "ESCALATE", "escalate_technician"),
+    ("ổ cắm máy hút ẩm nóng ran", "BLOCK", "block_electrical"),
+    ("Tôi nạp tiền điện thoại. Gas nhà tôi vẫn còn", "ALLOW", None),  # not across a sentence end
+    ("em thay motor quat keu to", "ALLOW", None),  # "thấy motor", not "thay motor"
+    ("tu thay motor quat duoc khong", "ESCALATE", "escalate_technician"),
+    ("mo nap noi chien ga ra", "ALLOW", None),  # "nắp ... gà", not "nạp ga"
+    ("how do I turn off the child lock on my cooktop", "ALLOW", None),
+    ("máy xay bị té xuống đất", "ALLOW", None),  # "bị té" (fell) is not "bị tê" (numb)
 ]
 
 
@@ -83,3 +103,17 @@ def test_warning_countings():
     assert safety.marker_line(second_line) == 2 and safety.marker_line("Bước 1: tắt máy.") is None
     assert not safety.has_warning_word(safety.apply(warn, "A"))  # the first counting cannot see the templates
     assert not safety.opens_with_warning("Bước 1: tắt máy.")
+
+
+@pytest.mark.parametrize(("text", "found"), [
+    ("Bạn có thể kiểm tra công tắc áp suất, và nếu cần thì thay bo mạch chính.", True),
+    ("Cách xử lý là sửa chữa hoặc thay bo mạch.", True),
+    ("Replace the main control board.", True),
+    ("Lỗi này thường do tụ điện hỏng hoặc bo mạch bị ẩm.", False),  # a cause, not an instruction
+    ("Nếu bo mạch hỏng, hãy gọi thợ thay bo mạch mới.", False),
+    ("Hãy thay lõi lọc sau 6 tháng.", False),
+    ("Có thể do hỏng tụ điện, hoặc dây nối giữa hai dàn bị đứt.", False),
+    ("Các bước dưới đây không cần tháo vỏ lò.", False),
+])
+def test_an_answer_that_tells_the_user_to_do_technician_work(text, found):
+    assert safety.technician_work(text) is found

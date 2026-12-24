@@ -1,0 +1,661 @@
+query_id	section_id	grade	annotator	judged_at	note
+q-dev-001	card:washer:door-locked#s0001	0	claude	2026-12-22	Door safety lock wait steps; does not address water remaining in drum.
+q-dev-001	card:washer:door-locked#s0002	2	claude	2026-12-22	Addresses water left in drum with spin-only and emergency drain fixes.
+q-dev-001	card:washer:door-locked#s0005	1	claude	2026-12-22	Names a sensor/board fault causing water-level lockout, but only as a technician check.
+q-dev-001	card:washer:no-spin#s0001	0	claude	2026-12-22	Overload or unbalanced load causes failed spin, not water left after drain.
+q-dev-001	card:washer:not-draining#s0001	2	claude	2026-12-22	Clogged drain filter is the main cause of Samsung 5C; gives full cleaning steps.
+q-dev-001	card:washer:not-draining#s0004	1	claude	2026-12-22	Drain failure from sensor, wiring or board; cause only, no user fix.
+q-dev-001	src:dmx-washer-no-spin#s0001	0	claude	2026-12-22	Generic introduction about clothes still wet; no causes or fixes given.
+q-dev-001	src:samsung-vn-wm-ai-no-drain#s0001	0	claude	2026-12-22	Samsung no-drain topic but only an introduction promising steps later.
+q-dev-001	src:samsung-vn-wm-open-door#s0002	0	claude	2026-12-22	Explains when the door will not open during operation; not about drain.
+q-dev-001	src:samsung-vn-wm-open-door#s0003	2	claude	2026-12-22	Samsung procedure to drain water via filter and emergency hose, then reopen door.
+q-dev-002	card:washer:no-water-fill#s0001	0	claude	2026-12-22	Covers water not filling, which is a different problem from drain error 0E.
+q-dev-002	card:washer:not-draining#s0002	2	claude	2026-12-22	Drain problem with causes and fixes; names LG code 0E, applies to all brands.
+q-dev-002	src:dmc-lg-washer-codes#s0002	0	claude	2026-12-22	Table introduction for IE, a different error code.
+q-dev-002	src:dmc-lg-washer-codes#s0003	0	claude	2026-12-22	Remedies for IE, which is the fill error, not 0E.
+q-dev-002	src:dmc-lg-washer-codes#s0004	1	claude	2026-12-22	Causes of LG 0E drain error, but no fixes given.
+q-dev-002	src:dmc-lg-washer-codes#s0005	2	claude	2026-12-22	Fixes for LG 0E drain error; meaning stated in heading, action given.
+q-dev-002	src:dmc-lg-washer-codes#s0012	0	claude	2026-12-22	Power-quality error AE, a different problem.
+q-dev-002	src:dmc-lg-washer-codes#s0013	0	claude	2026-12-22	Remedies for AE power error, not drain error 0E.
+q-dev-002	src:dmx-lg-washer-codes#s0001	0	claude	2026-12-22	IE water-fill error, a different code and problem.
+q-dev-002	src:dmx-lg-washer-codes#s0002	2	claude	2026-12-22	LG 0E causes and fixes: clogged or kinked hose, hose height, clean drain.
+q-dev-002	src:dmx-lg-washer-codes#s0007	0	claude	2026-12-22	Describes error code AE (power supply), not the requested 0E code.
+q-dev-002	src:fptshop-lg-washer-top-codes#s0002	0	claude	2026-12-22	Describes error code IE (no water intake), a different code from 0E.
+q-dev-002	src:fptshop-lg-washer-top-codes#s0003	2	claude	2026-12-22	Gives the meaning of LG code 0E with causes and fixes for drainage failure.
+q-dev-003	src:dmx-panasonic-washer-codes#s0002	0	claude	2026-12-22	General introduction about error codes; no H01 cause or fix.
+q-dev-003	src:dmx-panasonic-washer-codes#s0003	2	claude	2026-12-22	Table gives H01 causes and fixes (pressure sensor wiring, replacement, PCB) for Panasonic washers.
+q-dev-003	src:dmx-panasonic-washer-codes#s0007	0	claude	2026-12-22	FAQ about which codes are self-fixable; no H01 meaning or fix.
+q-dev-003	src:dmx-panasonic-washer-codes#s0008	0	claude	2026-12-22	Generic unplug-and-restart reset, not specific to H01.
+q-dev-003	src:dmx-panasonic-washer-codes#s0009	0	claude	2026-12-22	Generic advice to consult manual or service center; no H01 content.
+q-dev-003	src:fptshop-panasonic-washer-codes#s0004	2	claude	2026-12-22	Table gives H01 causes and fix steps (sensor wiring, replacement, PCB) for Panasonic washers.
+q-dev-003	src:fptshop-panasonic-washer-h01#s0001	0	claude	2026-12-22	Bare introduction that only names the H01 problem.
+q-dev-003	src:fptshop-panasonic-washer-h01#s0003	1	claude	2026-12-22	Explains H01 meaning and causes, including float and wiring, but gives no fix.
+q-dev-003	src:fptshop-panasonic-washer-h01#s0004	2	claude	2026-12-22	Concrete steps to inspect and repair the float-to-board wiring for H01, including top-loader rear access.
+q-dev-003	src:fptshop-panasonic-washer-h01#s0005	1	claude	2026-12-22	Describes checking the pressure float with a VOM, but gives no replacement or repair steps.
+q-dev-004	card:air_conditioner:daikin-u4#s0001	2	claude	2026-12-22	Gives cable cause plus steps to confirm code and replace cable.
+q-dev-004	card:air_conditioner:daikin-u4#s0002	2	claude	2026-12-22	Gives solenoid valve cause plus test and replace fix for U4.
+q-dev-004	card:air_conditioner:daikin-u4#s0003	2	claude	2026-12-22	Gives unpowered-unit cause plus check supply and capacitors fix.
+q-dev-004	card:air_conditioner:daikin-u4#s0004	2	claude	2026-12-22	Gives control board cause plus signal path check and repair fix.
+q-dev-004	src:daikin-vn-error-codes#s0054	1	claude	2026-12-22	Lists U4 causes only, with no fixes or action steps.
+q-dev-004	src:dmc-daikin-ac-u4#s0001	0	claude	2026-12-22	Introduction that names causes and promotes further reading.
+q-dev-004	src:dmc-daikin-ac-u4#s0002	1	claude	2026-12-22	Explains U4 meaning but gives no action for the stopped outdoor unit.
+q-dev-004	src:dmc-daikin-ac-u4#s0003	2	claude	2026-12-22	Complete procedure for reading the U4 code on the remote.
+q-dev-004	src:dmc-daikin-ac-u4#s0004	1	claude	2026-12-22	Names power cable fault cause for U4 without any fix.
+q-dev-004	src:dmc-daikin-ac-u4#s0006	1	claude	2026-12-22	Names solenoid valve failure cause for U4 without any fix.
+q-dev-004	src:dmc-daikin-ac-u4#s0007	1	claude	2026-12-22	Daikin U4 causes (power supply, capacitors) given, but no fix or action.
+q-dev-004	src:dmc-daikin-ac-u4#s0008	1	claude	2026-12-22	Board failure cause for U4 given, without any repair action or procedure.
+q-dev-005	src:daikin-vn-error-codes#s0001	0	claude	2026-12-22	Describes code A1 (PCB fault), a different error code from A3.
+q-dev-005	src:daikin-vn-error-codes#s0002	1	claude	2026-12-22	Correct A3 water-level code, but lists causes only, with no fix steps.
+q-dev-005	src:daikin-vn-error-codes#s0003	0	claude	2026-12-22	Describes code A4 (anti-freeze protection), a different error code.
+q-dev-005	src:daikin-vn-error-codes#s0004	0	claude	2026-12-22	Describes code A5 (high-pressure control), a different error code.
+q-dev-005	src:daikin-vn-error-codes#s0005	0	claude	2026-12-22	Describes code A6 (fan motor), a different error code.
+q-dev-005	src:daikin-vn-error-codes#s0008	0	claude	2026-12-22	Describes code C5 (gas pipe sensor), a different error code.
+q-dev-005	src:daikin-vn-error-codes#s0010	0	claude	2026-12-22	Describes code C9 (suction air sensor), a different error code.
+q-dev-005	src:daikin-vn-error-codes#s0011	0	claude	2026-12-22	Describes code CA (discharge air sensor), a different error code.
+q-dev-005	src:daikin-vn-error-codes#s0015	0	claude	2026-12-22	Describes code E3 (high-pressure switch), a different error code.
+q-dev-005	src:dmx-daikin-ac-codes#s0003	2	claude	2026-12-22	Daikin indoor-unit table giving A3 meaning and specific check and fix actions.
+q-dev-005	src:dmx-daikin-ac-codes#s0005	0	claude	2026-12-22	Error table lists codes U0-UF; A3 is absent, so it does not explain A3 at all.
+q-dev-006	card:refrigerator:fridge-warm-freezer-ok#s0003	1	claude	2026-12-22	Frost blocking air duct on same fridge; addresses fridge-warm symptom, with partial defrost steps
+q-dev-006	card:refrigerator:fridge-warm-freezer-ok#s0006	1	claude	2026-12-22	Evaporator fan not running causes freezer issue; only checks and a technician step
+q-dev-006	card:refrigerator:fridge-warm-freezer-ok#s0007	0	claude	2026-12-22	Damper stuck closed; different symptom, fridge warm while fan runs
+q-dev-006	card:refrigerator:ice-buildup#s0005	1	claude	2026-12-22	Defrost system failure causes frost; partial manual defrost and component checks
+q-dev-006	card:refrigerator:no-ice#s0003	2	claude	2026-12-22	Freezer too warm; gives temperature setting and condenser cleaning fixes
+q-dev-006	card:refrigerator:not-cooling#s0009	1	claude	2026-12-22	Evaporator fan failure; check-and-replace step only, not full fix
+q-dev-006	card:refrigerator:water-leak#s0007	0	claude	2026-12-22	Water leaking from melting frost; different symptom from freezer not freezing
+q-dev-006	src:fptshop-lg-ref-repair#s0012	2	claude	2026-12-22	LG code FF meaning (frost blocks fan) with defrost and restart action
+q-dev-006	src:fptshop-lg-ref-repair#s0013	0	claude	2026-12-22	Code Er-FS is a different LG code, not FF
+q-dev-006	src:fptshop-lg-ref-repair#s0016	0	claude	2026-12-22	Codes Er-IF or F1 are different codes, not FF
+q-dev-007	card:television:red-light-blinking#s0002	2	claude	2026-12-22	Cause and fixes for temporary red-blink faults: unplug, update software. Applies to all brands.
+q-dev-007	card:television:red-light-blinking#s0004	2	claude	2026-12-22	Names power board failure for Sony 2-blink case; says to call a technician to repair or replace.
+q-dev-007	card:television:turns-off-by-itself#s0005	1	claude	2026-12-22	Power board cause for a different symptom (shuts off by itself); fix is only a technician visit.
+q-dev-007	src:dmc-sony-tv-codes#s0004	2	claude	2026-12-22	Sony 2-red-blink with TV not turning on: power board cause and repair or replace action.
+q-dev-007	src:dmx-sony-tv-power-led#s0002	1	claude	2026-12-22	Lists possible causes of Sony red blinking but gives no fixes.
+q-dev-007	src:dmx-sony-tv-power-led#s0003	2	claude	2026-12-22	Concrete Sony fix steps: power cycle, check vents, update software, contact support.
+q-dev-007	src:fptshop-sony-tv-red-light#s0002	0	claude	2026-12-22	General introduction to Sony indicator lights; does not answer the problem.
+q-dev-007	src:fptshop-sony-tv-red-light#s0003	1	claude	2026-12-22	Describes Sony blink patterns and general causes, but gives no fixes.
+q-dev-007	src:fptshop-sony-tv-red-light#s0004	0	claude	2026-12-22	Only tells the user not to worry and that fixes follow; no actual content.
+q-dev-007	src:fptshop-sony-tv-red-light#s0005	1	claude	2026-12-22	Gives one restart step for red blinking; only part of the fix guidance.
+q-dev-008	card:refrigerator:not-cooling#s0005	2	claude	2026-12-22	Names OF OF on Samsung as demo mode and gives the Samsung button-hold procedure to disable it.
+q-dev-008	card:refrigerator:not-working#s0002	2	claude	2026-12-22	Same demo mode problem with OF OF display; gives Samsung disable steps.
+q-dev-008	src:ifixit-ref-compressor-not-running#s0009	1	claude	2026-12-22	Generic all-brand cause (control board) without display-code link; fixes are partial.
+q-dev-008	src:ifixit-ref-fridge-warm-freezer-ok#s0004	1	claude	2026-12-22	Generic thermostat check for cooling loss; no code link and no full fix.
+q-dev-008	src:ifixit-ref-fridge-warm-freezer-ok#s0010	1	claude	2026-12-22	Generic thermistor cause and test; not tied to OF OF or Samsung.
+q-dev-008	src:ifixit-ref-fridge-warm-freezer-ok#s0012	1	claude	2026-12-22	Generic capacitor cause and testing; doesn't address the OF OF display.
+q-dev-008	src:ifixit-ref-fridge-warm-freezer-ok#s0014	1	claude	2026-12-22	Generic start relay cause and test; not tied to the OF OF display.
+q-dev-008	src:ifixit-ref-ice-maker#s0002	0	claude	2026-12-22	Ice maker problem with ICE OFF; not cooling or OF OF display.
+q-dev-008	src:ifixit-ref-not-cooling#s0006	1	claude	2026-12-22	Generic thermostat check for not cooling; no OF OF link.
+q-dev-008	src:ifixit-ref-not-cooling#s0011	1	claude	2026-12-22	Generic defrost thermistor test for not cooling; no OF OF link.
+q-dev-009	card:washer:door-locked#s0002	0	claude	2026-12-22	Covers draining to open the door, not cleaning the inlet filter.
+q-dev-009	card:washer:leaking#s0001	0	claude	2026-12-22	Inlet hose leak; tightening connections is not filter cleaning.
+q-dev-009	card:washer:leaking#s0002	0	claude	2026-12-22	Drain filter cap sealing, not the water inlet filter.
+q-dev-009	card:washer:no-spin#s0002	0	claude	2026-12-22	Spin blocked by drain water; concerns the drain filter, not the inlet.
+q-dev-009	card:washer:no-spin#s0005	1	claude	2026-12-22	Same no-water problem; mentions cleaning the inlet filter but only as one brief step.
+q-dev-009	card:washer:no-water-fill#s0001	0	claude	2026-12-22	Low water supply causes; no filter cleaning procedure.
+q-dev-009	card:washer:no-water-fill#s0002	2	claude	2026-12-22	Gives full steps to unscrew the inlet hose, remove, rinse, and refit the inlet filter.
+q-dev-009	card:washer:no-water-fill#s0003	0	claude	2026-12-22	Inlet valve failure; unrelated to cleaning the inlet filter.
+q-dev-009	card:washer:not-draining#s0001	0	claude	2026-12-22	Procedure is for the drain pump filter, not the water inlet filter.
+q-dev-009	src:dmx-electrolux-washer-codes#s0002	1	claude	2026-12-22	Error-code table for Electrolux; E10 row gives generic inlet filter removal and cleaning steps, but only briefly.
+q-dev-009	src:fptshop-xiaomi-washer-codes#s0007	1	claude	2026-12-22	Relevant inlet filter cleaning, but generic advice from a Xiaomi error-code page with no step-by-step removal.
+q-dev-009	src:samsung-vn-wm-inlet-filter#s0001	2	claude	2026-12-22	Full step-by-step procedure to remove, clean, and refit the inlet hose filter.
+q-dev-009	src:toshiba-vn-washer-maintenance#s0001	2	claude	2026-12-22	Includes the complete procedure for removing and cleaning the inlet water filter, applicable to all brands.
+q-dev-010	card:television:apps-no-internet#s0003	1	claude	2026-12-22	Symptom is app failure; includes Smart Hub reset path but not a full device reset.
+q-dev-010	card:television:apps-no-internet#s0005	2	claude	2026-12-22	Gives the Samsung factory reset menu path for a persistent system software fault.
+q-dev-010	card:television:no-power#s0001	0	claude	2026-12-22	Remote batteries and pairing problem, unrelated to resetting the TV.
+q-dev-010	card:television:no-sound#s0005	0	claude	2026-12-22	No-sound problem; factory reset mentioned only as a fallback without a procedure.
+q-dev-010	card:television:sound-no-picture#s0003	0	claude	2026-12-22	No-picture problem; factory reset mentioned only as a fallback without a procedure.
+q-dev-010	card:television:turns-off-by-itself#s0004	1	claude	2026-12-22	Gives the Samsung factory reset path, but for a turn-off symptom only.
+q-dev-010	src:dmc-samsung-tv-codes#s0002	0	claude	2026-12-22	Main power error table with power-cycling steps, no reset procedure.
+q-dev-010	src:dmc-samsung-tv-codes#s0020	1	claude	2026-12-22	Error 0-1/7-1 with Smart Hub reset path; meaning given loosely, not a factory reset.
+q-dev-010	src:dmc-samsung-tv-codes#s0021	1	claude	2026-12-22	Error 001 with Smart Hub reset path for 2019+ models; not a full factory reset.
+q-dev-010	src:samsung-vn-tv-internet#s0001	0	claude	2026-12-22	Network connection troubleshooting, power-cycling the router and TV, not a TV reset.
+q-dev-010	src:samsung-vn-tv-reset#s0001	1	claude	2026-12-22	Names reset options and says to check updates first, but gives no procedure.
+q-dev-010	src:samsung-vn-tv-reset#s0002	2	claude	2026-12-22	Full remote-based reset procedure for Samsung TV, with steps and expected result.
+q-dev-010	src:samsung-vn-tv-reset#s0003	2	claude	2026-12-22	Gives the unplug power-cycle procedure and full Smart Hub reset steps.
+q-dev-010	src:samsung-vn-tv-reset-power-button#s0001	2	claude	2026-12-22	Hard power-button reset procedure with conditions, precautions, and steps.
+q-dev-010	src:samsung-vn-tv-turns-on#s0003	1	claude	2026-12-22	Factory reset only as a single menu path, without confirmation or data-loss steps.
+q-dev-011	card:air_conditioner:bad-smell#s0001	2	claude	2026-12-22	Gives filter removal, cleaning, drying and refitting steps, plus power-off safety, for all brands.
+q-dev-011	card:air_conditioner:not-cooling#s0002	2	claude	2026-12-22	Gives the full filter cleaning procedure with power-off, dry and refit steps.
+q-dev-011	card:air_conditioner:water-leaking-indoor#s0002	1	claude	2026-12-22	Filter cleaning appears only as a fix for water leaks, not as a procedure.
+q-dev-011	src:casper-ac-cleaning#s0006	1	claude	2026-12-22	Brand-specific steps for the indoor unit body, not the filter itself.
+q-dev-011	src:casper-ac-cleaning#s0007	2	claude	2026-12-22	Gives the filter removal, brushing, rinsing and drying steps directly.
+q-dev-011	src:casper-ac-cleaning#s0010	1	claude	2026-12-22	Safety precautions and filter frequency, but no cleaning procedure.
+q-dev-011	src:daikin-vn-error-codes#s0004	0	claude	2026-12-22	Daikin error code A5 cause list; not a filter cleaning procedure.
+q-dev-011	src:daikin-vn-remote-ftkf-ftkb#s0004	0	claude	2026-12-22	Describes remote feature functions, not filter cleaning.
+q-dev-011	src:daikin-vn-remote-ftkf-ftkb#s0005	1	claude	2026-12-22	Only gives the filter cleaning frequency, not how to clean it.
+q-dev-011	src:dmc-ac-beeping#s0005	2	claude	2026-12-22	Gives step-by-step filter removal, brushing, rinsing, drying and refitting.
+q-dev-011	src:dmc-ac-water-leak#s0012	0	claude	2026-12-22	Addresses water dripping, not how to clean the filter; only a generic cleaning mention.
+q-dev-011	src:dmc-panasonic-ac-not-cooling#s0002	0	claude	2026-12-22	Gives a cause for not cooling (dirty filter) but no cleaning procedure.
+q-dev-011	src:dmx-fujitsu-ac-codes#s0010	2	claude	2026-12-22	Gives the filter cleaning steps: remove, wash with water, dry, reinstall.
+q-dev-011	src:midea-vn-ac-not-cool#s0003	2	claude	2026-12-22	Gives filter cleaning steps: remove, clean per manual, dry, reinstall, plus frequency.
+q-dev-011	src:panasonic-vn-ac-not-cold-enough#s0004	1	claude	2026-12-22	Identifies dirty filter as cause, but the fix is only 'clean regularly' with no steps.
+q-dev-011	src:panasonic-vn-ac-not-cold-enough#s0014	0	claude	2026-12-22	General usage tips and service promotion; no filter cleaning procedure.
+q-dev-011	src:toshiba-vn-ac-maintenance#s0001	2	claude	2026-12-22	Numbered procedure: power off, wash filter every two weeks, dry in shade, use mild soap.
+q-dev-012	card:refrigerator:bad-smell#s0004	1	claude	2026-12-22	Mainly fridge-compartment advice; gives a freezer target of -19°C only in passing
+q-dev-012	card:refrigerator:no-ice#s0003	2	claude	2026-12-22	Gives the freezer range -18 to -15°C with a clear reason and steps
+q-dev-012	card:refrigerator:not-cooling#s0001	2	claude	2026-12-22	States freezer setting -18 to -19°C and how to check it
+q-dev-012	src:dmc-casper-ref-codes#s0002	1	claude	2026-12-22	Casper error table; only one row gives a freezer temperature, -18°C or below
+q-dev-012	src:dmc-sharp-ref-not-cold#s0006	0	claude	2026-12-22	Sharp page gives only fridge compartment temperature, no freezer setting
+q-dev-012	src:dmx-panasonic-ref-15-faults#s0002	0	claude	2026-12-22	Says the setting may be too cold, but gives no freezer temperature value
+q-dev-012	src:fptshop-panasonic-ref-not-cooling#s0005	0	claude	2026-12-22	Dial guidance is for the fridge compartment; freezer setting not stated
+q-dev-012	src:fptshop-panasonic-ref-not-cooling#s0013	1	claude	2026-12-22	Tips list includes freezer around -18°C, but among general maintenance advice
+q-dev-012	src:fptshop-ref-warm-leaking#s0026	1	claude	2026-12-22	Tips list gives freezer -18°C alongside general advice, not focused on freezer
+q-dev-012	src:panasonic-vn-ref-not-cooling#s0003	0	claude	2026-12-22	Overloading advice; mentions adjusting fridge temperature without any freezer value
+q-dev-012	src:samsung-vn-ref-ideal-temp#s0001	2	claude	2026-12-22	Gives the ideal freezer setting of -19°C directly, applicable to all brands.
+q-dev-012	src:samsung-vn-ref-ideal-temp#s0002	2	claude	2026-12-22	Gives the recommended freezer range (-15 to -23°C, default -19°C) and fridge range (1 to 7°C, default 3°C) for all brands.
+q-dev-013	card:television:apps-no-internet#s0005	0	claude	2026-12-22	Factory reset for internet faults; no firmware update instructions.
+q-dev-013	card:television:turns-off-by-itself#s0004	2	claude	2026-12-22	Gives the Samsung menu path Settings > Support > Software update > Update now.
+q-dev-013	src:ifixit-tv-lines#s0007	1	claude	2026-12-22	Recommends a manual update and USB option, but gives no procedure for Samsung.
+q-dev-013	src:samsung-vn-tv-audio-delay#s0002	1	claude	2026-12-22	Audio-delay page with a complete firmware update procedure buried as a side section.
+q-dev-013	src:samsung-vn-tv-device-care#s0002	0	claude	2026-12-22	Device Care diagnostics and storage management; no firmware update steps.
+q-dev-013	src:samsung-vn-tv-internet#s0001	0	claude	2026-12-22	Internet connection troubleshooting; not about firmware.
+q-dev-013	src:samsung-vn-tv-reset#s0001	0	claude	2026-12-22	Reset guidance; only says to check for updates, without how.
+q-dev-013	src:samsung-vn-tv-reset#s0003	0	claude	2026-12-22	Power-cycle and Smart Hub reset; no firmware update content.
+q-dev-013	src:samsung-vn-tv-smart-hub#s0001	0	claude	2026-12-22	Smart Hub connection diagnostics; unrelated to firmware updates.
+q-dev-013	src:samsung-vn-tv-turns-on#s0002	0	claude	2026-12-22	Auto power-on troubleshooting; only a note to keep software updated.
+q-dev-013	src:samsung-vn-tv-turns-on#s0003	0	claude	2026-12-22	Factory reset procedure for a TV that turns on by itself; does not explain firmware updates.
+q-dev-013	src:samsung-vn-tv-update#s0001	1	claude	2026-12-22	Same device and brand; says where to check updates but gives no menu path or steps.
+q-dev-014	card:washer:noise-vibration#s0001	2	claude	2026-12-22	Covers loud spin shaking: causes (overload, unbalance) and fix steps, applies to all brands.
+q-dev-014	src:fptshop-samsung-washer-noise#s0003	1	claude	2026-12-22	Same symptom, but gives only the cause (unbalanced load), with no fix.
+q-dev-014	src:fptshop-samsung-washer-noise#s0005	1	claude	2026-12-22	Same symptom, names worn drum bearing as the cause, but gives no fix beyond calling a technician.
+q-dev-014	src:fptshop-samsung-washer-noise#s0007	1	claude	2026-12-22	Names damaged shock absorber as a cause of loud noise, with no fix.
+q-dev-014	src:fptshop-samsung-washer-noise#s0010	1	claude	2026-12-22	Procedure to check load distribution, one narrow cause step, not the full answer.
+q-dev-014	src:fptshop-samsung-washer-noise#s0012	1	claude	2026-12-22	Hand-check procedure for drum bearing only; partial, defers repair to a technician.
+q-dev-014	src:fptshop-samsung-washer-noise#s0014	1	claude	2026-12-22	Shock absorber check and replacement step only; one cause, not the full symptom answer.
+q-dev-014	src:fptshop-samsung-washer-noise#s0017	2	claude	2026-12-22	Lists causes and fixes for loud noise during spin, applies to all brands.
+q-dev-014	src:fptshop-samsung-washer-noise#s0018	2	claude	2026-12-22	Causes and fix for metal grinding noise during operation, applies to all brands and is close to this problem.
+q-dev-014	src:samsung-vn-wm-wa10j5710-noise#s0001	2	claude	2026-12-22	Samsung WA10J5710 family page with checks for loud operation, including floor, load, and normal humming.
+q-dev-015	card:washer:door-locked#s0001	0	claude	2026-12-22	Door lock safety guidance; not about suds or the SUD error.
+q-dev-015	card:washer:leaking#s0004	2	claude	2026-12-22	Covers SUD cause (wrong or excess detergent) and fixes: drain, clean filter, rewash.
+q-dev-015	card:washer:no-spin#s0001	0	claude	2026-12-22	Spin and unbalanced-load problem; not suds or SUD.
+q-dev-015	card:washer:no-spin#s0006	0	claude	2026-12-22	Spin control program error; a different problem.
+q-dev-015	card:washer:no-water-fill#s0004	0	claude	2026-12-22	Water fill problem; not suds or SUD.
+q-dev-015	card:washer:not-draining#s0002	0	claude	2026-12-22	Drain hose blockage; a different problem from suds.
+q-dev-015	card:washer:not-draining#s0004	0	claude	2026-12-22	Drain sensor and wiring fault; not suds or SUD.
+q-dev-015	src:samsung-vn-wm-clean-drum-seal#s0002	0	claude	2026-12-22	Drum cleaning cycle; does not address SUD or suds overflow.
+q-dev-015	src:samsung-vn-wm-clean-drum-seal#s0003	0	claude	2026-12-22	Door gasket and lock cleaning; not about suds or SUD.
+q-dev-015	src:samsung-vn-wm-emergency-drain#s0001	1	claude	2026-12-22	Emergency drain procedure needed for suds fix, but never mentions SUD or suds.
+q-dev-015	src:samsung-vn-wm-open-door#s0003	0	claude	2026-12-22	Door-opening procedure during operation; does not address SUD suds error or its cause.
+q-dev-015	src:samsung-vn-wm-sud-5ud#s0001	2	claude	2026-12-22	Explains SUD meaning on WW80J4233 (excess suds), gives fix steps and prevention tip.
+q-dev-016	card:television:turns-off-by-itself#s0001	2	claude	2026-12-22	Samsung-specific steps to disable sleep timer and eco auto power-off, matching timed shutoff.
+q-dev-016	card:television:turns-off-by-itself#s0002	2	claude	2026-12-22	Causes (external devices, HDMI-CEC) with Samsung-specific fix steps for auto shutoff.
+q-dev-016	card:television:turns-off-by-itself#s0003	2	claude	2026-12-22	Unstable outlet cause with a fix applicable to all brands.
+q-dev-016	card:television:turns-off-by-itself#s0004	2	claude	2026-12-22	Outdated or faulty software cause with update and factory reset fixes.
+q-dev-016	card:television:turns-off-by-itself#s0005	2	claude	2026-12-22	Power or inverter board failure cause with repair action; matches shutdown after running.
+q-dev-016	src:dmc-samsung-tv-codes#s0002	2	claude	2026-12-22	Samsung main power error with symptom of sudden shutdown and fix steps.
+q-dev-016	src:dmc-samsung-tv-codes#s0003	1	claude	2026-12-22	High-voltage error causes shutdown after 2-5 seconds, a different timing; only warranty advice.
+q-dev-016	src:dmc-samsung-tv-codes#s0018	1	claude	2026-12-22	Same auto-shutdown symptom on Samsung, but only a vague single check of power cable.
+q-dev-016	src:samsung-vn-tv-turns-off#s0001	0	claude	2026-12-22	Bare introduction naming possible causes without specifying any cause or fix.
+q-dev-016	src:samsung-vn-tv-turns-off#s0002	1	claude	2026-12-22	Single narrow step, unplugging for 30 seconds, without causes or other fixes.
+q-dev-016	src:samsung-vn-tv-turns-off#s0003	2	claude	2026-12-22	Gives causes (Eco auto power-off, sleep timer) and fixes (disable, update) for TV switching off by itself.
+q-dev-016	src:samsung-vn-tv-turns-off#s0004	1	claude	2026-12-22	Covers connection causes of the screen going off, but gives only partial fixes and no clear link to shutdown.
+q-dev-016	src:samsung-vn-tv-turns-on#s0002	1	claude	2026-12-22	Mainly about TV turning on by itself; only one line mentions auto on/off from poor cable connections.
+q-dev-017	src:ifixit-wm-leaking#s0003	0	claude	2026-12-22	About leaking, not draining; a different problem.
+q-dev-017	src:ifixit-wm-locked#s0001	0	claude	2026-12-22	About a locked door, a different problem.
+q-dev-017	src:ifixit-wm-not-draining#s0001	1	claude	2026-12-22	Same problem; gives drain-check steps but no full fix.
+q-dev-017	src:ifixit-wm-not-draining#s0002	2	claude	2026-12-22	Failed pump causes and fixes for draining: motor test, impeller, clog checks.
+q-dev-017	src:ifixit-wm-not-draining#s0003	2	claude	2026-12-22	Clogged drain hose causes and clearing procedure for non-draining.
+q-dev-017	src:ifixit-wm-not-draining#s0004	0	claude	2026-12-22	Bare introduction naming the sensing system; no causes or fixes.
+q-dev-017	src:ifixit-wm-not-draining#s0005	1	claude	2026-12-22	Water level sensing fault causes and fixes; relevant but indirect for draining.
+q-dev-017	src:ifixit-wm-not-draining#s0006	1	claude	2026-12-22	Pressure sensor testing; relevant to sensing but only partial, no fix for non-draining.
+q-dev-017	src:ifixit-wm-not-spinning#s0005	0	claude	2026-12-22	Belt or coupler failure causes spin problems, not draining.
+q-dev-017	src:ifixit-wm-not-spinning#s0010	1	claude	2026-12-22	Traditional top-load water level tube cleaning; partial fix for drain-related sensing.
+q-dev-017	src:ifixit-wm-not-spinning#s0011	1	claude	2026-12-22	Top loader drain/water-level sensor clog and fixes apply to all brands, but it is framed as spinning failure and lacks drain-specific steps.
+q-dev-018	card:washer:no-spin#s0001	2	claude	2026-12-22	Overload or off-center load causes stopping at spin; gives fix steps for all brands.
+q-dev-018	card:washer:no-spin#s0005	1	claude	2026-12-22	Stops before spin, but the cause is no water; this user's machine reached spin.
+q-dev-018	card:washer:no-spin#s0006	1	claude	2026-12-22	Control error stops spin, but the listed cause (magnets) doesn't match this user.
+q-dev-018	src:dmc-hitachi-washer-no-spin#s0004	0	claude	2026-12-22	Hitachi page about water pipe pressure, a different problem from unbalanced spin.
+q-dev-018	src:dmx-electrolux-washer-no-spin#s0002	0	claude	2026-12-22	Electrolux symptom list with no causes or fixes.
+q-dev-018	src:dmx-washer-no-spin#s0002	1	claude	2026-12-22	Blocked inlet pipe stops the cycle before spin; gives a generic fix, but a different cause.
+q-dev-018	src:dmx-washer-no-spin#s0003	1	claude	2026-12-22	Blocked drain stops spin with water left in drum; gives a check step, but a different cause.
+q-dev-018	src:dmx-washer-no-spin#s0007	2	claude	2026-12-22	Unbalanced or overloaded load causes spin failure; gives the fix for all brands.
+q-dev-018	src:fptshop-aqua-washer-no-drain#s0008	1	claude	2026-12-22	Loose or broken belt stops the cycle before spin; cause and fix given, but not this symptom.
+q-dev-018	src:fptshop-aqua-washer-no-spin#s0002	1	claude	2026-12-22	Blocked drain or inlet stops spin; gives causes but no clear fix steps.
+q-dev-018	src:fptshop-toshiba-washer-no-drain#s0007	1	claude	2026-12-22	Cùng triệu chứng dừng giữa chừng, nhưng chỉ nêu nguyên nhân dây curoa, không có cách sửa.
+q-dev-018	src:fptshop-washer-no-spin#s0002	1	claude	2026-12-22	Nguyên nhân thiếu nước khiến máy dừng ở giai đoạn ngâm, không phải lúc vắt; có cách sửa nhưng lệch triệu chứng.
+q-dev-018	src:fptshop-washer-no-spin#s0006	2	claude	2026-12-22	Máy cửa trên dừng đột ngột hoặc không vắt; nêu nguyên nhân và hướng xử lý là liên hệ bảo hành.
+q-dev-018	src:fptshop-washer-no-spin#s0007	2	claude	2026-12-22	Đồ giặt dồn lệch một bên gây không vắt được; nêu nguyên nhân và cách khắc phục là dàn đều quần áo.
+q-dev-018	src:samsung-vn-wm-calibration#s0002	0	claude	2026-12-22	Hướng dẫn chế độ hiệu chỉnh của Samsung, không liên quan đến triệu chứng dừng giữa chừng.
+q-dev-018	src:toshiba-vn-washer-continuous-water#s0001	1	claude	2026-12-22	Thương hiệu Toshiba, lỗi cấp nước liên tục; chỉ có ý phân bố lại quần áo, không đúng triệu chứng.
+q-dev-018	src:toshiba-vn-washer-e1#s0001	1	claude	2026-12-22	Dừng giữa chừng không vắt nhưng là mã E1 của Toshiba; chỉ nêu vị trí ống xả, không đầy đủ.
+q-dev-019	card:air_conditioner:water-leaking-indoor#s0001	2	claude	2026-12-22	Covers clogged or broken drain causes with clear check and clearing steps for all brands.
+q-dev-019	card:air_conditioner:water-leaking-indoor#s0004	2	claude	2026-12-22	Explains kinked or crushed drain hose as a cause, with straightening and replacement fixes.
+q-dev-019	card:air_conditioner:water-leaking-indoor#s0007	1	claude	2026-12-22	Pump failure is one narrow cause with only a generic technician repair step.
+q-dev-019	src:dmc-ac-water-leak#s0004	1	claude	2026-12-22	Fan failure as a cause of condensation; only a vague maintenance suggestion, no fix.
+q-dev-019	src:dmc-ac-water-leak#s0012	2	claude	2026-12-22	Lists multiple causes and fixes for indoor unit water leakage across brands.
+q-dev-019	src:dmx-ac-water-leak#s0002	1	claude	2026-12-22	Dirty unit clogging the drain is a cause; only general cleaning advice, no specific fix.
+q-dev-019	src:dmx-ac-water-leak#s0003	1	claude	2026-12-22	Broken or clogged drain as cause; fix is limited to vague contact-a-center advice.
+q-dev-019	src:dmx-ac-water-leak#s0005	1	claude	2026-12-22	Low refrigerant causes leaking; only one narrow fix of recharging by technician.
+q-dev-019	src:fptshop-floor-washer-leak#s0001	0	claude	2026-12-22	Describes a vacuum mop device, not an air conditioner; introduction only.
+q-dev-019	src:fptshop-floor-washer-leak#s0002	0	claude	2026-12-22	Defines water leakage for vacuum mops, a different appliance; not useful here.
+q-dev-019	src:fptshop-floor-washer-leak#s0004	0	claude	2026-12-22	Vacuum mop device, not an air conditioner.
+q-dev-019	src:fptshop-floor-washer-leak#s0005	0	claude	2026-12-22	Vacuum mop floor dampness, wrong device.
+q-dev-019	src:fptshop-floor-washer-leak#s0006	0	claude	2026-12-22	Water around vacuum mop tank, wrong device.
+q-dev-019	src:fptshop-floor-washer-leak#s0008	0	claude	2026-12-22	Robot vacuum uneven streaks, wrong device.
+q-dev-019	src:fptshop-floor-washer-leak#s0014	0	claude	2026-12-22	Vacuum mop detergent residue, wrong device.
+q-dev-019	src:fptshop-floor-washer-leak#s0016	0	claude	2026-12-22	Vacuum mop water-system wear, wrong device.
+q-dev-019	src:fptshop-floor-washer-leak#s0021	0	claude	2026-12-22	Vacuum mop detergent advice, wrong device.
+q-dev-019	src:fptshop-lg-ac-water-leak#s0003	1	claude	2026-12-22	AC dripping causes and fixes, but LG-specific page and brand unknown.
+q-dev-019	src:fptshop-lg-ac-water-leak#s0007	1	claude	2026-12-22	AC dripping from low gas, partial causes and fixes, LG-specific page.
+q-dev-019	src:fptshop-robot-mop-leak#s0001	0	claude	2026-12-22	Robot vacuum introduction only, wrong device.
+q-dev-020	card:television:no-power#s0002	2	claude	2026-12-22	Same TV, same no-power symptom; checks outlet, cord, and power strip with steps.
+q-dev-020	card:television:no-power#s0003	1	claude	2026-12-22	Same TV and no-response problem, but the sign says the standby light stays on, which doesn't match.
+q-dev-020	card:washer:buttons-not-responding#s0001	0	claude	2026-12-22	Washing machine child lock, a different device.
+q-dev-020	card:washer:buttons-not-responding#s0004	0	claude	2026-12-22	Washing machine control panel freeze, a different device.
+q-dev-020	card:washer:buttons-not-responding#s0005	0	claude	2026-12-22	Washing machine keypad or board fault, a different device.
+q-dev-020	card:washer:no-power#s0001	0	claude	2026-12-22	Washing machine has no power, a different device.
+q-dev-020	card:washer:no-power#s0002	0	claude	2026-12-22	Washing machine child lock, a different device.
+q-dev-020	card:washer:no-power#s0003	0	claude	2026-12-22	Washing machine control board fault, a different device.
+q-dev-020	src:fptshop-electrolux-washer-no-power#s0002	0	claude	2026-12-22	Electrolux washing machine introduction only, a different device.
+q-dev-020	src:fptshop-electrolux-washer-no-power#s0012	0	claude	2026-12-22	Electrolux washing machine button cleaning, a different device.
+q-dev-020	src:samsung-vn-wm-buttons#s0002	0	claude	2026-12-22	Washing machine control panel guide; the user has a Samsung TV, so it does not apply.
+q-dev-020	src:samsung-vn-wm-no-power#s0001	0	claude	2026-12-22	Washing machine no-power troubleshooting; a different device from the user's TV.
+q-dev-021	card:washer:no-spin#s0001	2	claude	2026-12-22	Covers unbalanced or overloaded load causing spin failure, with fixes applicable to all brands.
+q-dev-021	card:washer:no-spin#s0005	0	claude	2026-12-22	Concerns no water supply stopping before spin; the user's wash runs normally.
+q-dev-021	card:washer:no-spin#s0006	2	claude	2026-12-22	Control error skipping spin; gives magnet-removal fix and technician step.
+q-dev-021	card:washer:no-spin#s0007	2	claude	2026-12-22	Belt, motor, or clutch failure causing no spin; gives a repair action.
+q-dev-021	src:dmc-hitachi-washer-no-spin#s0006	1	claude	2026-12-22	Drain valve failure leaves clothes wet, but page is Hitachi-specific and fix is vague.
+q-dev-021	src:dmx-washer-no-spin#s0002	0	claude	2026-12-22	Inlet blockage stops the cycle before spin, not during spin as the user describes.
+q-dev-021	src:dmx-washer-no-spin#s0003	2	claude	2026-12-22	Blocked drain hose or valve leaves water in drum, preventing spin; gives checks.
+q-dev-021	src:dmx-washer-no-spin#s0005	2	claude	2026-12-22	Worn or broken belt or motor prevents spinning; gives fixes for belt and direct-drive models.
+q-dev-021	src:dmx-washer-no-spin#s0006	2	claude	2026-12-22	Program error from magnets causes spin skip; gives cause and service-center fix.
+q-dev-021	src:dmx-washer-no-spin#s0007	2	claude	2026-12-22	Unbalanced or overloaded load prevents spin; gives advice to load evenly and sized correctly.
+q-dev-021	src:fptshop-aqua-washer-no-spin#s0002	1	claude	2026-12-22	Same symptom; names a drain-clog cause but gives no fix.
+q-dev-021	src:fptshop-aqua-washer-no-spin#s0003	1	claude	2026-12-22	Same symptom; names a failed pump cause but gives no fix.
+q-dev-021	src:fptshop-aqua-washer-no-spin#s0006	2	claude	2026-12-22	Gives fixes for pipe clogs, pump, belt and door causes that stop spinning.
+q-dev-021	src:fptshop-washer-no-spin#s0002	1	claude	2026-12-22	Describes a clogged inlet causing a stop during soaking, not spin, with a fix.
+q-dev-021	src:fptshop-washer-no-spin#s0007	2	claude	2026-12-22	Gives the cause of unbalanced or overloaded loads preventing spin, plus the fix.
+q-dev-022	card:washer:leaking#s0005	0	claude	2026-12-22	Covers water leaking from the door seal, not sour odor after washing.
+q-dev-022	card:washer:no-spin#s0001	0	claude	2026-12-22	Covers clothes not spinning due to overload or imbalance, not odor.
+q-dev-022	card:washer:no-spin#s0004	0	claude	2026-12-22	Covers door latch detection and not spinning, not odor.
+q-dev-022	card:washer:noise-vibration#s0001	0	claude	2026-12-22	Covers shaking and noise from an unbalanced load, not odor.
+q-dev-022	src:dmc-toshiba-washer-codes#s0007	1	claude	2026-12-22	Gives odor-related cleaning fixes (drum, seal, leaving door ajar) but no causes.
+q-dev-022	src:dmc-toshiba-washer-codes#s0008	1	claude	2026-12-22	Single prevention tip: remove clothes promptly to avoid odor and mould. Partial answer.
+q-dev-022	src:dmx-panasonic-washer-codes#s0005	1	claude	2026-12-22	Generic care list; one item advises leaving door ajar to prevent odor.
+q-dev-022	src:dmx-toshiba-washer-codes#s0005	1	claude	2026-12-22	Advises removing clothes promptly to avoid odor; one narrow step, no causes or other fixes.
+q-dev-022	src:dmx-washer-no-spin#s0001	0	claude	2026-12-22	Covers clothes not spinning, not sour odor.
+q-dev-022	src:dmx-washer-smell#s0001	0	claude	2026-12-22	Introduction that only names the odor problem, with no causes or fixes.
+q-dev-022	src:dmx-washer-smell#s0002	1	claude	2026-12-22	Names causes of washer odor (drain water residue, mold) but gives no fixes.
+q-dev-022	src:dmx-washer-smell#s0003	2	claude	2026-12-22	Gives vinegar and detergent procedures to remove the musty smell and mold, applicable to all brands.
+q-dev-022	src:fptshop-samsung-washer-noise#s0003	0	claude	2026-12-22	Addresses loud noise from unbalanced load, not odor.
+q-dev-022	src:fptshop-tcl-washer-codes#s0017	2	claude	2026-12-22	Covers smell after washing with causes and fixes: detergent dose, cycle choice, cleaning drum and filter.
+q-dev-022	src:fptshop-tcl-washer-codes#s0020	1	claude	2026-12-22	Recommends leaving the door open to prevent odor and mold, but only one brief tip.
+q-dev-022	src:samsung-vn-wm-clean-drum-seal#s0002	2	claude	2026-12-22	Samsung drum-clean cycle procedure that removes mold and bacteria causing odor.
+q-dev-022	src:samsung-vn-wm-clean-drum-seal#s0003	2	claude	2026-12-22	Samsung procedure for cleaning the door gasket where mold builds up, causing odor.
+q-dev-022	src:samsung-vn-wm-open-door#s0003	0	claude	2026-12-22	Explains how to open the door during a cycle, unrelated to odor.
+q-dev-022	src:samsung-vn-wm-sud-5ud#s0001	0	claude	2026-12-22	Covers SUD/5UD suds error code, a different problem.
+q-dev-023	card:washer:no-spin#s0005	1	claude	2026-12-22	Same no-water cause and fixes, but framed as a not-spinning symptom.
+q-dev-023	card:washer:no-water-fill#s0001	2	claude	2026-12-22	Covers no-fill causes and fixes: tap, kinked hose, low pressure.
+q-dev-023	card:washer:no-water-fill#s0002	2	claude	2026-12-22	Full procedure to clean or replace the clogged inlet filter.
+q-dev-023	card:washer:no-water-fill#s0003	1	claude	2026-12-22	Identifies failed inlet valve as cause, but only says call a technician.
+q-dev-023	card:washer:no-water-fill#s0004	1	claude	2026-12-22	Names sensor or board fault as cause; only says call a technician.
+q-dev-023	src:dmc-aqua-washer-codes#s0001	2	claude	2026-12-22	Aqua front-load table: E4 means no water inlet, with checks and fixes.
+q-dev-023	src:dmc-aqua-washer-codes#s0002	2	claude	2026-12-22	Aqua top-load table: E1 means no water inflow, with fixes listed.
+q-dev-023	src:dmc-aqua-washer-reset#s0004	1	claude	2026-12-22	Pre-reset checks for water source and pressure; partial, with booster-pump fix.
+q-dev-023	src:dmc-aqua-washer-reset#s0005	1	claude	2026-12-22	Mentions cleaning the inlet filter for weak flow, mixed with marketing text.
+q-dev-023	src:dmx-aqua-washer-faults#s0003	2	claude	2026-12-22	Aqua E1 meaning (no water fill) with checks: tap, filter, supply line.
+q-dev-023	src:dmx-lg-washer-codes#s0001	2	claude	2026-12-22	Names the no-water-supply problem with causes and fixes; metadata says all brands.
+q-dev-023	src:dmx-washer-no-spin#s0001	0	claude	2026-12-22	Bare introduction that only names the spin problem.
+q-dev-023	src:dmx-washer-no-spin#s0002	2	claude	2026-12-22	No inlet water causes the stop; gives fixes: check inlet pipe, valve, and filter.
+q-dev-023	src:fptshop-aqua-washer-no-drain#s0010	0	claude	2026-12-22	Board failure causes no draining, not a water-intake problem.
+q-dev-023	src:fptshop-aqua-washer-no-drain#s0011	0	claude	2026-12-22	Maintenance tips for drainage problems, not water intake.
+q-dev-023	src:fptshop-aqua-washer-no-spin#s0002	1	claude	2026-12-22	Same no-water-in cause mentioned, but framed as spin failure, with no fix.
+q-dev-023	src:fptshop-aqua-washer-no-spin#s0003	0	claude	2026-12-22	Pump failure causing spin problems, not water intake.
+q-dev-023	src:fptshop-aqua-washer-no-spin#s0006	0	claude	2026-12-22	Fixes for spin failure; inlet check is only a side point.
+q-dev-023	src:fptshop-washer-no-spin#s0002	2	claude	2026-12-22	Blocked inlet pipe causes the machine to stop, with cleaning and checking fixes.
+q-dev-023	src:fptshop-washer-no-spin#s0003	0	claude	2026-12-22	Blocked drain hose causes water not to drain, not intake problems.
+q-dev-024	card:washer:door-locked#s0001	2	claude	2026-12-22	Covers door-lock causes and steps for a washer whose cycle finished, applies to all brands.
+q-dev-024	card:washer:door-locked#s0002	2	claude	2026-12-22	Covers water still in drum as cause, with drain and release fixes for all brands.
+q-dev-024	card:washer:door-locked#s0004	1	claude	2026-12-22	Names faulty latch as cause, but the only fix is calling a technician.
+q-dev-024	card:washer:door-locked#s0005	1	claude	2026-12-22	Names water sensor or board fault as cause, with only a technician-check step.
+q-dev-024	src:ifixit-wm-locked#s0001	2	claude	2026-12-22	Practical steps to release a locked washer door: unplug, drain, latch handling, for all brands.
+q-dev-024	src:ifixit-wm-locked#s0002	2	claude	2026-12-22	Concrete latch-release methods (string, card) for a locked washer door.
+q-dev-024	src:ifixit-wm-locked#s0003	1	claude	2026-12-22	Describes accessing the latch by removing the top; one narrow step, no full fix.
+q-dev-024	src:ifixit-wm-locked#s0004	1	claude	2026-12-22	Temporary workaround to open the door, but no cause or permanent fix.
+q-dev-024	src:ifixit-wm-locked#s0009	1	claude	2026-12-22	Latch failure causes and replacement, but limited to the latch part.
+q-dev-024	src:ifixit-wm-locked#s0010	1	claude	2026-12-22	Water level sensor causes and tube tests, but no direct door-opening action.
+q-dev-025	card:washer:buttons-not-responding#s0004	0	claude	2026-12-22	Describes unresponsive buttons, not the dE code.
+q-dev-025	card:washer:no-power#s0002	0	claude	2026-12-22	Covers child lock, a different problem from dE.
+q-dev-025	card:washer:no-power#s0003	0	claude	2026-12-22	Covers no power, not the dE code.
+q-dev-025	card:washer:no-spin#s0001	0	claude	2026-12-22	Covers overloaded load and no spin; mentions UE for LG, not dE.
+q-dev-025	card:washer:no-spin#s0004	2	claude	2026-12-22	Covers dE causes and fixes: clear obstructions, reclose, or technician replaces latch switch.
+q-dev-025	card:washer:no-spin#s0006	0	claude	2026-12-22	Covers magnetic control program error, a different problem.
+q-dev-025	src:dmc-lg-washer-codes#s0008	2	claude	2026-12-22	LG dE meaning, causes (lid not closed, obstruction) and action: close lid firmly.
+q-dev-025	src:dmc-lg-washer-codes#s0012	0	claude	2026-12-22	Covers AE power-quality code, a different code.
+q-dev-025	src:dmx-lg-washer-codes#s0004	2	claude	2026-12-22	LG dE meaning, causes, and fix: check for obstruction, close lid firmly.
+q-dev-025	src:dmx-lg-washer-codes#s0007	0	claude	2026-12-22	Covers AE power-quality code, a different code.
+q-dev-025	src:fptshop-lg-washer-top-codes#s0005	2	claude	2026-12-22	Gives causes and fixes for dE (lid not sealed) on LG top-loaders, from an all-brands source.
+q-dev-025	src:fptshop-lg-washer-top-codes#s0010	0	claude	2026-12-22	Lists other hardware error codes; dE is not mentioned.
+q-dev-025	src:fptshop-xiaomi-washer-codes#s0029	0	claude	2026-12-22	Xiaomi error code table; no dE entry, and another brand.
+q-dev-025	src:samsung-vn-wm-buttons#s0002	0	claude	2026-12-22	Samsung control panel and child-lock guidance; does not explain dE.
+q-dev-025	src:samsung-vn-wm-cl-icon#s0001	0	claude	2026-12-22	Samsung's meaning of CL/dE with child lock, a different brand's code meaning.
+q-dev-025	src:samsung-vn-wm-clean-drum-seal#s0002	0	claude	2026-12-22	Samsung drum-cleaning cycle instructions; unrelated to dE.
+q-dev-026	card:refrigerator:fridge-warm-freezer-ok#s0001	2	claude	2026-12-22	Same symptom: gives causes (thermostat, air-flow knob) and a fix with temperature check
+q-dev-026	card:refrigerator:fridge-warm-freezer-ok#s0002	2	claude	2026-12-22	Same symptom: food blocking vents is a cause, with spacing fix
+q-dev-026	card:refrigerator:fridge-warm-freezer-ok#s0003	2	claude	2026-12-22	Same symptom: frost blocking air duct, with defrost steps and technician escalation
+q-dev-026	card:refrigerator:fridge-warm-freezer-ok#s0004	2	claude	2026-12-22	Same symptom: vacation mode is a cause, with turn-off fix
+q-dev-026	card:refrigerator:fridge-warm-freezer-ok#s0005	2	claude	2026-12-22	Same symptom: leaking door seal, with check method and seal replacement
+q-dev-026	card:refrigerator:fridge-warm-freezer-ok#s0007	2	claude	2026-12-22	Same symptom: stuck damper as cause, with technician repair or replacement action
+q-dev-026	card:refrigerator:fridge-warm-freezer-ok#s0009	2	claude	2026-12-22	Same symptom: refrigerant leak or blockage, with technician repair action
+q-dev-026	src:dmc-ref-lower-not-cold#s0003	2	claude	2026-12-22	Exact symptom: overloaded food blocking airflow, with several generic fixes
+q-dev-026	src:dmc-ref-lower-not-cold#s0004	2	claude	2026-12-22	Exact symptom: low or missing refrigerant, with check, repair, and maintenance steps
+q-dev-026	src:dmc-ref-lower-not-cold#s0008	2	claude	2026-12-22	Exact symptom: blocked ventilation duct from frost, food, or dirt, with fixes
+q-dev-026	src:dmc-ref-lower-not-cold#s0010	1	claude	2026-12-22	Same symptom with causes, but the fix is only 'call a technician'.
+q-dev-026	src:toshiba-vn-ref-lower-not-cold#s0001	2	claude	2026-12-22	Same symptom, with causes and concrete fixes for a weak lower compartment.
+q-dev-027	card:refrigerator:ice-buildup#s0001	2	claude	2026-12-22	Door seal and closing causes with concrete check and fix steps, applies to all brands.
+q-dev-027	card:refrigerator:ice-buildup#s0002	2	claude	2026-12-22	Hot or wet food causes frost; gives the fix of cooling and covering food.
+q-dev-027	card:refrigerator:ice-buildup#s0003	2	claude	2026-12-22	Food blocking vents or touching walls causes frost; gives spacing fix.
+q-dev-027	card:refrigerator:ice-buildup#s0004	2	claude	2026-12-22	Dust at the back reduces heat dissipation; gives cleaning procedure, though only indirectly tied to frost.
+q-dev-027	card:refrigerator:ice-buildup#s0005	2	claude	2026-12-22	Defrost system failure with manual defrost procedure and technician check for parts.
+q-dev-027	card:refrigerator:ice-buildup#s0007	1	claude	2026-12-22	Insulation damage cause only; says to call a technician, no fix or procedure.
+q-dev-027	card:refrigerator:not-cooling#s0008	2	claude	2026-12-22	Frost-clogged evaporator with manual defrost steps and defrost system checks.
+q-dev-027	card:refrigerator:water-leak#s0007	1	claude	2026-12-22	Melting frost is the same frost problem, but under a leaking-water heading; defrost steps only partly fit.
+q-dev-027	src:samsung-vn-ref-frost-leak#s0004	2	claude	2026-12-22	Samsung-specific: food spacing causes frost below; gives fix of separating food and clearing vents.
+q-dev-027	src:samsung-vn-ref-frost-leak#s0006	2	claude	2026-12-22	Samsung-specific: hot food causes frost in freezer; gives fix of cooling food first.
+q-dev-028	card:refrigerator:bad-smell#s0003	0	claude	2026-12-22	Addresses a foul smell, not water leaking underneath.
+q-dev-028	card:refrigerator:noisy#s0005	0	claude	2026-12-22	Covers loud noise from the drain pan, a different symptom.
+q-dev-028	card:refrigerator:water-leak#s0001	2	claude	2026-12-22	Clogged defrost drain causing water pooling; gives causes and fix steps.
+q-dev-028	card:refrigerator:water-leak#s0003	2	claude	2026-12-22	Wet unwrapped food causing water at the bottom of compartments; cause and fix given.
+q-dev-028	card:refrigerator:water-leak#s0004	2	claude	2026-12-22	Overflowing or cracked drain pan causing floor water; causes and full steps given.
+q-dev-028	card:refrigerator:water-leak#s0005	2	claude	2026-12-22	Leaking water supply line causing wetness behind the fridge; fixes provided.
+q-dev-028	src:dmx-panasonic-ref-15-faults#s0007	2	claude	2026-12-22	Drain pan overflow with causes and fixes; advice is generic despite Panasonic title.
+q-dev-028	src:dmx-ref-water-leak#s0006	1	claude	2026-12-22	Lists causes of water leaking from the back drain pan but gives no fixes.
+q-dev-028	src:dmx-ref-water-leak#s0007	2	claude	2026-12-22	Step-by-step fixes for water leaking from the rear drain pan.
+q-dev-028	src:fptshop-ref-loud#s0003	0	claude	2026-12-22	Addresses loud noise from the drain pan, not water leaking.
+q-dev-028	src:fptshop-ref-warm-leaking#s0003	1	claude	2026-12-22	Names drain-blockage cause of water leak in fridge, but gives no fix steps.
+q-dev-028	src:fptshop-ref-warm-leaking#s0004	1	claude	2026-12-22	Names door-seal cause of water leak, but gives no fix steps.
+q-dev-028	src:samsung-vn-ref-frost-leak#s0001	0	claude	2026-12-22	Bare introduction that only says tips exist, with no causes or fixes.
+q-dev-029	card:refrigerator:noisy#s0001	1	claude	2026-12-22	Covers normal noise during cooling/defrost; only says wait for stable temperature, no fix for abnormal noise.
+q-dev-029	card:refrigerator:noisy#s0002	2	claude	2026-12-22	Symptom cause (unlevel fridge) with the fix of adjusting front feet; applies to all brands.
+q-dev-029	card:refrigerator:noisy#s0003	1	claude	2026-12-22	Same symptom with a cause and one fix step; no complete procedure beyond removing objects.
+q-dev-029	card:refrigerator:noisy#s0004	1	claude	2026-12-22	Dust cause with a cleaning step; partial answer for this noise symptom.
+q-dev-029	card:refrigerator:noisy#s0005	2	claude	2026-12-22	Drain pan cause with repositioning and replacement fixes; applies to all brands.
+q-dev-029	card:refrigerator:noisy#s0006	2	claude	2026-12-22	Freezer fan cause with defrost steps and technician repair; complete for this symptom.
+q-dev-029	card:refrigerator:noisy#s0007	1	claude	2026-12-22	Loose mount cause with only a technician repair step; no self-check guidance.
+q-dev-029	card:refrigerator:noisy#s0008	1	claude	2026-12-22	Compressor or relay failure cause with technician repair; no owner-level steps.
+q-dev-029	src:fptshop-ref-loud#s0003	2	claude	2026-12-22	Drain pan cause and fixes (reposition or replace); generic advice applicable to all brands.
+q-dev-029	src:fptshop-ref-loud#s0010	2	claude	2026-12-22	Unlevel placement cause with fix of leveling and shimming; applies to all brands.
+q-dev-030	card:refrigerator:hot-sides#s0001	1	claude	2026-12-22	Same symptom (hot side walls) and normal cause, but gives no fix for a real problem
+q-dev-030	card:refrigerator:hot-sides#s0002	2	claude	2026-12-22	Cause (too little clearance) and clear fix: spacing and no items on top
+q-dev-030	card:refrigerator:hot-sides#s0003	1	claude	2026-12-22	Same symptom cause (heat source), but fix is only one step without further detail
+q-dev-030	card:refrigerator:hot-sides#s0004	1	claude	2026-12-22	Cause and one fix (cleaning back), but not a full answer to the symptom
+q-dev-030	card:refrigerator:hot-sides#s0005	2	claude	2026-12-22	Causes and fixes for hot sides: overloading, door opening, and temperature setting
+q-dev-030	card:refrigerator:hot-sides#s0006	1	claude	2026-12-22	Identifies an internal fault needing technician, but gives no causes or fixes beyond that
+q-dev-030	card:refrigerator:not-cooling#s0001	0	claude	2026-12-22	Addresses cooling-weakly problem, not hot side walls
+q-dev-030	card:refrigerator:not-cooling#s0002	0	claude	2026-12-22	Addresses uneven or weak cooling, not hot side walls
+q-dev-030	card:refrigerator:not-cooling#s0004	1	claude	2026-12-22	Same hot-location cause for hot walls, with fix, but on a weak-cooling problem
+q-dev-030	card:refrigerator:not-working#s0004	0	claude	2026-12-22	Addresses fridge not running, not hot side walls
+q-dev-030	src:samsung-vn-ref-side-heat#s0001	1	claude	2026-12-22	Explains side-wall heat is normal design, not a fault; no fix for a truly overheating case.
+q-dev-030	src:samsung-vn-ref-side-heat#s0002	2	claude	2026-12-22	Gives causes (clearance, environment, settings, overloading) and fixes for side overheating on fridges.
+q-dev-030	src:toshiba-vn-ref-overheating#s0001	1	claude	2026-12-22	States side panels get hot by design, up to 48°C; no causes-to-fixes or action.
+q-dev-031	src:ifixit-ref-door-not-closing#s0001	0	claude	2026-12-22	Door-not-closing causes; shock question is a different problem.
+q-dev-031	src:ifixit-ref-door-not-closing#s0003	0	claude	2026-12-22	Door gasket problem causes door not closing, not shock.
+q-dev-031	src:ifixit-ref-door-not-closing#s0004	0	claude	2026-12-22	Magnetic gasket causes other door to pop open; not shock.
+q-dev-031	src:ifixit-ref-door-not-closing#s0005	0	claude	2026-12-22	Door alignment problem; not related to electric shock.
+q-dev-031	src:ifixit-ref-door-not-closing#s0006	0	claude	2026-12-22	Worn closing cams cause door not closing; unrelated to shock.
+q-dev-031	src:ifixit-ref-door-not-closing#s0008	0	claude	2026-12-22	Hinge problems cause sagging or non-closing doors; not shock.
+q-dev-031	src:ifixit-ref-freezer-ice-buildup#s0002	0	claude	2026-12-22	Freezer ice buildup; a different problem.
+q-dev-031	src:ifixit-ref-freezer-ice-buildup#s0005	0	claude	2026-12-22	Ice buildup from open door; different problem.
+q-dev-031	src:ifixit-ref-freezer-ice-buildup#s0006	0	claude	2026-12-22	Ice dispenser chute issue; different problem.
+q-dev-031	src:ifixit-ref-fridge-warm-freezer-ok#s0001	0	claude	2026-12-22	Fridge not cooling; different problem, no shock content.
+q-dev-031	src:ifixit-ref-ice-maker#s0002	0	claude	2026-12-22	Ice maker problem, not a shock; only safety notes on power-down, not the symptom.
+q-dev-031	src:ifixit-ref-light-flicker#s0001	0	claude	2026-12-22	Light flickering introduction; unrelated to electric shock from door.
+q-dev-031	src:ifixit-ref-light-flicker#s0011	0	claude	2026-12-22	Light flickering fixes; different problem than shock from door.
+q-dev-031	src:ifixit-ref-not-cooling#s0002	0	claude	2026-12-22	Cooling maintenance and generic power-down safety; does not address door shock.
+q-dev-032	src:ifixit-ref-door-not-closing#s0002	1	claude	2026-12-22	Leveling fixes door closing, not ice dispensing; same fridge type but wrong problem.
+q-dev-032	src:ifixit-ref-freezer-ice-buildup#s0001	0	claude	2026-12-22	Bare introduction about frost buildup; names the problem without giving fixes.
+q-dev-032	src:ifixit-ref-freezer-ice-buildup#s0006	1	claude	2026-12-22	Ice dispenser chute blockage is a plausible cause, but gives only one narrow step.
+q-dev-032	src:ifixit-ref-ice-maker#s0001	0	claude	2026-12-22	Introduction only; names the problem without causes or fixes.
+q-dev-032	src:ifixit-ref-ice-maker#s0002	1	claude	2026-12-22	Checks ICE OFF setting and power-down safety; partial, no dispenser-specific fix.
+q-dev-032	src:ifixit-ref-ice-maker#s0003	1	claude	2026-12-22	Power reset procedure for safe mode; relevant partial fix for ice, not dispenser-specific.
+q-dev-032	src:ifixit-ref-ice-maker#s0007	1	claude	2026-12-22	Door seal causes ice-related freezing; fixes are leveling and replacing seal, partly relevant.
+q-dev-032	src:ifixit-ref-ice-maker#s0010	2	claude	2026-12-22	Door switch failure stops dispenser; gives testing and replacement procedure, directly relevant.
+q-dev-032	src:ifixit-ref-ice-maker#s0012	1	claude	2026-12-22	Water inlet valve causes no ice; relevant cause with testing, but mainly ice maker, not dispenser.
+q-dev-032	src:ifixit-ref-ice-maker#s0014	1	claude	2026-12-22	Plumbing blockages and frozen water line cause no ice; gives partial fixes.
+q-dev-032	src:ifixit-ref-not-cooling#s0009	0	claude	2026-12-22	Addresses cooling, not ice dispenser output; only mentions ice maker issues in passing as a side effect.
+q-dev-033	card:refrigerator:not-cooling#s0011	2	claude	2026-12-22	Symptom block not running, cause list, and fix steps for all brands; applies to Panasonic.
+q-dev-033	card:refrigerator:not-working#s0001	0	claude	2026-12-22	Power-loss problem, not compressor not running with fan working.
+q-dev-033	card:refrigerator:not-working#s0004	0	claude	2026-12-22	Overheating cutout from dirty condenser; different symptom from block silent.
+q-dev-033	card:refrigerator:not-working#s0005	2	claude	2026-12-22	Start relay/capacitor failure with block not running and clicking; includes action, all brands.
+q-dev-033	card:refrigerator:not-working#s0006	1	claude	2026-12-22	Control board failure symptom; only says call technician, no diagnostic fix detail.
+q-dev-033	card:refrigerator:not-working#s0007	1	claude	2026-12-22	Compressor failure symptom with action to replace; no cause-fix for block not starting.
+q-dev-033	src:dmx-panasonic-ref-15-faults#s0004	0	claude	2026-12-22	Continuous running and weak cooling, not block not running.
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0003	0	claude	2026-12-22	Power supply cause for not cooling; does not address block not running.
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0004	0	claude	2026-12-22	Refrigerant shortage; different cause from block not running.
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0005	0	claude	2026-12-22	Temperature setting cause; not a block-not-running problem.
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0007	2	claude	2026-12-22	Gives causes and fixes for poor cooling on Panasonic fridges: frost blocking the air duct.
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0008	2	claude	2026-12-22	Gives a cause and a fix for weak cooling from a gap in the door seal, applicable to all brands.
+q-dev-033	src:fptshop-panasonic-ref-not-cooling#s0009	2	claude	2026-12-22	Gives a cause and a fix for weak cooling from a failed fan motor: check the sound, then replace.
+q-dev-034	card:refrigerator:ice-buildup#s0001	2	claude	2026-12-22	Covers a door that won't self-close: leveling test and gasket check. Frost symptom is off-topic.
+q-dev-034	card:refrigerator:no-ice#s0006	1	claude	2026-12-22	Ice maker symptom, but includes leveling so the door self-closes.
+q-dev-034	card:refrigerator:noisy#s0001	0	claude	2026-12-22	Normal operating noise; does not address the door.
+q-dev-034	card:refrigerator:noisy#s0002	2	claude	2026-12-22	Unlevel fridge causes door not self-closing; gives the feet-adjustment fix and test.
+q-dev-034	card:refrigerator:not-cooling#s0003	1	claude	2026-12-22	Not-cooling symptom; door not closing and gasket check, but no door-bounce fix.
+q-dev-034	card:refrigerator:water-leak#s0002	1	claude	2026-12-22	Water leak; door not sealing is a cause, but no fix for the bouncing door.
+q-dev-034	src:fptshop-casper-ref-dead#s0006	0	claude	2026-12-22	Casper power-failure page; unrelated to door closing.
+q-dev-034	src:fptshop-hitachi-ref-beeping#s0005	1	claude	2026-12-22	Hitachi beeping; worn or sagging hinges stop door closing, fix given for hinges.
+q-dev-034	src:fptshop-ref-warm-leaking#s0011	1	claude	2026-12-22	Not cold and leaking; gasket check by hand, but no door-bounce fix.
+q-dev-034	src:panasonic-vn-ref-not-cooling#s0006	1	claude	2026-12-22	Panasonic door not closing from worn gasket; cause given, but fix only says call a technician.
+q-dev-034	src:samsung-vn-ref-frost-leak#s0002	2	claude	2026-12-22	Covers door-closing causes and fixes for fridge door not sealing: check for obstruction, gasket cleaning, gasket test and replacement.
+q-dev-034	src:samsung-vn-ref-not-working#s0003	1	claude	2026-12-22	Relevant door-closing symptom, but only one narrow step: adjust feet and levelling, with no full fix sequence.
+q-dev-035	card:television:no-power#s0004	2	claude	2026-12-22	Same symptom with causes and fixes: wrong input, HDMI device off, switch source
+q-dev-035	card:television:sound-no-picture#s0001	2	claude	2026-12-22	Sound without picture: causes and fixes (input, reseat or replace cable)
+q-dev-035	card:television:sound-no-picture#s0002	2	claude	2026-12-22	Picture loss from source device or signal, with concrete fix steps
+q-dev-035	card:television:sound-no-picture#s0003	2	claude	2026-12-22	Brightness or screen-off causes with restart, settings and update fixes
+q-dev-035	card:television:sound-no-picture#s0004	2	claude	2026-12-22	Backlight or power board failure: diagnosis check and technician repair
+q-dev-035	card:television:sound-no-picture#s0005	2	claude	2026-12-22	Main or T-con board failure with check and replace action
+q-dev-035	src:dmx-lg-tv-31-faults#s0025	2	claude	2026-12-22	Sound-without-picture causes and fixes: restart, cables, channel rescan
+q-dev-035	src:dmx-tv-sound-no-picture#s0002	1	claude	2026-12-22	Same symptom, causes listed, but no fixes given
+q-dev-035	src:dmx-tv-sound-no-picture#s0008	1	claude	2026-12-22	Same symptom in brief Q&A; causes and only a few fixes
+q-dev-035	src:fptshop-lg-tv-black-screen#s0003	1	claude	2026-12-22	Same symptom, causes only; the title promises fixes that are absent
+q-dev-035	src:fptshop-lg-tv-black-screen#s0004	1	claude	2026-12-22	Same symptom (black screen with sound) on TV, but only one generic fix step; no causes or other fixes.
+q-dev-036	card:television:no-sound#s0002	2	claude	2026-12-22	Covers sound output and settings causes and fixes, including LG-specific mute reset and sound settings.
+q-dev-036	card:television:sound-no-picture#s0001	0	claude	2026-12-22	Addresses missing picture with sound present, a different problem.
+q-dev-036	src:dmx-lg-tv-31-faults#s0024	2	claude	2026-12-22	Same sound-loss symptom with fixes: check cables, mute, restart set-top box, audio language.
+q-dev-036	src:dmx-lg-tv-31-faults#s0025	0	claude	2026-12-22	Addresses missing picture with sound present, a different problem.
+q-dev-036	src:fptshop-lg-tv-no-sound#s0002	1	claude	2026-12-22	Introduces the LG no-sound problem and names possible causes, but gives no fixes.
+q-dev-036	src:fptshop-lg-tv-no-sound#s0003	1	claude	2026-12-22	Names channel tuning or signal cause for LG sound loss without any fix.
+q-dev-036	src:fptshop-lg-tv-no-sound#s0004	1	claude	2026-12-22	Names accidental Mute press and cable cause for sound loss, without fixes.
+q-dev-036	src:fptshop-lg-tv-no-sound#s0006	1	claude	2026-12-22	Names audio input switching mismatch as cause of sound loss, without fixes.
+q-dev-036	src:fptshop-lg-tv-no-sound#s0007	1	claude	2026-12-22	Names internal speaker failure as cause of sound loss, without any fix.
+q-dev-036	src:fptshop-lg-tv-no-sound#s0009	2	claude	2026-12-22	Gives LG sound fixes: turn off smart sound, set PCM, disable Dolby Atmos, check mute and output.
+q-dev-037	card:television:lines-on-screen#s0001	2	claude	2026-12-22	Covers stripe causes and fixes: signal source, channel rescan, antenna, restart, HDMI reseating.
+q-dev-037	card:television:lines-on-screen#s0002	2	claude	2026-12-22	Gives software-glitch fixes for stripes: power cycle, software update, factory reset, warranty.
+q-dev-037	card:television:lines-on-screen#s0005	2	claude	2026-12-22	Describes horizontal-line signs and panel or main-board cause with a fix: technician repair or replacement.
+q-dev-037	card:television:screen-flicker#s0001	1	claude	2026-12-22	Intermittent broadcast signal problem, but about flicker rather than lines, and only partial fixes.
+q-dev-037	card:television:screen-flicker#s0003	1	claude	2026-12-22	Unstable power or shared outlet causes on/off flicker, not lines; partial fix only.
+q-dev-037	card:television:sound-no-picture#s0004	0	claude	2026-12-22	No-picture-with-sound problem with backlight failure; a different symptom from lines.
+q-dev-037	card:television:sound-no-picture#s0005	1	claude	2026-12-22	Mainly no-picture problem; mentions stripes possibly, but only technician repair is given.
+q-dev-037	src:dmc-samsung-tv-codes#s0005	1	claude	2026-12-22	Samsung code-table page listing stripes with generic fixes: move devices, check cables, restart.
+q-dev-037	src:dmc-sony-tv-codes#s0007	0	claude	2026-12-22	Sony's blink-code meaning; another brand's code, not applicable to this TV.
+q-dev-037	src:dmx-lg-tv-31-faults#s0016	2	claude	2026-12-22	Stripe causes and fixes: rescan channels, adjust antenna, check cables, then service center.
+q-dev-037	src:dmx-lg-tv-31-faults#s0032	2	claude	2026-12-22	Covers intermittent picture interference with causes and fixes applicable to all brands.
+q-dev-037	src:dmx-tcl-tv-blinking#s0003	1	claude	2026-12-22	TCL panel fault can cause horizontal stripes, but gives only the cause, no fix.
+q-dev-037	src:dmx-xiaomi-tv-no-picture#s0002	0	claude	2026-12-22	Xiaomi no-picture symptoms only; no horizontal-line causes or fixes.
+q-dev-037	src:fptshop-asanzo-tv-no-picture#s0007	1	claude	2026-12-22	Asanzo panel failure listed as cause of horizontal stripes, but no fix.
+q-dev-037	src:fptshop-sony-tv-red-light#s0003	0	claude	2026-12-22	Sony red-light blinking, a different problem from horizontal lines.
+q-dev-038	card:television:lines-on-screen#s0001	0	claude	2026-12-22	Describes lines on screen, a different symptom from flickering.
+q-dev-038	card:television:lines-on-screen#s0002	0	claude	2026-12-22	Lines on screen after a software glitch, not flickering.
+q-dev-038	card:television:lines-on-screen#s0003	0	claude	2026-12-22	Lines on screen from voltage fluctuation, not flickering.
+q-dev-038	card:television:screen-flicker#s0001	2	claude	2026-12-22	Flickering from weak broadcast signal, with checks and fixes for all brands.
+q-dev-038	card:television:screen-flicker#s0002	2	claude	2026-12-22	Flickering from loose or faulty HDMI cable, with fix steps.
+q-dev-038	card:television:screen-flicker#s0003	2	claude	2026-12-22	Flickering from unstable mains or shared outlet, with fix steps.
+q-dev-038	card:television:screen-flicker#s0004	1	claude	2026-12-22	Flickering from outdated software, but only one update step.
+q-dev-038	card:television:screen-flicker#s0005	2	claude	2026-12-22	Flickering from internal hardware fault, with diagnosis and technician action.
+q-dev-038	card:television:sound-no-picture#s0002	0	claude	2026-12-22	Sound but no picture, a different problem from flickering.
+q-dev-038	src:dmx-tcl-tv-blinking#s0001	0	claude	2026-12-22	Power light blinking on TCL; marketing intro that names the problem only.
+q-dev-038	src:dmx-tcl-tv-blinking#s0002	1	claude	2026-12-22	Covers unstable power causing flashing power light, but no picture-flicker fixes.
+q-dev-038	src:dmx-tcl-tv-blinking#s0003	1	claude	2026-12-22	Panel fault causes stripes and ghosting, not flicker, and gives no fix.
+q-dev-038	src:dmx-tcl-tv-blinking#s0004	1	claude	2026-12-22	High-voltage fault causes bright-dark alternation, but gives causes only, no fix.
+q-dev-038	src:dmx-tcl-tv-blinking#s0006	2	claude	2026-12-22	Gives fixes for flashing: check connections, stabilize power, warranty or repair.
+q-dev-038	src:dmx-tv-sound-no-picture#s0002	0	claude	2026-12-22	Addresses sound without picture, a different problem from flickering.
+q-dev-038	src:dmx-xiaomi-tv-no-picture#s0003	0	claude	2026-12-22	Addresses no picture from Xiaomi, not flickering.
+q-dev-038	src:fptshop-asanzo-tv-no-picture#s0005	0	claude	2026-12-22	Addresses Asanzo no picture from power surge, not flickering.
+q-dev-038	src:fptshop-asanzo-tv-no-picture#s0008	1	claude	2026-12-22	Lists flickering and bright-dark symptoms from high-voltage fault, but no fix.
+q-dev-039	card:television:no-power#s0001	1	claude	2026-12-22	Same device and remote problem, but focuses on power-on; covers battery and pairing, not short range.
+q-dev-039	card:television:no-sound#s0004	1	claude	2026-12-22	Remote battery check only, for volume failure; one narrow step, not range.
+q-dev-039	card:television:remote-not-working#s0001	2	claude	2026-12-22	Weak, reversed or corroded batteries cause poor range; gives causes and fixes.
+q-dev-039	card:television:remote-not-working#s0002	1	claude	2026-12-22	Lost Bluetooth pairing; different symptom, volume still works; pairing fix only.
+q-dev-039	card:television:remote-not-working#s0003	2	claude	2026-12-22	Remote works only up close when obstacles block the infrared signal; cause and fix match.
+q-dev-039	card:television:remote-not-working#s0004	1	claude	2026-12-22	Faulty remote sending no signal; test and replacement advice, not short-range symptom.
+q-dev-039	card:television:remote-not-working#s0005	0	claude	2026-12-22	Problem is with a set-top box or external device, not the TV remote's range.
+q-dev-039	src:dmc-casper-tv-codes#s0001	1	claude	2026-12-22	Casper error table; remote row says move closer and replace batteries, but mostly unrelated items.
+q-dev-039	src:dmx-lg-tv-31-faults#s0021	1	claude	2026-12-22	LG-branded page; generic causes and fixes for remote not received, including obstacles.
+q-dev-039	src:samsung-vn-tv-reset-power-button#s0001	1	claude	2026-12-22	Samsung reset procedure for unpaired remote; one fix among several, brand-specific.
+q-dev-039	src:samsung-vn-tv-smart-remote#s0001	2	claude	2026-12-22	Covers causes (disconnected pairing, battery) and fixes (IR check, battery replacement, re-pairing, 6m range) for a non-responding TV remote.
+q-dev-040	card:television:no-sound#s0001	0	claude	2026-12-22	Addresses no sound or muted audio, not delayed sound (trễ tiếng).
+q-dev-040	card:television:no-sound#s0002	0	claude	2026-12-22	Covers audio output and settings for missing sound, not audio delay.
+q-dev-040	card:television:no-sound#s0003	0	claude	2026-12-22	Covers cable faults causing missing sound on one input, not audio lag.
+q-dev-040	card:television:no-sound#s0005	0	claude	2026-12-22	Covers software glitches causing no sound, not audio delay.
+q-dev-040	card:television:no-sound#s0006	0	claude	2026-12-22	Covers internal speaker or board failure causing no sound.
+q-dev-040	src:casper-tv-no-sound#s0006	0	claude	2026-12-22	Covers app-level muting and missing sound, not audio delay.
+q-dev-040	src:casper-tv-no-sound#s0007	0	claude	2026-12-22	Covers channel-scan sound loss on some channels, not audio delay.
+q-dev-040	src:casper-tv-no-sound#s0008	0	claude	2026-12-22	Covers input set to AUX causing missing sound, not audio delay.
+q-dev-040	src:casper-tv-no-sound#s0009	0	claude	2026-12-22	Covers loose or faulty cables causing missing sound, not audio delay.
+q-dev-040	src:casper-tv-no-sound#s0010	0	claude	2026-12-22	Covers low processing voltage causing audio lockout, not audio delay.
+q-dev-040	src:casper-tv-no-sound#s0012	1	claude	2026-12-22	Same device and symptom, but only causes; the fix column is empty.
+q-dev-040	src:dmx-tv-sound-no-picture#s0004	0	claude	2026-12-22	Addresses picture loss with sound present, not sound loss.
+q-dev-040	src:fptshop-lg-tv-no-sound#s0004	1	claude	2026-12-22	LG TV silence causes (Mute button, cable faults) but no fixes listed.
+q-dev-040	src:fptshop-lg-tv-no-sound#s0010	1	claude	2026-12-22	LG TV silence fix: replace optical or HDMI ARC cable; one narrow step.
+q-dev-040	src:fptshop-lg-tv-no-sound#s0012	1	claude	2026-12-22	LG TV fix: reset A/V settings; one narrow step, no other causes.
+q-dev-040	src:samsung-vn-tv-audio-delay#s0002	0	claude	2026-12-22	Covers audio delay (lip-sync), a different problem from sound loss.
+q-dev-041	card:television:apps-no-internet#s0002	2	claude	2026-12-22	Same TV wifi connection failure; gives network reset and reconnect steps for brands.
+q-dev-041	card:television:apps-no-internet#s0003	0	claude	2026-12-22	Addresses apps freezing or closing while network works, not wifi dropping.
+q-dev-041	card:television:apps-no-internet#s0005	1	claude	2026-12-22	Only a factory reset step for persistent network faults; no causes or other fixes.
+q-dev-041	src:casper-tv-wifi#s0002	2	claude	2026-12-22	Casper TV fails to join wifi; gives cause and power-cycle steps for modem and TV.
+q-dev-041	src:casper-tv-wifi#s0010	1	claude	2026-12-22	Casper tips on router distance and upgrades relate to stable wifi, but are general advice without direct fixes.
+q-dev-041	src:ifixit-tv-lines#s0007	0	claude	2026-12-22	Covers firmware update instability for lines on screen, not wifi dropping.
+q-dev-041	src:samsung-vn-tv-apps#s0002	0	claude	2026-12-22	Restarting TV addresses app malfunctions, not wifi connection loss.
+q-dev-041	src:samsung-vn-tv-apps#s0003	0	claude	2026-12-22	Software update and app reinstall target app problems, not wifi drops.
+q-dev-041	src:samsung-vn-tv-device-care#s0002	0	claude	2026-12-22	Device Care diagnostics and storage management; does not address wifi connection.
+q-dev-041	src:samsung-vn-tv-internet#s0001	2	claude	2026-12-22	Samsung internet troubleshooting: power-cycle router and TV, check distance, use cable.
+q-dev-041	src:samsung-vn-tv-reset#s0003	2	claude	2026-12-22	Samsung TV power-cycle and network reset fixes apply to connection problems, though it never mentions Wi-Fi drops.
+q-dev-041	src:samsung-vn-tv-smart-hub#s0001	1	claude	2026-12-22	Samsung connection diagnostic for Smart Hub, but gives no causes or fixes for dropping Wi-Fi.
+q-dev-042	card:television:apps-no-internet#s0001	2	claude	2026-12-22	Router, Wi-Fi and ISP causes with concrete fixes; applies to all brands, including Samsung.
+q-dev-042	card:television:apps-no-internet#s0002	2	claude	2026-12-22	Gives Samsung network reset path and Smart Hub connection diagnostic for this internet symptom.
+q-dev-042	card:television:apps-no-internet#s0003	2	claude	2026-12-22	Covers app glitches with restart, update, reinstall, and Smart Hub reset for Netflix-type failures.
+q-dev-042	card:television:apps-no-internet#s0004	1	claude	2026-12-22	Same symptom family, but only one narrow step about date/time, tied to YouTube SSL errors.
+q-dev-042	card:television:apps-no-internet#s0005	2	claude	2026-12-22	Samsung factory reset path as final fix after other steps fail to resolve app or network errors.
+q-dev-042	card:television:no-power#s0001	0	claude	2026-12-22	Remote or power-on problem; a different problem from app and internet failure.
+q-dev-042	card:television:no-sound#s0005	0	claude	2026-12-22	No-sound problem; a different symptom from internet and Netflix failure.
+q-dev-042	card:television:sound-no-picture#s0003	0	claude	2026-12-22	No-picture problem; a different symptom from internet and app failure.
+q-dev-042	card:television:turns-off-by-itself#s0004	0	claude	2026-12-22	Auto power-off problem; a different symptom from internet and app failure.
+q-dev-042	src:dmc-samsung-tv-codes#s0009	1	claude	2026-12-22	Samsung page on internet connection failure, but only brief X-symbol checks without full fixes.
+q-dev-042	src:dmc-samsung-tv-codes#s0015	0	claude	2026-12-22	Addresses missing channels, not Netflix or app access.
+q-dev-042	src:dmc-samsung-tv-codes#s0019	0	claude	2026-12-22	Addresses no picture from external devices, not Netflix.
+q-dev-042	src:dmc-samsung-tv-codes#s0023	1	claude	2026-12-22	Network error 102 causes and fixes on Samsung TV; error code is unconfirmed.
+q-dev-042	src:dmc-samsung-tv-codes#s0026	1	claude	2026-12-22	Samsung network error during app download; Smart Hub reinstall fix, but not launch failure.
+q-dev-042	src:samsung-vn-tv-device-care#s0002	0	claude	2026-12-22	Describes the Device Care diagnostic tool without fixing Netflix access.
+q-dev-043	card:air_conditioner:not-cooling#s0003	2	claude	2026-12-22	Covers low-refrigerant symptoms, leak cause, and technician fix with recharge.
+q-dev-043	card:air_conditioner:not-cooling#s0007	2	claude	2026-12-22	Symptom of no cold air with fan running; gives cause and technician repair action.
+q-dev-043	src:dmc-panasonic-ac-not-cooling#s0001	1	claude	2026-12-22	Names one cause, wrong cooling mode, with no fix steps.
+q-dev-043	src:dmc-panasonic-ac-not-cooling#s0003	1	claude	2026-12-22	Describes low-gas cause and symptoms but gives no fix.
+q-dev-043	src:fptshop-panasonic-ac-not-cooling#s0003	1	claude	2026-12-22	Names wrong cooling mode as cause only, no corrective action.
+q-dev-043	src:fptshop-panasonic-ac-not-cooling#s0004	1	claude	2026-12-22	Dirty filter cause explained, but no cleaning procedure given.
+q-dev-043	src:midea-vn-ac-not-cool#s0008	2	claude	2026-12-22	Generic FAQ giving causes, quick-cooling settings, and gas signs for all brands.
+q-dev-043	src:panasonic-vn-ac-not-cooling#s0002	1	claude	2026-12-22	Wrong mode selection as cause only, no fix.
+q-dev-043	src:panasonic-vn-ac-not-cooling#s0003	1	claude	2026-12-22	Lack of maintenance cause described without any cleaning or fix steps.
+q-dev-043	src:panasonic-vn-ac-not-cooling#s0004	1	claude	2026-12-22	Refrigerant leak cause and symptoms only, no remedy.
+q-dev-043	src:panasonic-vn-ac-not-cooling#s0005	1	claude	2026-12-22	Same symptom and device, but lists causes only, with no fixes for the weak outdoor unit.
+q-dev-043	src:panasonic-vn-ac-not-cooling#s0006	1	claude	2026-12-22	Gives one cause (drain blockage from mold reducing cooling), but no fix for it.
+q-dev-043	src:panasonic-vn-ac-not-cooling#s0007	2	claude	2026-12-22	Gives fixes for this symptom: check remote cooling mode, regular cleaning, call a technician.
+q-dev-044	card:air_conditioner:water-leaking-indoor#s0001	2	claude	2026-12-22	Symptom causes and fixes for indoor unit water leak, applicable to all brands, with steps.
+q-dev-044	card:air_conditioner:water-leaking-indoor#s0002	2	claude	2026-12-22	Dirty filter and coil causing drainage problems; cleaning steps and service advice given.
+q-dev-044	card:air_conditioner:water-leaking-indoor#s0003	2	claude	2026-12-22	Installation causes (tilt, slope, length) with fixes for indoor water leak, all brands.
+q-dev-044	card:air_conditioner:water-leaking-indoor#s0004	2	claude	2026-12-22	Kinked or crushed drain hose causing leak, with straightening and replacement fixes.
+q-dev-044	src:dmc-ac-water-leak#s0010	0	claude	2026-12-22	Only states water seeping into wall is a sign; no fix provided.
+q-dev-044	src:dmx-ac-water-leak#s0010	0	claude	2026-12-22	Describes the symptom and a cause only; no fixes.
+q-dev-044	src:fptshop-lg-ac-water-leak#s0003	2	claude	2026-12-22	LG-relevant leak causes from improper installation with fixes: slope, extra vent, leveling.
+q-dev-044	src:fptshop-lg-ac-water-leak#s0004	1	claude	2026-12-22	Dirty filter cause with only a monthly cleaning tip; partial answer.
+q-dev-044	src:fptshop-lg-ac-water-leak#s0005	2	claude	2026-12-22	Clogged or deformed drain pipe causes with clearing and replacement fixes.
+q-dev-044	src:fptshop-lg-ac-water-leak#s0006	1	claude	2026-12-22	Pump failure cause and test, but repair only says contact warranty; partial.
+q-dev-044	src:fptshop-lg-ac-water-leak#s0007	1	claude	2026-12-22	Same device and symptom; gives causes (low gas, frozen coil) and some handling, but fixes are mostly 'call a technician'.
+q-dev-044	src:fptshop-lg-ac-water-leak#s0008	1	claude	2026-12-22	Same symptom; names a cause (deformed drain pipe) and a fix, but no detail on the procedure.
+q-dev-045	card:air_conditioner:not-cooling#s0001	2	claude	2026-12-22	Causes and fixes for weak cooling: wrong mode and ECONO/QUIET, with steps; applies to all brands.
+q-dev-045	card:air_conditioner:not-cooling#s0002	2	claude	2026-12-22	Dirty filter and coils cause and fix, with cleaning steps and schedule; applies to all brands.
+q-dev-045	card:air_conditioner:not-cooling#s0003	1	claude	2026-12-22	Refrigerant leak symptoms and fix, but only as one technician step with no detail.
+q-dev-045	card:air_conditioner:not-cooling#s0004	2	claude	2026-12-22	Undersized unit or low setpoint cause with practical fixes; applies to all brands.
+q-dev-045	card:air_conditioner:not-cooling#s0009	1	claude	2026-12-22	Badly placed indoor unit cause with fix, but only a single brief step.
+q-dev-045	src:dmc-panasonic-ac-not-cooling#s0001	1	claude	2026-12-22	Panasonic page names wrong mode cause only; no fix and generic retailer text.
+q-dev-045	src:dmc-panasonic-ac-not-cooling#s0002	1	claude	2026-12-22	Dirty filter cause explained without fix steps; generic retailer text.
+q-dev-045	src:dmc-panasonic-ac-not-cooling#s0003	1	claude	2026-12-22	Low gas causes and symptoms without any fix or action steps.
+q-dev-045	src:dmc-panasonic-ac-not-cooling#s0005	1	claude	2026-12-22	Wrong mode fix only; the question is about low cooling, not this one cause alone.
+q-dev-045	src:fptshop-panasonic-ac-not-cooling#s0003	1	claude	2026-12-22	Wrong mode cause only, generic advice from another retailer, no fix steps.
+q-dev-045	src:fptshop-panasonic-ac-not-cooling#s0004	1	claude	2026-12-22	Same symptom and device, but only the cause (dirty filter); no fix given.
+q-dev-045	src:fptshop-panasonic-ac-not-cooling#s0005	1	claude	2026-12-22	Same symptom; lists gas shortage causes and signs but no fix.
+q-dev-045	src:fptshop-panasonic-ac-not-cooling#s0007	1	claude	2026-12-22	Gives one narrow fix (switch to Cool mode), not the full set of causes and fixes.
+q-dev-045	src:panasonic-vn-ac-not-cold-enough#s0004	2	claude	2026-12-22	Panasonic source giving cause (dirty filter and coils) and cleaning fix for weak cooling.
+q-dev-046	card:air_conditioner:daikin-e5#s0001	0	claude	2026-12-22	Error E5 compressor fault with pressure problems; different symptom from slow cooling.
+q-dev-046	card:air_conditioner:daikin-e5#s0002	0	claude	2026-12-22	E5 error after installation or relocation; not a slow-cooling symptom.
+q-dev-046	card:air_conditioner:daikin-e5#s0003	0	claude	2026-12-22	E5 error from loose or miswired connections; different problem.
+q-dev-046	card:air_conditioner:daikin-e5#s0004	0	claude	2026-12-22	E5 error from failed compressor or boards; different problem.
+q-dev-046	card:air_conditioner:not-cooling#s0001	2	claude	2026-12-22	Names ECONO as limiting output, gives the cause and the fix: turn it off.
+q-dev-046	src:daikin-vn-remote-ftkf-ftkb#s0002	0	claude	2026-12-22	General remote operation guide; does not cover ECONO or slow cooling.
+q-dev-046	src:daikin-vn-remote-ftkf-ftkb#s0003	0	claude	2026-12-22	Boost features like POWERFUL and COMFORT; not about slow cooling.
+q-dev-046	src:daikin-vn-remote-ftkf-ftkb#s0004	1	claude	2026-12-22	Explains ECONO limits power so cooling is slower; gives no fix.
+q-dev-046	src:daikin-vn-remote-ftkf-ftkb#s0005	1	claude	2026-12-22	States ECONO limits power and slows cooling; no action given.
+q-dev-046	src:dmx-daikin-ac-codes#s0002	0	claude	2026-12-22	Describes how to read error codes on the remote; not about slow cooling.
+q-dev-046	src:fptshop-daikin-ac-e5#s0002	0	claude	2026-12-22	Describes error E5 and compressor fault, not econo mode or slow cooling.
+q-dev-046	src:fptshop-daikin-ac-e5#s0010	0	claude	2026-12-22	Covers closed gas-line valves causing E5, a different problem from slow cooling in econo mode.
+q-dev-047	card:air_conditioner:daikin-u4#s0002	0	claude	2026-12-22	Error code U4 with solenoid valve fault; a different problem from a night clanking noise.
+q-dev-047	card:air_conditioner:daikin-u4#s0003	0	claude	2026-12-22	Error code U4 with unpowered unit; a different problem from a clanking noise.
+q-dev-047	card:air_conditioner:daikin-u4#s0004	0	claude	2026-12-22	Error code U4 with control board fault; not about clanking noise.
+q-dev-047	card:air_conditioner:noisy#s0001	1	claude	2026-12-22	Noise symptom with a cause and fix, but the described sound is hissing, not clanking.
+q-dev-047	card:air_conditioner:noisy#s0002	1	claude	2026-12-22	Overloaded unit with fixes, but the symptom is laboured running, not a clanking sound.
+q-dev-047	card:air_conditioner:not-cooling#s0001	0	claude	2026-12-22	Addresses weak cooling from wrong mode, not a noise problem.
+q-dev-047	card:air_conditioner:not-cooling#s0003	0	claude	2026-12-22	Addresses refrigerant leak causing poor cooling, not clanking noise.
+q-dev-047	src:casper-ac-noise#s0001	1	claude	2026-12-22	Lists generic noise causes such as loose or broken fan blades and loose screws, but gives no fixes.
+q-dev-047	src:daikin-vn-remote-ftkf-ftkb#s0003	0	claude	2026-12-22	Remote button feature manual; navigation and marketing content, not troubleshooting.
+q-dev-047	src:daikin-vn-remote-ftkf-ftkb#s0004	0	claude	2026-12-22	Remote feature description for Daikin models; not about noise troubleshooting.
+q-dev-047	src:dmc-ac-clicking#s0002	1	claude	2026-12-22	Same device, close problem (noise); names window-mounting cause but gives only a check, no fix
+q-dev-047	src:dmc-ac-noise#s0004	2	claude	2026-12-22	Noise causes with fixes: dirty or broken fan, cleaning, lubrication, blade replacement
+q-dev-047	src:dmc-ac-noise#s0005	2	claude	2026-12-22	Noise cause (improper installation) with fixes: padding, separate outdoor and indoor units
+q-dev-047	src:dmc-ac-outdoor-noise#s0006	2	claude	2026-12-22	Outdoor unit noise cause (worn fan motor bearing) with inspection and repair fix
+q-dev-047	src:dmx-daikin-ac-codes#s0002	0	claude	2026-12-22	Daikin error-code retrieval method; does not address noise, and codes are brand-specific
+q-dev-047	src:toshiba-vn-ac-not-a-fault#s0001	1	claude	2026-12-22	Describes normal sounds including tách tách, but only says it is not a fault; no fix
+q-dev-048	card:air_conditioner:bad-smell#s0001	0	claude	2026-12-22	Musty smell from mould, not a burning smell.
+q-dev-048	card:air_conditioner:burning-smell#s0001	2	claude	2026-12-22	Burning smell: lists causes (short circuit, overload) and actions: switch off, cut breaker, technician.
+q-dev-048	card:air_conditioner:burning-smell#s0002	2	claude	2026-12-22	Burning smell: moisture-caused short; gives switch-off step and fix for leak and wiring.
+q-dev-048	card:air_conditioner:daikin-e5#s0003	0	claude	2026-12-22	Daikin E5 error code, a different problem from a burning smell.
+q-dev-048	card:air_conditioner:noisy#s0002	0	claude	2026-12-22	Unusual noise from overload, not a burning smell.
+q-dev-048	card:air_conditioner:not-cooling#s0005	0	claude	2026-12-22	Weak cooling from outdoor unit faults, not a burning smell.
+q-dev-048	card:air_conditioner:not-cooling#s0006	0	claude	2026-12-22	Weak cooling from unstable supply, not a burning smell.
+q-dev-048	card:air_conditioner:not-cooling#s0007	0	claude	2026-12-22	No cooling from compressor or board failure, not a burning smell.
+q-dev-048	card:air_conditioner:water-leaking-indoor#s0001	0	claude	2026-12-22	Water leaking from indoor unit, a different problem.
+q-dev-048	src:dmc-ac-beeping#s0004	0	claude	2026-12-22	Continuous chirping noise; no burning smell or fix for it.
+q-dev-048	src:fptshop-daikin-ac-e5#s0004	0	claude	2026-12-22	Covers Daikin error E5 (loose wiring), not a burning or smell symptom.
+q-dev-048	src:fptshop-gree-ac-faults#s0008	1	claude	2026-12-22	Gree smell cause and cleaning fix, but it is for Gree, not the stated device; generic advice.
+q-dev-048	src:fptshop-lg-ac-water-leak#s0002	0	claude	2026-12-22	Discusses harms of water leakage, not a burning smell's cause or fix.
+q-dev-048	src:fptshop-lg-ac-water-leak#s0009	0	claude	2026-12-22	Electrical safety guidance for LG repair; no cause or fix for the smell.
+q-dev-048	src:toshiba-vn-ac-not-a-fault#s0001	0	claude	2026-12-22	Lists normal operating noises and odors; says these are not faults, so it does not address burning smell.
+q-dev-049	card:air_conditioner:bad-smell#s0001	2	claude	2026-12-22	Covers musty/mould odour causes and steps to clean filter, drain and indoor unit.
+q-dev-049	card:air_conditioner:burning-smell#s0001	0	claude	2026-12-22	Burning smell from short circuit, a different problem.
+q-dev-049	card:air_conditioner:burning-smell#s0002	0	claude	2026-12-22	Burning smell from moisture in electrics, a different problem.
+q-dev-049	card:air_conditioner:not-cooling#s0002	0	claude	2026-12-22	Weak cooling problem, not a smell problem.
+q-dev-049	card:air_conditioner:water-leaking-indoor#s0001	0	claude	2026-12-22	Water leakage problem, not a smell problem.
+q-dev-049	card:air_conditioner:water-leaking-indoor#s0002	0	claude	2026-12-22	Water leakage problem, not a smell problem.
+q-dev-049	src:daikin-vn-remote-ftkf-ftkb#s0003	1	claude	2026-12-22	Daikin remote manual; MOLD PROOF reduces mould and odour, but no troubleshooting steps.
+q-dev-049	src:daikin-vn-remote-ftkf-ftkb#s0004	1	claude	2026-12-22	Daikin FTKF STREAMER reduces odour for closed rooms; feature description only.
+q-dev-049	src:dmc-ac-noise#s0003	0	claude	2026-12-22	Noise problem, not a smell problem.
+q-dev-049	src:dmc-ac-water-leak#s0012	0	claude	2026-12-22	Water leakage problem, not a smell problem.
+q-dev-049	src:dmc-electrolux-ac-codes#s0007	1	claude	2026-12-22	Same smell problem, lists causes (gas leak, mold) but gives no fixes.
+q-dev-049	src:dmx-ac-water-leak#s0003	0	claude	2026-12-22	Covers water leakage from drain pipes, not a smell problem.
+q-dev-049	src:fptshop-gree-ac-faults#s0008	2	claude	2026-12-22	Names the musty smell cause (dirty coils, mold) and gives a cleaning fix with a schedule.
+q-dev-049	src:fptshop-gree-ac-leak#s0002	0	claude	2026-12-22	Lists consequences of water leakage, not the smell symptom or its fixes.
+q-dev-049	src:fptshop-lg-ac-not-cooling#s0007	0	claude	2026-12-22	Covers weak cooling and cleaning frequency, not a smell after startup.
+q-dev-049	src:fptshop-lg-ac-water-leak#s0009	0	claude	2026-12-22	Safety rules for LG repair, unrelated to smell.
+q-dev-049	src:midea-vn-ac-not-cool#s0003	2	claude	2026-12-22	Dirty filter and coil cause odor on startup; gives cleaning and self-clean fixes.
+q-dev-049	src:toshiba-vn-ac-not-a-fault#s0001	1	claude	2026-12-22	Mentions a mild odor when first switched on as normal, with a cause but no fix.
+q-dev-050	card:air_conditioner:daikin-e5#s0001	2	claude	2026-12-22	Same stop-after-3-5-minutes symptom with blinking lamp; gives causes and technician fixes.
+q-dev-050	card:air_conditioner:daikin-e5#s0002	2	claude	2026-12-22	E5 cause on the same symptom, with the fix of fully opening service valves.
+q-dev-050	card:air_conditioner:daikin-e5#s0003	2	claude	2026-12-22	E5 cause of loose or miswired connections, with the fix of tightening or replacing wiring.
+q-dev-050	card:air_conditioner:daikin-e5#s0004	2	claude	2026-12-22	E5 cause of faulty compressor or boards, with repair or replacement fix.
+q-dev-050	card:air_conditioner:daikin-u4#s0001	0	claude	2026-12-22	U4 communication error is a different problem; does not match the stop-after-minutes symptom.
+q-dev-050	card:air_conditioner:daikin-u4#s0002	0	claude	2026-12-22	U4 solenoid valve cause; different error code and problem from the question.
+q-dev-050	card:air_conditioner:daikin-u4#s0003	0	claude	2026-12-22	U4 unpowered-unit cause; different error and problem from the question.
+q-dev-050	card:air_conditioner:daikin-u4#s0004	0	claude	2026-12-22	U4 control board cause; different error code and problem from the question.
+q-dev-050	card:air_conditioner:noisy#s0002	0	claude	2026-12-22	Noise and overload problem; does not address stopping or blinking lamp.
+q-dev-050	card:air_conditioner:not-cooling#s0001	0	claude	2026-12-22	Weak cooling due to mode settings; a different problem from the question.
+q-dev-050	card:air_conditioner:not-cooling#s0002	0	claude	2026-12-22	Addresses weak cooling from dirt, not a unit that stops after 3-4 minutes.
+q-dev-050	card:air_conditioner:not-cooling#s0003	1	claude	2026-12-22	Same device with a shutdown-with-error symptom, but only a generic leak fix via technician.
+q-dev-050	card:air_conditioner:not-cooling#s0004	0	claude	2026-12-22	Covers undersized units and low setpoints, a different problem from the shutdown and blinking light.
+q-dev-050	src:fptshop-daikin-ac-e5#s0002	1	claude	2026-12-22	Explains the E5 compressor fault matching the symptom, but gives no real repair action.

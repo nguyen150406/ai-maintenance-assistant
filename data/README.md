@@ -38,14 +38,16 @@ Rules:
 
 `uv run python -m pipeline extract` turns every `collected` source into sections:
 
-- **HTML**: one section per heading. Samsung, iFixit and Điện máy Xanh are parsed from their main-content container, with page chrome (related links, product cards, image captions) removed; trafilatura drops every heading of some Điện máy Xanh articles. Daikin's code lookup keeps only the residential tab and makes each code a section. Other sites go through trafilatura, whose image captions (italic lines) and markdown escapes are removed. Tables become one `| cell | cell |` line per row, so an error-code row is never split. A "heading" over 120 characters is kept as text: Điện máy Xanh puts the article intro in `<h2>` (real headings are at most ~100 characters). Its decorative heading numbers (`<span class="dropcap">`) are removed.
+- **HTML**: one section per heading. Samsung, iFixit, Điện máy Xanh, MediaMart, Sunhouse, Toshiba and Midea are parsed from their main-content container, with page chrome (related links, product cards, image captions) removed; trafilatura drops every heading of some Điện máy Xanh articles. Sunhouse marks headings as paragraphs set wholly in bold; these are read as headings. Daikin's code lookup keeps only the residential tab and makes each code a section. Other sites go through trafilatura, whose image captions (italic lines) and markdown escapes are removed. Tables become one `| cell | cell |` line per row, so an error-code row is never split. A "heading" over 120 characters is kept as text: Điện máy Xanh puts the article intro in `<h2>` (real headings are at most ~100 characters). Its decorative heading numbers (`<span class="dropcap">`) are removed.
 - **PDF**: one section per page (`page_start` = `page_end`), table rows first, then the text outside tables. Scanned PDFs without a text layer are out of scope (no OCR).
 - Navigation, promotion lines ("Mua ngay", "Tư vấn ngay"), sign-offs ("Hy vọng…", "Bài viết trên đây…"), "related articles", summary and product-suggestion blocks, and iFixit page chrome are dropped. So are lines that hold only a link ("Website: https://…", video URLs) or no word at all (lone bullets, zero-width spaces), and Samsung's screenshot disclaimer. Sales words that also occur in repair advice ("liên hệ ngay", "siêu thị", "hotline") drop a line only when it has no advice ("khắc phục", "bảo hành", "kỹ thuật"…). Sections under 40 characters, or holding only a lead-in line ending in ":", are dropped.
 - Section IDs are `<source_id>#sNNNN` in document order. The same raw file always gives the same IDs, so qrels and repair cards can point to them. A changed source gets a new `source_id` (see rules above), never new IDs under the old one.
-- A document with less than 200 characters of text becomes `excluded` with the reason (video-only page, image-only page, container not found).
+- A document with less than 100 characters of text (Bosch's pages about a single code have 110 to 170) becomes `excluded` with the reason (video-only page, image-only page, container not found).
 - `processed/extraction_report.csv` lists sections, characters, table rows, error-code sections and duplicates per source.
 
 Result on 2026-12-10: 99 sources ingested, 883 sections (500 troubleshooting, 135 error-code tables, 68 procedures, 2 safety, 178 other), about 522k characters. 14 Samsung pages excluded: 13 video-only, 1 without the article container. 12 sections appear verbatim in more than one iFixit page; they are kept because each page is a separate source.
+
+On 2026-12-22, with 586 more sources: 685 sources ingested, 5,771 sections (3,389 troubleshooting, 594 error-code tables, 599 procedures, 99 safety, 1,090 other). The sections of the earlier sources did not change.
 
 ## Chunking (AMA-35)
 
@@ -81,6 +83,8 @@ DATABASE_URL=postgresql://ama:ama@localhost:5432/ama uv run python -m pipeline l
 - `load-db` creates the `kb` schema (`pipeline/kb_schema.sql`) and replaces that version's rows in one transaction.
 
 Build on 2026-12-10 (`kb-2026-12-10-329bde`): 99 sources, 883 sections, 1,162 chunks (`table_rows`), BM25 vocabulary 4,757 tokens, 1,162 vectors from `intfloat/multilingual-e5-small` (384 d, placeholder until AMA-37).
+
+Build on 2026-12-22 (`kb-2026-12-22-a23a3a`): 685 sources and 33 cards, 5,958 sections, 8,395 chunks, BM25 vocabulary 8,244 terms. `search` and the app take the newest index in `indexes/` unless a version is given; the dev experiments before KB2 stay on `kb-2026-12-10-53593f`.
 
 ## Lexical analyzers (AMA-64)
 
@@ -119,20 +123,44 @@ uv run python -m pipeline search "không vắt" --model samsung:ww90t554daw --so
 
 Tests: `uv run pytest`. The PostgreSQL test runs only with `AMA_TEST_DATABASE_URL` set (see `pipeline/tests/test_db.py`).
 
-## Current coverage (2026-12-06)
+## Current coverage (2026-12-22)
 
-113 sources collected (99 ingested after extraction): 57 official support articles (Samsung VN, Daikin VN, Panasonic VN), 20 iFixit troubleshooting pages and 36 articles from Vietnamese retailers (FPT Shop, Điện Máy Xanh, Điện Máy Chợ Lớn).
+685 sources are in the KB, for 26 kinds of appliances and 53 brands: 171 official support articles (Bosch, Samsung, Sunhouse, Toshiba, Casper, Karofi, Ariston, Panasonic, Daikin, Midea; Vietnamese sites), 53 iFixit pages and 461 articles from Vietnamese retailers (FPT Shop, Điện Máy Chợ Lớn, Điện Máy Xanh, MediaMart). 582 are in Vietnamese, 103 in English.
 
-| Category | Official | iFixit | Retailer | Brands covered |
-|---|---|---|---|---|
-| Washing machine | 19 | 8 | 11 | Samsung (official), LG, Panasonic |
-| Refrigerator | 16 | 8 | 7 | Samsung, Panasonic (official), LG |
-| Television | 18 | 4 | 8 | Samsung (official), LG, Sony |
-| Air conditioner | 4 | 0 | 10 | Daikin, Panasonic (official), LG |
+| Category | Official | iFixit | Retailer | Error codes | Brands with the most sources |
+|---|---|---|---|---|---|
+| Washing machine | 35 | 8 | 41 | 380 | Bosch, Samsung, Toshiba, Electrolux, Aqua, LG and 11 more |
+| Air conditioner | 16 | 0 | 44 | 802 | Casper, Daikin, Toshiba, Panasonic, Sharp, Midea and 15 more |
+| Refrigerator | 24 | 8 | 26 | 227 | Toshiba, Samsung, Bosch, Panasonic, Hitachi, Electrolux and 6 more |
+| Television | 23 | 4 | 23 | 15 | Samsung, Casper, Sony, TCL, LG, Xiaomi and 3 more |
+| Dishwasher | 18 | 8 | 19 | 145 | Bosch, Candy, Electrolux, Panasonic, Toshiba, Teka and 3 more |
+| Induction / infrared cooktop | 6 | 0 | 33 | 30 | Sunhouse, Kangaroo, Bosch, Sanaky, Philips, Midea |
+| Robot vacuum | 0 | 11 | 23 | 0 | Xiaomi, Ecovacs, Dreame |
+| RO water purifier | 17 | 0 | 16 | 32 | Karofi, Sunhouse, A. O. Smith, Kangaroo, Toshiba |
+| Clothes dryer | 2 | 8 | 21 | 161 | Electrolux, Bosch, Samsung, LG, Candy, Whirlpool and 2 more |
+| Water heater | 10 | 0 | 19 | 0 | Ariston, Ferroli, Panasonic, Sunhouse |
+| Rice cooker | 0 | 0 | 24 | 170 | Cuckoo, Sharp, Sunhouse, Toshiba, Panasonic, Tiger and 4 more |
+| Air fryer | 1 | 0 | 20 | 0 | Philips, Xiaomi, LocknLock, Sunhouse |
+| Vacuum cleaner | 3 | 0 | 17 | 0 | Bosch, Dyson, Deerma, Roidmi, Kangaroo |
+| Fan | 2 | 0 | 16 | 0 | Sunhouse |
+| Air purifier | 0 | 0 | 18 | 38 | Daikin, Samsung, Sharp, Coway, Electrolux, Hitachi and 4 more |
+| Blender | 0 | 6 | 10 | 0 | — |
+| Freezer | 1 | 0 | 15 | 0 | Alaska, Sanaky, Hòa Phát, Darling, Aqua, Bosch |
+| Dehumidifier | 0 | 0 | 12 | 50 | Sharp, Electrolux, Panasonic, FujiE, Whirlpool |
+| Range hood | 3 | 0 | 8 | 0 | Bosch, Sunhouse |
+| Air cooler | 2 | 0 | 9 | 0 | Sunhouse, Honeywell |
+| Iron | 0 | 0 | 11 | 0 | Philips |
+| Oven | 4 | 0 | 7 | 0 | Bosch |
+| Water dispenser | 2 | 0 | 8 | 0 | Sunhouse, Karofi |
+| Pressure cooker | 1 | 0 | 8 | 0 | Sunhouse |
+| Kettle | 0 | 0 | 8 | 0 | Xiaomi |
+| Room heater | 1 | 0 | 5 | 0 | Sunhouse |
+
+The brand IDs of a source are set only when the page is about that brand; a page with none applies to every brand. The 1,956 error codes added on 2026-12-22 were read from the pages by Claude Haiku 5.5 and no member has checked them yet.
 
 Known gaps:
 - **LG and Sony official pages** refuse automated access, and **no official LG/Sony source is registered yet**. Their coverage comes from retailer articles. Save the official LG VN and Sony VN support pages or PDF manuals manually.
-- **Model-level sources** exist only for 4 Samsung models (`vocab/models.jsonl`). Manuals for the other Tier 1 brands are downloaded manually from the brand sites.
-- **Air conditioner** has no iFixit coverage and fewer sources than the other Tier 1 categories.
-- Some Samsung pages hold only a video or images; extraction (AMA-25) marks them `excluded` with the reason.
-- Tier 2 categories have no sources yet (planned after Tier 1, see device-coverage.md §5.1).
+- **Model-level sources** exist only for 4 Samsung models (`vocab/models.jsonl`).
+- **Error codes** are missing for 15 kinds of appliances, robot vacuums and water heaters among them.
+- Problems without a good source: see the list in `eval/results/kb2-more-appliances/README.md`.
+- 41 pages are `excluded`, each with its reason: only a video or images, nothing about repair, a copy of another page, or advice that a user must not follow.

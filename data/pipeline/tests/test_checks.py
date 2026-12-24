@@ -33,12 +33,12 @@ def test_each_judgment_error_is_caught(tmp_path):
     (root / "judgments" / "dev.M3.tsv").write_text("query_id\tgrade\n")
     (root / "judgments" / "M1.tsv").write_text(HEAD)
     errors = "\n".join(checks.judgments(root))
-    assert "M1.tsv: the file name must be <dev|test>.<annotator>.tsv" in errors
+    assert "M1.tsv: the file name must be <dev|test|breadth>.<annotator>.tsv" in errors
     assert "dev.M2.tsv:2: grade '3' is not 0, 1 or 2" in errors
     assert "dev.M2.tsv:3: q-1 s:x is not in pools/dev.tsv" in errors
     assert "dev.M2.tsv:4: annotator 'M3' does not match" in errors
     assert "dev.M2.tsv: q-1 s:b is judged 2 times" in errors
-    assert "test.claude.tsv: LLM labels are allowed on the dev split only" in errors
+    assert "test.claude.tsv: LLM labels are not allowed on the test split" in errors
     assert "unknown annotator 'bob'" in errors
     assert "dev.M3.tsv: the header must start with" in errors
 

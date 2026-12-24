@@ -1,13 +1,55 @@
-{"brand_id": "samsung", "name": "Samsung", "category_ids": ["washer", "refrigerator", "television"], "support": {"url": "https://www.samsung.com/vn/support/", "hotline": "1800-588-889"}}
-{"brand_id": "lg", "name": "LG", "category_ids": ["washer", "air_conditioner", "refrigerator", "television"], "support": {"url": "https://www.lg.com/vn/support"}}
-{"brand_id": "panasonic", "name": "Panasonic", "category_ids": ["washer", "air_conditioner", "refrigerator", "fan"]}
-{"brand_id": "daikin", "name": "Daikin", "category_ids": ["air_conditioner"], "support": {"url": "https://www.daikin.com.vn/dich-vu-sau-ban-hang/support-center"}}
+{"brand_id": "samsung", "name": "Samsung", "category_ids": ["washer", "air_conditioner", "refrigerator", "television", "dryer", "air_purifier"], "support": {"url": "https://www.samsung.com/vn/support/", "hotline": "1800-588-889"}}
+{"brand_id": "lg", "name": "LG", "category_ids": ["washer", "air_conditioner", "refrigerator", "television", "dryer", "air_purifier"], "support": {"url": "https://www.lg.com/vn/support"}}
+{"brand_id": "panasonic", "name": "Panasonic", "category_ids": ["washer", "air_conditioner", "refrigerator", "rice_cooker", "fan", "water_heater", "dishwasher", "dehumidifier"]}
+{"brand_id": "daikin", "name": "Daikin", "category_ids": ["air_conditioner", "air_purifier"], "support": {"url": "https://www.daikin.com.vn/dich-vu-sau-ban-hang/support-center"}}
 {"brand_id": "sony", "name": "Sony", "category_ids": ["television"]}
-{"brand_id": "karofi", "name": "Karofi", "category_ids": ["ro_purifier"]}
-{"brand_id": "kangaroo", "name": "Kangaroo", "category_ids": ["ro_purifier", "cooktop"]}
-{"brand_id": "xiaomi", "name": "Xiaomi", "aliases": ["Mi"], "category_ids": ["robot_vacuum"]}
+{"brand_id": "karofi", "name": "Karofi", "category_ids": ["ro_purifier", "water_dispenser"]}
+{"brand_id": "kangaroo", "name": "Kangaroo", "category_ids": ["ro_purifier", "cooktop", "vacuum_cleaner"]}
+{"brand_id": "xiaomi", "name": "Xiaomi", "aliases": ["Mi"], "category_ids": ["washer", "television", "robot_vacuum", "air_fryer", "kettle", "air_purifier"]}
 {"brand_id": "roborock", "name": "Roborock", "category_ids": ["robot_vacuum"]}
-{"brand_id": "sunhouse", "name": "Sunhouse", "category_ids": ["cooktop", "rice_cooker"]}
-{"brand_id": "philips", "name": "Philips", "category_ids": ["air_fryer"]}
+{"brand_id": "sunhouse", "name": "Sunhouse", "category_ids": ["ro_purifier", "cooktop", "rice_cooker", "air_fryer", "fan", "water_heater", "dishwasher", "range_hood", "pressure_cooker", "air_cooler", "room_heater", "water_dispenser"]}
+{"brand_id": "philips", "name": "Philips", "category_ids": ["cooktop", "rice_cooker", "air_fryer", "air_purifier", "iron"]}
 {"brand_id": "senko", "name": "Senko", "category_ids": ["fan"]}
 {"brand_id": "ariston", "name": "Ariston", "category_ids": ["water_heater"]}
+{"brand_id": "toshiba", "name": "Toshiba", "category_ids": ["washer", "air_conditioner", "refrigerator", "television", "ro_purifier", "rice_cooker", "dryer", "dishwasher"], "support": {"url": "https://www.toshiba-lifestyle.com/vn/support"}}
+{"brand_id": "electrolux", "name": "Electrolux", "category_ids": ["washer", "air_conditioner", "refrigerator", "dryer", "dishwasher", "air_purifier", "dehumidifier"]}
+{"brand_id": "aqua", "name": "Aqua", "category_ids": ["washer", "air_conditioner", "refrigerator", "dryer", "freezer"]}
+{"brand_id": "sharp", "name": "Sharp", "category_ids": ["washer", "air_conditioner", "refrigerator", "television", "rice_cooker", "air_purifier", "dehumidifier"]}
+{"brand_id": "hitachi", "name": "Hitachi", "category_ids": ["washer", "air_conditioner", "refrigerator", "rice_cooker", "air_purifier"]}
+{"brand_id": "bosch", "name": "Bosch", "category_ids": ["washer", "refrigerator", "cooktop", "dryer", "dishwasher", "freezer", "oven", "range_hood", "vacuum_cleaner"], "support": {"url": "https://www.bosch-home.com.vn/en/service/get-support"}}
+{"brand_id": "casper", "name": "Casper", "category_ids": ["washer", "air_conditioner", "refrigerator", "television"]}
+{"brand_id": "midea", "name": "Midea", "category_ids": ["washer", "air_conditioner", "cooktop", "rice_cooker"]}
+{"brand_id": "mitsubishi", "name": "Mitsubishi", "category_ids": ["air_conditioner", "refrigerator"]}
+{"brand_id": "tcl", "name": "TCL", "category_ids": ["washer", "air_conditioner", "television"]}
+{"brand_id": "beko", "name": "Beko", "category_ids": ["washer", "air_conditioner", "refrigerator", "dishwasher"]}
+{"brand_id": "gree", "name": "Gree", "category_ids": ["air_conditioner"]}
+{"brand_id": "whirlpool", "name": "Whirlpool", "category_ids": ["washer", "dryer", "dehumidifier"]}
+{"brand_id": "candy", "name": "Candy", "category_ids": ["washer", "dryer", "dishwasher"]}
+{"brand_id": "ao_smith", "name": "A. O. Smith", "aliases": ["AO Smith", "A.O. Smith", "AOSmith"], "category_ids": ["ro_purifier"]}
+{"brand_id": "ecovacs", "name": "Ecovacs", "category_ids": ["robot_vacuum"]}
+{"brand_id": "dreame", "name": "Dreame", "category_ids": ["robot_vacuum"]}
+{"brand_id": "sanaky", "name": "Sanaky", "category_ids": ["cooktop", "freezer"]}
+{"brand_id": "cuckoo", "name": "Cuckoo", "category_ids": ["rice_cooker"]}
+{"brand_id": "tiger", "name": "Tiger", "category_ids": ["rice_cooker"]}
+{"brand_id": "zojirushi", "name": "Zojirushi", "category_ids": ["rice_cooker"]}
+{"brand_id": "locknlock", "name": "LocknLock", "aliases": ["Lock&Lock", "Lock and Lock"], "category_ids": ["air_fryer"]}
+{"brand_id": "ferroli", "name": "Ferroli", "category_ids": ["water_heater"]}
+{"brand_id": "teka", "name": "Teka", "category_ids": ["dishwasher"]}
+{"brand_id": "hafele", "name": "Hafele", "aliases": ["Häfele"], "category_ids": ["dishwasher"]}
+{"brand_id": "dyson", "name": "Dyson", "category_ids": ["vacuum_cleaner"]}
+{"brand_id": "deerma", "name": "Deerma", "category_ids": ["vacuum_cleaner"]}
+{"brand_id": "roidmi", "name": "Roidmi", "category_ids": ["vacuum_cleaner"]}
+{"brand_id": "coway", "name": "Coway", "category_ids": ["air_purifier"]}
+{"brand_id": "levoit", "name": "Levoit", "category_ids": ["air_purifier"]}
+{"brand_id": "fujie", "name": "FujiE", "aliases": ["Fuji E"], "category_ids": ["dehumidifier"]}
+{"brand_id": "honeywell", "name": "Honeywell", "category_ids": ["air_cooler"]}
+{"brand_id": "alaska", "name": "Alaska", "category_ids": ["freezer"]}
+{"brand_id": "hoa_phat", "name": "Hòa Phát", "category_ids": ["freezer"]}
+{"brand_id": "darling", "name": "Darling", "category_ids": ["freezer"]}
+{"brand_id": "sanyo", "name": "Sanyo", "category_ids": ["washer", "air_conditioner"]}
+{"brand_id": "funiki", "name": "Funiki", "category_ids": ["air_conditioner"]}
+{"brand_id": "nagakawa", "name": "Nagakawa", "category_ids": ["air_conditioner"]}
+{"brand_id": "reetech", "name": "Reetech", "category_ids": ["air_conditioner"]}
+{"brand_id": "comfee", "name": "Comfee", "category_ids": ["air_conditioner"]}
+{"brand_id": "fujitsu", "name": "Fujitsu", "category_ids": ["air_conditioner"]}
+{"brand_id": "asanzo", "name": "Asanzo", "category_ids": ["television"]}

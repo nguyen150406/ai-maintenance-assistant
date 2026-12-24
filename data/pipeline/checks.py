@@ -34,14 +34,14 @@ def judgments(root: Path = benchmark.BENCH) -> list[str]:
     for path in sorted((root / "judgments").glob("*.tsv")):
         where = path.relative_to(root)
         split, _, name = path.stem.partition(".")
-        if split not in ("dev", "test"):
-            errors.append(f"{where}: the file name must be <dev|test>.<annotator>.tsv")
+        if split not in ("dev", "test", "breadth"):
+            errors.append(f"{where}: the file name must be <dev|test|breadth>.<annotator>.tsv")
             continue
         if name not in MEMBERS | benchmark.PRELABELS | {"adj"}:
             errors.append(f"{where}: unknown annotator {name!r} in the file name (M1, M2, M3, adj or claude)")
             continue
-        if name in benchmark.PRELABELS and split != "dev":
-            errors.append(f"{where}: LLM labels are allowed on the dev split only")
+        if name in benchmark.PRELABELS and split == "test":
+            errors.append(f"{where}: LLM labels are not allowed on the test split")
             continue
         _, pool = benchmark.read_pool(root / "pools" / f"{split}.tsv")
         with path.open(encoding="utf-8", newline="") as f:

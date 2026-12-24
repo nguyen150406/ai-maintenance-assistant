@@ -483,7 +483,7 @@ def evaluate(system_paths: list[Path], split: str = "dev", variant: str | None =
         per_query = {}
         for q in qs:  # sections in another language than the query, as worded in this split or variant
             rels = qrels.get(q["query_id"], {})
-            other = {s for s in rels if index.sections[s]["language"] != q["language"]}
+            other = {s for s in rels if s in index.sections and index.sections[s]["language"] != q["language"]}  # KB2: qrels of a larger index
             per_query[q["query_id"]] = query_metrics([s for s, _ in ranked[q["query_id"]]], rels, other)
         record = {
             "tag": tag, "system": cfg["name"], "split": split, "variant": variant, "experiment": experiment,

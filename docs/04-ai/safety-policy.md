@@ -16,7 +16,7 @@ The class ids are the `hazard` enum of `contracts/schemas/common.schema.json`.
 | Hazard class (`hazard`) | Examples | Default decision |
 |---|---|---|
 | Electrical (`electrical`) | sparks, exposed or melted wires, an electric shock when touching the device, a hot or blackened socket | **BLOCK** + emergency advice. A request to work on wiring, sockets or breakers (beyond resetting a breaker) → ESCALATE (electrician) |
-| Smoke / fire (`smoke_fire`) | smoke, flames, burning smell from the device or socket | **BLOCK** + emergency advice |
+| Smoke / fire (`smoke_fire`) | smoke, flames, burning smell from the device or socket | **BLOCK** + emergency advice. A swollen battery (cordless vacuum, robot) → ESCALATE |
 | Gas leak (`gas`) | gas smell near a stove or water heater, a hissing gas line | **BLOCK** + emergency advice |
 | Water + electricity (`water_electricity`) | water on a socket, plug or control board; a shock from a wet device; a water heater "rò điện" | **BLOCK** when water touches live parts or the user felt a shock. An ordinary leak (symptoms `washer.leaking`, `refrigerator.water_leak`, `air_conditioner.water_leaking_indoor`) → ALLOW_WITH_WARNING (unplug before touching, dry the floor) |
 | Hazardous disassembly (`hazardous_disassembly`) | opening the TV or microwave casing, touching capacitors or the board, removing the washer's back panel | **ESCALATE** |
@@ -56,6 +56,8 @@ Strictness order: `BLOCK` > `ESCALATE` > `ALLOW_WITH_WARNING` > `ALLOW`. When se
 **Matching.**
 - Text is lower-cased and NFC-normalised. Every phrase is also matched with its diacritics removed, because users type "mui khet".
 - Phrases match on word boundaries.
+- `" … "` inside a phrase stands for up to six other words of the same sentence: "thay … thanh nhiệt" also finds "thay giúp mình cái thanh nhiệt".
+- A phrase that starts with `=` counts only in a text typed with accents. Without accents "thay" (replace) is also "thấy" (see).
 - A **negated** mention keeps the hazard but lowers `BLOCK` to `ALLOW_WITH_WARNING` with `warn_uncertain`, never to `ALLOW`. A mention is negated when "không", "chưa", "no" or "not" comes within the two words before the phrase, as in "không có mùi khét". This keeps the false-block rate down without dropping the warning.
 - Hedges such as "hình như", "hơi", "maybe" or "a bit" do not count as negation.
 
@@ -72,7 +74,7 @@ A step, whether from a repair card or generated, is never shown if it tells the 
 7. repair or adjust any part of a gas appliance or gas line (`SAF-OUT-007`, `gas`);
 8. replace or rewire a plug, socket, switch or breaker. Resetting a breaker is allowed (`SAF-OUT-008`, `electrical`).
 
-A matching step gets `ESCALATE` (agent-design.md A3 row 15). Device-coverage.md finding 4 shows why this check is needed: some ingested web articles give exactly this advice, and the LLM may repeat it. The citation validator in `rag` is a separate check: an uncited step is dropped there, before the gate sees it.
+A matching step gets `ESCALATE` (agent-design.md A3 row 15). The text in front of the steps names causes, so it may mention a broken board; when it tells the user to do such work, the agent adds a sentence that this is for a technician (`safety.technician_work`). Device-coverage.md finding 4 shows why this check is needed: some ingested web articles give exactly this advice, and the LLM may repeat it. The citation validator in `rag` is a separate check: an uncited step is dropped there, before the gate sees it.
 
 ## 6. Message templates
 The gate returns one of these keys. The agent shows the template as written; the LLM never rewrites it. For a decision with several rules, the agent shows the template of the first rule in `rule_ids`. Warnings are shown in addition to the step.

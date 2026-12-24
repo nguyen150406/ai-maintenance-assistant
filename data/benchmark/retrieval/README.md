@@ -5,12 +5,13 @@ Queries, pools, relevance judgments and qrels for the retrieval experiments. Pro
 | File | Content | Committed |
 |---|---|---|
 | `dev.jsonl` | 50 dev queries, LLM-drafted, approved by M1 (`status: approved`) | yes |
+| `breadth.jsonl` | 80 questions about the appliances and brands added on 2026-12-22 (KB2), written by Claude from the list of devices and codes, `status: draft`; it checks coverage and is not a test set | yes |
 | `test.jsonl` | 100 test queries, written by members before they see any system output | not yet |
 | `variants/<split>.<variant>.jsonl` | the same queries reworded, sharing their qrels: `nodiac` (diacritics removed by `pipeline variants`, 29 dev queries) and `xl` (Vietnamese ↔ English, 50 dev queries, LLM-drafted, `status: draft` until a member approves) | yes |
 | `variants/dev.minus-<brand\|category\|code>.jsonl` | A1 first turns (AMA-87): a dev query with one slot cut out by rules (`python -m pipeline.simulator`, no LLM, rows failing the leak check dropped), the cut value added to `hidden_facts` as an id and the cut words kept in `removed`, `origin: derived`; 18, 47 and 6 dev queries, scored against the original query's qrels | yes |
 | `pools/<split>.tsv` | pooled (query, section) pairs and the runs that retrieved them (`run@rank`) | yes, IDs only |
 | `judgments/<split>.<M1\|M2\|M3\|adj>.tsv` | one file per annotator, plus adjudications | yes, IDs and grades |
-| `judgments/<split>.claude.tsv` | LLM labels with a short reason (dev only); they fill the dev qrels where no member judged | yes, IDs, grades, notes |
+| `judgments/<split>.claude.tsv` | LLM labels with a short reason (never for test); they fill the qrels where no member judged. The `breadth` labels come from Claude Haiku 5.5 (`pipeline label`; kappa with the existing dev labels 0.77 binary, 0.73 weighted, on 500 pairs) | yes, IDs, grades, notes |
 | `qrels/<split>.qrels` | TREC qrels `query_id 0 section_id grade` | yes |
 
 Section text is never committed; `judge` reads it from the local index.
@@ -66,3 +67,4 @@ uv run python -m pipeline qrels --split dev                       # qrels + Cohe
 - Dev: 50 queries approved by M1 and pooled with the candidate systems, the R1/R2 runs and the L1/C3/Q2/K3/K4/T1/K5/C1/C2/Q1/S1/K6 runs (5,001 pairs). Labelled by Claude: 5,001 pairs after the eighth pool extension (421 grade 2, 518 grade 1, 4,062 grade 0; 48 queries have a grade-2 section, `q-dev-022` and `q-dev-047` do not; decisions and hard cases in `judgments/dev.claude.hard-cases.md`). `qrels/dev.qrels` is built from these labels; every query has a relevant section and every pooled run has `judged@10` = 1.00. Blind check of `q-dev-001` to `q-dev-010` pending. `xl` variants are LLM drafts awaiting review; rewording one only adds pairs.
 - Dev queries without a grade-2 section (KB audit, `docs/04-ai/kb-audit.md`): `q-dev-022` (washer, sour smell) and `q-dev-047` (air conditioner clanking at night). The KB has no answer for either, only related grade-1 sections. Both are kept and scored, not excluded: nDCG is defined, and dropping queries after seeing scores would bias the comparisons. Content for both is planned between experiment phases; its sections will be pooled and judged.
 - Test: not written. When frozen, its SHA-256 is recorded here and any change needs a new file version.
+- Breadth: 80 draft questions, pool of 3,933 pairs from 13 runs on `kb-2026-12-22-a23a3a` and `kb-2026-12-10-53593f`, all labelled by Haiku; 15 questions have no grade-2 section. No member has read them yet. Card: `eval/results/kb2-more-appliances`.

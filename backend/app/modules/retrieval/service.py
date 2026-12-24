@@ -68,9 +68,11 @@ class PipelineRetriever:
         self._lock = threading.Lock()
 
     # ------------------------------------------------------------------ understanding
-    def understand(self, text: str, slots: Slots) -> Understanding:
-        """New facts of this message on top of the known slots; what the user confirmed stays."""
-        found = dict(detect.slot_filters(text, self.vocab) or {})
+    def understand(self, text: str, slots: Slots, known: Slots | None = None) -> Understanding:
+        """New facts of this message on top of `slots`; what the user confirmed stays. `known`: the
+        device and brand that the message is read with, when they are not in `slots`."""
+        device = {n: getattr(known or slots, n) for n in ("category_id", "brand_id")}
+        found = dict(detect.slot_filters(text, self.vocab, device) or {})
         if code := found.get("error_code_id"):
             category = code.split(":")[1]
             if found.get("category_id", slots.category_id or category) == category:

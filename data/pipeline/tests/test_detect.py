@@ -1,7 +1,14 @@
 import json
 
 from pipeline.build import build
-from pipeline.detect import Vocab, crossing, detect, slot_filters
+from pipeline.detect import (
+    Vocab,
+    categories,
+    code_tokens,
+    crossing,
+    detect,
+    slot_filters,
+)
 from pipeline.evaluate import System, boost
 from pipeline.search import Index
 from pipeline.tests.conftest import CONFIG, fake_encoder
@@ -44,6 +51,41 @@ def test_slot_filters(tmp_path):
     assert slot_filters("máy giặt cứ hiện dE", v) == {"category_id": "washer"}  # two brands' dE: no code slot
     assert slot_filters("tv hay tủ lạnh", v) is None  # two devices: no category slot
     assert slot_filters("nó không lên nguồn", v) is None
+
+
+def test_categories_longest_name_and_accents():
+    for text, want in {
+        "quạt điều hòa không mát": "air_cooler", "robot hút bụi báo lỗi": "robot_vacuum", "may loc nuoc bi ri": "ro_purifier",
+        "máy lọc không khí báo đèn đỏ": "air_purifier", "cây nước nóng lạnh không nóng": "water_dispenser",
+        "bình nóng lạnh không nóng": "water_heater", "dishwasher not draining": "dishwasher",
+        "tủ đông không lạnh": "freezer", "tu dong khong dong da": "freezer", "bàn là bị rỉ nước": "iron",
+        "nồi chiên không dầu không nóng": "air_fryer", "quạt không quay": "fan", "my freezer is warm": "refrigerator",
+    }.items():
+        assert categories(text) == {want}, text
+    for text in ("máy sấy tóc không nóng", "lò vi sóng không nóng", "microwave oven sparks", "bạn là ai",
+                 "nó tự động tắt", "no tu dong tat", "đồ trong nhà bếp"):
+        assert categories(text) == set(), text
+    assert categories("tivi tự động tắt") == {"television"}
+    assert categories("lưới lọc không khí của máy lạnh") == {"air_conditioner"}  # a strong word beats a weak one
+
+
+def test_code_tokens():
+    codes = {"F07": [], "E31": []}
+    assert code_tokens("Do you know what F-07 means", codes) == {"F07"}
+    assert code_tokens("hiện E3-1", codes) == {"E31"}
+    assert code_tokens("Hitachi dùng 5 năm", {}) == set() and "5" in code_tokens("Hitachi báo lỗi 5", {})
+    assert code_tokens("giặt 2-3 lần, chừa 2,5 cm", codes) == set() and "24" in code_tokens("máy lạnh báo mã 2-4", codes)
+    assert code_tokens("MAY GIAT BAO E4", {}) == {"E4"}
+
+
+def test_known_device_and_brand(tmp_path):
+    v = vocab(tmp_path)
+    ac = {"category_id": "air_conditioner"}
+    assert slot_filters("quạt không quay", v) == {"category_id": "fan"}
+    assert slot_filters("quạt không quay", v, ac) is None  # the fan of the air conditioner
+    assert slot_filters("nó báo dE", v) is None  # LG's and Samsung's
+    assert slot_filters("nó báo dE", v, {"brand_id": "lg"}) == {"error_code_id": "lg:washer:DE"}
+    assert slot_filters("lg báo dE", v, ac) == {"brand_id": "lg"}  # a washer code says nothing about an air conditioner
 
 
 def test_crossing_keeps_codes_numbers_and_brands(tmp_path):
