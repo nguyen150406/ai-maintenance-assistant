@@ -1,7 +1,14 @@
 import json
 
 from pipeline.build import build
-from pipeline.detect import Vocab, categories, code_tokens, crossing, detect, slot_filters
+from pipeline.detect import (
+    Vocab,
+    categories,
+    code_tokens,
+    crossing,
+    detect,
+    slot_filters,
+)
 from pipeline.evaluate import System, boost
 from pipeline.search import Index
 from pipeline.tests.conftest import CONFIG, fake_encoder
